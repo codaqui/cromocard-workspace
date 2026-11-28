@@ -78,21 +78,21 @@ concluído". Stripe e Melhor Envio já estão atrás do `PaymentProvider` e do `
 Convenções do ADR-011; dinheiro como string decimal (`"1750.00"`).
 
 ```ts
-ListingDetail = { id, price, availableQuantity, availability: 'AVAILABLE' | 'UNAVAILABLE', isOwner,
+ListingDetail = { id, price, availableQuantity, availability: 'AVAILABLE' | 'UNAVAILABLE',
   card: { id, name, number, frontImageUrl, album: { name } | null, category: { name } | null,
           rarity: { name } | null, language: { name } | null },
-  condition: { name } | null, seller: { id, username, city: string | null } }
+  condition: { name } | null, seller: { id, username, location: { city, state } | null } }
 Address = { id, label, zipCode, street, number, complement, neighborhood, city, state, isPrimary }
 Checkout = { listing: { id, price, card: { id, name, number, frontImageUrl, albumName }, condition: { name } | null,
-  seller: { id, username, city } }, addresses: Address[], defaultAddressId: string | null, cpfRequired: boolean }
+  seller: { id, username, location } }, addresses: Address[], defaultAddressId: string | null, cpfRequired: boolean }
 ShippingOption = { serviceId, carrier: 'Correios' | 'Jadlog', service, price, deliveryDays }
 OrderResult = { id, code, status, cardName, totalAmount, cancelReason, listingId }
 ```
 
 | Método e caminho | Acesso | Entrada | Sucesso | Erros | Requisitos |
 |---|---|---|---|---|---|
-| `GET /api/v1/listings/:id` | público (`optionalAuth` para o `isOwner`) | — | `200` `{ data: ListingDetail }` | `404 LISTING_NOT_FOUND` | R16, R25 |
-| `GET /api/v1/cards/:id/listings` (CCD030) | público | `excludeListingId` | `200`, agora com `seller.city` | — | R25 |
+| `GET /api/v1/listings/:id` | público | — | `200` `{ data: ListingDetail }` | `404 LISTING_NOT_FOUND` | R16, R25 |
+| `GET /api/v1/cards/:id/listings` (CCD030) | público | `excludeListingId` | `200`, agora com `seller.location` | — | R25 |
 | `GET /api/v1/me/addresses` | `authenticate` | — | `200` `{ data: Address[] }` | `401` | R6, R26 |
 | `POST /api/v1/me/addresses` | `authenticate` | `{ label, zipCode, street, number, complement?, neighborhood, city, state }` | `201` `{ data: Address }` | `400 VALIDATION_ERROR`, `401` | R6, R26 |
 | `GET /api/v1/listings/:id/checkout` | `authenticate` + `authorize('CUSTOMER', 'SELLER')` | — | `200` `{ data: Checkout }` | `401`, `403`, `404 LISTING_NOT_FOUND`, `422 LISTING_UNAVAILABLE`, `422 OWN_LISTING` | R1–R4, R6, R7 |
@@ -109,7 +109,7 @@ OrderResult = { id, code, status, cardName, totalAmount, cancelReason, listingId
 | `database/migrations/<data>_add_code_to_orders/` + `schema.prisma` | `code Int @unique @default(autoincrement())` | R10, R14 |
 | `database/seeds/` (`marketplace.json`, `marketplace.seed.ts`) | endereço principal de todo vendedor com anúncio, um cliente sem CPF, anúncios compráveis, pausado e esgotado | R4, R7, R8, R16 |
 | `src/domains/marketplace/listings/listing-detail.{repository,service,controller,routes,swagger}.ts` + spec | `GET /listings/:id` e o `findPurchasable` | R2, R16, R25 |
-| `src/domains/marketplace/listings/listings.repository.ts` | `seller.city` (cidade e UF do endereço principal) no resumo | R25 |
+| `src/domains/marketplace/listings/listings.repository.ts` | `seller.location` (cidade e UF do endereço principal) no resumo | R25 |
 | `src/domains/users/addresses/addresses.{validator,repository,service,controller,routes,swagger}.ts` + spec | `/me/addresses` | R6, R26 |
 | `src/domains/marketplace/orders/checkout.{service,controller,routes,swagger,validator}.ts` + spec | checkout e cotação | R1–R4, R6–R8, R18, R24, R28 |
 | `src/domains/marketplace/orders/orders.{errors,repository,service,controller,routes,swagger,validator}.ts`, `orders.package.ts`, `orders.module.ts` + spec | criar pedido, ler o resultado, cancelar a sessão | R5, R7, R9–R11, R14, R17, R19, R20 |
@@ -153,3 +153,16 @@ Feature `src/features/marketplace/`, no modelo de `src/features/users/` (ADR-040
 - A sessão da Stripe é criada dentro da transação do pedido, depois das escritas e antes do commit; se ela falha, nada fica
   gravado. Se o commit falha depois da sessão criada, a sessão expira sozinha e o webhook não acha o pedido (log).
 - O token do Melhor Envio é fixo no sandbox (ADR-072).
+
+## Desvios na implementação
+
+- O detalhe do anúncio não devolve `isOwner`: o frontend compara o id do usuário logado com `seller.id`, e o endpoint fica
+  público sem `optionalAuth`.
+- A cidade do vendedor vem como `seller.location: { city, state } | null`, e não como `seller.city`, para a tela montar
+  "São Paulo - SP" sem quebrar texto.
+- O CPF em uso responde `409 CPF_IN_USE`, como no contrato. O domínio `users` continua usando `CPF_TAKEN` no cadastro, e os
+  dois códigos ficam diferentes.
+- O provedor de pagamento falso gera um id único por sessão (`cs_fake_<uuid>`): o contador recomeçava a cada processo, e o
+  webhook achava um pedido antigo com a mesma sessão.
+- O checkout manda um aviso no `state` da navegação quando a carta esgota (`LISTING_UNAVAILABLE`). O detalhe do anúncio
+  mostra esse aviso num Toast (R17, CA9).
