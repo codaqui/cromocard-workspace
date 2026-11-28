@@ -6,7 +6,7 @@
 - **Caso de uso:** [106-salvar-rascunho-de-carta.md](../../docs/Casos-De-Uso/106-salvar-rascunho-de-carta.md) · índice: [escopo-adicional.md](../../docs/Casos-De-Uso/escopo-adicional.md)
 - **Atores:** Administrador · **Pré-condições:** autenticado com papel `ADMIN`
 - **Data:** 2026-10-22 · **Autor:** Daniel Andrade
-- **Aprovação:** 2026-10-22, Daniel Andrade (PO); reaprovada em 2026-11-12, depois da revisão do Figma do painel admin
+- **Aprovação:** 2026-10-22, Daniel Andrade (PO); reaprovada em 2026-11-12, depois da revisão do Figma do painel admin; reaprovada em 2026-11-28, Lucas Oliveira Lima, com as decisões L7–L10
 
 ## Objetivo
 
@@ -24,9 +24,10 @@
 | R6 | Publicar com campo obrigatório vazio indica o campo e mantém o rascunho | Regra | `106`, FA 1–2 |
 | R7 | Excluir o rascunho (soft delete), com modal de confirmação e `audit_logs` | Ação | `106`, FA 3–4; ADR-015 |
 | R8 | Ano de lançamento da carta | Campo | EA-061-06; DBML `cards.release_year` |
-| R9 | Sem verso enviado, a carta usa o verso padrão da franquia | Regra | EA-061-07 |
-| R10 | Aviso de possível carta duplicada antes de cadastrar, com o link "Ver carta existente", sem bloquear | Regra | EA-061-08 |
-| R11 | Imagem com no mínimo 1200×1600 px | Regra | EA-061-09 |
+| R9 | Sem verso enviado, a publicação grava em `back_image_url` o verso padrão da franquia (ou da categoria raiz dela) | Regra | EA-061-07; L8 |
+| R10 | Aviso de possível carta duplicada (mesmo nome no mesmo álbum ou sem álbum, sem diferenciar maiúsculas e acentos, contando rascunhos), com o link "Ver carta existente", sem bloquear | Regra | EA-061-08; L7 |
+| R12 | A mesma numeração no mesmo álbum bloqueia o cadastro e o rascunho com `409` no campo "A numeração 004 já existe neste álbum." | Regra | `832-7170`; DBML `cards (album_id, number) [unique]`; L7 |
+| R11 | Imagem da frente e do verso com no mínimo 1200×1600 px, no rascunho e na publicação | Regra | EA-061-09; L9 |
 
 ## Critérios de aceite
 
@@ -35,8 +36,10 @@
 - **CA3** (R5) — **Dado** um rascunho completo, **quando** o admin publica, **então** a carta fica `ACTIVE` e o log registra.
 - **CA4** (R6) — **Dado** um rascunho sem raridade, **quando** o admin publica, **então** a API responde `400` no campo e a carta continua `DRAFT`.
 - **CA5** (R9) — **Dado** uma franquia com verso padrão, **quando** o admin cadastra sem verso, **então** a carta usa o verso padrão.
-- **CA6** (R10) — **Dado** uma carta com o mesmo nome e numeração no álbum, **quando** o admin começa outra igual, **então** a tela avisa da possível duplicata.
-- **CA7** (R11) — **Dado** uma imagem de 800×1000 px, **quando** o admin envia, **então** a API responde `400` com o tamanho mínimo.
+- **CA6** (R10) — **Dado** uma carta com o mesmo nome no álbum e outra numeração, **quando** o admin começa outra igual, **então** a tela avisa da possível duplicata com "Ver carta existente" e deixa cadastrar.
+- **CA10** (R12) — **Dado** uma carta com a numeração 004 no álbum, **quando** o admin salva outra com 004 no mesmo álbum, como rascunho ou publicando, **então** a API responde `409` e a carta não é gravada.
+- **CA11** (R9) — **Dado** uma subcategoria sem verso padrão próprio e a categoria raiz com verso padrão, **quando** o admin publica sem verso, **então** a carta grava o verso da categoria raiz.
+- **CA7** (R11) — **Dado** uma imagem de 800×1000 px, na frente ou no verso, **quando** o admin envia, **então** a API responde `400 IMAGE_TOO_SMALL` com o tamanho mínimo.
 - **CA8** (R1) — **Dado** um token de `CUSTOMER`, **quando** chama uma das rotas, **então** recebe `403`.
 - **CA9** (R7) — **Dado** um rascunho, **quando** o admin clica em excluir e confirma no modal, **então** o rascunho recebe `deleted_at` e o log registra.
 
@@ -44,18 +47,19 @@
 
 | Tabela | Colunas usadas | Observação |
 |---|---|---|
-| `cards` | `status`, `release_year` | colunas novas e enum `card_status` (ADR-053) |
-| `global_settings` | `catalog.default_backs` | chave nova (L2) |
+| `cards` | `status`, `release_year`, `back_image_url` | `status` e o enum `card_status` já vieram da CCD030; `release_year` é coluna nova (ADR-053) |
+| `global_settings` | `catalog.default_backs` | só leitura; a chave já é gravada pela CCD066/CCD104 (L2) |
+| `audit_logs` | — | ação nova `CARD_PUBLISHED` |
 
 ## Telas (Figma)
 
-Conferidas em 12/11/2026, depois do ajuste do Figma à documentação. Links: `https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=<frame>`.
+Conferidas de novo em 28/11/2026 (antes, em 12/11/2026, depois do ajuste do Figma à documentação). Links: `https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=<frame>`.
 
 | Tela | Frame | Requisitos | Veredito |
 |---|---|---|---|
 | Cadastrar nova carta | `278-3246` | R2, R5, R8, R9, R11 | ✅ Bate |
 | Erros de validação (rascunho sem raridade, imagem pequena) | `832-7170` | R6, R11 | ✅ Bate |
-| Possível duplicata | `832-7887` | R10 | ✅ Bate |
+| Possível duplicata | `832-7887` | R10 | ⚠️ Texto muda (L7): "Já existe uma carta com este nome neste álbum: …", porque a mesma numeração bloqueia |
 | Rascunhos | `832-4379` | R3, R4 | ✅ Bate |
 | Excluir rascunho | `832-5330` | R7 | ✅ Bate |
 
@@ -77,3 +81,7 @@ Conferidas em 12/11/2026, depois do ajuste do Figma à documentação. Links: `h
 | L4 | Onde os rascunhos aparecem? (proposta: filtro "Rascunhos" na lista de cartas) | Filtro "Rascunhos" na lista de cartas | `106`, FP 5 |
 | L5 | Quais campos a publicação exige? | Nome, franquia, raridade, idioma e imagem da frente (CCD061 L6). Decisão do PO (Daniel, 12/11/2026), na revisão do Figma | `106`, FP 8 |
 | L6 | Como o rascunho aparece na lista? | Filtro de status "Publicadas / Rascunhos" e selo "Rascunho"; na linha, só editar e excluir. Decisão do PO (Daniel, 12/11/2026) | `106`, FP 5 |
+| L7 | O que é duplicata e o que bloqueia? O `832-7887` avisa para mesmo nome e numeração, mas o `832-7170` e o índice único `(album_id, number)` bloqueiam a numeração | A numeração repetida no álbum bloqueia (`409`). O aviso sem bloquear vale para o mesmo nome no mesmo álbum com outra numeração ou para o mesmo nome sem álbum, sem diferenciar maiúsculas e acentos, contando rascunhos e ignorando as excluídas. O texto do aviso vira "Já existe uma carta com este nome neste álbum: …". Decisão do Lucas, 28/11/2026 | `escopo-adicional.md`, EA-061-08; R10, R12 |
+| L8 | O verso padrão é gravado na carta ou resolvido na leitura? E para subcategoria? | É gravado em `back_image_url` ao publicar sem verso; a subcategoria usa o da categoria raiz. Trocar o padrão depois não muda as cartas já publicadas. Decisão do Lucas, 28/11/2026 | `escopo-adicional.md`, EA-061-07; R9 |
+| L9 | O mínimo de 1200×1600 vale para o verso e para o rascunho? | Sim: frente e verso, sempre. A API recusa no upload da pasta `cards` com `400 IMAGE_TOO_SMALL`. Decisão do Lucas, 28/11/2026 | `escopo-adicional.md`, EA-061-09; R11 |
+| L10 | Como publicar e auditar? | Pelo `POST /cards/:id/publish` ou criando já com `status = ACTIVE`, que exige os obrigatórios. Publicar registra `CARD_PUBLISHED`, e o rascunho pode ser editado e salvo de novo quantas vezes for preciso. Decisão técnica confirmada pelo Lucas, 28/11/2026 | plano |

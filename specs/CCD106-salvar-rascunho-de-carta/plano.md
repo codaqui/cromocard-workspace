@@ -21,26 +21,26 @@ Cada coluna entra com esta story, numa migration própria (ADR-053, item 10).
 | Tabela | Migration | O que muda | Requisitos |
 |---|---|---|---|
 | `cards` | `add_release_year_to_cards_table` | `release_year`; o `status` e o enum `card_status` já existem (CCD030), sem migration nova | R2, R8 |
-| `global_settings` | — (seed) | chave `catalog.default_backs` | R9 |
+| `global_settings` | — | só lê `catalog.default_backs`, que a CCD066/CCD104 já grava | R9 |
 
 ## Contrato da API
 
 | Método e caminho | Entrada | Sucesso | Erros | Requisitos |
 |---|---|---|---|---|
-| `POST /api/v1/admin/catalog/cards` (CCD061) | acrescenta `status: DRAFT \| ACTIVE`, `releaseYear?` | `201` | `400` | R2, R8 |
+| `POST /api/v1/admin/catalog/cards` (CCD061) | acrescenta `status: DRAFT \| ACTIVE` (padrão `ACTIVE`) e `releaseYear?`; `DRAFT` exige só o nome | `201` | `400`, `409 CARD_NUMBER_TAKEN` | R2, R8, R12 |
 | `POST /api/v1/admin/catalog/cards/:id/publish` | — | `200` | `400`, `404`, `409 ALREADY_PUBLISHED` | R5, R6 |
 | `GET /api/v1/admin/catalog/cards` (CCD061) | acrescenta `status` | — | — | R4 |
 | `GET /api/v1/admin/catalog/cards/duplicates` | `name`, `albumId?`, `number?` | `200` possíveis duplicatas | — | R10 |
-| `POST /api/v1/uploads` (fundação) | acrescenta `minWidth`/`minHeight` para `cards` | `201` | `400 IMAGE_TOO_SMALL` | R11 |
+| `POST /api/v1/uploads` (fundação) | na pasta `cards`, exige 1200×1600 px | `201` | `400 IMAGE_TOO_SMALL` | R11 |
 
 ## Backend
 
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `database/schema.prisma` + migration · seed | `releaseYear` e verso padrão; `status`/`CardStatus` já vêm da CCD030 | R2, R8, R9 |
+| `database/schema.prisma` + migration | `releaseYear`; `status`/`CardStatus` já vêm da CCD030 | R2, R8 |
 | `cards.validator.ts` · `catalog.service.ts` + `.spec.ts` | rascunho, publicar, verso padrão, duplicatas e auditoria | R2, R5, R6, R9, R10 |
 | `catalog.repository.ts` (consultas públicas) | só `ACTIVE`; o perfil público da carta (`src/domains/catalog/cards/`, CCD030) já filtra e fica de fora | R3 |
-| `uploads` (fundação) | tamanho mínimo para cartas | R11 |
+| `uploads` (fundação) | `image-dimensions.ts` lê largura e altura do cabeçalho de PNG, JPEG e WEBP, sem dependência nova; a pasta `cards` exige 1200×1600 | R11 |
 | routes · swagger | rotas acima | R1 |
 
 ## Frontend
@@ -72,3 +72,17 @@ Cada coluna entra com esta story, numa migration própria (ADR-053, item 10).
 - R10: o aviso de duplicata tem o link "Ver carta existente".
 - Telas novas: rascunhos `832-4379`, excluir rascunho `832-5330`, possível duplicata `832-7887` e erros de
   validação `832-7170`.
+
+## Revisão de 28/11/2026 (L7–L10)
+
+- R12/L7: a numeração repetida no álbum continua `409` (`CardNumberTakenError`), também para rascunho. O
+  `GET /cards/duplicates?name&albumId?&excludeId?` devolve as cartas não excluídas, rascunhos inclusive, com o mesmo nome
+  (comparação sem maiúsculas e acentos, `unaccent`/`lower` ou normalização em memória) no mesmo álbum, ou sem álbum
+  quando `albumId` falta. A resposta traz `id`, `name`, `number`, `code` e `status`.
+- R9/L8: `CardBackResolver` lê `catalog.default_backs` e grava a URL da categoria ou da raiz dela em `back_image_url` ao
+  publicar (criar `ACTIVE` ou `POST /publish`) sem verso. O frontend mostra o verso "PADRÃO" a partir da mesma chave.
+- R11/L9: a checagem é no `UploadsService`, só para a pasta `cards`; o frontend continua conferindo antes de enviar.
+- L10: publicar valida os obrigatórios do rascunho salvo (nome, franquia, raridade, idioma e frente) e responde `400`
+  com os campos que faltam; registra `CARD_PUBLISHED` em `audit_logs`. Carta `ACTIVE` em `/publish` responde
+  `409 ALREADY_PUBLISHED`.
+- As consultas que não são do admin (opções de carta, coleção, contagens por categoria e resumo) filtram `status = ACTIVE`.

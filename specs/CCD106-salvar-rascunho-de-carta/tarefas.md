@@ -5,16 +5,16 @@
 
 ## Backend — `apps/cromocard-backend`, branch `feature/610-salvar-rascunho-de-carta`
 
-- [ ] **T1** · Criar migration de status e ano em cards e o seed do verso padrão — R2, R8, R9 · AB#710
+- [ ] **T1** · Criar migration do ano em cards — R2, R8 · AB#710
   - Só depois do merge da CCD030 (PR codaqui/cromocard-backend#47), que já cria `cards.status` e o enum `card_status`:
-    esta tarefa cria só a migration `add_release_year_to_cards_table` e o seed do verso padrão.
-  - Pronto quando: `release_year` existe, `status` continua o da CCD030 (sem migration duplicada) e a chave está no seed.
-- [ ] **T2** · Criar rascunho e publicação de carta com auditoria — R2, R5, R6 · CA1, CA3, CA4 · AB#711
+    esta tarefa cria só a migration `add_release_year_to_cards_table`; o verso padrão já existe em `global_settings`.
+  - Pronto quando: `release_year` existe e `status` continua o da CCD030 (sem migration duplicada).
+- [ ] **T2** · Criar rascunho e publicação de carta com auditoria — R2, R5, R6, R12 · CA1, CA3, CA4, CA10 · AB#711
   - Pronto quando: `catalog.service.spec.ts` cobre CA1, CA3 e CA4.
 - [ ] **T3** · Esconder rascunhos das consultas públicas do catálogo — R3 · CA1 · AB#712
   - O perfil público da carta (CCD030) já esconde rascunhos; falta a busca e as demais consultas públicas do catálogo.
   - Pronto quando: as consultas públicas só devolvem cartas `ACTIVE`.
-- [ ] **T4** · Criar verso padrão, aviso de duplicata e tamanho mínimo da imagem — R9–R11 · CA5–CA7 · AB#713
+- [ ] **T4** · Criar verso padrão, aviso de duplicata e tamanho mínimo da imagem — R9–R11 · CA5–CA7, CA11 · AB#713
   - Pronto quando: os testes cobrem CA5 e CA7 e a rota de duplicatas responde.
 - [ ] **T5** · Criar rotas de publicar e de duplicatas — R1 · CA8 · AB#714
   - Pronto quando: as rotas aparecem no `/docs` e respondem `403` para quem não é ADMIN.
@@ -47,3 +47,4 @@
 | R9 | T1, T4, T7 |
 | R10 | T4, T6, T8 |
 | R11 | T4, T7 |
+| R12 | T2, T7 |
