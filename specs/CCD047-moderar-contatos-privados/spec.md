@@ -108,6 +108,8 @@
 - Denunciar uma mensagem específica do chat pessoal ("Denunciar mensagem" no menu da mensagem) — L2 da CCD045.
 - Denunciar mensagem de grupo — CCD040. Denunciar perfil pela página pública — CCD050. Denunciar usuário pelo painel do vendedor — CCD090.
 - Prazo de análise da moderação (L10).
+- Registrar em `audit_logs` a abertura de um print pelo administrador (L14).
+- Levar à fila uma denúncia `USER` sem print, de outra tela: decide a spec da CCD050 ou da CCD090 (L15).
 
 ## Lacunas e decisões
 
@@ -126,3 +128,5 @@
 | L11 | Denunciar o mesmo contato de novo cria outra denúncia ou é recusado? | Recusa com `409` enquanto houver denúncia `PENDING` do usuário contra o mesmo contato | `47`, FA 7–8; R18 |
 | L12 | O ator é Cliente: `SELLER` e `ADMIN` também? (proposta: `CUSTOMER` e `SELLER`) | `CUSTOMER` e `SELLER`; o `ADMIN` recebe `403` | `47`, Atores; R1. A user story continua "Como Cliente": o Vendedor herda de Cliente no diagrama de casos de uso |
 | L13 | Os prints mostram uma conversa privada. Ficam no storage público do ADR-050 (servido em `/uploads` sem login) ou no privado do ADR-068? | Storage privado do ADR-068: `report_evidences.url` guarda a chave do arquivo, e o print só sai pela rota autenticada `GET /api/v1/admin/community/reports/:id/evidences/:evidenceId`, só para `ADMIN`. Decisão do PO (Felipe, 28/11/2026), na revisão do PR #68 | ADR-073, itens 3 e 4; DER (nota da coluna); `plano.md`; R16 |
+| L14 | Abrir o print de uma conversa privada (`GET /admin/community/reports/:id/evidences/:evidenceId`) grava em `audit_logs`? (revisão do backend #51) | Não: a leitura do print não é auditada; a sanção e a dispensa continuam registradas como já são. Decisão do Lucas (28/11/2026), na revisão do backend #51 | Fora do escopo |
+| L15 | A fila só mostra denúncia `USER` que tenha print. Uma denúncia `USER` de outra tela, sem print, entra na fila? (revisão do backend #51) | A fila desta spec mostra as denúncias de contato, que sempre têm de 1 a 3 prints (R16); a denúncia `USER` de outra tela (CCD050, CCD090) tem a entrada na fila decidida na spec dela. Decisão do Lucas (28/11/2026), na revisão do backend #51 | R19; Fora do escopo |
