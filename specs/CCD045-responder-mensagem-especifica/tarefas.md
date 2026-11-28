@@ -2,8 +2,8 @@
 
 - **Plano:** [plano.md](plano.md) · **User story:** AB#1208
 - Ordem de execução de cima para baixo. `[P]` = pode ser feita em paralelo com a anterior.
-- As branches dos apps (`feature/1208-responder-mensagem-especifica`) saem empilhadas sobre a CCD047
-  (`feature/1231-moderar-contatos-privados`, backend #51 e frontend #37).
+- As branches dos apps (`feature/1208-responder-mensagem-especifica`) saíram empilhadas sobre a CCD047
+  (backend #51 e frontend #37), que já está na `develop` (28/11/2026).
 
 ## Backend — `apps/cromocard-backend`, branch `feature/1208-responder-mensagem-especifica`
 
@@ -12,7 +12,7 @@
 - [x] **T2** · Validar e gravar a mensagem citada no envio — R5, R6, R8, R10, R11 · CA1, CA4, CA5, CA7, CA8 · AB#1210
   - Pronto quando: `chat.service.spec.ts` cobre a ordem das regras (participação, bloqueio, citação) e nada é gravado em cada erro.
 - [x] **T3** · Devolver a citação no message:send e no histórico de mensagens — R1, R7, R8 · CA1, CA6 · AB#1211
-  - Pronto quando: `chat-socket.spec.ts` e `chat-conversations.spec.ts` mostram `replyTo` no `message:new` e no `GET /messages`, o `404` de quem não participa e o seed com a resposta de exemplo.
+  - Pronto quando: `chat-socket.spec.ts` e `conversations.spec.ts` mostram `replyTo` no `message:new` e no `GET /messages`, o `404` de quem não participa e o seed com a resposta de exemplo.
 
 ## Frontend — `apps/cromocard-frontend`, branch `feature/1208-responder-mensagem-especifica`
 

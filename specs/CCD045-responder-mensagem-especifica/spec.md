@@ -6,7 +6,7 @@
 - **Caso de uso:** [45-responder-mensagem-especifica.md](../../docs/Casos-De-Uso/45-responder-mensagem-especifica.md)
 - **Atores:** Cliente e Vendedor · **Pré-condições:** autenticado como `CUSTOMER` ou `SELLER` e com uma conversa ativa com outro usuário
 - **Data:** 2026-11-21 (revista em 2026-11-26 com as decisões L1–L11) · **Autor:** Daniel Andrade
-- **Aprovação:** Daniel Andrade, 26/11/2026 (a validar pelo PO)
+- **Aprovação:** Gabriel Nascimento, 28/11/2026, na revisão de codaqui/cromocard-workspace#69: L1–L11 validadas como estão (decididas por Daniel Andrade em 26/11/2026)
 
 ## Objetivo
 
@@ -50,18 +50,18 @@
 
 ## Critérios de aceite
 
-- **CA1** (R2–R5, R7, R8) — **Dado** uma conversa entre Gabriel e Marcos com uma mensagem de Marcos, **quando** Gabriel seleciona a mensagem, escolhe "Responder", digita um texto e seleciona "Enviar", **então** a mensagem é gravada com `reply_to_id` igual ao id da mensagem de Marcos e aparece para os dois com o bloco "Respondendo a @marcos_tcg" e o trecho citado.
+- **CA1** (R2–R5, R7, R8) — **Dado** a conversa do seed entre Ana e Elisa com uma mensagem da Elisa, **quando** Ana seleciona a mensagem, escolhe "Responder", digita um texto e seleciona "Enviar", **então** a mensagem é gravada com `reply_to_id` igual ao id da mensagem da Elisa e aparece para as duas com o bloco "Respondendo a @elisa.raras" e o trecho citado.
 - **CA2** (R3) — **Dado** uma mensagem citada com mais texto do que cabe no bloco, **quando** o usuário escolhe "Responder", **então** o bloco "Respondendo a @<autor>:" mostra o começo do texto entre aspas terminando em "...".
 - **CA3** (R9) — **Dado** o bloco "Respondendo a" aberto e o campo vazio, **quando** o usuário seleciona "Enviar" (ativo) ou pressiona Enter, **então** nada é enviado e a tela mostra "Digite uma mensagem antes de enviar".
 - **CA4** (R6, R10) — **Dado** uma resposta em andamento a uma mensagem que foi excluída (`deleted_at` preenchido), **quando** o usuário envia, **então** o ack devolve `422 REPLY_TARGET_UNAVAILABLE`, nada é gravado, a tela mostra "A mensagem que você está respondendo não está mais disponível.", o bloco "Respondendo a" some e o texto continua no campo.
 - **CA5** (R6) — **Dado** um `reply_to_id` de uma mensagem de outra conversa, **quando** o evento `message:send` chega, **então** o ack devolve erro de validação e nada é gravado nem emitido.
 - **CA6** (R1) — **Dado** um handshake sem token válido, **quando** o cliente tenta conectar, **então** a conexão é recusada; **dado** um usuário que não participa da conversa, **quando** ele envia `message:send` com `replyToId` para ela, **então** o ack devolve `404 CONVERSATION_NOT_FOUND` e nada é gravado.
 - **CA7** (R8) — **Dado** uma falha na gravação, **quando** o usuário envia a resposta, **então** nenhum evento é emitido para a room e a tela mostra o erro devolvido pelo ack.
-- **CA8** (R11) — **Dado** Marcos bloqueado por Gabriel, **quando** qualquer um dos dois tenta responder uma mensagem da conversa, **então** o envio é recusado e nada é gravado.
-- **CA11** (R13) — **Dado** o bloco "Respondendo a @marcos_tcg:" aberto e um texto digitado, **quando** o usuário seleciona o "×" ou pressiona Esc, **então** o bloco some, o texto continua no campo e o próximo envio não leva citação.
-- **CA12** (R14) — **Dado** uma resposta de Gabriel citando uma mensagem de Marcos que depois foi excluída, **quando** a conversa é aberta, **então** a citação mostra "Respondendo a @marcos_tcg" e "Mensagem indisponível" no lugar do trecho.
+- **CA8** (R11) — **Dado** Gabriela bloqueada pela Ana (seed), **quando** qualquer uma das duas tenta responder uma mensagem da conversa, **então** o envio é recusado e nada é gravado.
 - **CA9** (R12) — **Dado** a tela implementada aberta em 1280 px com os mesmos dados do frame, **quando** o print dela é comparado lado a lado com o print do frame `1160-32980` (conversa com a resposta em andamento), **então** não há diferença de layout, medida, espaçamento, cor, fonte, texto, ícone ou imagem; e em 375, 768 e 1024 px o mesmo design se adapta sem quebra, corte nem rolagem horizontal.
 - **CA10** (R12) — **Dado** a tela implementada aberta em 1280 px com os mesmos dados do frame, **quando** o print dela é comparado lado a lado com o print do frame `1160-33616` (mensagem selecionada com as ações), **então** não há diferença de layout, medida, espaçamento, cor, fonte, texto, ícone ou imagem; e em 375, 768 e 1024 px o mesmo design se adapta sem quebra, corte nem rolagem horizontal.
+- **CA11** (R13) — **Dado** o bloco "Respondendo a @elisa.raras:" aberto e um texto digitado, **quando** o usuário seleciona o "×" ou pressiona Esc, **então** o bloco some, o texto continua no campo e o próximo envio não leva citação.
+- **CA12** (R14) — **Dado** uma resposta da Ana citando uma mensagem da Elisa que depois foi excluída, **quando** a conversa é aberta, **então** a citação mostra "Respondendo a @elisa.raras" e "Mensagem indisponível" no lugar do trecho.
 
 ## Dados
 

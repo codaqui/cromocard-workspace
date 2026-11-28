@@ -2,7 +2,7 @@
 
 Plano revisto em 26/11/2026 com as decisões L1–L11 e o código da CCD046 e da CCD047.
 
-- **Spec:** [spec.md](spec.md), aprovada em 26/11/2026
+- **Spec:** [spec.md](spec.md), aprovada em 28/11/2026 (Gabriel Nascimento, na revisão do PR #69)
 - **Repositórios:** backend · frontend
 - **Data:** 2026-11-22 · **Autor:** Daniel Andrade
 - **Código lido:** branches `feature/1231-moderar-contatos-privados` dos dois apps (CCD047, empilhada sobre a CCD046)
@@ -30,7 +30,7 @@ Nenhuma migration: `messages.reply_to_id` (autorrelação, opcional) entra com a
 | `messages` | `reply_to_id`, `conversation_id`, `deleted_at`, `content` | grava a citação; valida a mensagem citada | R5, R6, R10 |
 | `users` | `username` | o "@" do bloco | R3, R7 |
 
-Seed: uma mensagem longa de Marcos (para CA2) e uma resposta de Gabriel já citando outra mensagem.
+Seed: na conversa entre Ana e Elisa, a resposta `ana-elisa-3` da Ana cita a `ana-elisa-1` da Elisa (CA1, CA2); o bloqueio Ana → Gabriela serve ao CA8.
 
 ## Regras
 
@@ -84,12 +84,14 @@ No domínio `src/domains/chat/` (CCD046).
 
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
+| `chat.types.ts` | `replyTo` no tipo da mensagem devolvida | R7, R14 |
 | `chat.validator.ts` | `sendMessageSchema` ganha `replyToId` (UUID, opcional) | R5, R8, R9 |
 | `chat.errors.ts` | `ReplyTargetUnavailableError` (`422`) e `ReplyTargetInvalidError` (`400`, `details.replyToId`) | R6, R10 |
 | `chat.repository.ts` | `findReplyTarget(id)` e o `include` da citação (autor) na listagem e na gravação | R5–R7 |
 | `chat.service.ts` + `chat.service.spec.ts` | `sendMessage` valida a citação na ordem das Regras e grava `replyToId` | R5, R6, R8, R10, R11 |
 | `chat.socket.ts` | handler `message:send` já repassa o payload validado e devolve os erros no ack (sem mudança, só testes) | R1, R8 |
-| `database/seeds/data/conversations.json` | mensagem longa e resposta de exemplo | R3, R7 |
+| `chat.swagger.ts` | `replyTo` no schema da mensagem do histórico | R7, R14 |
+| `database/seeds/data/conversations.json` · `database/seeds/chat.seed.ts` | resposta de exemplo (`replyTo`) e a gravação do `reply_to_id` no seed | R3, R7 |
 | `tests/integration/chat/chat-socket.spec.ts` · `conversations.spec.ts` | resposta, citação inválida, excluída, bloqueio, falha de gravação; `replyTo` no histórico | R1, R5–R11 |
 
 ## Frontend — `apps/cromocard-frontend`
@@ -123,7 +125,7 @@ Na feature `src/features/chat/` (CCD046).
 
 ## Dependências e riscos
 
-- Empilhada sobre a CCD047 (#51 e #37), que está sobre a CCD046 (#49 e #36): a base dos PRs muda conforme elas entram.
+- A CCD046 (#49 e #36) e a CCD047 (#51 e #37) já estão na `develop` (28/11/2026); o #52 e o #38 apontam para a `develop`.
 - O "Enviar" ativo com aviso de vazio muda o compositor da CCD046 para todas as mensagens (L10).
 
 ## Decisões técnicas
