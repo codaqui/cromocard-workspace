@@ -75,9 +75,10 @@ Convenções do ADR-011: `/api/v1`, `{ data }` / `{ data, meta }`, JSON camelCas
 ### `GET /api/v1/cards` — R3, R4
 
 - **Acesso:** `authenticate`
-- **Entrada:** `q` (2 a 100 caracteres), `pageSize` (padrão 10, máximo 20).
+- **Entrada:** `q` (2 a 100 caracteres), `page` (padrão 1) e `pageSize` (padrão 10, máximo 20).
 - **Sucesso:** `200` `{ data: CardOption[], meta }`, com `CardOption = { id, name, number, frontImageUrl, album: { id,
-  title }, category: { id, name } }` (a categoria e o álbum formam a ajuda da L6). Só cartas `ACTIVE` e não excluídas.
+  title }, category: { id, name } }` (a categoria e o álbum formam a ajuda da L6). Só cartas `ACTIVE` e não excluídas,
+  de álbum e categoria não excluídos.
 - **Erros:** `400 VALIDATION_ERROR`, `401`.
 
 ### `GET /api/v1/card-conditions` — R3
@@ -87,9 +88,10 @@ Convenções do ADR-011: `/api/v1`, `{ data }` / `{ data, meta }`, JSON camelCas
 
 ### `POST /api/v1/uploads` (existente) — R8
 
-- Muda só o acesso, para `authorize('ADMIN', 'SELLER')`, e a pasta, que ganha `listings`. O limite de 4 MB e PNG, JPG ou
-  WEBP já estão no domínio (`400 VALIDATION_ERROR`, `413 FILE_TOO_LARGE` e `415 UNSUPPORTED_FILE_TYPE`, os erros que o
-  domínio já usa, ADR-050).
+- Muda o acesso, para `authorize('ADMIN', 'SELLER')`, e a pasta, que ganha `listings`. O limite de 4 MB e PNG, JPG ou
+  WEBP já estão no domínio (`400 VALIDATION_ERROR` para arquivo que não é imagem e `413 FILE_TOO_LARGE`, ADR-050).
+- O `SELLER` só envia para `listings`: outra pasta responde `403 FORBIDDEN`.
+- A foto do vendedor é gravada em `listings/<id do vendedor>/<uuid>.<ext>`.
 
 ### `POST /api/v1/me/listings` — R1, R3–R10
 
@@ -127,7 +129,7 @@ Convenções do ADR-011: `/api/v1`, `{ data }` / `{ data, meta }`, JSON camelCas
 | `database/seeds/data/marketplace.json` · `marketplace.seed.ts` | fotos de exemplo (`listing_photos`) em parte dos anúncios do seed, para ter anúncio com e sem foto | R8 |
 | `src/domains/marketplace/shared/platform-fee.ts` (+ `.spec.ts`) | taxa de 5% arredondada para baixo e líquido | R6 |
 | `src/domains/marketplace/listings/seller-listings.{validator,repository,service,controller,routes,swagger,errors}.ts` + `seller-listings.module.ts` (`basePath: '/me/listings'`) | elegibilidade e criação | R1, R3, R5–R10 |
-| `src/domains/catalog/public-cards.{validator,repository,controller,routes,swagger}.ts` + módulo (`basePath: '/cards'`) e `card-conditions` (`basePath: '/card-conditions'`) | busca do catálogo para o vendedor e lista das condições | R3, R4 |
+| `src/domains/catalog/card-options/card-options.{validator,repository,controller,routes,swagger}.ts` + módulo (`basePath: '/cards'`) e `card-conditions` (`basePath: '/card-conditions'`) | busca do catálogo para o vendedor e lista das condições | R3, R4 |
 | `src/domains/uploads/uploads.routes.ts` · `uploads.validator.ts` | `SELLER` pode enviar; pasta `listings` | R8 |
 | `src/routes.ts` | registra os módulos novos | R1 |
 
@@ -160,7 +162,7 @@ Feature `src/features/marketplace/listings/` (a mesma da CCD079), no modelo de `
 |---|---|---|
 | CA1 | taxa R$ 92,50 e líquido R$ 1.757,50; anúncio `ACTIVE` gravado com todos os campos | `platform-fee.spec.ts` · `seller-listings.service.spec.ts` · `tests/integration/marketplace/seller-listings.spec.ts` · `CreateListingModal.spec.tsx` |
 | CA2 | "Anunciar esta carta" abre o modal com a carta escolhida | `useCreateListingFlow.spec.tsx` |
-| CA3 | carta `DRAFT` e excluída não aparecem na busca e respondem `404` na criação | `public-cards` integração · `seller-listings.service.spec.ts` |
+| CA3 | carta `DRAFT` e excluída não aparecem na busca e respondem `404` na criação | `card-options` integração · `seller-listings.service.spec.ts` |
 | CA4 | preço 0 e −10 mostram a mensagem; API responde `400` | `listings.schemas.spec.ts` · integração |
 | CA5 | 2 fotos gravadas na ordem; sem foto, a imagem da carta | `seller-listings.service.spec.ts` · integração (via `GET /listings/:id` da CCD079) |
 | CA6 | quinta foto, PDF e arquivo de 5 MB recusados | `ListingPhotosField.spec.tsx` · integração do upload como `SELLER` |
@@ -176,7 +178,12 @@ Feature `src/features/marketplace/listings/` (a mesma da CCD079), no modelo de `
 ## Decisões técnicas
 
 - As fotos sobem antes, uma a uma, pelo `POST /api/v1/uploads` (ADR-050), e a criação recebe só as URLs; a API aceita só
-  URLs do próprio storage, para o anúncio não apontar para imagem de fora.
+  URLs da pasta do próprio vendedor (`listings/<id do vendedor>/`), com o caminho normalizado, para o anúncio não apontar
+  para imagem de fora nem para a foto de outro vendedor.
+- A carta e a condição são relidas e travadas (`FOR SHARE`) na mesma transação que grava o anúncio, para uma exclusão no
+  catálogo não deixar um anúncio `ACTIVE` de carta excluída.
+- A elegibilidade vem das services donas dos dados: a conta Stripe pelo `connectedAccountsService.isReady` (payments) e o
+  endereço principal pelo `usersService.hasPrimaryAddress` (users).
 - Os endpoints do vendedor ficam em `/me/listings` (ADR-011, recursos do usuário logado); o detalhe público continua em
   `/listings/:id` (CCD079).
 - A taxa é calculada em centavos inteiros, nunca em ponto flutuante, numa função só usada por criação, edição, liberação e
