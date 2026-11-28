@@ -613,6 +613,7 @@ Table listing_photos [headercolor: #A63D5F] {
 
 Table orders [headercolor: #A63D5F] {
   id                  uuid          [pk, default: `uuidv7()`]
+  code                integer       [not null, unique, increment]
   listing_id          uuid          [not null, note: 'FK -> listings.id']
   buyer_id            uuid          [not null, note: 'FK -> users.id']
   seller_id           uuid          [not null, note: 'FK -> users.id']
