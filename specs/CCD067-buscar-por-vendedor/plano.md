@@ -1,10 +1,10 @@
 # Plano — CCD067 Buscar por Vendedor
 
-> Plano feito com a spec em Rascunho, a pedido do Daniel (22/11/2026): revisar depois que o PO decidir as lacunas.
+> Plano feito com a spec em Rascunho (22/11/2026) e revisto em 28/11/2026, com a spec aprovada: as decisões da L2, da L6 e da L7 já estavam previstas aqui (vendedor `ACTIVE` e endpoints públicos).
 
 > **Fase MVP** desde 22/11/2026: o filtro "Vendedor" foi desenhado no Figma (ADR-069).
 
-- **Spec:** [spec.md](spec.md), em Rascunho (L1, L3, L4 e L5 decididas em 22/11/2026; L2 e L6 pendentes)
+- **Spec:** [spec.md](spec.md), Aprovada em 28/11/2026 (L1–L7 decididas)
 - **Repositórios:** backend · frontend (lidos da branch `feature/336-remove-tipo-categoria` dos dois apps)
 - **Data:** 2026-11-22 · **Autor:** Daniel Andrade
 
@@ -32,7 +32,7 @@ Escolhido um vendedor, a grade mostra só os anúncios ativos dele, com o chip "
 
 ## Regras
 
-- **Vendedor** (R7, depende da L6): `role = SELLER`, `status = ACTIVE`, `deleted_at` nulo.
+- **Vendedor** (R7, L6): `role = SELLER`, `status = ACTIVE`, `deleted_at` nulo.
 - **Termo** (R3, L5 decidida): trecho de `username`, sem diferenciar maiúsculas; o nome completo nunca é pesquisado nem
   devolvido (EA-080-01).
 - **Anúncios** (R4): os da listagem pública da CCD078 (ativos, não excluídos) com `seller_id` igual.
