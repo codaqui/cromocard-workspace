@@ -111,6 +111,7 @@
 - Exigir o credenciamento do vendedor (`seller_verifications`, ADR-052) para anunciar (L11).
 - Impedir dois anúncios ativos da mesma carta e condição do mesmo vendedor (L13).
 - Propostas de compra e graduação PSA/BGS como condição — fora do MVP (ADR-027; `escopo-adicional.md`, 20/11/2026).
+- Apagar do storage a foto enviada e depois removida, ou a do anúncio cancelado: a limpeza dessas fotos fica para depois, no servidor (L19).
 
 ## Lacunas e decisões
 
@@ -133,3 +134,5 @@
 | L15 | A busca do R4 filtra `cards.status`, coluna da CCD106 que ainda não está no `develop`. Como fazer a busca? | Agora filtra só as cartas não excluídas; o filtro `status = ACTIVE` entra quando a CCD106 criar a coluna. O CA3 fica parcial até lá. Decisão do PO (Felipe, 24/11/2026) | Plano (Regras); T3 |
 | L16 | O R2 tem três entradas, mas o perfil da carta (CCD030) e a Início (CCD007) ainda não existem no código. O que a T12 faz? | Liga o botão do Painel e expõe o fluxo com a carta escolhida; "Anunciar esta carta" e "Anunciar repetida" chamam o fluxo quando a CCD030 e a CCD007 fizerem as páginas. O CA2 e o CA14 são verificados nelas. Decisão do PO (Felipe, 24/11/2026) | Plano (Frontend); T12 |
 | L17 | A descrição é obrigatória? Tem limite? (o DBML usa `text` e o plano fixava 2000 sem origem) | Opcional, até 2000 caracteres. Decisão do PO (Felipe, 24/11/2026) | `84`, FP 2; R3 |
+| L18 | O aviso do endereço principal (R10) tem título e um botão "Agora não"? O frontend #40 repetia metade do texto como título e acrescentava "Agora não" (revisão do frontend #40) | Só o que a L12 define: o texto "Cadastre seu endereço principal antes de anunciar. Ele é a origem do frete." e o botão "Cadastrar endereço"; fecha pelo ✕ ou pelo Esc. Decisão do Lucas (28/11/2026) | R10 |
+| L19 | A foto já enviada que o vendedor remove, ou a do anúncio cancelado, continua no storage: a API não tem rota para apagar upload (revisão do frontend #40) | Fora do escopo: a limpeza das fotos não usadas fica para uma tarefa de servidor. Decisão do Lucas (28/11/2026) | Fora do escopo |
