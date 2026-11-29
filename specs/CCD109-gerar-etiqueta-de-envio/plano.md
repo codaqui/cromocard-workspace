@@ -192,3 +192,9 @@ liberado"); `shipBy` só existe com `paidAt`.
 - **Frontend: motivo do "Criar anúncio" desabilitado.** No estado vazio, sem a conta de recebimento pronta, o botão
   mostra embaixo o mesmo motivo da Visão geral ("Conecte sua conta de recebimento para publicar anúncios"), para o
   `aria-describedby` apontar para um texto que existe.
+- **Frontend: tipografia e alturas medidas no Figma.** Na abertura dos PRs, as medidas foram lidas camada por camada nos
+  frames `675-7139`, `675-7788` e `1112-9466` (textos de 10 a 13 px, linha de 83 px, cabeçalho da tabela de 44 px, abas
+  num grupo com 4 px de respiro, botões do modal de 12 px e ícone de 40 px), e a tela foi ajustada até as alturas
+  baterem com o frame.
+- **Frontend: pedido vencido no modal.** O subtítulo diz "Pedido #PED-… • prazo de envio vencido", como a lista, no
+  lugar de "prazo para envio: 0h".
