@@ -6,7 +6,7 @@
 - **Caso de uso:** [73-entrar-em-contato.md](../../docs/Casos-De-Uso/73-entrar-em-contato.md)
 - **Atores:** Cliente (e Vendedor, que também compra) · **Pré-condições:** autenticado, visualizando um anúncio ativo de outro usuário
 - **Data:** 2026-11-21 (revista em 2026-11-27 com as decisões L1, L2 e L4–L10) · **Autor:** Daniel Andrade
-- **Aprovação:** Daniel Andrade, 27/11/2026 (a validar pelo PO)
+- **Aprovação:** Felipe Consulim (PO), 29/11/2026
 
 ## Objetivo
 
