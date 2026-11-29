@@ -6,7 +6,7 @@
 - **Caso de uso:** [01-visualizar-destaques.md](../../docs/Casos-De-Uso/01-visualizar-destaques.md) · complementos: [escopo-adicional.md](../../docs/Casos-De-Uso/escopo-adicional.md) (EA-001-01, EA-001-03)
 - **Atores:** Visitante · **Pré-condições:** acessar a URL base da aplicação (sem login)
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** 2026-11-29, Lucas Oliveira Lima (com permissão para aprovar) — aprovou com as propostas da spec; L5 e L9, sem proposta na spec, seguem a documentação
+- **Aprovação:** 2026-11-29, Lucas Oliveira Lima, com as propostas da spec (L5 e L9, sem proposta na spec, seguem a documentação); validada pelo PO (Felipe Consulim, 29/11/2026) na revisão de codaqui/cromocard-workspace#80
 
 ## Objetivo
 

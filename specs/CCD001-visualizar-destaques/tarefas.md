@@ -8,14 +8,13 @@
 ## Backend — `apps/cromocard-backend`, branch `feature/88-visualizar-destaques`
 
 - [ ] **T1** · Criar migration de orders e o seed de vendas — R4, R5 · CA1, CA3 · AB#938
-  - Pronto quando: `orders` existe como no DBML (ou já veio da CCD097) e o seed tem vendas nos últimos 30 dias e uma de 40 dias.
+  - Pronto quando: o seed tem vendas nos últimos 30 dias e uma de 40 dias. `orders` já existe no `develop` (CCD097): nenhuma migration nova.
 - [ ] **T2** · Criar consulta e service das cartas mais procuradas — R4, R5, R11 · CA1, CA3, CA9 · AB#939
   - Pronto quando: `listings.service.spec.ts` cobre top 4, ordem, `fromPrice`, os 30 dias e a lista vazia.
 - [ ] **T3** · Criar endpoint GET /listings/most-wanted — R1 · CA2, CA3, CA9 · AB#940
   - Pronto quando: a rota aparece no `/docs` e `tests/integration/listings-most-wanted.spec.ts` responde `200` sem token.
 
-- [ ] **T11** [P] · Criar endpoint GET /categories/default — R1, R7 · CA2, CA4 · AB#1564
-  - Pronto quando: a rota pública aparece no `/docs` e `tests/integration/categories-default.spec.ts` confere a fixada primeiro e `display_order`.
+- ~~**T11**~~ removida: `GET /categories/default` é da CCD078 (decisão do PO em 29/11/2026, na revisão de codaqui/cromocard-workspace#80). A Task AB#1564 fica com o PO.
 
 ## Frontend — `apps/cromocard-frontend`, branch `feature/88-visualizar-destaques`
 
@@ -41,13 +40,13 @@
 
 | Requisito | Tarefas |
 |---|---|
-| R1 | T3, T9, T11 |
+| R1 | T3, T9 |
 | R2 | T5, T6, T9 |
 | R3 | T6 |
 | R4 | T1, T2, T5, T7 |
 | R5 | T1, T2 |
 | R6, R9, R10 | T8, T9 |
-| R7 | T8, T9, T11 |
+| R7 | T8, T9 |
 | R8 | T7 |
 | R11 | T2, T7 |
 | R12 | T5, T8 |
