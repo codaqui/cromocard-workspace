@@ -84,3 +84,17 @@ Convenções do ADR-011. Acesso: `authenticate` + `authorize('CUSTOMER', 'SELLER
 
 - ADR-079 (soft delete pelo dono).
 - Marcar todas usa `UPDATE … RETURNING id` numa instrução só, para o "Desfazer" receber exatamente as que mudaram.
+
+## Desvios durante o código
+
+- **"Marcar todas como lidas" virou componente próprio** (`components/MarkAllAsReadButton/`), com o aviso e o "Desfazer"
+  dentro dele: o cabeçalho também aparece em "Meus Favoritos" (CCD056), e o botão passa a funcionar nas duas páginas.
+  "Limpar notificações" (`components/ClearNotificationsButton/`) aparece só na central (`clearable`). Os hooks ficaram em
+  `hooks/useCentralActions.ts` (`useMarkAllWithUndo`, `useClearCentral`, `useRemoveWithFeedback`), sem o
+  `useNotificationActions` único previsto.
+- **O `Toast` compartilhado ganhou a prop `action`** ("Desfazer" do `675-11716`), que entra no lugar do botão de fechar, com
+  o ícone do tom e a borda neutra.
+- **Os botões do topo ficaram mais estreitos** (até 152 px, contra cerca de 166 px no frame), para os três caberem ao lado
+  do título numa linha só em 1280 px; no celular, quebram em duas linhas.
+- **"Marcar todas como lidas" fica desabilitado sem não lidas** e "Limpar notificações" enquanto a central carrega.
+- O teste CA22 da CCD053 foi ajustado à regra nova do grupo "HOJE" (R12).
