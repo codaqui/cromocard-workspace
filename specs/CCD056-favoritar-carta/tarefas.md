@@ -6,14 +6,14 @@
 
 ## Backend — `apps/cromocard-backend`, branch `feature/1325-favoritar-carta`
 
-- [ ] **T1** · Criar a base de favoritos com o alvo carta — R1, R4–R9, R12–R14 · CA1–CA7, CA12–CA14 · AB#1326
+- [x] **T1** · Criar a base de favoritos com o alvo carta — R1, R4–R9, R12–R14 · CA1–CA7, CA12–CA14 · AB#1326
   - Pronto quando: migration com os índices parciais e o `CHECK`; `favorites.service.spec.ts`, `favorites.repository.spec.ts` e `tests/integration/favorites.spec.ts` cobrem favoritar, repetir, remover, refavoritar, `DRAFT`, excluída (`404`), `401`, a corrida, a lista (ordem, preço, busca) e o resumo; o seed tem as cartas favoritas da Ana.
 
 ## Frontend — `apps/cromocard-frontend`, branch `feature/1325-favoritar-carta`
 
-- [ ] **T2** · Montar o botão Favoritar no perfil da carta e no detalhe do anúncio — R1–R3, R5, R6, R8, R10, R11 · CA1, CA2, CA4, CA5, CA8, CA9, CA11, CA15 · AB#1327
+- [x] **T2** · Montar o botão Favoritar no perfil da carta e no detalhe do anúncio — R1–R3, R5, R6, R8, R10, R11 · CA1, CA2, CA4, CA5, CA8, CA9, CA11, CA15 · AB#1327
   - Pronto quando: `FavoriteButton.spec.tsx` cobre favoritar, remover, indisponível e visitante; o anúncio favorita a carta; prints em 1280 px iguais aos frames `1112-4615`, `1112-5461` e `1112-5772` e sem quebra em 375/768/1024 px.
-- [ ] **T3** · Criar a aba Cartas de Meus Favoritos — R6, R9, R10, R12–R15 · CA2, CA6, CA7, CA10, CA12–CA14 · AB#1328
+- [x] **T3** · Criar a aba Cartas de Meus Favoritos — R6, R9, R10, R12–R15 · CA2, CA6, CA7, CA10, CA12–CA14 · AB#1328
   - Pronto quando: `FavoritesPage.spec.tsx` e `FavoriteCardsList.spec.tsx` cobrem lista, abrir, Comprar, remover, contagens, busca, vazia, sem resultado, carregando e erro; print em 1280 px igual ao frame `675-10296` (fora as diferenças decididas) e sem quebra em 375/768/1024 px.
 
 ## Fechamento — workspace

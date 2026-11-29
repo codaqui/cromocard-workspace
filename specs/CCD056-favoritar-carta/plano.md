@@ -71,12 +71,12 @@ FavoritesSummary = { cards: number; albums: number; groups: number; total: numbe
 
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `src/features/favorites/favorites.{api,queries,types,labels}.ts` | chamadas, cache (React Query) e textos | R5, R6, R8, R13–R15 |
-| `src/features/favorites/components/FavoriteButton/` | "Favoritar" / "♥ Favoritada", confirmação e aviso; visitante → `LoginRequiredDialog` | R1–R3, R5, R6, R8, R11 |
+| `src/features/notifications/favorites/favorites.{api,queries,types,labels,format}.ts` | chamadas, cache (React Query) e textos | R5, R6, R8, R13–R15 |
+| `src/features/notifications/favorites/components/FavoriteButton/` · `hooks/useFavoriteToggle.ts` | "Favoritar" / "♥ Favoritada", confirmação e aviso; visitante → `LoginRequiredDialog` | R1–R3, R5, R6, R8, R11 |
 | `src/features/catalog/hooks/useCardProfileActions.ts` · `CardMarketStats` | troca o "Disponível em breve." pelo botão | R3, R5 |
 | `src/features/marketplace/listings/components/ListingPurchasePanel/` · `marketplace.routes.ts` | botão com o `card.id` do anúncio; sai o "Em construção" | R11 |
-| `src/features/favorites/components/FavoriteCardsList/` · `FavoriteCardCard/` · `FavoritesToolbar/` | abas com contagem, busca, cartões, vazio, sem resultado, carregando e erro | R6, R9, R12–R15 |
-| `src/features/favorites/pages/FavoritesPage/` · `notifications.routes.ts` · `NotificationsHeader` | página `/favoritos` na central; "Itens Salvos" com o total | R9, R13 |
+| `src/features/notifications/favorites/components/FavoriteCardsList/` · `FavoriteCardItem/` · `FavoritesToolbar/` · `hooks/useFavoriteCardsPage.ts` | abas com contagem, busca, cartões, vazio, sem resultado, carregando e erro | R6, R9, R12–R15 |
+| `src/features/notifications/pages/FavoritesPage/` · `notifications.routes.ts` · `NotificationsHeader` · `NotificationTabs` | página `/favoritos` na central; "Itens Salvos" com o total | R9, R13 |
 
 ## Testes
 
@@ -94,3 +94,17 @@ FavoritesSummary = { cards: number; albums: number; groups: number; total: numbe
 
 - ADR-078 (índice parcial, `CHECK` e idempotência).
 - Feature `favorites` própria no frontend, montada na rota `/favoritos` da central da CCD053 (o domínio do backend fica em `notifications/favorites`, como o componente "Notificações e Favoritos" do C4).
+
+## Desvios durante o código (28 e 29/11/2026)
+
+- **Pasta do frontend:** a feature ficou em `src/features/notifications/favorites/`, espelhando o `notifications/favorites` do
+  backend. Numa feature `favorites` separada, a página de favoritos importaria o cabeçalho e as abas da central, e a central
+  importaria o resumo dos favoritos, o que cria importação circular entre features. A página fica em
+  `notifications/pages/FavoritesPage/`, ao lado da central, por causa do limite de dois níveis de `../` do ESLint.
+- **Menor preço:** em vez de calcular no SQL dos favoritos, a service de favoritos pede os preços em lote à service de
+  anúncios (`CardPricesReader.lowestPricesByCards`), que usa a mesma regra do perfil da carta (anúncio ativo, com estoque e de
+  vendedor ativo). Um domínio não lê o repository de outro.
+- **"Comprar" no cartão:** abre `/cartas/:id#anuncios`, e o perfil da carta passou a rolar até a seção de anúncios quando a URL
+  tem `#anuncios` (`useScrollToListingsOnHash`).
+- **Rota de álbuns e grupos:** `/favoritos/albuns` e `/favoritos/grupos` ficam em construção (CCD055 e CCD057). Sai a rota
+  `/anuncios/:id/favoritar`, que levava ao "Em construção".
