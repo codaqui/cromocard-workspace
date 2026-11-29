@@ -96,6 +96,7 @@ ou no texto): isso não muda a decisão e mantém os links funcionando.
 | [073](ADR-073-prints-como-evidencia-da-denuncia.md) | Backend | A denúncia do chat pessoal leva de 1 a 3 prints obrigatórios, na tabela `report_evidences`, com as regras de upload do ADR-050, no storage privado do ADR-068 (complementa o 032, o 050 e o 068) | Aceito |
 | [076](ADR-076-numero-do-pedido-sequencial.md) | Dados | Número do pedido sequencial em `orders.code`, exibido como `#PED-00001` | Proposto |
 | [077](ADR-077-reserva-e-webhook-do-pedido-por-update-condicional.md) | Backend | A reserva da carta baixa `available_quantity` num update condicional, e o webhook do pedido é idempotente pela transição de status (complementa o 066) | Proposto |
+| [080](ADR-080-trava-do-pedido-na-compra-da-etiqueta.md) | Backend | A compra da etiqueta trava a linha do pedido (`SELECT … FOR UPDATE`) até gravar o envio, para dois cliques não comprarem duas etiquetas (complementa o 077) | Proposto |
 
 ## Modelo
 
