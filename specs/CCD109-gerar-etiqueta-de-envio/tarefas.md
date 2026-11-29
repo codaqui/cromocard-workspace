@@ -45,6 +45,10 @@
 - [ ] **T12** · Ajustar o Figma nas diferenças decididas, atualizar os ponteiros `apps/*` e marcar a spec como `Implementada` · AB#1527
   - Pronto quando: os frames `675-7139`, `675-7788`, `1112-9466` e `1160-2268` estão ajustados (L20), os PRs dos apps estão
     mergeados em `develop` e o índice de `specs/README.md` foi atualizado.
+  - Figma ajustado em 29/11/2026 (backup na versão "Backup antes dos ajustes da CCD109", resultado em "CCD109 — Pedidos e
+    envios ajustados à spec"): sem "Imprimir etiquetas" e "Exportar Fiscal/CSV", frete sem o prazo, "Pedro Henrique S.",
+    menu do vendedor só com "Visão geral" e "Pedidos e envios", "Entregue" com "Pagamento liberado" em `675-7139` e
+    "48 horas" em `1160-2268`. Falta: os ponteiros `apps/*` e o status `Implementada`, depois dos merges.
 
 ## Cobertura
 
