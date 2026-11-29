@@ -2,7 +2,7 @@
 
 > **Fase MVP** desde 22/11/2026 (ADR-069). Plano refeito em 27/11/2026 com as decisões L1, L2 e L4–L10 da spec.
 
-- **Spec:** [spec.md](spec.md), Aprovada
+- **Spec:** [spec.md](spec.md), Aprovada (Felipe Consulim, 29/11/2026)
 - **Repositórios:** backend · frontend, empilhados sobre o chat pessoal (`feature/1208-responder-mensagem-especifica`,
   CCD045, que já traz a CCD046 e a CCD047)
 - **Data:** 2026-11-22 (refeito em 2026-11-27) · **Autor:** Daniel Andrade
@@ -67,9 +67,10 @@ Na ordem em que são conferidas, para a mensagem de erro ser a mais útil:
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
 | `src/domains/chat/listing-contact.service.ts` + `.spec.ts` | regras 1–6, usando o repository do chat e o `isReachable` dos contatos | R1, R4, R5, R8, R9 |
-| `src/domains/chat/chat.repository.ts` | `findListingForContact(id)` (vendedor, status e exclusão) e `hasBlocked(blockerId, blockedId)` | R1, R9 |
-| `src/domains/chat/chat.errors.ts` | `ListingNotFoundError`, `OwnListingError`, `ListingUnavailableError`, `ContactBlockedByYouError`, `SellerUnavailableError` | R1, R8, R9 |
-| `src/domains/chat/listing-contact.{controller,routes,swagger}.ts` e `chat.module.ts` | rota com o `listingIdParamSchema` | R1 |
+| `src/domains/chat/listing-contact.repository.ts` | `findListingForContact(id)` (vendedor, status e exclusão) e `hasBlocked(blockerId, blockedId)` | R1, R9 |
+| `src/domains/chat/listing-contact.errors.ts` | `ListingNotFoundError`, `OwnListingError`, `ListingUnavailableError`, `ContactBlockedByYouError`, `SellerUnavailableError` | R1, R8, R9 |
+| `src/domains/chat/listing-contact.validator.ts` | `listingIdParamSchema` (`:id` UUID) | R1 |
+| `src/domains/chat/listing-contact.{controller,routes,swagger,module}.ts` e `src/routes.ts` | rota `POST /listings/:id/contact` registrada | R1 |
 | `tests/integration/chat/listing-contact.spec.ts` | `201`, `200` sem conversa nova, `401`, `403` (administrador), `404` e os quatro `422` | CA1–CA5 |
 
 ## Frontend — `apps/cromocard-frontend`
@@ -79,8 +80,9 @@ Na ordem em que são conferidas, para a mensagem de erro ser a mais útil:
 | `src/features/chat/listing-contact.api.ts` + `.spec.ts` | `contactSeller(listingId)` | R1 |
 | `src/features/chat/chat.labels.ts` | textos do botão, dos avisos (R8, R9, CA6) e o texto sugerido | R3, R8, R9 |
 | `src/features/chat/components/ContactSellerButton/` + `.spec.tsx` | botão no estilo de "Favoritar", escondido para o dono, `onLoginRequired` para o visitante, aviso abaixo do botão, e a ida para Mensagens com o texto sugerido | R2, R3, R8, R9, R11 |
+| `src/features/chat/hooks/useContactSeller.ts` | chama `contactSeller`, traduz os erros nos avisos e leva a `/mensagens?conversa=<id>` com o texto sugerido | R2, R3, R8, R9 |
 | `src/features/chat/index.ts` | exporta o `ContactSellerButton` | R11 |
-| `MessagesPage` · `ConversationView` · `MessageComposer` | o campo começa com o texto do estado da navegação, uma vez, na conversa indicada | R3 |
+| `MessagesPage` (com `useConversationDraft.ts`) · `ConversationView` · `MessageComposer` | o campo começa com o texto do estado da navegação, uma vez, na conversa indicada | R3 |
 
 ## Testes e validação
 
