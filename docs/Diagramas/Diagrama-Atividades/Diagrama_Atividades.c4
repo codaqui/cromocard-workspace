@@ -988,22 +988,25 @@ views {
   dynamic view ccd045_responder_mensagem {
     title 'CCD045 - Responder Mensagem Especifica'
     description '''
-      **Ator:** Cliente
+      **Ator:** Cliente, Vendedor
       **Pre-condicao:** estar autenticado e possuir uma conversa ativa com outro usuario.
       **Fluxo alternativo:** ao enviar resposta sem conteudo, o sistema impede o envio e exibe
       "Digite uma mensagem antes de enviar"; se a mensagem original nao estiver mais
-      disponivel, o sistema informa e cancela a referencia.
+      disponivel, o sistema exibe "A mensagem que voce esta respondendo nao esta mais disponivel.",
+      cancela a referencia e mantem o texto no campo; o "x" do bloco Respondendo a ou a tecla Esc
+      cancelam a referencia e mantem o texto; na resposta ja enviada cuja mensagem original deixou
+      de estar disponivel, a citacao mostra "Mensagem indisponivel".
     '''
 
     cliente -> appWeb '1. acessa uma conversa e seleciona a mensagem que deseja responder'
     appWeb -> modChatPessoal '2. identifica a mensagem selecionada'
-    modChatPessoal -> appWeb '2. habilita a opcao de resposta'
+    modChatPessoal -> appWeb '2. abre o menu da mensagem com a opcao Responder'
     cliente -> appWeb '3. seleciona a opcao Responder'
-    appWeb -> cliente '4. exibe a mensagem selecionada como referencia no campo de resposta'
+    appWeb -> cliente '4. exibe acima do campo o bloco Respondendo a @autor com o comeco da mensagem'
     cliente -> appWeb '5. digita a resposta e seleciona a opcao Enviar'
     appWeb -> msgTempoReal '6. envia a mensagem vinculada a mensagem original'
     msgTempoReal -> bancoDados '6. persiste a mensagem vinculada'
-    msgTempoReal -> appWeb '6. atualiza a conversa'
+    msgTempoReal -> appWeb '6. atualiza a conversa com o bloco Respondendo a acima da resposta'
   }
 
   dynamic view ccd046_visualizar_mensagens {
