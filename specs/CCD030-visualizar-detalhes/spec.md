@@ -1,6 +1,6 @@
 # CCD030 — Visualizar Detalhes
 
-- **Status:** Em implementação
+- **Status:** Implementada
 - **Fase:** MVP
 - **User story:** #163 `CCD030 - Visualizar Detalhes`
 - **Caso de uso:** [30-visualizar-detalhes.md](../../docs/Casos-De-Uso/30-visualizar-detalhes.md)
