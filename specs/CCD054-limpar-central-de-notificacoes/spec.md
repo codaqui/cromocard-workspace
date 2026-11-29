@@ -4,7 +4,7 @@
 - **Fase:** MVP
 - **User story:** #1308 `CCD054 - Limpar Central de Notificações` (criada em 22/11/2026)
 - **Caso de uso:** [54-limpar-central-de-notificacoes.md](../../docs/Casos-De-Uso/54-limpar-central-de-notificacoes.md) · escopo adicional: EA-054-01 a EA-054-03 ([escopo-adicional.md](../../docs/Casos-De-Uso/escopo-adicional.md))
-- **Atores:** Cliente · **Pré-condições:** autenticado, com notificações na central
+- **Atores:** Cliente e Vendedor · **Pré-condições:** autenticado como cliente ou vendedor, com notificações na central
 - **Data:** 2026-11-21 (decisões em 2026-11-29) · **Autor:** Daniel Andrade
 - **Aprovação:** Daniel Andrade, 2026-11-29 (decisões L1–L7); validada pelo PO (Felipe Consulim, 29/11/2026), com o ADR-079, na revisão de codaqui/cromocard-workspace#83
 
@@ -96,5 +96,5 @@
 | L3 | Textos da confirmação e dos avisos de limpar | "Limpar a central?", "Todas as notificações saem da central. Esta ação não pode ser desfeita.", "Central de notificações limpa.", "Sua central já está vazia." (Daniel, 29/11/2026) | `54`, FP 4 e 7, FA 3; R3, R5, R7 |
 | L4 | "Desfazer" no aviso de marcar todas (só no Figma) | Sim: volta a não lidas exatamente as que acabaram de ser marcadas (Daniel, 29/11/2026) | `54`, FA 7–8; EA-054-01; R10 |
 | L5 | Seleção de várias notificações e "Excluir notificação" (só no Figma) | Só "Excluir notificação" no "⋮", com soft delete; a seleção fica fora porque o Figma não desenha como selecionar (Daniel, 29/11/2026) | `54`, FA 9–10; EA-054-02; R11 |
-| L6 | Depois de marcar todas, as lidas somem ou só perdem o destaque? | Seguir o Figma: o grupo "HOJE" mostra só as não lidas, "ANTERIORES" mostra todas; nada muda no banco. Ajusta o R17 da CCD053 para o grupo "HOJE" (Daniel, 29/11/2026) | `54`, FA 6; EA-054-03; R12 |
+| L6 | Depois de marcar todas, as lidas somem ou só perdem o destaque? | Seguir o Figma: o grupo "HOJE" mostra só as não lidas, "ANTERIORES" mostra todas; nada muda no banco. Ajusta o R3 da CCD053 e o FP 3 do `53` para o grupo "HOJE" (Daniel, 29/11/2026) | `54`, FA 6; EA-054-03; R12 |
 | L7 | Com filtro, marcar todas e limpar valem só para o filtro? | Valem para a central inteira (Daniel, 29/11/2026) | `54`, FP 6 e FA 5; R4, R8, CA13 |

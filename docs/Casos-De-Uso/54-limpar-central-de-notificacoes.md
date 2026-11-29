@@ -1,8 +1,8 @@
 | Nome do Caso de Uso | Limpar Central de Notificações |
 |---|---|
 | Finalidade/Objetivo | Permitir que o usuário remova as notificações apresentadas em sua central de notificações e zere rapidamente o contador de não lidas. |
-| Atores | Cliente |
-| Pré Condições | O usuário deve estar autenticado e possuir notificações na central. |
+| Atores | Cliente, Vendedor |
+| Pré Condições | O usuário deve estar autenticado como cliente ou vendedor e possuir notificações na central. |
 
 ### Fluxo Principal
 
