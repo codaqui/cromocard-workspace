@@ -38,14 +38,14 @@ o grupo "HOJE" passa a mostrar só as não lidas.
 
 ## Contrato da API
 
-Convenções do ADR-011. Acesso: `authenticate` + `authorize('CUSTOMER', 'SELLER')` (CCD053, L1).
+Convenções do ADR-011, com a central em `/me/notifications` (CCD053) e o `DELETE` respondendo `204` sem corpo: decisão do PO na revisão de codaqui/cromocard-workspace#83. "Sua central já está vazia." (R7) é decidido na tela, pela contagem `counts.ALL`, sem chamar a API. Acesso: `authenticate` + `authorize('CUSTOMER', 'SELLER')` (CCD053, L1).
 
 | Método e caminho | Corpo | Sucesso | Erros | Requisitos |
 |---|---|---|---|---|
-| `POST /api/v1/notifications/read-all` | — | `200` `{ data: { ids: string[] } }` | `401`, `403` | R1, R8 |
-| `POST /api/v1/notifications/mark-unread` | `{ ids: string[] }` (1 a 500 UUIDs) | `200` `{ data: { updated: number } }` | `400 VALIDATION_ERROR`, `401`, `403` | R1, R10 |
-| `DELETE /api/v1/notifications` | — | `200` `{ data: { cleared: number } }` | `401`, `403` | R1, R4, R7 |
-| `DELETE /api/v1/notifications/:id` | — | `204` | `400`, `401`, `403`, `404 NOTIFICATION_NOT_FOUND` | R1, R11 |
+| `POST /api/v1/me/notifications/read-all` | — | `200` `{ data: { ids: string[] } }` | `401`, `403` | R1, R8 |
+| `POST /api/v1/me/notifications/mark-unread` | `{ ids: string[] }` (1 a 500 UUIDs) | `200` `{ data: { updated: number } }` | `400 VALIDATION_ERROR`, `401`, `403` | R1, R10 |
+| `DELETE /api/v1/me/notifications` | — | `204` | `401`, `403` | R1, R4, R7 |
+| `DELETE /api/v1/me/notifications/:id` | — | `204` | `400`, `401`, `403`, `404 NOTIFICATION_NOT_FOUND` | R1, R11 |
 
 ## Backend — `apps/cromocard-backend`
 

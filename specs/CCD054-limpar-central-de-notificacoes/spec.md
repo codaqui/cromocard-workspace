@@ -6,7 +6,7 @@
 - **Caso de uso:** [54-limpar-central-de-notificacoes.md](../../docs/Casos-De-Uso/54-limpar-central-de-notificacoes.md) · escopo adicional: EA-054-01 a EA-054-03 ([escopo-adicional.md](../../docs/Casos-De-Uso/escopo-adicional.md))
 - **Atores:** Cliente · **Pré-condições:** autenticado, com notificações na central
 - **Data:** 2026-11-21 (decisões em 2026-11-29) · **Autor:** Daniel Andrade
-- **Aprovação:** Daniel Andrade, 2026-11-29 (decisões L1–L7)
+- **Aprovação:** Daniel Andrade, 2026-11-29 (decisões L1–L7); validada pelo PO (Felipe Consulim, 29/11/2026), com o ADR-079, na revisão de codaqui/cromocard-workspace#83
 
 ## Objetivo
 

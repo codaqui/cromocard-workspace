@@ -1,8 +1,8 @@
 # ADR-079 — O usuário remove notificações da própria central com soft delete
 
-- **Status:** Proposto
+- **Status:** Aceito (validado pelo PO, Felipe Consulim, em 2026-11-29)
 - **Data:** 2026-11-29
-- **Decisores:** Daniel Andrade (proposta, na CCD054 Limpar Central de Notificações, lacuna L2)
+- **Decisores:** Daniel Andrade (proposta, na CCD054 Limpar Central de Notificações, lacuna L2); validação: Felipe Consulim (PO), na revisão de codaqui/cromocard-workspace#83
 - **Substitui parcialmente:** ADR-015, item 4, só para `notifications`
 
 ## Contexto
