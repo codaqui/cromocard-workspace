@@ -1,6 +1,6 @@
 # CCD109 — Gerar Etiqueta de Envio
 
-- **Status:** Aprovada
+- **Status:** Em implementação
 - **Fase:** MVP (fatia mínima do marketplace desde 18/11/2026: legenda de `user-stories.md` e ADR-027)
 - **User story:** #921 `CCD109-Gerar Etiqueta de Envio`
 - **Caso de uso:** [109-gerar-etiqueta-de-envio.md](../../docs/Casos-De-Uso/109-gerar-etiqueta-de-envio.md)
@@ -53,7 +53,7 @@
 | R18 | "Etiqueta gerada" mostra "Imprima a etiqueta, cole no envelope e poste até <DD/MM/AAAA>. O comprador recebe o código por e-mail.", com a data do fim do prazo de 48 h | Tela | `109`, FP 7; EA-109-04 (L8) |
 | R19 | Pedido com frete da Jadlog mostra no modal "Agência de postagem", com as agências da Jadlog da cidade do endereço principal do vendedor; "Gerar etiqueta" só habilita com uma agência escolhida, e a compra leva a agência; sem agência na cidade, o modal informa e o pedido continua `PAID`. O checkout não muda | Ação | `109`, FA 3 (L15, L16) |
 | R20 | Sem CPF, telefone ou endereço principal do vendedor, o modal informa o que falta, com o link para o Perfil, e "Gerar etiqueta" fica desabilitado; a API responde `422 SENDER_DATA_REQUIRED` com os campos que faltam | Regra | `109`, FA 4 (L11) |
-| R21 | O webhook `order.posted` do Melhor Envio, com a assinatura `X-ME-Signature` conferida, grava em `shipped_at` a data da postagem e em `tracking_code` e `tracking_url` o código da transportadora do pedido `SHIPPED` daquela etiqueta. Assinatura inválida responde `401`; evento repetido ou de etiqueta desconhecida não muda nada e responde `200` | Regra | `109`, FP 10; ADR-067, item 5; ADR-077, item 3 (L10) |
+| R21 | O webhook `order.posted` do Melhor Envio, com a assinatura `X-ME-Signature` conferida, grava em `shipped_at` a data da postagem e em `tracking_code` e `tracking_url` o código da transportadora do pedido `SHIPPED` daquela etiqueta. Assinatura inválida responde `400 INVALID_SIGNATURE`, como o webhook da Stripe; evento repetido ou de etiqueta desconhecida não muda nada e responde `200` | Regra | `109`, FP 10; ADR-067, item 5; ADR-077, item 3 (L10) |
 | R22 | Sem vendas, a página mostra "Você ainda não tem vendas. Quando alguém comprar uma carta sua, o pedido aparece aqui." com "Criar anúncio"; aba sem pedidos no período mostra "Nenhum pedido nesta aba nos últimos <7, 30 ou 90> dias." | Tela | `109`, FA 11 (L9) |
 | R23 | O comprador aparece na lista e no topo do modal pelos nomes e a inicial do último sobrenome ("Ana Beatriz L."); o nome completo só no endereço de entrega | Tela | `109`, FP 2 e 4 (L18) |
 | R24 | O grupo "Vendedor" do menu lateral ganha "Pedidos e envios", em `/vendedor/pedidos`, só para `SELLER`; "Meus anúncios" e "Financeiro" ficam para as suas user stories | Tela | `109`, FP 1; escopo adicional, menu lateral único (L19) |
@@ -82,7 +82,7 @@
 - **CA18** (R18) — **Dado** um pedido pago em 19/11/2026 às 10:00, **quando** a etiqueta é gerada, **então** "Etiqueta gerada" diz "poste até 21/11/2026".
 - **CA19** (R19) — **Dado** um pedido com frete "Jadlog .Package", **quando** o modal abre, **então** "Gerar etiqueta" fica desabilitado até o vendedor escolher uma agência em "Agência de postagem", e a compra leva a agência escolhida; **dado** uma cidade sem agência, **então** o modal informa e o pedido continua `PAID`.
 - **CA20** (R20) — **Dado** um vendedor sem telefone no perfil nem no credenciamento, **quando** abre o modal, **então** vê o aviso com o link para o Perfil e "Gerar etiqueta" desabilitado; **quando** a API recebe a compra, **então** responde `422 SENDER_DATA_REQUIRED` com `phone` nos campos que faltam e não chama o provider.
-- **CA21** (R21) — **Dado** um pedido `SHIPPED` com a etiqueta `X`, **quando** chega um `order.posted` assinado da etiqueta `X`, **então** `shipped_at` vira a data da postagem e `tracking_code` o código da transportadora; **quando** o mesmo evento chega de novo ou chega de uma etiqueta desconhecida, **então** nada muda e a resposta é `200`; **quando** a assinatura é inválida, **então** a resposta é `401` e nada muda.
+- **CA21** (R21) — **Dado** um pedido `SHIPPED` com a etiqueta `X`, **quando** chega um `order.posted` assinado da etiqueta `X`, **então** `shipped_at` vira a data da postagem e `tracking_code` o código da transportadora; **quando** o mesmo evento chega de novo ou chega de uma etiqueta desconhecida, **então** nada muda e a resposta é `200`; **quando** a assinatura é inválida, **então** a resposta é `400 INVALID_SIGNATURE` e nada muda.
 - **CA22** (R23) — **Dado** o comprador "Ana Beatriz Lima", **quando** o vendedor abre a lista e o modal, **então** vê "Ana Beatriz L." na lista e em "Comprador:", e "Ana Beatriz Lima" no endereço de entrega.
 - **CA23** (R24) — **Dado** um `SELLER`, **quando** abre o menu lateral, **então** vê "Pedidos e envios" no grupo "Vendedor", que leva a `/vendedor/pedidos`; **dado** um `CUSTOMER`, **então** não vê o item.
 ## Dados
