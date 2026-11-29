@@ -670,7 +670,7 @@ Table favorites [headercolor: #B08A2E] {
   created_at timestamptz   [not null]
   updated_at timestamptz   [not null]
   deleted_at timestamptz
-  Note: 'Exatamente um dos alvos (album_id / card_id / group_id) e preenchido, conforme o campo tipo.'
+  Note: 'Exatamente um dos alvos (album_id / card_id / group_id) e preenchido, conforme o campo tipo (CHECK, ADR-078). Um favorito ativo por alvo; favoritar de novo cria outra linha.'
 }
 
 Table price_alerts [headercolor: #B08A2E] {
