@@ -1,133 +1,148 @@
 # Plano — CCD085 Editar Anúncio (agrupa CCD086 Excluir, CCD087 Pausar e CCD088 Reativar)
 
-> Plano feito com a spec em Rascunho, a pedido do Daniel (22/11/2026): revisar depois que o PO decidir as lacunas.
-
-- **Spec:** [spec.md](spec.md), em Rascunho (lacunas L1–L16 pendentes)
-- **Repositórios:** backend · frontend (lidos da branch `feature/336-remove-tipo-categoria` dos dois apps)
-- **Data:** 2026-11-22 · **Autor:** Daniel Andrade
+- **Spec:** [spec.md](spec.md), aprovada em 2026-11-29
+- **Repositórios:** backend · frontend (lidos da branch `feature/1384-visualizar-anuncios-ativos` dos dois apps, a CCD076,
+  que é a base desta story)
+- **Data:** 2026-11-29 · **Autor:** Felipe Consulim (revisão do plano do Daniel, de 22/11/2026, com as decisões do PO)
 
 ## Solução
 
-"Meus anúncios" (`/vendedor/anuncios`) lista os anúncios ativos e pausados do vendedor por `GET /api/v1/me/listings`, com
-abas, busca, ordenação e paginação. Cada linha abre o modal de edição (`GET` e `PATCH /api/v1/me/listings/:id`), o diálogo
-de exclusão (`DELETE`, soft delete) ou as ações `POST /:id/pause` e `POST /:id/reactivate`. Pausar e excluir checam os
-pedidos do anúncio; reativar checa a conta do vendedor. As listagens públicas do marketplace já filtram `ACTIVE`, então o
-anúncio pausado ou excluído some delas na hora.
+A tela "Meus Anúncios" (`/vendedor/anuncios`) e o `GET /api/v1/me/listings` vêm da CCD076. Esta story acrescenta a coluna
+"Ações" em cada linha: "Editar" (e "Repor estoque" no esgotado) abre o modal de edição, que lê `GET /me/listings/:id` e
+grava com `PATCH /me/listings/:id`; "Excluir" abre a caixa de exclusão (`DELETE`, soft delete); "Pausar" abre a caixa de
+confirmação (`POST /:id/pause`); "Reativar" chama `POST /:id/reactivate` direto. Pausar e excluir conferem os pedidos do
+anúncio; reativar confere a conta Stripe. As listagens públicas já mostram só `ACTIVE` com estoque e não excluídos, então
+o anúncio pausado ou excluído some delas na hora.
 
 ## Dependências
 
-- **CCD084:** tabelas `listings`, `listing_photos`, `card_conditions`, o domínio `marketplace/listings/seller-listings.*`,
-  a função `platform-fee.ts`, os componentes `ListingPhotosField`, `ListingFeeSummary` e o schema do formulário, que esta
-  story reaproveita.
-- **CCD108:** `connectedAccountsService.assertReady` para a reativação (depende da L13) e o Painel do vendedor.
-- **CCD072 (ou CCD097, a que entrar primeiro):** a migration `create_orders_table`; aqui só se lê `orders` para bloquear a
-  pausa (R12) e a exclusão (L7).
-- **CCD099:** a coluna `users.suspended_until` (`add_suspended_until_to_users_table`), usada na restrição da reativação
-  (R14, depende da L12).
-- **CCD076 / CCD079:** as listagens públicas, que mostram só `ACTIVE` e não excluídos (R11, R13).
+- **CCD076** (PRs abertos: backend#63, frontend#48): `GET /me/listings`, a página "Meus Anúncios", `SellerListingsTable`,
+  `ListingTag`, as abas e o `listingsKeys.mine()`. Esta story parte da branch dela ou do `develop` depois do merge.
+- **CCD084** (implementada): `seller-listings.*`, `platform-fee.ts`, `listing-photos.ts` (fotos só do próprio vendedor),
+  `ListingPhotosField`, `ListingFeeSummary`, `CardCatalogPicker` e o schema do formulário de anúncio.
+- **CCD108**: `connectedAccountsService.isReady` (conta Stripe `READY`), já usado na criação.
+- **Pedidos** (`orders`): só leitura de `listing_id` e `status`.
 
 ## Dados
 
 | Tabela | Já no `schema.prisma`? | Migration | Observação |
 |---|---|---|---|
-| `listings` · `listing_photos` · `card_conditions` | não | — (CCD084) | edição, `status`, `deleted_at`; as fotos trocadas ganham `deleted_at` |
-| `orders` | não | — (CCD072/CCD097) | só leitura: `listing_id`, `status` |
-| `users` | sim | — (CCD099, CCD108) | `status`, `suspended_until`, `stripe_account_status` |
+| `listings` | sim | — | `status`, `price`, `available_quantity`, `description`, `condition_id`, `updated_at`, `deleted_at` (R3–R15) |
+| `listing_photos` | sim | — | as fotos substituídas ganham `deleted_at`; as novas entram na ordem do corpo (R18) |
+| `orders` | sim | — | só leitura de `listing_id` e `status` (R8, R12) |
 
-Sem coluna nova. "Esgotado" é calculado (`ACTIVE` com `available_quantity = 0`, depende da L3); "Última edição" vem de
-`listings.updated_at`; visitas não entram (depende da L2); motivos de pausa e de exclusão não são gravados (depende da L4 e
-da L5).
+Sem coluna nova: "Esgotado" é calculado, "Última edição" vem de `updated_at`, e os motivos de pausa e de exclusão não são
+gravados (spec, L2–L5).
 
 ## Regras
 
-- **Dono:** toda rota filtra por `seller_id` do token e `deleted_at` nulo; anúncio de outro vendedor ou excluído responde
-  `404 LISTING_NOT_FOUND` (R1).
-- **Transições** (R15): editar e excluir só com `ACTIVE` ou `PAUSED`; pausar só `ACTIVE`; reativar só `PAUSED`; fora disso
+- **Dono** (R1): toda rota filtra `seller_id` = usuário do token e `deleted_at` nulo; anúncio de outro vendedor ou excluído
+  responde `404 LISTING_NOT_FOUND`.
+- **Transições** (R15): editar e excluir só `ACTIVE` ou `PAUSED`; pausar só `ACTIVE`; reativar só `PAUSED`; fora disso
   `422 INVALID_LISTING_STATUS`.
-- **Pausa bloqueada** (R12): existe pedido `AWAITING_PAYMENT` do anúncio → `422 LISTING_HAS_PENDING_ORDER` (depende da L16).
-- **Exclusão bloqueada** (R8): existe pedido `AWAITING_PAYMENT`, `PAID`, `SHIPPED` ou `DELIVERED` → `422
-  LISTING_HAS_OPEN_ORDERS` (depende da L7). A exclusão grava `deleted_at` no anúncio e nas fotos, numa transação (ADR-015).
-- **Reativação** (R13, R14): conta `READY` (`422 STRIPE_ACCOUNT_NOT_READY`, depende da L13) e sem suspensão vigente
-  (`suspended_until > now()` → `422 ACCOUNT_RESTRICTED`, depende da L12). Com estoque 0, reativa e aparece "Esgotado".
-- **Edição** (R3–R6): a carta não muda (depende da L8); condição, preço e quantidade obrigatórios, descrição e fotos
-  opcionais (depende da L9); as fotos enviadas substituem as atuais na ordem do corpo; pedidos já abertos guardam o valor
-  antigo em `items_amount` (depende da L10).
-- **Lista** (R2, depende da L1): abas `ACTIVE`, `PAUSED` e `SOLD_OUT` com contagem, busca pelo nome da carta ou do álbum,
-  ordenação por `createdAt` (padrão, mais recentes) ou `price`, 10 por página.
+- **Pausa bloqueada** (R12): pedido `AWAITING_PAYMENT` do anúncio → `422 LISTING_HAS_PENDING_ORDER`. `PAID` não bloqueia.
+- **Exclusão bloqueada** (R8): pedido `AWAITING_PAYMENT`, `PAID`, `SHIPPED` ou `DELIVERED` → `422 LISTING_HAS_OPEN_ORDERS`.
+  A exclusão grava `deleted_at` no anúncio e nas fotos, numa transação (ADR-015).
+- **Reativação** (R13, R14): conta Stripe fora de `READY` → `422 STRIPE_ACCOUNT_NOT_READY`. Com estoque 0, reativa e o
+  anúncio aparece como "Esgotado".
+- **Edição** (R3–R5, R18): a carta não muda (o corpo não tem `cardId`); condição, preço (> 0) e quantidade (1 a 99)
+  obrigatórios, descrição e fotos (até 4, só do próprio vendedor) opcionais, com o mesmo schema da criação; as fotos
+  enviadas substituem as atuais na ordem do corpo; os pedidos já criados guardam o valor em `items_amount` (R4).
 
 ## Contrato da API
 
-Convenções do ADR-011: `/api/v1`, `{ data }` / `{ data, meta }`, JSON camelCase, dinheiro como string decimal, erros
-`{ error, message, details? }`. Todas as rotas: `authenticate` + `authorize('SELLER')`, com `401 UNAUTHORIZED` sem token e
-`403 FORBIDDEN` para outro papel (R1).
-
-| Método e caminho | Entrada | Sucesso | Erros | Requisitos |
-|---|---|---|---|---|
-| `GET /api/v1/me/listings` | `status` (`ACTIVE` \| `PAUSED` \| `SOLD_OUT`, opcional), `q`, `sort` (`-createdAt` \| `price` \| `-price`), `page`, `pageSize` | `200` `{ data: SellerListing[], meta: { page, pageSize, total, counts: { active, paused, soldOut } } }` | `400 VALIDATION_ERROR` | R2 |
-| `GET /api/v1/me/listings/:id` | — | `200` `{ data: SellerListingDetail }` | `404 LISTING_NOT_FOUND` | R1, R3 |
-| `PATCH /api/v1/me/listings/:id` | `{ conditionId, price, availableQuantity, description?, photoUrls? }` | `200` `{ data: SellerListingDetail }` | `400 VALIDATION_ERROR` (campo vazio, preço ≤ 0 com "Por favor, insira um valor válido maior que zero", mais de 4 fotos), `404 LISTING_NOT_FOUND`, `404 CARD_CONDITION_NOT_FOUND`, `422 INVALID_LISTING_STATUS` | R3–R6, R15 |
-| `DELETE /api/v1/me/listings/:id` | — | `204` | `404 LISTING_NOT_FOUND`, `422 INVALID_LISTING_STATUS`, `422 LISTING_HAS_OPEN_ORDERS` | R7–R9, R15 |
-| `POST /api/v1/me/listings/:id/pause` | — | `200` `{ data: SellerListing }` | `404`, `422 INVALID_LISTING_STATUS`, `422 LISTING_HAS_PENDING_ORDER` | R10–R12, R15 |
-| `POST /api/v1/me/listings/:id/reactivate` | — | `200` `{ data: SellerListing }` | `404`, `422 INVALID_LISTING_STATUS`, `422 ACCOUNT_RESTRICTED`, `422 STRIPE_ACCOUNT_NOT_READY` | R13–R15 |
+Convenções do ADR-011: `/api/v1`, `{ data }`, JSON camelCase, dinheiro como string decimal, erros `{ error, message,
+details? }`. Todas as rotas ficam no router `/me/listings` (`authenticate` + `authorize('SELLER')`): `401 UNAUTHORIZED` sem
+token e `403 FORBIDDEN` para outro papel (R1).
 
 ```ts
-SellerListing = { id, card: { id, name, number, frontImageUrl, album: { title } }, condition: { id, name },
-  price, availableQuantity, status: 'ACTIVE' | 'PAUSED', soldOut: boolean, coverUrl, updatedAt }
-SellerListingDetail = SellerListing & { description, platformFee, netAmount, photos: [{ url, sortOrder }] }
+SellerListingDetail = SellerListing /* da CCD076 */ & {
+  description: string | null; platformFee: string; netAmount: string;
+  updatedAt: string; photos: { url: string; sortOrder: number }[];
+}
 ```
+
+### `GET /api/v1/me/listings/:id` — R1, R3
+
+- **Sucesso:** `200 { data: SellerListingDetail }`
+- **Erros:** `404 LISTING_NOT_FOUND` (R1)
+
+### `PATCH /api/v1/me/listings/:id` — R3–R6, R15, R18
+
+- **Entrada:** `{ conditionId, price, availableQuantity, description?, photoUrls? }` (as regras do `createListingSchema`,
+  sem `cardId`)
+- **Sucesso:** `200 { data: SellerListingDetail }`
+- **Erros:** `400 VALIDATION_ERROR` (campo vazio, preço ≤ 0 com "Por favor, insira um valor válido maior que zero",
+  quantidade fora de 1 a 99, mais de 4 fotos ou foto de outro vendedor) (R5, R18) · `404 LISTING_NOT_FOUND` (R1) ·
+  `404 CARD_CONDITION_NOT_FOUND` · `422 INVALID_LISTING_STATUS` (R15)
+
+### `DELETE /api/v1/me/listings/:id` — R7–R9, R15
+
+- **Sucesso:** `204`
+- **Erros:** `404 LISTING_NOT_FOUND` · `422 INVALID_LISTING_STATUS` · `422 LISTING_HAS_OPEN_ORDERS` (R8)
+
+### `POST /api/v1/me/listings/:id/pause` — R10–R12, R15
+
+- **Sucesso:** `200 { data: SellerListing }`
+- **Erros:** `404 LISTING_NOT_FOUND` · `422 INVALID_LISTING_STATUS` · `422 LISTING_HAS_PENDING_ORDER` (R12)
+
+### `POST /api/v1/me/listings/:id/reactivate` — R13–R15
+
+- **Sucesso:** `200 { data: SellerListing }`
+- **Erros:** `404 LISTING_NOT_FOUND` · `422 INVALID_LISTING_STATUS` · `422 STRIPE_ACCOUNT_NOT_READY` (R14)
 
 ## Backend — `apps/cromocard-backend`
 
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `src/domains/marketplace/listings/seller-listings.validator.ts` | query da lista, corpo do `PATCH` | R2, R3, R5 |
-| `seller-listings.repository.ts` | lista com contagem por aba, detalhe do dono, atualização com troca de fotos, soft delete, mudança de status, contagem de pedidos por status | R2–R4, R8, R10, R12, R13 |
-| `seller-listings.service.ts` (+ `.spec.ts`) | transições, bloqueios e restrição de conta | R1, R4, R8, R10, R12–R15 |
-| `seller-listings.errors.ts` | `LISTING_NOT_FOUND`, `INVALID_LISTING_STATUS`, `LISTING_HAS_PENDING_ORDER`, `LISTING_HAS_OPEN_ORDERS`, `ACCOUNT_RESTRICTED` | R1, R8, R12, R14, R15 |
-| `seller-listings.controller.ts` · `.routes.ts` · `.swagger.ts` | as seis rotas | R1–R15 |
-| `database/seeds/data/listings.json` | anúncios ativos, pausados, esgotados e um excluído do mesmo vendedor | R2 |
+| `database/seeds/data/marketplace.json` | anúncio esgotado e anúncio com pedido `AWAITING_PAYMENT` do vendedor do seed | R12, R17 |
+| `src/domains/marketplace/listings/seller-listings.validator.ts` | `updateListingSchema` (o `createListingSchema` sem `cardId`) e `listingIdParamSchema` | R5, R18 |
+| `seller-listings.errors.ts` | `ListingNotFoundError`, `InvalidListingStatusError`, `ListingHasPendingOrderError`, `ListingHasOpenOrdersError` | R1, R8, R12, R15 |
+| `seller-listings.repository.ts` | `findOwnedListing`, `update` com troca de fotos (transação), `softDelete` (anúncio e fotos), `setStatus`, `countOrders(listingId, statuses)` | R3, R4, R8, R10, R12, R13 |
+| `seller-listings.status.ts` (+ `.spec.ts`) | regras puras das transições (pode editar, excluir, pausar, reativar) | R15 |
+| `seller-listings.service.ts` · `seller-listings.manage.spec.ts` | `getDetail`, `update`, `remove`, `pause`, `reactivate` | R1, R3–R5, R8, R10, R12–R15, R18 |
+| `seller-listings.controller.ts` · `.routes.ts` · `.swagger.ts` | as cinco rotas novas | R1, R3–R15 |
+| `tests/integration/marketplace/seller-listings-manage.spec.ts` | integração das ações, com o anúncio sumindo da listagem pública `GET /cards/:id/listings` | CA2–CA11, CA19, CA22, CA23 |
 
 ## Frontend — `apps/cromocard-frontend`
 
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `src/routes/paths.ts` · `siteMenu.ts` | `/vendedor/anuncios` e o item "Meus anúncios" no grupo "Vendedor" | R2 |
-| `src/features/marketplace/listings/listings.{types,api,queries,labels}.ts` | lista, detalhe, editar, excluir, pausar, reativar e os textos da L11 | R2–R15 |
-| `pages/MyListingsPage/` | página do frame `675-1452`: cartões de contagem, abas, busca, ordenação, tabela (Carta, Condição, Preço, Estoque, Status, Ações), selos "Ativo", "Pausado" e "Esgotado", paginação; sem "Visitas" e "Exportar CSV" (L1, L2); vazio, carregamento e erro (CA12) | R2, R16 |
-| `components/MyListingsTable/` · `components/ListingStatusBadge/` | linhas e ações por status; "Repor estoque" abre o editar com a quantidade em foco (L3) | R2 |
-| `components/EditListingModal/` | modal do frame `675-4218` com os dados atuais, taxa e líquido (`ListingFeeSummary`), fotos (`ListingPhotosField`), "Descartar" e "Salvar Alterações", "Última edição" sem visitas; carta travada (L8, L14) | R3–R6, R16 |
-| `components/DeleteListingDialog/` | diálogo do frame `675-2112`, com a caixa "Entendo…" que habilita "Excluir definitivamente" e sem o motivo (L5) | R7–R9, R16 |
-| `components/PauseListingDialog/` | confirmação do frame `675-2808` sem o motivo (L4); alerta da pausa bloqueada | R10–R12, R16 |
-| `hooks/useReactivateListing.ts` | reativação direta com `Toast` de sucesso ou de erro (L6, L11) | R13, R14, R16 |
+| `src/features/marketplace/listings/listings.{types,api,queries,labels}.ts` | `SellerListingDetail`, `getMine`, `update`, `remove`, `pause`, `reactivate`, as mutações (que invalidam `listingsKeys.mine()`) e os 8 textos da L11 | R3–R14 |
+| `listings.schemas.ts` | `updateListingSchema`, espelho do validator | R5 |
+| `components/SellerListingActions/` | coluna "Ações" da `SellerListingsTable`: Editar, Pausar ou Reativar, Repor estoque no esgotado, Excluir | R2, R10, R13, R17 |
+| `components/EditListingModal/` | modal do frame `675-4218`: carta só para leitura, condição, preço com `ListingFeeSummary`, quantidade, descrição, `ListingPhotosField` com "Clique para trocar a foto" e "✓ Foto atual mantida", "Última edição", "Descartar" e "Salvar Alterações"; foco na quantidade quando vem de "Repor estoque" | R3–R6, R17, R18 |
+| `components/DeleteListingDialog/` | caixa do frame `675-2112`, com "Entendo que esta ação não pode ser desfeita" habilitando "Excluir definitivamente"; sem o motivo | R7–R9 |
+| `components/PauseListingDialog/` | caixa do frame `675-2808` sem o motivo, com "Cancelar" e "Pausar anúncio" | R10, R12, R19 |
+| `hooks/useSellerListingActions.ts` | abre os modais, chama as mutações e mostra o `Toast` de sucesso ou de erro (reativação direta) | R4, R8, R10, R12–R14 |
+| `components/SellerListingsTable/` | recebe a coluna de ações | R2 |
 
-- **Estados:** `LoadingState`, `ErrorState` com "Tentar de novo" e `EmptyState` "Você ainda não tem anúncios" com "Criar
-  Novo Anúncio" (L11, que abre o fluxo da CCD084).
-- **Componentes reaproveitados de `src/components/`:** `DataTable`, `Tabs`, `SearchBar`, `Select`, `Pagination`,
-  `KpiCard`, `Badge`, `Modal`, `ConfirmDialog`, `Checkbox`, `Toast`.
+- **Componentes reaproveitados:** `Modal`, `ConfirmDialog`, `Checkbox`, `Toast`, `Button` e, da CCD084, `ListingPhotosField`,
+  `ListingFeeSummary` e `ConditionChips`.
+- **Diferenças aceitas** (spec, Telas): sem os motivos de pausa e de exclusão, sem visitas no rodapé, reativação sem caixa.
 
 ## Testes
 
 | Critério | O que o teste verifica | Onde |
 |---|---|---|
-| CA1 | 3 anúncios não excluídos com as ações certas por status | `seller-listings.service.spec.ts` · integração · `MyListingsPage.spec.tsx` |
-| CA2 | editar o preço para R$ 1.790,00 mostra taxa R$ 89,50 e líquido R$ 1.700,50 e grava | `EditListingModal.spec.tsx` · integração |
-| CA3 | preço vazio pede o campo; 0 mostra a mensagem; API `400` | `EditListingModal.spec.tsx` · integração |
-| CA4 | excluir grava `deleted_at` e some da lista e do marketplace | `seller-listings.service.spec.ts` · integração · `DeleteListingDialog.spec.tsx` |
-| CA5 | "Cancelar" não muda nada | `DeleteListingDialog.spec.tsx` |
-| CA6 | pausar troca o status e o anúncio sai da listagem pública | integração (com `GET /cards/:cardId/listings` da CCD079) · `PauseListingDialog.spec.tsx` |
-| CA7 | pedido `AWAITING_PAYMENT` bloqueia a pausa com `422` e o alerta | `seller-listings.service.spec.ts` · integração · `PauseListingDialog.spec.tsx` |
-| CA8 | reativar volta a `ACTIVE` e às buscas | integração · `useReactivateListing.spec.tsx` |
-| CA9 | suspensão vigente impede a reativação com `422` e a notificação | `seller-listings.service.spec.ts` · `useReactivateListing.spec.tsx` |
-| CA10 | pausar pausado e reativar ativo respondem `422` | `seller-listings.service.spec.ts` · integração |
-| CA11 | `401`, `403` para `CUSTOMER`, `404` para outro vendedor | integração |
-| CA12 | vazio, carregamento e erro com nova tentativa | `MyListingsPage.spec.tsx` |
-| CA13–CA17 | print em 1280 px igual aos frames `675-1452`, `675-4218`, `675-2112`, `675-2808` e `675-3522` (depois da L6), sem quebra em 375/768/1024 px | revisão visual (`/cromocard-revisor`) |
+| CA1 | ações certas por status (ativo: Editar, Pausar, Excluir; pausado: Editar, Reativar, Excluir) | `SellerListingActions.spec.tsx` |
+| CA2, CA22 | editar o preço mostra taxa e líquido, grava, e o pedido aberto mantém `items_amount` | `seller-listings.manage.spec.ts` · integração · `EditListingModal.spec.tsx` |
+| CA3 | campo vazio, preço 0 e `400` | `EditListingModal.spec.tsx` · integração |
+| CA4, CA5, CA18, CA19 | exclusão com a caixa, cancelar, `deleted_at` e o bloqueio com pedido aberto | `seller-listings.manage.spec.ts` · integração · `DeleteListingDialog.spec.tsx` |
+| CA6, CA7, CA24 | pausar some da listagem pública; pedido aguardando pagamento bloqueia com `422`; cancelar mantém | integração · `PauseListingDialog.spec.tsx` |
+| CA8, CA9, CA23 | reativar volta às buscas; conta não pronta recusa; sem estoque vira Esgotado | `seller-listings.manage.spec.ts` · integração · `useSellerListingActions.spec.tsx` |
+| CA10 | transições inválidas respondem `422` | `seller-listings.status.spec.ts` · integração |
+| CA11 | `401`, `403` e `404` de outro vendedor | integração |
+| CA12 | vazio, carregamento e erro da lista | já cobertos pela CCD076 (`MyListingsPage.spec.tsx`) |
+| CA20 | "Repor estoque" abre o editar com o foco na quantidade | `SellerListingActions.spec.tsx` · `EditListingModal.spec.tsx` |
+| CA21 | troca de foto, "✓ Foto atual mantida", "Descartar" e carta só para leitura | `EditListingModal.spec.tsx` |
+| CA13–CA17 | print em 1280 px igual aos frames, sem quebra em 375/768/1024 px | validação no navegador (`/cromocard-desenvolver`, fases 6 e 7) |
 
 ## Decisões técnicas
 
-- As quatro user stories usam o mesmo domínio e os mesmos endpoints de `/me/listings` da CCD084, com as ações como
-  `POST /:id/<acao>` (ADR-011).
-- "Esgotado" é um filtro calculado (`ACTIVE` + `available_quantity = 0`), não um valor de `listing_status`, para não mudar
-  o DBML.
+- As quatro user stories usam o domínio `seller-listings` da CCD084, com as ações como `POST /:id/<acao>` (ADR-011).
+- As regras de transição ficam num arquivo puro (`seller-listings.status.ts`), testado sem banco.
 - A troca de fotos no `PATCH` marca as antigas com `deleted_at` e grava as novas, para o histórico seguir o soft delete
   (ADR-015).
+
+Nenhuma decisão de arquitetura nova: não há ADR a propor.
