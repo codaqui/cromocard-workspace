@@ -6,7 +6,7 @@
 - **Caso de uso:** [46-visualizar-mensagens.md](../../docs/Casos-De-Uso/46-visualizar-mensagens.md)
 - **Atores:** Cliente e Vendedor · **Pré-condições:** autenticado como `CUSTOMER` ou `SELLER`
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** 2026-11-27, Felipe Consulim (PO), na revisão de codaqui/cromocard-workspace#64: L1–L15 validadas como estão (decididas por Daniel Andrade em 24/11/2026); L17 corrigida e aprovada por Lucas Oliveira Lima em 28/11/2026
+- **Aprovação:** 2026-11-27, Felipe Consulim (PO), na revisão de codaqui/cromocard-workspace#64: L1–L15 validadas como estão (decididas por Daniel Andrade em 24/11/2026); L17 corrigida e aprovada por Lucas Oliveira Lima em 28/11/2026; L18 com o código de erro definido pelo PO em 28/11/2026, na revisão de codaqui/cromocard-workspace#73
 
 ## Objetivo
 
@@ -126,3 +126,4 @@
 | L15 | Papéis do chat pessoal | `CUSTOMER` e `SELLER`; `ADMIN` recebe `403` (Daniel, 24/11/2026; validada pelo PO, Felipe Consulim, em 27/11/2026) | `46`, Atores; R1 |
 | L16 | A T12 (servidor Socket.IO autenticado por JWT) e a T13 (cliente Socket.IO e `VITE_WS_URL`), a base da Onda 0, podem entrar antes da aprovação desta spec? | Sim (PO, 25/11/2026, nas revisões de codaqui/cromocard-backend#42 e codaqui/cromocard-frontend#33): as duas não dependem de nenhuma lacuna pendente. O resto da spec só entra depois da aprovação | esta tabela; plano da CCD044 (handshake) |
 | L17 | A foto vem de `profiles`, criada pela CCD048 (Onda 0 do Gabriel) | `profiles.avatar_url` já está na `develop` do backend: a API manda a foto em `avatarUrl` desde já, e a inicial do nome fica só para quem não tem foto. Decisão de Lucas Oliveira Lima em 28/11/2026, na revisão de codaqui/cromocard-workspace#64 | R19; plano.md, Dependências |
+| L18 | O envio numa conversa que já existe, depois de um bloqueio em qualquer sentido | A API recusa o envio com `422 CONTACT_BLOCKED` (no socket, ack `{ error: 'CONTACT_BLOCKED', message }`), a mesma checagem da CCD047 (R7), cumprindo o ADR-012 (a service valida o bloqueio e a participação). Decisão de Lucas Oliveira Lima em 28/11/2026, na revisão de codaqui/cromocard-backend#49; código definido pelo PO (Felipe, 28/11/2026) na revisão de codaqui/cromocard-workspace#73: bloqueio é regra de negócio (`422`, ADR-011), o mesmo em todo o chat | `47`, FP 9; CCD047, R7; R18; plano.md, Contrato da API |
