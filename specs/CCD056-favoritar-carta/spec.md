@@ -1,6 +1,6 @@
 # CCD056 — Favoritar Carta
 
-- **Status:** Aprovada
+- **Status:** Planejada
 - **Fase:** MVP
 - **User story:** #1325 `CCD056 - Favoritar Carta` (criada em 22/11/2026)
 - **Caso de uso:** [56-favoritar-carta.md](../../docs/Casos-De-Uso/56-favoritar-carta.md) · relacionado: [30-visualizar-detalhes.md](../../docs/Casos-De-Uso/30-visualizar-detalhes.md) (FA 1–2) · escopo adicional: EA-056-01 a EA-056-03 ([escopo-adicional.md](../../docs/Casos-De-Uso/escopo-adicional.md))

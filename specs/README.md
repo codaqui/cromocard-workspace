@@ -220,7 +220,7 @@ Nome da pasta: `CCDnnn-` + o nome do arquivo do caso de uso sem o número (`14-m
 | [CCD053](CCD053-visualizar-notificacoes/spec.md) | Visualizar Notificações | MVP | Rascunho | #1294 |
 | [CCD054](CCD054-limpar-central-de-notificacoes/spec.md) | Limpar Central de Notificações | MVP | Rascunho | #1308 |
 | [CCD055](CCD055-favoritar-album/spec.md) | Favoritar Álbum | MVP | Rascunho | #1315 |
-| [CCD056](CCD056-favoritar-carta/spec.md) | Favoritar Carta | MVP | Aprovada | #1325 |
+| [CCD056](CCD056-favoritar-carta/spec.md) | Favoritar Carta | MVP | Planejada | #1325 |
 | [CCD057](CCD057-favoritar-grupo/spec.md) | Favoritar Grupo | MVP | Rascunho | #1330 |
 | [CCD058](CCD058-visualizar-dashboard-gerencial/spec.md) | Visualizar Dashboard Gerencial | MVP | Implementada | #333 |
 | [CCD059](CCD059-gestao-de-usuarios/spec.md) | Gestão de Usuários | MVP | Implementada | #334 |
