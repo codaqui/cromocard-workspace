@@ -28,9 +28,9 @@ Cada coluna entra com esta story, numa migration própria (ADR-053, item 10).
 | Método e caminho | Entrada | Sucesso | Erros | Requisitos |
 |---|---|---|---|---|
 | `POST /api/v1/admin/catalog/cards` (CCD061) | acrescenta `status: DRAFT \| ACTIVE` (padrão `ACTIVE`) e `releaseYear?`; `DRAFT` exige só o nome | `201` | `400`, `409 CARD_NUMBER_TAKEN` | R2, R8, R12 |
-| `POST /api/v1/admin/catalog/cards/:id/publish` | — | `200` | `400`, `404`, `409 ALREADY_PUBLISHED` | R5, R6 |
+| `POST /api/v1/admin/catalog/cards/:id/publish` | campos do formulário, todos opcionais (L12) | `200` | `400`, `404`, `409 ALREADY_PUBLISHED`, `409 CARD_NUMBER_TAKEN` | R5, R6 |
 | `GET /api/v1/admin/catalog/cards` (CCD061) | acrescenta `status` | — | — | R4 |
-| `GET /api/v1/admin/catalog/cards/duplicates` | `name`, `albumId?`, `number?` | `200` possíveis duplicatas | — | R10 |
+| `GET /api/v1/admin/catalog/cards/duplicates` | `name`, `albumId?`, `excludeId?` | `200` possíveis duplicatas | — | R10 |
 | `POST /api/v1/uploads` (fundação) | na pasta `cards`, exige 1200×1600 px | `201` | `400 IMAGE_TOO_SMALL` | R11 |
 
 ## Backend
@@ -86,3 +86,11 @@ Cada coluna entra com esta story, numa migration própria (ADR-053, item 10).
   com os campos que faltam; registra `CARD_PUBLISHED` em `audit_logs`. Carta `ACTIVE` em `/publish` responde
   `409 ALREADY_PUBLISHED`.
 - As consultas que não são do admin (opções de carta, coleção, contagens por categoria e resumo) filtram `status = ACTIVE`.
+
+## Revisão de 29/11/2026 (L11–L13, achados da revisão)
+
+- L12: o `publish` recebe o mesmo corpo do `PATCH`, aplica as mudanças, valida os obrigatórios e publica numa
+  transação. O frontend publica o rascunho editado com uma chamada só.
+- L13: `admin/settings/settings-default-backs.reader.ts` lê a chave e implementa a porta `DefaultBacksReader` do catalog;
+  o `catalog.module` só o instancia. No frontend, `catalog.api`/`catalog.queries` ganham `listDefaultCategories`.
+- L11: o link da duplicata em rascunho usa a rota da Gestão com `status=DRAFT` e `q=<nome>` na URL.
