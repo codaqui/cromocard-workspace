@@ -145,4 +145,18 @@ Feature `src/features/marketplace/orders/` (da CCD072).
 
 ## Desvios durante o código
 
-_Registrar aqui o que mudar em relação a este plano._
+- **Swagger da lista em arquivo próprio** (`buyer-orders.swagger.ts`), importado pelo `orders.swagger.ts`, para o
+  arquivo da compra não crescer.
+- **Rastreio do seed:** `tracking_url` = `https://www.melhorrastreio.com.br/rastreio/<código>`. O pedido enviado da Ana
+  usa "Jadlog .Package", e o entregue usa "Correios SEDEX".
+- **Resumo compartilhado:** a carta, o vendedor e os valores do `OrderSummary` do checkout (CCD072) viraram
+  `components/SummaryParts/`. O checkout e o detalhe do pedido usam as mesmas partes, sem mudar a tela do checkout.
+- **Mais três componentes do detalhe:** `OrderTracking` (o bloco "Acompanhamento", a linha do tempo ou o cancelamento,
+  e o link de rastreio), `OrderDetailSummary` (o "Resumo" com o botão e o suporte) e `orders.timeline.ts` (as etapas e
+  os textos, em função pura).
+- **"Confirmar recebimento"** leva a `/pedidos/:id/confirmar-recebimento`, "Em construção" da CCD110, até o diálogo
+  `1112-9136` existir.
+- **Abas em pílula:** grupo de botões com `aria-pressed`, como os filtros da central de notificações, no lugar do
+  `Tabs`. O `Tabs` desenha abas sublinhadas, diferentes do frame.
+- **A tabela vira cartões pela largura do próprio bloco** (`@container`, 64rem), não pela da tela. A 1025 px, com o menu
+  lateral, a tabela não cabia.
