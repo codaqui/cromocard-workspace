@@ -278,11 +278,11 @@ views {
 
     visitante -> appWeb '1. acessa a tela Home da aplicacao'
     appWeb -> modAcessoPublico '2. solicita o destaque, as mais procuradas e os anuncios recentes'
-    modAcessoPublico -> bancoDados '2. busca as 4 cartas com mais vendas concluidas em 30 dias, os anuncios ativos mais recentes e as categorias padrao na ordem da CCD104'
+    modAcessoPublico -> bancoDados '2. busca as 4 cartas com mais vendas concluidas em 30 dias, os 8 anuncios ativos mais recentes e as categorias padrao na ordem da CCD104'
     modAcessoPublico -> appWeb '2. retorna as secoes da Home'
     appWeb -> visitante '2. apresenta o destaque, Mais procuradas e Cartas recem-anunciadas com o filtro por categoria'
     visitante -> appWeb '3. navega pelas categorias e itens em destaque'
-    appWeb -> visitante '4. abre o Explorar marketplace filtrado, o perfil da carta ou o anuncio escolhido'
+    appWeb -> visitante '4. abre o Explorar marketplace filtrado (com as subcategorias), o perfil da carta ou o anuncio escolhido'
   }
 
   dynamic view ccd002_buscar_global {
@@ -1179,22 +1179,25 @@ views {
   dynamic view ccd053_visualizar_notificacoes {
     title 'CCD053 - Visualizar Notificacoes'
     description '''
-      **Ator:** Cliente
-      **Pre-condicao:** estar autenticado e possuir acesso a central de notificacoes.
-      **Fluxo alternativo:** sem notificacoes, exibir "Nenhuma notificacao encontrada"; se o
-      conteudo relacionado nao estiver mais disponivel, informar que nao pode ser acessado.
+      **Ator:** Cliente e Vendedor
+      **Pre-condicao:** estar autenticado como cliente ou vendedor e possuir acesso a central de notificacoes.
+      **Fluxo alternativo:** sem notificacoes, exibir "Nenhuma notificacao encontrada"; sem nao lidas, mostrar
+      "Tudo em dia!" com as lidas abaixo; conteudo indisponivel, a pagina de destino avisa e a notificacao fica lida;
+      filtro por categoria; marcar como lida pelo botao ou pelo menu; notificacao nova em qualquer tela mostra o aviso
+      flutuante e soma 1 ao sino; o sino abre as ultimas notificacoes.
     '''
 
-    cliente -> appWeb '1. acessa a central de notificacoes'
+    cliente -> appWeb '1. acessa a central pelo menu ou pelo sino'
     appWeb -> modNotificacoes '2. solicita as notificacoes do usuario'
     modNotificacoes -> bancoDados '2. consulta as notificacoes vinculadas a conta'
-    modNotificacoes -> appWeb '3. retorna as notificacoes em ordem cronologica'
-    appWeb -> cliente '3. apresenta as notificacoes'
-    cliente -> appWeb '4. seleciona uma notificacao'
+    modNotificacoes -> appWeb '3. retorna da mais recente para a mais antiga, 50 por vez, com as contagens'
+    appWeb -> cliente '3. apresenta as notificacoes agrupadas em Hoje e Anteriores'
+    cliente -> appWeb '4. seleciona uma notificacao ou o botao de acao'
     appWeb -> cliente '5. direciona para o conteudo relacionado, quando aplicavel'
     appWeb -> modNotificacoes '6. informa a leitura'
     modNotificacoes -> bancoDados '6. atualiza o status da notificacao para lida'
   }
+
 
   dynamic view ccd054_limpar_central_notificacoes {
     title 'CCD054 - Limpar Central de Notificacoes'
