@@ -278,11 +278,11 @@ views {
 
     visitante -> appWeb '1. acessa a tela Home da aplicacao'
     appWeb -> modAcessoPublico '2. solicita o destaque, as mais procuradas e os anuncios recentes'
-    modAcessoPublico -> bancoDados '2. busca as 4 cartas com mais vendas concluidas em 30 dias, os anuncios ativos mais recentes e as categorias padrao na ordem da CCD104'
+    modAcessoPublico -> bancoDados '2. busca as 4 cartas com mais vendas concluidas em 30 dias, os 8 anuncios ativos mais recentes e as categorias padrao na ordem da CCD104'
     modAcessoPublico -> appWeb '2. retorna as secoes da Home'
     appWeb -> visitante '2. apresenta o destaque, Mais procuradas e Cartas recem-anunciadas com o filtro por categoria'
     visitante -> appWeb '3. navega pelas categorias e itens em destaque'
-    appWeb -> visitante '4. abre o Explorar marketplace filtrado, o perfil da carta ou o anuncio escolhido'
+    appWeb -> visitante '4. abre o Explorar marketplace filtrado (com as subcategorias), o perfil da carta ou o anuncio escolhido'
   }
 
   dynamic view ccd002_buscar_global {
