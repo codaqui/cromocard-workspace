@@ -1,6 +1,6 @@
 # CCD077 — Visualizar Pedidos
 
-- **Status:** Aprovada
+- **Status:** Em implementação
 - **Fase:** MVP (fatia mínima do marketplace, ADR-027)
 - **User story:** #1390 `CCD077 - Visualizar Pedidos` (criada em 22/11/2026)
 - **Caso de uso:** [77-visualizar-pedidos.md](../../docs/Casos-De-Uso/77-visualizar-pedidos.md) · relacionado: [110-confirmar-entrega-e-liberar-pagamento.md](../../docs/Casos-De-Uso/110-confirmar-entrega-e-liberar-pagamento.md)
