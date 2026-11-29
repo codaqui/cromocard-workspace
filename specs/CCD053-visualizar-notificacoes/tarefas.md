@@ -15,10 +15,10 @@
   - Pronto quando: `notifications.service.spec.ts` cobre ordem, cursor, filtros, contagens, marcar como lida e a de outro usuário (`404`).
 - [ ] **T3** · Criar notify com preferência e emissão de notification:new pelo adapter do PostgreSQL — R9, R18, R21 · CA6, CA21, CA23 · AB#1297
   - Pronto quando: `notify` não grava com o site desligado, grava e publica só para `user:<id>`, não publica se a gravação falha, e o disparo global publica para os gravados.
-- [ ] **T4** · Criar endpoints GET /notifications e PATCH /notifications/:id/read — R1–R6, R14, R15 · CA1–CA3, CA9 · AB#1298
+- [ ] **T4** · Criar endpoints GET /me/notifications e PATCH /me/notifications/:id/read — R1–R6, R14, R15 · CA1–CA3, CA9 · AB#1298
   - Pronto quando: as rotas aparecem no `/docs` e `tests/integration/notifications/notifications.spec.ts` cobre `200`, `400`, `401`, `403` e `404`.
 - [ ] **T5** · Criar endpoints de preferências de aviso — R11, R21 · CA8, CA23 · AB#1299
-  - Pronto quando: `GET`, `PUT` e `DELETE /me/notification-preferences` gravam, devolvem e restauram, com a integração cobrindo `400`.
+  - Pronto quando: `GET`, `PATCH` e `DELETE` (`204`) `/me/notification-preferences` gravam, devolvem e restauram, com a integração cobrindo `400`.
 - [ ] **T6** [P] · Criar seed de notificações do cliente — R2–R5 · AB#1300
   - Pronto quando: o cliente do seed tem notificações lidas, não lidas, com e sem `reference_link`, uma `GLOBAL` e uma `NEW_MESSAGE`.
 

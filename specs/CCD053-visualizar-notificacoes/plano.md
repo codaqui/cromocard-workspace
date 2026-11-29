@@ -10,8 +10,8 @@
 
 ## Solução
 
-A central (`/notificacoes`) lista as notificações do usuário por `GET /api/v1/notifications`, por cursor, com a contagem
-de não lidas e por categoria em `meta`. Abrir uma notificação chama `PATCH /notifications/:id/read` e navega para o
+A central (`/notificacoes`) lista as notificações do usuário por `GET /api/v1/me/notifications`, por cursor, com a contagem
+de não lidas e por categoria em `meta`. Abrir uma notificação chama `PATCH /me/notifications/:id/read` e navega para o
 `referenceLink`, se houver. Toda notificação nasce no `notificationsService.notify`, que lê a preferência do usuário
 (ADR-074), grava e só depois publica `notification:new` na room `user:<id>`. A publicação passa pelo adapter do
 PostgreSQL (ADR-075): na `api`, pelo emitter; no `ws`, pelo próprio `io`. No site, o `SiteShell` conecta o Socket.IO
@@ -50,7 +50,9 @@ sino +1). As preferências ficam em `/configuracoes`, que nasce só com os bloco
   evento (`GLOBAL`, `SELLER_*`) só respeitam `ALL`. O disparo global filtra os destinatários com `ALL` desligado.
 - **Tempo real** (R9, R18): publica depois do commit; falha do publisher vai para o log e não desfaz a gravação.
 - **`NEW_MESSAGE`** (R13): ao gravar a mensagem, o chat chama `notify` para o destinatário só se não houver
-  `NEW_MESSAGE` não lida com o mesmo `reference_link` (`/mensagens?conversa=<id>`).
+  `NEW_MESSAGE` não lida com o mesmo `reference_link` (`/mensagens?conversa=<id>`). A leitura e a gravação rodam numa
+  transação com `pg_advisory_xact_lock` pela chave usuário, tipo e link, para duas mensagens simultâneas não gerarem duas
+  notificações (revisão do backend #56). Uma falha ao notificar vai para o log e não desfaz o envio da mensagem.
 
 ## Contrato da API
 
@@ -64,25 +66,27 @@ NotificationEvent = 'ORDER_UPDATES' | 'PAYOUT_RELEASED' | 'GROUP_INVITES' | 'DIR
 NotificationPreferences = { channels: { inApp, email }, events: [{ event: NotificationEvent, inApp, email }] }
 ```
 
-### `GET /api/v1/notifications` — R1–R4, R10, R14, R15
+### `GET /api/v1/me/notifications` — R1–R4, R10, R14, R15
 
 - **Acesso:** `authenticate` + `authorize('CUSTOMER', 'SELLER')`
 - **Entrada:** `cursor` (uuid, opcional), `limit` (1–50, padrão 50), `filter` (padrão `ALL`)
 - **Sucesso:** `200` `{ data: Notification[], meta: { nextCursor: string | null, counts: NotificationCounts } }`
 - **Erros:** `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN`
 
-### `PATCH /api/v1/notifications/:id/read` — R1, R5, R6, R17
+### `PATCH /api/v1/me/notifications/:id/read` — R1, R5, R6, R17
 
 - **Acesso:** igual ao anterior
 - **Sucesso:** `200` `{ data: Notification }` com `isRead: true`
 - **Erros:** `400 VALIDATION_ERROR` (id não é uuid), `401`, `403`, `404 NOTIFICATION_NOT_FOUND`
 
-### `GET`, `PUT` e `DELETE /api/v1/me/notification-preferences` — R11
+### `GET`, `PATCH` e `DELETE /api/v1/me/notification-preferences` — R11
+
+> Rotas alinhadas ao ADR-011 (`/me`, `PATCH` e `DELETE` com `204`): decisão do PO na revisão de codaqui/cromocard-backend#56 (29/11/2026).
 
 - **Acesso:** igual ao anterior
 - **`GET`:** `200` `{ data: NotificationPreferences }`, com tudo `true` onde não há escolha gravada
-- **`PUT`:** corpo `NotificationPreferences` completo (os seis eventos) → `200` `{ data: NotificationPreferences }`
-- **`DELETE`** ("Restaurar Padrões"): soft delete das escolhas → `200` `{ data: NotificationPreferences }` tudo `true`
+- **`PATCH`:** corpo `NotificationPreferences` completo (os seis eventos) → `200` `{ data: NotificationPreferences }`
+- **`DELETE`** ("Restaurar Padrões"): soft delete das escolhas → `204` sem corpo; o `GET` seguinte devolve tudo `true`
 - **Erros:** `400 VALIDATION_ERROR` (evento desconhecido, repetido ou faltando), `401`, `403`
 
 ### Evento `notification:new` (Socket.IO, room `user:<id>`) — R9, R18
@@ -106,7 +110,7 @@ Domínio `src/domains/notifications/`, no modelo de `src/domains/users/` (ADR-00
 | `notifications.service.ts` + `.spec.ts` | `list`, `markAsRead`, `notify` (preferência → grava → publica) | R1–R6, R9, R13–R15, R21 |
 | `global-notifications.repository.ts` · `.service.ts` | ignora destinatários com `ALL` desligado e publica para os gravados | R10, R18, R21 |
 | `catalog-requests.service.ts` · `seller-verifications.service.ts` · `pending-notice.service.ts` | usam as constantes de tipo | R20 |
-| `notifications.{validator,errors,controller,routes,swagger}.ts` · `notifications.module.ts` · `src/routes.ts` | rotas `/notifications` e `/me/notification-preferences` | R1 |
+| `notifications.{validator,errors,controller,routes,swagger}.ts` · `notifications.module.ts` · `src/routes.ts` | rotas `/me/notifications` e `/me/notification-preferences` | R1 |
 | `database/seeds/` | notificações do cliente do seed: lidas e não lidas, com e sem link, uma `GLOBAL`, uma `NEW_MESSAGE` | R2–R5 |
 | T14, no chat: `chat.service.ts` · `new-message.notification.ts` | `notifyNewMessage` depois de gravar a mensagem; `notifyOnce` não grava outra `NEW_MESSAGE` da conversa enquanto a anterior não for lida | R13 |
 
