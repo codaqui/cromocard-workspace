@@ -11,7 +11,7 @@
 - [x] **T1** · Criar service de contato com o vendedor pelo anúncio — R1, R4, R5, R8, R9 · CA1–CA5 · AB#1367
   - Pronto quando: `listing-contact.service.spec.ts` cobre anúncio inexistente, próprio e pausado, os dois bloqueios, vendedor indisponível, conversa nova e conversa reaproveitada.
 - [x] **T2** · Criar endpoint POST /listings/:id/contact — R1 · CA1–CA5 · AB#1368
-  - Pronto quando: a rota aparece no `/docs` e `tests/integration/chat/listing-contact.spec.ts` cobre `201`, `200`, `401`, `403` e `404` e os três `422`.
+  - Pronto quando: a rota aparece no `/docs` e `tests/integration/chat/listing-contact.spec.ts` cobre `201`, `200`, `401`, `403` (administrador), `404` e os quatro `422`.
 
 ## Frontend — `apps/cromocard-frontend`, branch `feature/1366-entrar-em-contato`
 

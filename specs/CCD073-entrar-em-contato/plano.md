@@ -38,7 +38,7 @@ Na ordem em que são conferidas, para a mensagem de erro ser a mais útil:
 1. Anúncio inexistente ou excluído → `404 LISTING_NOT_FOUND`.
 2. Anúncio de quem pede → `422 OWN_LISTING` (R1, L8).
 3. Anúncio não `ACTIVE` → `422 LISTING_UNAVAILABLE` (R1).
-4. Cliente bloqueou o vendedor (`user_blocks` ativo com `blocker_id` = cliente) → `403 CONTACT_BLOCKED` (R9).
+4. Cliente bloqueou o vendedor (`user_blocks` ativo com `blocker_id` = cliente) → `422 CONTACT_BLOCKED` (R9, L11).
 5. Vendedor fora da regra `reachableBy` da CCD046 (excluído, não `ACTIVE`, `ADMIN` ou que bloqueou o cliente) →
    `422 SELLER_UNAVAILABLE` (R8, L4, L6).
 6. Conversa direta entre os dois: existe → devolve (`created: false`, `200`); não existe → cria (`created: true`, `201`)
@@ -58,9 +58,9 @@ Na ordem em que são conferidas, para a mensagem de erro ser a mais útil:
   | 400 | `VALIDATION_ERROR` | `:id` não é UUID | R1 |
   | 401 | `UNAUTHORIZED` | sem token | R1 |
   | 403 | `FORBIDDEN` | `ADMIN` | R1 |
-  | 403 | `CONTACT_BLOCKED` | o cliente bloqueou o vendedor | R9 |
   | 404 | `LISTING_NOT_FOUND` | anúncio inexistente ou excluído | R1 |
   | 422 | `OWN_LISTING` · `LISTING_UNAVAILABLE` · `SELLER_UNAVAILABLE` | próprio, não ativo, vendedor indisponível ou que bloqueou o cliente | R1, R8 |
+  | 422 | `CONTACT_BLOCKED` | o cliente bloqueou o vendedor | R9, L11 |
 
 ## Backend — `apps/cromocard-backend`
 
@@ -70,7 +70,7 @@ Na ordem em que são conferidas, para a mensagem de erro ser a mais útil:
 | `src/domains/chat/chat.repository.ts` | `findListingForContact(id)` (vendedor, status e exclusão) e `hasBlocked(blockerId, blockedId)` | R1, R9 |
 | `src/domains/chat/chat.errors.ts` | `ListingNotFoundError`, `OwnListingError`, `ListingUnavailableError`, `ContactBlockedByYouError`, `SellerUnavailableError` | R1, R8, R9 |
 | `src/domains/chat/listing-contact.{controller,routes,swagger}.ts` e `chat.module.ts` | rota com o `listingIdParamSchema` | R1 |
-| `tests/integration/chat/listing-contact.spec.ts` | `201`, `200` sem conversa nova, `401`, `403`, `404` e os três `422` | CA1–CA5 |
+| `tests/integration/chat/listing-contact.spec.ts` | `201`, `200` sem conversa nova, `401`, `403` (administrador), `404` e os quatro `422` | CA1–CA5 |
 
 ## Frontend — `apps/cromocard-frontend`
 
