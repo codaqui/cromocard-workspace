@@ -6,7 +6,7 @@
 - **Caso de uso:** [53-visualizar-notificacoes.md](../../docs/Casos-De-Uso/53-visualizar-notificacoes.md) · complemento: [escopo-adicional.md](../../docs/Casos-De-Uso/escopo-adicional.md) (EA-053-01)
 - **Atores:** Cliente e Vendedor · **Pré-condições:** autenticado como cliente ou vendedor, com acesso à central de notificações
 - **Data:** 2026-11-21, revista em 2026-11-28 com as decisões L1–L16 · **Autor:** Daniel Andrade
-- **Aprovação:** Daniel Andrade, 28/11/2026 (falta a validação do PO, Felipe)
+- **Aprovação:** Daniel Andrade, 28/11/2026; validada pelo PO (Felipe Consulim, 29/11/2026), com as decisões L1–L19 e os ADR-074 e ADR-075, na revisão de codaqui/cromocard-workspace#74
 
 ## Objetivo
 

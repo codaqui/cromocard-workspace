@@ -1,8 +1,8 @@
 # ADR-074 — Preferências de aviso por evento
 
-- **Status:** Proposto (aguardando validação do PO)
+- **Status:** Aceito (validado pelo PO, Felipe Consulim, em 2026-11-29)
 - **Data:** 2026-11-28
-- **Decisores:** Daniel Andrade, na especificação da CCD053 (Visualizar Notificações)
+- **Decisores:** Daniel Andrade (proposta, na especificação da CCD053 Visualizar Notificações); validação: Felipe Consulim (PO), na revisão de codaqui/cromocard-workspace#74
 - **Complementa:** ADR-051 (item 2: tipos de notificação) e ADR-058 (canais: site e e-mail, sem push)
 
 ## Contexto
@@ -19,7 +19,7 @@ quando uma notificação é criada.
    `PAYOUT_RELEASED`, `GROUP_INVITES`, `DIRECT_MESSAGES`, `CATALOG_RELEASES`, `CATALOG_REQUESTS`) e `ALL`, que guarda as
    duas chaves gerais.
 2. **Sem linha, tudo ligado.** O padrão é receber nos dois canais; "Restaurar Padrões" apaga as escolhas do usuário
-   (soft delete das linhas).
+   (soft delete das linhas). Salvar de novo um evento restaurado reativa a linha excluída (ADR-015, item 7).
 3. **Cada tipo de notificação aponta para um evento** no enum de tipos do domínio `notifications` (ADR-051, item 2):
    `NEW_MESSAGE` → `DIRECT_MESSAGES`, `CATALOG_REQUEST` → `CATALOG_REQUESTS`; os tipos de pedido, repasse, convite e
    lançamento de álbum entram com as stories que os criam. `GLOBAL`, `SELLER_PENDING`, `SELLER_REVIEW` e `USER_WARNED` não têm evento:

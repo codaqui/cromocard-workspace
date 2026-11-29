@@ -1,8 +1,8 @@
 # ADR-075 — Ponte da API com o WebSocket pelo PostgreSQL
 
-- **Status:** Proposto (aguardando validação do PO)
+- **Status:** Aceito (validado pelo PO, Felipe Consulim, em 2026-11-29)
 - **Data:** 2026-11-28
-- **Decisores:** Daniel Andrade, na especificação da CCD053 (Visualizar Notificações)
+- **Decisores:** Daniel Andrade (proposta, na especificação da CCD053 Visualizar Notificações); validação: Felipe Consulim (PO), na revisão de codaqui/cromocard-workspace#74
 - **Complementa:** ADR-012 (Socket.IO) e ADR-055 (contêineres `api` e `ws`)
 
 ## Contexto
