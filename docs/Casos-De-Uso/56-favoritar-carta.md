@@ -8,17 +8,22 @@
 
 | Ações do Ator | Ações do Sistema |
 |---|---|
-| 1. O usuário acessa a carta que deseja favoritar. |  |
-|  | 2. O sistema apresenta a opção de favoritar a carta. |
+| 1. O usuário acessa a carta que deseja favoritar, pelo perfil da carta ou pelo detalhe de um anúncio dela. |  |
+|  | 2. O sistema apresenta a opção "Favoritar". |
 | 3. O usuário seleciona a opção "Favoritar". |  |
-|  | 4. O sistema registra a carta como favorita para o usuário. |
-|  | 5. O sistema atualiza o indicador visual da carta e confirma a ação ao usuário. |
+|  | 4. O sistema registra a carta como favorita para o usuário. No detalhe do anúncio, a favorita é a carta do anúncio. |
+|  | 5. O sistema mostra a opção como "♥ Favoritada" e confirma a ação com "Carta adicionada aos favoritos." |
+| 6. O usuário acessa "Meus Favoritos" > "Cartas". |  |
+|  | 7. O sistema lista as cartas favoritadas, das mais recentes para as mais antigas, cada uma com imagem, nome, coleção e número, o menor preço entre os anúncios ativos (ou "Sem anúncios") e a opção "Comprar", que abre os anúncios no perfil da carta. |
 
 ### Fluxo Alternativo
 
 | Ações do Ator | Ações do Sistema |
 |---|---|
-| 1. O usuário seleciona novamente a opção de favorito em uma carta já favoritada. |  |
-|  | 2. O sistema remove a carta da lista de favoritos e atualiza o indicador visual. |
+| 1. O usuário seleciona novamente a opção de favorito em uma carta já favoritada, ou o ♥ da carta em "Meus Favoritos". |  |
+|  | 2. O sistema remove a carta da lista de favoritos, atualiza o indicador visual e confirma com "Carta removida dos favoritos." |
 | 3. O usuário tenta favoritar uma carta indisponível. |  |
-|  | 4. O sistema impede a operação e informa que a carta não está disponível para ser favoritada. |
+|  | 4. O sistema impede a operação e informa "Esta carta não está disponível para ser favoritada." |
+| 5. O usuário digita parte do nome em "Buscar nos favoritos...". |  |
+|  | 6. O sistema mostra só as cartas favoritadas cujo nome contém o texto digitado. |
+|  | 7. Se o usuário não tem cartas favoritadas, o sistema mostra "Você ainda não favoritou nenhuma carta." e o link "Explorar o Marketplace". |

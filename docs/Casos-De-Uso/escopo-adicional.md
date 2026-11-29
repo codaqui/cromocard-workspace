@@ -99,6 +99,9 @@ aprovadas.
 | EA-020-01 | Opção "Mostrar as cartas faltantes na página do link" ao compartilhar o progresso | `1160-6346` | CCD020 | Ligada, quem abre o link vê a lista das faltantes (20/11/2026). |
 | EA-053-01 | Escolher, por tipo de aviso, receber no site e por e-mail | `1160-15533` | CCD053 | Tipos: pedidos e pagamentos, mensagens, grupos, solicitações ao catálogo e avisos da plataforma. Sem WhatsApp nem push (ADR-058) (20/11/2026). |
 | EA-080-01 | Perfil público do usuário: nome de usuário, cidade, vendas concluídas e anúncios ativos | `1160-1396` | CCD080 | Aberto por "Ver perfil" na busca e pelo nome do vendedor no anúncio e no perfil da carta. Não mostra nome completo, e-mail, CPF nem endereço. É o "perfil público do vendedor" citado na CCD083 (20/11/2026). Sem nota de avaliação: avaliações ficam fora do MVP (ADR-027) (21/11/2026). |
+| EA-056-01 | Página "Meus Favoritos" com as abas "Cartas", "Álbuns" e "Grupos", a contagem de cada aba, o total "Itens Salvos" no topo da central e a busca "Buscar nos favoritos..." pelo nome | `675-10296` | CCD056 (aba Cartas); CCD055 e CCD057 (abas Álbuns e Grupos) | Ordem fixa, mais recentes primeiro: "Recentes" aparece sem menu de ordenação. Enquanto a CCD055 e a CCD057 não existem, as abas Álbuns e Grupos levam ao "Em construção" (decisão de 28/11/2026, L6 da CCD056). |
+| EA-056-02 | Cartão da carta favoritada: imagem, nome, coleção • número, menor preço entre os anúncios ativos e "Comprar" | `675-10296` | CCD056 | Sem anúncio, "Sem anúncios" e sem "Comprar". "Comprar" abre os anúncios no perfil da carta. Ficam fora a graduação PSA/BGS (fora do escopo), a variação do preço e o "🔔 Avisar abaixo de R$ …" (fase Futuro) (decisão de 28/11/2026, L4 da CCD056). |
+| EA-056-03 | "Favoritar" no detalhe do anúncio, que favorita a carta do anúncio | `1112-5772`, `1112-6152` | CCD056 | `favorites` não guarda o anúncio, só a carta (decisão de 28/11/2026, L3 da CCD056). |
 
 ## 3. O que não vira requisito
 
