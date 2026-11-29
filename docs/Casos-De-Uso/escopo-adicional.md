@@ -99,6 +99,9 @@ aprovadas.
 | EA-020-01 | Opção "Mostrar as cartas faltantes na página do link" ao compartilhar o progresso | `1160-6346` | CCD020 | Ligada, quem abre o link vê a lista das faltantes (20/11/2026). |
 | EA-053-01 | Escolher, por tipo de aviso, receber no site e por e-mail | `1160-15533` | CCD053 | Tipos: pedidos e pagamentos, mensagens, grupos, solicitações ao catálogo e avisos da plataforma. Sem WhatsApp nem push (ADR-058) (20/11/2026). |
 | EA-080-01 | Perfil público do usuário: nome de usuário, cidade, vendas concluídas e anúncios ativos | `1160-1396` | CCD080 | Aberto por "Ver perfil" na busca e pelo nome do vendedor no anúncio e no perfil da carta. Não mostra nome completo, e-mail, CPF nem endereço. É o "perfil público do vendedor" citado na CCD083 (20/11/2026). Sem nota de avaliação: avaliações ficam fora do MVP (ADR-027) (21/11/2026). |
+| EA-054-01 | "Desfazer" no aviso "<n> notificações marcadas como lidas" | `675-11716` | CCD054 | Volta a não lidas exatamente as notificações que "Marcar todas como lidas" acabou de marcar (decisão de 29/11/2026, L4 da CCD054). |
+| EA-054-02 | "Excluir notificação" no menu "⋮" | `675-12111` | CCD054 | Soft delete, como limpar a central (ADR-079). A seleção de várias notificações ("2 notificações selecionadas", "Marcar como lidas", "Excluir", "Cancelar") fica fora: o Figma não desenha como selecionar (decisão de 29/11/2026, L5 da CCD054). |
+| EA-054-03 | Grupo "HOJE" só com as não lidas | `675-11716` | CCD054 | Depois de marcar como lida, a notificação de hoje sai do grupo "HOJE"; "ANTERIORES" mostra todas. Nada muda no banco (decisão de 29/11/2026, L6 da CCD054; ajusta o R17 da CCD053 para o grupo "HOJE"). |
 
 ## 3. O que não vira requisito
 
