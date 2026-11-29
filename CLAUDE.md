@@ -91,7 +91,7 @@ As convenções (nomes em inglês, UUID v7, colunas de tempo, soft delete, alvos
 | 4 | Comunidade (Grupos) | groups, group_members, group_join_requests, group_messages, polls, poll_options, poll_votes |
 | 5 | Chat Pessoal | conversations, conversation_participants, messages, user_blocks |
 | 6 | Marketplace | listings, listing_photos, orders, payments |
-| 7 | Notificações e Favoritos | favorites, price_alerts, notifications, global_notifications |
+| 7 | Notificações e Favoritos | favorites, price_alerts, notifications, global_notifications, notification_preferences |
 | 8 | Moderação e Administração | reports, catalog_requests, audit_logs, global_settings, seller_verifications, seller_documents, seller_verification_notes, user_warnings, catalog_request_votes, report_exports |
 
 Enums principais: `user_role` (CUSTOMER, SELLER, ADMIN) · `user_status` (ACTIVE, SUSPENDED, BLOCKED) · `listing_status` (ACTIVE, PAUSED,
