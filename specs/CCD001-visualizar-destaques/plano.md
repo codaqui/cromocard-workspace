@@ -44,7 +44,7 @@ carta com 10 vendas há 40 dias (CA1, CA3). Nenhuma coluna nova.
   consulta), somando `quantity` por carta (`listings.card_id`); só cartas `ACTIVE` e não excluídas.
 - **Mais procuradas** (R4): as 4 de maior soma, decrescente; empate pelo nome da carta. Sem nenhuma, `data: []` e a seção
   some (R11).
-- **"A partir de"** (L2): o menor `price` entre os anúncios ativos da carta; sem anúncio, `fromPrice: null` e o
+- **"A partir de"** (R18, L2): o menor `price` entre os anúncios ativos da carta; sem anúncio, `fromPrice: null` e o
   cartão não mostra preço.
 - **Categoria do cartão** (L7): a raiz da categoria da carta ou do álbum (a carta com álbum tem a franquia do álbum, ADR-064), com as subcategorias, como na CCD078.
 - **Imagem do anúncio** (L8): a primeira foto (`listing_photos.sort_order`); sem foto, `cards.front_image_url`.
@@ -101,10 +101,10 @@ Feature nova `src/features/public/` (Área Pública: Home, Central de ajuda e Co
 | `app/layouts/SiteShell/SiteFooter/` | "© 2026 CromoCard", "Como funciona", "Central de ajuda", "Termos de Uso e Privacidade", frame `1112-2169` | R14 |
 | `public/home/home.{types,api,queries,labels}.ts` | `useMostWanted`; textos do destaque e do vazio (texto: L6) | R2, R4, R12 |
 | `public/home/components/HomeHero/` | rótulo, título, texto e os dois atalhos, frame `1112-2169` | R2, R3 |
-| `public/home/components/HowItWorksSteps/` | "1 Encontre a carta / 2 Pague com proteção / 3 Receba e confirme", estático (L1), frame `1112-2169` | R16 |
-| `public/home/components/MostWantedSection/` | 4 cartões com imagem, "<n> vendas • <categoria>", nome e "A partir de" (L2); link "Ver no marketplace →" (L4); some sem dados; frame `1112-2169` | R4, R8, R11 |
-| `public/home/components/RecentListingsSection/` | chips "Todas" + categorias (navegam para o Explorar filtrado, L5), 8 `ListingCard` (CCD078), "Ver todas →" (L4) e o vazio "Ainda não há anúncios" (L6), frame `1112-2169` | R6, R7, R9, R10, R12 |
-| `public/home/pages/HomePage/` | monta as seções; carregando e erro por seção (L11) | R1–R12, R16 |
+| `public/home/components/HowItWorksSteps/` | "1 Encontre a carta / 2 Pague com proteção / 3 Receba e confirme", estático (L1), frame `1112-2169` | R16, R17 |
+| `public/home/components/MostWantedSection/` | 4 cartões com imagem, "<n> vendas • <categoria>", nome e "A partir de" (L2); link "Ver no marketplace →" (L4); some sem dados; frame `1112-2169` | R4, R8, R11, R18, R19 |
+| `public/home/components/RecentListingsSection/` | chips "Todas" + categorias (navegam para o Explorar filtrado, L5), 8 `ListingCard` (CCD078), "Ver todas →" (L4) e o vazio "Ainda não há anúncios" (L6), frame `1112-2169` | R6, R7, R9, R10, R12, R19 |
+| `public/home/pages/HomePage/` | monta as seções; carregando e erro por seção (L11) | R1–R12, R16–R19 |
 | `public/public.routes.ts` · `public/index.ts` · `app/router.tsx` | a rota índice do `PublicLayout` vira a `HomePage` (no lugar do `RoleHomeRedirect` para `CUSTOMER` e `SELLER`, L9; o `ADMIN` continua indo para o BackOffice); `/como-funciona` e `/termos` em construção até a CCD005 e a CCD003 | R1, R13, R14 |
 | `src/features/catalog/catalog.routes.ts` | sai a rota em construção de `/destaques` | R13 |
 
@@ -130,6 +130,9 @@ Feature nova `src/features/public/` (Área Pública: Home, Central de ajuda e Co
 | CA11 | visitante com "Início" destacado e rodapé; cliente com o menu da Área do Cliente | `SiteShell.spec.tsx` · `SiteFooter.spec.tsx` |
 | CA12 | termo na barra abre `/pesquisar?q=` | `SiteShell.spec.tsx` |
 | CA13 | print em 1280 px igual ao frame `1112-2169`; sem quebra em 375/768/1024 px | validação no navegador do `/cromocard-desenvolver` (ADR-060, item 5) |
+| CA14 | os três passos abaixo do destaque | `HowItWorksSteps.spec.tsx` |
+| CA15 | `fromPrice` é o menor preço ativo e `null` sem anúncio ativo; sem preço, o cartão não mostra "A partir de" | `listings.service.spec.ts` · `MostWantedSection.spec.tsx` |
+| CA16 | "Ver no marketplace →" e "Ver todas →" abrem o Explorar; "Ver todas →" na ordem "Mais recentes" | `MostWantedSection.spec.tsx` · `RecentListingsSection.spec.tsx` |
 
 ## Dependências e riscos
 
@@ -146,4 +149,4 @@ Feature nova `src/features/public/` (Área Pública: Home, Central de ajuda e Co
 - A rota `most-wanted` fica no módulo de anúncios (marketplace), dona de `orders` e `listings`, e não no catálogo.
 - A Home, a Central de ajuda e o Como funciona ficam numa feature `public`, porque não pertencem a um domínio do backend.
 - **`GET /categories/default` é da CCD078** (decisão do PO em 29/11/2026, na revisão de codaqui/cromocard-workspace#80): o plano da CCD078 já o cria no módulo público `catalog/public/`, que serve a Home, a CCD024 e a CCD027. Esta story só o consome; o router `catalog.routes.ts` é só de ADMIN.
-- **Decisões da spec aplicadas:** L1, L2 e L4 (itens do Figma entram), L3 (`COMPLETED` por `released_at`), L5 e L9 (documentação), L6, L8, L10 (8 anúncios, `available_quantity > 0`, vendedor `ACTIVE`) e L11.
+- **Decisões da spec aplicadas:** L1, L2 e L4 (itens do Figma entram: R17–R19), L3 (`COMPLETED` por `released_at`), L5 e L9 (documentação), L6, L8, L10 (8 anúncios, `available_quantity > 0`, vendedor `ACTIVE`) e L11.
