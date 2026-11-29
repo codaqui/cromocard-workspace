@@ -1,12 +1,12 @@
 # CCD001 — Visualizar Destaques
 
-- **Status:** Rascunho
+- **Status:** Planejada
 - **Fase:** MVP
 - **User story:** #88 `CCD001-Visualizar Destaques`
 - **Caso de uso:** [01-visualizar-destaques.md](../../docs/Casos-De-Uso/01-visualizar-destaques.md) · complementos: [escopo-adicional.md](../../docs/Casos-De-Uso/escopo-adicional.md) (EA-001-01, EA-001-03)
 - **Atores:** Visitante · **Pré-condições:** acessar a URL base da aplicação (sem login)
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** —
+- **Aprovação:** 2026-11-29, Lucas Oliveira Lima (com permissão para aprovar) — aprovou com as propostas da spec; L5 e L9, sem proposta na spec, seguem a documentação
 
 ## Objetivo
 
@@ -123,14 +123,14 @@
 
 | ID | Pergunta | Decisão | Onde foi registrada |
 |---|---|---|---|
-| L1 | O Figma (`1112-2169`) mostra, abaixo do destaque, o bloco "1 Encontre a carta / 2 Pague com proteção / 3 Receba e confirme" com textos de apoio; o `01` não fala dele. Faz sentido implementar? (proposta: sim, estático) | pendente | — |
-| L2 | O Figma mostra "A partir de" e um preço em cada carta de "Mais procuradas"; o `01` não fala de preço. Faz sentido implementar? Se sim, é o menor preço entre os anúncios ativos da carta? E se a carta não tiver anúncio ativo? (proposta: sim, menor anúncio ativo; sem anúncio, sem preço) | pendente | — |
-| L3 | O que é "venda concluída" e por qual data conta os 30 dias? O `order_status` tem `DELIVERED` e `COMPLETED`, e `orders` tem `paid_at`, `delivered_at` e `released_at`. Conta pedidos ou a soma de `quantity`? (proposta: `COMPLETED` por `released_at`, somando `quantity`) | pendente | — |
-| L4 | Os links "Ver no marketplace →" (Mais procuradas) e "Ver todas →" (Cartas recém-anunciadas) só existem no Figma. Faz sentido implementar? Para onde levam? (proposta: os dois abrem o Explorar marketplace; "Ver todas" na ordem "Mais recentes") | pendente | — |
-| L5 | O filtro de categorias filtra "Cartas recém-anunciadas" na própria Home (como o Figma sugere e o EA-001-01 chama de "abas na Home") ou abre o Explorar marketplace filtrado (`01`, FP 4)? | pendente | — |
-| L6 | Qual o texto do aviso sem anúncios ativos (`01`, FA 2)? Não há frame desse estado. (proposta: "Ainda não há anúncios", no estilo do vazio do Explorar `1112-3674`) | pendente | — |
-| L7 | Qual categoria do anúncio aparece no cartão e conta no filtro: a da carta (`cards.category_id`) ou a do álbum (`albums.category_id`)? Uma carta de subcategoria (ex.: "Seleções", filha de Futebol) entra no filtro da categoria raiz? (proposta: a categoria raiz, pela carta ou pelo álbum, incluindo as subcategorias; decidir junto com CCD027 e CCD078) | pendente | — |
-| L8 | Qual imagem o cartão do anúncio mostra: a primeira foto do anúncio (`listing_photos`) ou a frente da carta do catálogo? (proposta: a primeira foto e, sem foto, a frente da carta, como no `74`, FA 1) | pendente | — |
-| L9 | O que o cliente logado vê na URL base: esta Home com o menu da Área do Cliente (EA-001-01) ou o Início da coleção (CCD007, `1122-17812`)? | pendente | — |
-| L10 | Quantos anúncios "Cartas recém-anunciadas" mostra? O Figma mostra 8 (duas linhas de 4) e o `01` não diz. Anúncio com `available_quantity = 0` ou de vendedor suspenso aparece? (proposta: 8; só `available_quantity > 0` e vendedor `ACTIVE`) | pendente | — |
-| L11 | Os estados de carregando e de erro da Home não estão na documentação nem no Figma. (proposta: o padrão de carregando e erro já usado na Área do Cliente, por seção) | pendente | — |
+| L1 | O Figma (`1112-2169`) mostra, abaixo do destaque, o bloco "1 Encontre a carta / 2 Pague com proteção / 3 Receba e confirme" com textos de apoio; o `01` não fala dele. Faz sentido implementar? (proposta: sim, estático) | Sim: o bloco "1 Encontre a carta / 2 Pague com proteção / 3 Receba e confirme" é implementado, estático | EA-001-05 |
+| L2 | O Figma mostra "A partir de" e um preço em cada carta de "Mais procuradas"; o `01` não fala de preço. Faz sentido implementar? Se sim, é o menor preço entre os anúncios ativos da carta? E se a carta não tiver anúncio ativo? (proposta: sim, menor anúncio ativo; sem anúncio, sem preço) | Sim: "A partir de" é o menor preço entre os anúncios ativos da carta; sem anúncio ativo, o cartão não mostra preço | EA-001-06 |
+| L3 | O que é "venda concluída" e por qual data conta os 30 dias? O `order_status` tem `DELIVERED` e `COMPLETED`, e `orders` tem `paid_at`, `delivered_at` e `released_at`. Conta pedidos ou a soma de `quantity`? (proposta: `COMPLETED` por `released_at`, somando `quantity`) | Venda concluída é o pedido `COMPLETED`, contado por `released_at` nos últimos 30 dias, somando `quantity` por carta | `01`, FP 2 (ajustado); `orders` no DBML |
+| L4 | Os links "Ver no marketplace →" (Mais procuradas) e "Ver todas →" (Cartas recém-anunciadas) só existem no Figma. Faz sentido implementar? Para onde levam? (proposta: os dois abrem o Explorar marketplace; "Ver todas" na ordem "Mais recentes") | Sim: "Ver no marketplace →" e "Ver todas →" abrem o Explorar marketplace; "Ver todas" na ordem "Mais recentes" | EA-001-07 |
+| L5 | O filtro de categorias filtra "Cartas recém-anunciadas" na própria Home (como o Figma sugere e o EA-001-01 chama de "abas na Home") ou abre o Explorar marketplace filtrado (`01`, FP 4)? | Vale a documentação: escolher a categoria abre o Explorar marketplace filtrado nela (o Figma filtra na própria Home; a diferença fica registrada) | `01`, FP 4 |
+| L6 | Qual o texto do aviso sem anúncios ativos (`01`, FA 2)? Não há frame desse estado. (proposta: "Ainda não há anúncios", no estilo do vazio do Explorar `1112-3674`) | "Ainda não há anúncios", no estilo do vazio do Explorar (`1112-3674`) | `01`, FA 2 |
+| L7 | Qual categoria do anúncio aparece no cartão e conta no filtro: a da carta (`cards.category_id`) ou a do álbum (`albums.category_id`)? Uma carta de subcategoria (ex.: "Seleções", filha de Futebol) entra no filtro da categoria raiz? (proposta: a categoria raiz, pela carta ou pelo álbum, incluindo as subcategorias; decidir junto com CCD027 e CCD078) | Categoria raiz, pela carta ou pelo álbum (a carta com álbum tem a franquia do álbum, ADR-064), incluindo as subcategorias; alinhar com CCD027 e CCD078 | ADR-064 |
+| L8 | Qual imagem o cartão do anúncio mostra: a primeira foto do anúncio (`listing_photos`) ou a frente da carta do catálogo? (proposta: a primeira foto e, sem foto, a frente da carta, como no `74`, FA 1) | A primeira foto do anúncio; sem foto, a frente da carta (como no `74`, FA 1) | `74`, FA 1 |
+| L9 | O que o cliente logado vê na URL base: esta Home com o menu da Área do Cliente (EA-001-01) ou o Início da coleção (CCD007, `1122-17812`)? | Vale a documentação: o cliente logado vê esta Home com o menu da Área do Cliente | EA-001-01 |
+| L10 | Quantos anúncios "Cartas recém-anunciadas" mostra? O Figma mostra 8 (duas linhas de 4) e o `01` não diz. Anúncio com `available_quantity = 0` ou de vendedor suspenso aparece? (proposta: 8; só `available_quantity > 0` e vendedor `ACTIVE`) | 8 anúncios (duas linhas de 4); só `available_quantity > 0` e vendedor `ACTIVE`, como na CCD078 | `01`, FP 2 (ajustado) |
+| L11 | Os estados de carregando e de erro da Home não estão na documentação nem no Figma. (proposta: o padrão de carregando e erro já usado na Área do Cliente, por seção) | O padrão de carregando e erro já usado na Área do Cliente, por seção | ADR-060 |

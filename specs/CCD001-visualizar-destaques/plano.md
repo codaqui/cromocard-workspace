@@ -1,27 +1,28 @@
 # Plano — CCD001 Visualizar Destaques
 
-> Plano feito com a spec em Rascunho, a pedido do Daniel (22/11/2026): revisar depois que o PO decidir as lacunas.
+> Plano revisado em 29/11/2026, com a spec Aprovada e as lacunas L1–L11 decididas.
 
-- **Spec:** [spec.md](spec.md), em Rascunho (lacunas L1–L11 pendentes)
-- **Repositórios:** backend · frontend (lidos da branch `feature/336-remove-tipo-categoria` dos dois apps)
+- **Spec:** [spec.md](spec.md), Aprovada em 29/11/2026 (L1–L11 decididas)
+- **Repositórios:** backend · frontend (backend lido de `develop`; frontend lido da branch `feature/599-notificar-pendencia-cadastral`)
 - **Data:** 2026-11-22 · **Autor:** Daniel Andrade
 
 ## Solução
 
 A URL base passa a abrir a Home pública (`HomePage`), sem login. Ela faz três chamadas públicas: `GET
-/api/v1/listings/most-wanted` (as 4 cartas mais vendidas nos últimos 30 dias, com "A partir de", depende das L2 e L3),
-`GET /api/v1/listings?sort=-createdAt&pageSize=8` (CCD078, "Cartas recém-anunciadas", depende da L10) e
-`GET /api/v1/categories/default` (CCD078, o filtro "Todas" + categorias padrão na ordem da CCD104). Escolher uma categoria
-abre o Explorar filtrado (`/marketplace?categoria=<id>`, pela documentação enquanto a L5 não decide). O `SiteShell` ganha o
+/api/v1/listings/most-wanted` (as 4 cartas mais vendidas nos últimos 30 dias, com "A partir de", L2 e L3),
+`GET /api/v1/listings?sort=-createdAt&pageSize=8` (CCD078, "Cartas recém-anunciadas", L10) e
+`GET /api/v1/categories/default` (criado por esta story, ver Decisões técnicas; o filtro "Todas" + categorias padrão na ordem da CCD104). Escolher uma categoria
+abre o Explorar filtrado (`/marketplace?categoria=<id>`, L5). O `SiteShell` ganha o
 menu do visitante (Início, Marketplace, Pesquisar | Como funciona, Central de ajuda), o rodapé das telas públicas e o topo
 com "Entrar" e "Criar conta grátis".
 
 ## Dependências
 
-- **CCD078:** `GET /listings`, `GET /categories/default`, o `ListingCard` e a rota `/marketplace`. Entra antes desta (ou no
+- **CCD078:** `GET /listings`, o `ListingCard` e a rota `/marketplace`. Entra antes desta (ou no
   mesmo ciclo); sem ela, "Cartas recém-anunciadas" não tem dados.
-- **CCD097:** `orders` (`create_orders_table`) e o seed de vendas, para "Mais procuradas" (R4, R5). Se esta story vier
-  antes, ela cria a migration copiada do DBML.
+- **CCD097:** `orders` (`create_orders_table`) e o seed de vendas, para "Mais procuradas" (R4, R5). A spec da CCD097 está
+  `Implementada`, mas o `schema.prisma` de `develop` ainda não tem `Order` nem `Listing`: confira antes da T1 e, se faltar,
+  esta story cria a migration copiada do DBML.
 - **CCD106:** `cards.status` (R4, só cartas `ACTIVE`).
 - **CCD002:** comportamento da barra de busca (R15); aqui só o lugar dela no topo.
 - **CCD003, CCD004, CCD005, CCD030, CCD079:** destinos de "Criar conta grátis", "Entrar", Como funciona / Central de ajuda,
@@ -40,14 +41,15 @@ carta com 10 vendas há 40 dias (CA1, CA3). Nenhuma coluna nova.
 
 ## Regras
 
-- **Venda concluída** (R5, depende da L3): pedido `COMPLETED`, `released_at` nos últimos 30 dias (contados do momento da
+- **Venda concluída** (R5, L3): pedido `COMPLETED`, `released_at` nos últimos 30 dias (contados do momento da
   consulta), somando `quantity` por carta (`listings.card_id`); só cartas `ACTIVE` e não excluídas.
 - **Mais procuradas** (R4): as 4 de maior soma, decrescente; empate pelo nome da carta. Sem nenhuma, `data: []` e a seção
   some (R11).
-- **"A partir de"** (depende da L2): o menor `price` entre os anúncios ativos da carta; sem anúncio, `fromPrice: null` e o
+- **"A partir de"** (L2): o menor `price` entre os anúncios ativos da carta; sem anúncio, `fromPrice: null` e o
   cartão não mostra preço.
-- **Categoria do cartão** (depende da L7): a raiz da categoria da carta ou do álbum, como na CCD078.
-- **Recém-anunciadas** (R6, depende da L10): as regras da CCD078 (ativo, `available_quantity > 0`, vendedor ativo), 8 por
+- **Categoria do cartão** (L7): a raiz da categoria da carta ou do álbum (a carta com álbum tem a franquia do álbum, ADR-064), com as subcategorias, como na CCD078.
+- **Imagem do anúncio** (L8): a primeira foto (`listing_photos.sort_order`); sem foto, `cards.front_image_url`.
+- **Recém-anunciadas** (R6, L10): as regras da CCD078 (ativo, `available_quantity > 0`, vendedor ativo), 8 por
   `-createdAt`.
 
 ## Contrato da API
@@ -73,7 +75,7 @@ Convenções do ADR-011: `/api/v1`, `{ data }` / `{ data, meta }`, JSON camelCas
 | Método e caminho | Uso na Home | Requisitos |
 |---|---|---|
 | `GET /api/v1/listings?sort=-createdAt&pageSize=8` | "Cartas recém-anunciadas" | R1, R6, R12 |
-| `GET /api/v1/categories/default` | filtro "Todas" + categorias padrão | R1, R7 |
+| `GET /api/v1/categories/default` | filtro "Todas" + categorias padrão (**novo, desta story**: público, só `is_default`, a fixada primeiro e depois `display_order`; `{ data: [{ id, name, slug, isPinned }] }`) | R1, R7 |
 
 ## Backend — `apps/cromocard-backend`
 
@@ -83,6 +85,7 @@ Domínio `src/domains/marketplace/listings/` (da CCD078).
 |---|---|---|
 | `database/schema.prisma` + `create_orders_table` (se ainda não existir) | modelo `Order` e enum `OrderStatus`, copiados do DBML | R5 |
 | `database/seeds/marketplace.seed.ts` · `data/orders.json` | vendas recentes e antigas | R4, R5 |
+| `src/domains/catalog/` (`catalog.routes.ts`, controller, service reaproveitando `catalog-default-categories.repository.ts`, swagger) · `tests/integration/categories-default.spec.ts` | `GET /categories/default` público, na ordem da CCD104 | R1, R7 |
 | `listings.most-wanted.repository.ts` | uma consulta SQL: soma de `orders.quantity` por carta, `COMPLETED`, `released_at >= now() - 30 dias`, menor preço ativo e categoria | R4, R5 |
 | `listings.service.ts` + `listings.service.spec.ts` | `findMostWanted()`: top 4, empate, `fromPrice` | R4, R5, R11 |
 | `listings.controller.ts` · `listings.routes.ts` · `listings.swagger.ts` | `GET /listings/most-wanted`, registrada antes de `/listings/:id` | R1 |
@@ -101,15 +104,15 @@ Feature nova `src/features/public/` (Área Pública: Home, Central de ajuda e Co
 | `app/layouts/SiteShell/SiteFooter/` | "© 2026 CromoCard", "Como funciona", "Central de ajuda", "Termos de Uso e Privacidade", frame `1112-2169` | R14 |
 | `public/home/home.{types,api,queries,labels}.ts` | `useMostWanted`; textos do destaque e do vazio (texto: L6) | R2, R4, R12 |
 | `public/home/components/HomeHero/` | rótulo, título, texto e os dois atalhos, frame `1112-2169` | R2, R3 |
-| `public/home/components/HowItWorksSteps/` | "1 Encontre a carta / 2 Pague com proteção / 3 Receba e confirme", estático (depende da L1), frame `1112-2169` | R16 |
+| `public/home/components/HowItWorksSteps/` | "1 Encontre a carta / 2 Pague com proteção / 3 Receba e confirme", estático (L1), frame `1112-2169` | R16 |
 | `public/home/components/MostWantedSection/` | 4 cartões com imagem, "<n> vendas • <categoria>", nome e "A partir de" (L2); link "Ver no marketplace →" (L4); some sem dados; frame `1112-2169` | R4, R8, R11 |
 | `public/home/components/RecentListingsSection/` | chips "Todas" + categorias (navegam para o Explorar filtrado, L5), 8 `ListingCard` (CCD078), "Ver todas →" (L4) e o vazio "Ainda não há anúncios" (L6), frame `1112-2169` | R6, R7, R9, R10, R12 |
-| `public/home/pages/HomePage/` | monta as seções; carregando e erro por seção (depende da L11) | R1–R12, R16 |
-| `public/public.routes.ts` · `public/index.ts` · `app/router.tsx` | a rota índice do `PublicLayout` vira a `HomePage` (no lugar do `RoleHomeRedirect` para `CUSTOMER` e `SELLER`, depende da L9; o `ADMIN` continua indo para o BackOffice); `/como-funciona` e `/termos` em construção até a CCD005 e a CCD003 | R1, R13, R14 |
+| `public/home/pages/HomePage/` | monta as seções; carregando e erro por seção (L11) | R1–R12, R16 |
+| `public/public.routes.ts` · `public/index.ts` · `app/router.tsx` | a rota índice do `PublicLayout` vira a `HomePage` (no lugar do `RoleHomeRedirect` para `CUSTOMER` e `SELLER`, L9; o `ADMIN` continua indo para o BackOffice); `/como-funciona` e `/termos` em construção até a CCD005 e a CCD003 | R1, R13, R14 |
 | `src/features/catalog/catalog.routes.ts` | sai a rota em construção de `/destaques` | R13 |
 
 - **Rotas:** `/` (Home), pública.
-- **Estados:** carregando e erro com `LoadingState` e `ErrorState` por seção (depende da L11); vazio de anúncios com
+- **Estados:** carregando e erro com `LoadingState` e `ErrorState` por seção (L11); vazio de anúncios com
   `EmptyState` (L6).
 - **Componentes reaproveitados de `src/components/`:** `Button`, `Badge`, `SearchBar`, `NavItem`, `EmptyState`,
   `LoadingState`, `ErrorState`; `ListingCard` da CCD078.
@@ -121,7 +124,7 @@ Feature nova `src/features/public/` (Área Pública: Home, Central de ajuda e Co
 | CA1 | destaque com os atalhos, 4 mais procuradas em ordem e recém-anunciadas do mais novo ao mais antigo | `listings.service.spec.ts` · `HomePage.spec.tsx` |
 | CA2 | `GET /listings/most-wanted` sem token responde `200` | `tests/integration/listings-most-wanted.spec.ts` |
 | CA3 | 10 vendas há 40 dias não entram | `listings.service.spec.ts` · integração |
-| CA4 | filtro "Todas", Pokémon, Futebol, Magic | `RecentListingsSection.spec.tsx` |
+| CA4 | filtro "Todas", Pokémon, Futebol, Magic | `RecentListingsSection.spec.tsx` · `tests/integration/categories-default.spec.ts` |
 | CA5 | "Pokémon" leva a `/marketplace?categoria=<id>` (conforme a L5) | `RecentListingsSection.spec.tsx` |
 | CA6, CA7 | carta abre `/cartas/:id`; anúncio abre `/anuncios/:id` | `MostWantedSection.spec.tsx` · `ListingCard.spec.tsx` |
 | CA8 | os atalhos abrem `/cadastro` e `/marketplace` | `HomeHero.spec.tsx` |
@@ -133,11 +136,12 @@ Feature nova `src/features/public/` (Área Pública: Home, Central de ajuda e Co
 
 ## Dependências e riscos
 
-- **L9:** sem decisão, o plano segue o EA-001-01 (a Home com o menu do cliente). Se a L9 escolher o Início da coleção
-  (CCD007), a rota índice volta a redirecionar o cliente e só o visitante vê a Home.
-- **L5:** se o PO decidir filtrar na própria Home (como o Figma), os chips passam `categoryId` ao `GET /listings` em vez de
-  navegar; o contrato não muda.
-- **L1, L2, L4:** se o PO disser "não" a algum, o componente correspondente sai (`HowItWorksSteps`, `fromPrice`, os links).
+- **CCD078 em Rascunho:** o `ListingCard`, `GET /listings` e a rota `/marketplace` vêm dela. Sem ela, "Cartas recém-anunciadas"
+  e os destinos dos atalhos ficam sem dados; o desenvolvimento do frontend desta story espera o merge da CCD078.
+- **`orders` e `listings` fora do `schema.prisma`:** conferir antes da T1 (acima).
+- **"Mais procuradas" vazia na prática:** `released_at` só é preenchido pelo fluxo da CCD110; até lá só o seed alimenta a seção
+  e, sem dados, ela some (R11).
+- **L7:** a regra de subcategorias é a mesma da CCD078 (L6), da CCD024 e da CCD027; se uma delas decidir diferente, alinhar.
 
 ## Decisões técnicas
 
@@ -145,3 +149,5 @@ Feature nova `src/features/public/` (Área Pública: Home, Central de ajuda e Co
   (`listings.card_id`) com a soma de `orders.quantity`.
 - A rota `most-wanted` fica no módulo de anúncios (marketplace), dona de `orders` e `listings`, e não no catálogo.
 - A Home, a Central de ajuda e o Como funciona ficam numa feature `public`, porque não pertencem a um domínio do backend.
+- **`GET /categories/default` é desta story:** o CCD104 (L12) deixou o endpoint público para a CCD001 e a CCD027, e o plano da CCD078 não o cria. Ele vive no domínio `catalog`, reaproveita `catalog-default-categories.repository.ts` e serve também à CCD027 e à CCD078.
+- **Decisões da spec aplicadas:** L1, L2 e L4 (itens do Figma entram), L3 (`COMPLETED` por `released_at`), L5 e L9 (documentação), L6, L8, L10 (8 anúncios, `available_quantity > 0`, vendedor `ACTIVE`) e L11.
