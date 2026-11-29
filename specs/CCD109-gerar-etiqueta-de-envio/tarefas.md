@@ -28,15 +28,15 @@
 
 ## Frontend — `apps/cromocard-frontend`
 
-- [ ] **T8** [P] · Criar tipos, api, queries, textos e formatação de pedidos e envios — R2–R9, R14–R23 · AB#1523
+- [x] **T8** [P] · Criar tipos, api, queries, textos e formatação de pedidos e envios — R2–R9, R14–R23 · AB#1523
   - Pronto quando: o typecheck passa e o `.format.spec.ts` cobre o prazo em horas, "poste até", o número e as transportadoras.
-- [ ] **T9** · Criar página Pedidos e envios com o item do menu — R2, R3, R13–R16, R22–R24 · CA1, CA9, CA11, CA14–CA16, CA22, CA23 · AB#1524
+- [x] **T9** · Criar página Pedidos e envios com o item do menu — R2, R3, R13–R16, R22–R24 · CA1, CA9, CA11, CA14–CA16, CA22, CA23 · AB#1524
   - Pronto quando: `SalesPage.spec.tsx` cobre CA1, CA9, CA14–CA16; print em 1280 px igual ao frame `675-7139` e sem quebra
     em 375/768/1024 px.
-- [ ] **T10** · Criar modal Gerar etiqueta — R4, R5, R9, R13, R16, R17, R19, R20 · CA2, CA3, CA5, CA10, CA12, CA16, CA17, CA19, CA20 · AB#1525
+- [x] **T10** · Criar modal Gerar etiqueta — R4, R5, R9, R13, R16, R17, R19, R20 · CA2, CA3, CA5, CA10, CA12, CA16, CA17, CA19, CA20 · AB#1525
   - Pronto quando: `GenerateLabelModal.spec.tsx` cobre os CAs da tarefa; print em 1280 px igual ao frame `675-7788` e sem
     quebra em 375/768/1024 px.
-- [ ] **T11** · Criar estado Etiqueta gerada com impressão — R6, R8, R13, R18 · CA3, CA4, CA13, CA18 · AB#1526
+- [x] **T11** · Criar estado Etiqueta gerada com impressão — R6, R8, R13, R18 · CA3, CA4, CA13, CA18 · AB#1526
   - Pronto quando: `LabelGeneratedView.spec.tsx` cobre CA4 e CA18; print em 1280 px igual ao frame `1112-9466` e sem quebra
     em 375/768/1024 px.
 

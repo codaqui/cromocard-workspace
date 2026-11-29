@@ -181,3 +181,14 @@ liberado"); `shipBy` só existe com `paidAt`.
   para `/vendedor/pedidos`, em commit próprio.
 - **Seed:** os pedidos ganharam `shippingService` (pelo nome do frete, com os ids do frete falso) e, nos enviados,
   `shippingLabelId`, para a impressão e o webhook funcionarem com os dados de exemplo.
+- **Frontend: impressão no modal.** O botão "Imprimir etiqueta" fica no rodapé do `GenerateLabelModal`, que também serve
+  ao "Ver detalhes"; por isso o CA4 é testado em `GenerateLabelModal.spec.tsx`, e o `LabelGeneratedView` mostra só o
+  quadro do rastreio (CA18).
+- **Frontend: peças do modal.** O resumo do pedido (carta, endereço, frete, pacote e aviso) saiu para `LabelSummary` e
+  os campos de agência e remetente para `LabelFields`, para respeitar o limite de 25 linhas por função.
+- **Frontend: tamanho e cores do modal.** O `OverlayDialog` ganhou o tamanho `label` (37,5rem, a largura do frame
+  `675-7788`) e os tokens `--color-notice-teal-*`, `--color-tracking-background` e `--color-tracking-border`, medidos no
+  Figma; o ícone do cabeçalho é a seta `arrowUpward`, nova no `Icon`.
+- **Frontend: motivo do "Criar anúncio" desabilitado.** No estado vazio, sem a conta de recebimento pronta, o botão
+  mostra embaixo o mesmo motivo da Visão geral ("Conecte sua conta de recebimento para publicar anúncios"), para o
+  `aria-describedby` apontar para um texto que existe.
