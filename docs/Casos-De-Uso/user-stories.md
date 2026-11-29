@@ -14,7 +14,7 @@
 | Buscar Global | Como visitante eu quero buscar cartas, usuários e grupos diretamente no painel público. |
 | Criar Conta | Como visitante eu quero me cadastrar via e-mail informando nome de usuário e tipo de usuário, aceitando termos e confirmando o e-mail. |
 | Realizar Login | Como visitante eu quero fazer login com e-mail/senha ou Google, com a opção de lembrar usuário. |
-| Central de Ajuda /FAQ | Como visitante eu quero acessar uma página de dúvidas frequentes (FAQ) para entender como a plataforma gerencia trocas e álbuns antes de criar minha conta. |
+| Central de Ajuda /FAQ | Como visitante eu quero acessar uma página de dúvidas frequentes (FAQ) para entender como funcionam as compras, as vendas e os álbuns antes de criar minha conta. |
 | Recuperar Senha | Como visitante eu quero solicitar a recuperação da minha senha caso eu a esqueça. |
 
 ## 2. Painel Cliente (Dashboard)
@@ -104,10 +104,10 @@
 | User Story | Narrativa |
 |---|---|
 | Responder Mensagem Específica | Como Cliente preciso poder dar "reply" diretamente em uma mensagem antiga no chat para manter o contexto da conversa. |
-| Visualizar Mensagens | Como Cliente preciso visualizar minhas mensagens para acompanhar as conversas realizadas com outros usuários dentro do grupo. |
+| Visualizar Mensagens | Como Cliente preciso visualizar minhas mensagens para acompanhar as conversas pessoais com outros colecionadores. |
 | Moderar Contatos Privados | Como Cliente preciso ter a opção de bloquear ou denunciar usuários com comportamento inadequado no chat. |
 | Visualizar Status de Leitura | Como Cliente preciso ver um indicador (ex: check azul) para saber se o colecionador já leu minha mensagem.** |
-| Conversar com Colecionador | Como Cliente preciso conversar com outros colecionadores de forma privada via chat para alinhar trocas. |
+| Conversar com Colecionador | Como Cliente preciso conversar com outros colecionadores de forma privada via chat para alinhar trocas. Desde 27/11/2026 faz parte da CCD046 Visualizar Mensagens (nova conversa e envio). |
 | Enviar Anexos e Localização | Como Cliente preciso enviar imagens, compartilhar minhas cartas e mandar minha localização no chat.** |
 
 ## 6. Perfil e Configurações
