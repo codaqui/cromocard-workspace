@@ -1,88 +1,86 @@
 # Plano — CCD054 Limpar Central de Notificações
 
-> Plano feito com a spec em Rascunho, a pedido do Daniel (22/11/2026): revisar depois que o PO decidir as lacunas.
-
-- **Spec:** [spec.md](spec.md), em Rascunho (lacunas L1–L7 pendentes)
-- **Repositórios:** backend · frontend (lidos da branch `feature/336-remove-tipo-categoria` dos dois apps)
-- **Data:** 2026-11-22 · **Autor:** Daniel Andrade
+- **Spec:** [spec.md](spec.md), aprovada em 29/11/2026 (decisões L1–L7)
+- **Repositórios:** backend (sai de `feature/1294-visualizar-notificacoes`, CCD053) · frontend (sai de
+  `feature/1325-favoritar-carta`, CCD056, que já traz a CCD053 e a CCD072)
+- **Data:** 2026-11-29 (refeito depois das decisões) · **Autor:** Daniel Andrade
 
 ## Solução
 
-A central da CCD053 ganha duas ações para a central inteira do usuário: "Marcar todas como lidas"
-(`POST /api/v1/notifications/read-all`, `is_read = true`) e "Limpar notificações" (`DELETE /api/v1/notifications`,
-`deleted_at = now()`), esta com confirmação. As duas atualizam o cache da lista e o contador de não lidas.
+O domínio `notifications` da CCD053 ganha quatro ações, todas só nas notificações do usuário do token: marcar todas
+como lidas (devolve os ids marcados), desfazer (volta a não lidas os ids recebidos), limpar a central e excluir uma
+notificação, as duas últimas com soft delete (ADR-079). Na central, o botão "Marcar todas como lidas" ganha ação e o
+aviso com "Desfazer"; "Limpar notificações" entra ao lado, com `ConfirmDialog`; o menu "⋮" ganha "Excluir notificação"; e
+o grupo "HOJE" passa a mostrar só as não lidas.
 
 ## Dependências
 
-- **CCD053**: a página `/notificacoes`, o domínio `src/domains/notifications/` (repository, service, rotas) e o contador
-  `meta.unreadCount`. Esta story sai da branch da CCD053 e entra depois dela.
+- **CCD053** (backend #56, frontend #41): o domínio `notifications`, a central, o sino, o menu "⋮" e as contagens.
+- **CCD056** (frontend #44): o cabeçalho e as abas da central com os "Itens Salvos".
 
 ## Dados
 
 | Tabela | Já no `schema.prisma`? | Migration | Observação |
 |---|---|---|---|
-| `notifications` | sim | — | `is_read` (R8) e `deleted_at` (R4, soft delete, depende da L2) |
+| `notifications` | sim | — | `is_read` (R8, R10) e `deleted_at` (R4, R11, ADR-079) |
 
 ## Regras
 
-- **Escopo** (R1): só as notificações do usuário do token, com `deleted_at` nulo; a central inteira, mesmo com filtro
-  (depende da L7).
-- **Limpar** (R4): `updateMany` com `user_id` e `deleted_at` nulo → `deleted_at = now()` (ADR-015, item 1; depende da L2).
-- **Marcar todas** (R8): `updateMany` com `user_id`, `is_read = false` e `deleted_at` nulo → `is_read = true`.
-- **Central vazia** (R7): o frontend não chama a API quando a lista tem `total = 0` e mostra o aviso; a API, chamada assim
-  mesmo, responde `200` com `cleared: 0` e não grava nada.
-- Depois de marcar todas, as lidas continuam na central, só sem o destaque (documentação; o que o `675-11716` faz com
-  "HOJE" depende da L6). "Desfazer" (L4) e a seleção e exclusão individual (L5) ficam fora até a decisão.
+- **Escopo** (R1, L7): toda ação filtra `user_id` do token e `deleted_at` nulo; marcar todas e limpar valem para a central
+  inteira, sem filtro.
+- **Marcar todas** (R8): um `UPDATE … SET is_read = true WHERE user_id = … AND is_read = false AND deleted_at IS NULL
+  RETURNING id`; a resposta traz os ids.
+- **Desfazer** (R10): `is_read = false` só nos ids recebidos que são do usuário, estão lidos e não foram removidos; até 500
+  ids.
+- **Limpar** (R4, R7): `updateMany` → `deleted_at = now()`; responde quantas saíram (`0` com a central vazia).
+- **Excluir uma** (R11): `updateMany` por `id` e `user_id`; nenhuma linha → `404 NOTIFICATION_NOT_FOUND`.
+- **HOJE** (R12): só no frontend: o grupo "HOJE" omite as lidas; as contagens vêm da API como hoje.
 
 ## Contrato da API
 
-Convenções do ADR-011.
+Convenções do ADR-011. Acesso: `authenticate` + `authorize('CUSTOMER', 'SELLER')` (CCD053, L1).
 
-### `POST /api/v1/notifications/read-all` — R1, R8
-
-- **Acesso:** `authenticate` + `authorize('CUSTOMER', 'SELLER')` (CCD053, L1)
-- **Sucesso:** `200` `{ data: { updated: number } }`
-- **Erros:** `401`, `403` — R1
-
-### `DELETE /api/v1/notifications` — R1, R4, R7
-
-- **Acesso:** igual ao anterior
-- **Sucesso:** `200` `{ data: { cleared: number } }`
-- **Erros:** `401`, `403` — R1
+| Método e caminho | Corpo | Sucesso | Erros | Requisitos |
+|---|---|---|---|---|
+| `POST /api/v1/notifications/read-all` | — | `200` `{ data: { ids: string[] } }` | `401`, `403` | R1, R8 |
+| `POST /api/v1/notifications/mark-unread` | `{ ids: string[] }` (1 a 500 UUIDs) | `200` `{ data: { updated: number } }` | `400 VALIDATION_ERROR`, `401`, `403` | R1, R10 |
+| `DELETE /api/v1/notifications` | — | `200` `{ data: { cleared: number } }` | `401`, `403` | R1, R4, R7 |
+| `DELETE /api/v1/notifications/:id` | — | `204` | `400`, `401`, `403`, `404 NOTIFICATION_NOT_FOUND` | R1, R11 |
 
 ## Backend — `apps/cromocard-backend`
 
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `notifications.repository.ts` | `markAllAsRead(userId)`, `clearAll(userId)` | R4, R8 |
-| `notifications.service.ts` + `.spec.ts` | as duas ações, só do usuário | R1, R4, R7, R8 |
-| `notifications.controller.ts` · `.routes.ts` · `.swagger.ts` | as duas rotas | R1 |
+| `notifications.repository.ts` | `markAllAsRead`, `markAsUnread`, `clearAll`, `remove` | R4, R8, R10, R11 |
+| `notifications.service.ts` + `.spec.ts` | as quatro ações | R1, R4, R7, R8, R10, R11 |
+| `notifications.validator.ts` · `.controller.ts` · `.routes.ts` · `.swagger.ts` | rotas, corpo de `mark-unread` e documentação | R1 |
+| `tests/integration/notifications.spec.ts` | as quatro rotas, `401` e o isolamento entre usuários | R1 |
 
 ## Frontend — `apps/cromocard-frontend`
 
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `notifications.api.ts` · `.queries.ts` | `markAllAsRead`, `clearAll` (mutations que invalidam a lista) | R4, R5, R8 |
-| `components/MarkAllReadButton/` | botão "Marcar todas como lidas" do topo, aviso "<n> notificações marcadas como lidas" e o estado "Tudo em dia!" sem não lidas, frames `490-796` e `675-11716` | R8, R9 |
-| `components/ClearNotificationsButton/` | "Limpar notificações" no estilo dos botões do topo, `ConfirmDialog`, aviso de central limpa e de central já vazia (textos dependem da L3) | R2, R3, R5–R7 |
-| `pages/NotificationsPage/` (CCD053) | monta os dois botões; erro com `Toast` sem mudar a lista | R2, R5, R9 |
-
-- **Componentes reaproveitados:** `Button`, `ConfirmDialog`, `Toast`, `EmptyState`.
+| `notifications.api.ts` · `.queries.ts` | as quatro chamadas e as mutations que recarregam a lista e as contagens | R4, R8, R10, R11 |
+| `hooks/useNotificationActions.ts` | marcar todas com o aviso e o "Desfazer", limpar com a confirmação, excluir uma; avisos de sucesso e erro | R3, R5–R8, R10, R11 |
+| `components/NotificationsHeader/` | "Marcar todas como lidas" com ação e o botão "Limpar notificações" | R2, R8, R9 |
+| `components/NotificationMenu/` | "Excluir notificação" no "⋮" | R11, R9 |
+| `components/NotificationList/` | grupo "HOJE" só com as não lidas | R12 |
+| `pages/NotificationsPage/` | monta o `ConfirmDialog` e os avisos | R3, R5, R7, R9 |
 
 ## Testes
 
 | Critério | O que o teste verifica | Onde |
 |---|---|---|
-| CA1 | 4 notificações com `deleted_at`, lista vazia, aviso de limpa | `notifications.service.spec.ts` · `tests/integration/notifications.spec.ts` · `ClearNotificationsButton.spec.tsx` |
-| CA2 | cancelar não chama a API | `ClearNotificationsButton.spec.tsx` |
-| CA3 | central vazia: aviso e nenhuma chamada | `ClearNotificationsButton.spec.tsx` · integração (`cleared: 0`) |
-| CA4 | 5 não lidas passam a lidas, "0 Não Lidas" e "Tudo em dia!" | service · integração · `MarkAllReadButton.spec.tsx` |
-| CA5 | `401` sem token; as de B não mudam quando A limpa ou marca | integração |
-| CA6 | erro da API mantém a lista e mostra o aviso | `NotificationsPage.spec.tsx` |
-| CA7–CA9 | print em 1280 px igual aos frames `490-796`, `675-11716` e `675-12111` (este depende da L5); sem quebra em 375/768/1024 px | validação no navegador do `/cromocard-desenvolver` (ADR-060, item 5) |
+| CA1, CA2, CA3 | limpar confirma, cancelar não chama a API, central vazia avisa sem chamar | service · integração · `NotificationsPage.spec.tsx` |
+| CA4, CA10 | marcar todas devolve os ids, zera "Não Lidas", aviso com "Desfazer"; desfazer só nos ids | service · integração · `NotificationsPage.spec.tsx` |
+| CA5 | `401` sem token; as de B não mudam | integração |
+| CA6 | erro mantém a lista e mostra o aviso | `NotificationsPage.spec.tsx` |
+| CA11 | excluir uma pelo "⋮", `404` na de outro usuário | service · integração · `NotificationMenu.spec.tsx` |
+| CA12 | "HOJE" sem as lidas, "ANTERIORES" com todas | `NotificationList.spec.tsx` |
+| CA13 | com filtro, a ação vale para a central inteira | integração · `NotificationsPage.spec.tsx` |
+| CA7–CA9 | prints iguais aos frames `490-796`, `675-11716` e `675-12111` | validação no navegador (ADR-060, item 5) |
 
 ## Decisões técnicas
 
-- As duas ações são em lote, com um `updateMany` cada, sem ler as linhas antes: é uma escrita só e nunca toca nas
-  notificações de outro usuário, porque o `user_id` está no `where`.
-- `DELETE` na coleção (sem id) segue o ADR-011 para a remoção em lote do próprio recurso do usuário.
+- ADR-079 (soft delete pelo dono).
+- Marcar todas usa `UPDATE … RETURNING id` numa instrução só, para o "Desfazer" receber exatamente as que mudaram.
