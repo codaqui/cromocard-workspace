@@ -8,11 +8,13 @@
 ## Backend — `apps/cromocard-backend`, branch `feature/88-visualizar-destaques`
 
 - [ ] **T1** · Criar migration de orders e o seed de vendas — R4, R5 · CA1, CA3 · AB#938
-  - Pronto quando: `orders` existe como no DBML (ou já veio da CCD097) e o seed tem vendas nos últimos 30 dias e uma de 40 dias.
-- [ ] **T2** · Criar consulta e service das cartas mais procuradas — R4, R5, R11 · CA1, CA3, CA9 · AB#939
+  - Pronto quando: o seed tem vendas nos últimos 30 dias e uma de 40 dias. `orders` já existe no `develop` (CCD097): nenhuma migration nova.
+- [ ] **T2** · Criar consulta e service das cartas mais procuradas — R4, R5, R11, R18 · CA1, CA3, CA9, CA15 · AB#939
   - Pronto quando: `listings.service.spec.ts` cobre top 4, ordem, `fromPrice`, os 30 dias e a lista vazia.
 - [ ] **T3** · Criar endpoint GET /listings/most-wanted — R1 · CA2, CA3, CA9 · AB#940
   - Pronto quando: a rota aparece no `/docs` e `tests/integration/listings-most-wanted.spec.ts` responde `200` sem token.
+
+- ~~**T11**~~ removida: `GET /categories/default` é da CCD078 (decisão do PO em 29/11/2026, na revisão de codaqui/cromocard-workspace#80). A Task AB#1564 fica com o PO.
 
 ## Frontend — `apps/cromocard-frontend`, branch `feature/88-visualizar-destaques`
 
@@ -20,13 +22,13 @@
   - Pronto quando: `SiteShell.spec.tsx` e `SiteFooter.spec.tsx` cobrem os menus do visitante e do cliente, o rodapé e a barra; print em 1280 px igual ao topo, menu e rodapé do frame `1112-2169` e sem quebra em 375/768/1024 px.
 - [ ] **T5** [P] · Criar api, queries e textos da Home — R2, R4, R12 · AB#942
   - Pronto quando: o typecheck passa.
-- [ ] **T6** · Criar destaque principal e os três passos — R2, R3, R16 · CA8 · AB#943
-  - Pronto quando: `HomeHero.spec.tsx` cobre os atalhos; print em 1280 px igual ao frame `1112-2169` e sem quebra em 375/768/1024 px.
-- [ ] **T7** · Criar seção Mais procuradas nos últimos 30 dias — R4, R8, R11, R16 · CA1, CA6, CA9 · AB#944
-  - Pronto quando: `MostWantedSection.spec.tsx` cobre os cartões, o link da carta e a seção escondida; print em 1280 px igual ao frame `1112-2169` e sem quebra em 375/768/1024 px.
-- [ ] **T8** · Criar seção Cartas recém-anunciadas com o filtro de categorias — R6, R7, R9, R10, R12, R16 · CA1, CA4, CA5, CA7, CA10 · AB#945
-  - Pronto quando: `RecentListingsSection.spec.tsx` cobre CA4, CA5, CA7 e CA10; print em 1280 px igual ao frame `1112-2169` e sem quebra em 375/768/1024 px.
-- [ ] **T9** · Criar página Home e registrar a rota índice — R1–R13, R16 · CA1, CA9, CA11, CA13 · AB#946
+- [ ] **T6** · Criar destaque principal e os três passos — R2, R3, R16, R17 · CA8, CA14 · AB#943
+  - Pronto quando: `HomeHero.spec.tsx` cobre os atalhos e `HowItWorksSteps.spec.tsx` os três passos; print em 1280 px igual ao frame `1112-2169` e sem quebra em 375/768/1024 px.
+- [ ] **T7** · Criar seção Mais procuradas nos últimos 30 dias — R4, R8, R11, R16, R18, R19 · CA1, CA6, CA9, CA15, CA16 · AB#944
+  - Pronto quando: `MostWantedSection.spec.tsx` cobre os cartões, o "A partir de" (CA15), o link da carta, o "Ver no marketplace →" e a seção escondida; print em 1280 px igual ao frame `1112-2169` e sem quebra em 375/768/1024 px.
+- [ ] **T8** · Criar seção Cartas recém-anunciadas com o filtro de categorias — R6, R7, R9, R10, R12, R16, R19 · CA1, CA4, CA5, CA7, CA10, CA16 · AB#945
+  - Pronto quando: `RecentListingsSection.spec.tsx` cobre CA4, CA5, CA7, CA10 e o "Ver todas →" (CA16); print em 1280 px igual ao frame `1112-2169` e sem quebra em 375/768/1024 px.
+- [ ] **T9** · Criar página Home e registrar a rota índice — R1–R13, R16–R19 · CA1, CA9, CA11, CA13 · AB#946
   - Pronto quando: `HomePage.spec.tsx` cobre CA1 e CA9, a URL base abre a Home sem login e `/destaques` saiu; print em 1280 px igual ao frame `1112-2169` e sem quebra em 375/768/1024 px.
 
 ## Fechamento — workspace
@@ -43,10 +45,14 @@
 | R3 | T6 |
 | R4 | T1, T2, T5, T7 |
 | R5 | T1, T2 |
-| R6, R7, R9, R10 | T8, T9 |
+| R6, R9, R10 | T8, T9 |
+| R7 | T8, T9 |
 | R8 | T7 |
 | R11 | T2, T7 |
 | R12 | T5, T8 |
 | R13 | T4, T9 |
 | R14, R15 | T4 |
 | R16 | T6, T7, T8, T9 |
+| R17 | T6 |
+| R18 | T2, T7 |
+| R19 | T7, T8 |

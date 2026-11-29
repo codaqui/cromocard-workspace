@@ -278,11 +278,11 @@ views {
 
     visitante -> appWeb '1. acessa a tela Home da aplicacao'
     appWeb -> modAcessoPublico '2. solicita o destaque, as mais procuradas e os anuncios recentes'
-    modAcessoPublico -> bancoDados '2. busca as 4 cartas com mais vendas concluidas em 30 dias, os anuncios ativos mais recentes e as categorias padrao na ordem da CCD104'
+    modAcessoPublico -> bancoDados '2. busca as 4 cartas com mais vendas concluidas em 30 dias, os 8 anuncios ativos mais recentes e as categorias padrao na ordem da CCD104'
     modAcessoPublico -> appWeb '2. retorna as secoes da Home'
     appWeb -> visitante '2. apresenta o destaque, Mais procuradas e Cartas recem-anunciadas com o filtro por categoria'
     visitante -> appWeb '3. navega pelas categorias e itens em destaque'
-    appWeb -> visitante '4. abre o Explorar marketplace filtrado, o perfil da carta ou o anuncio escolhido'
+    appWeb -> visitante '4. abre o Explorar marketplace filtrado (com as subcategorias), o perfil da carta ou o anuncio escolhido'
   }
 
   dynamic view ccd002_buscar_global {
@@ -988,22 +988,25 @@ views {
   dynamic view ccd045_responder_mensagem {
     title 'CCD045 - Responder Mensagem Especifica'
     description '''
-      **Ator:** Cliente
+      **Ator:** Cliente, Vendedor
       **Pre-condicao:** estar autenticado e possuir uma conversa ativa com outro usuario.
       **Fluxo alternativo:** ao enviar resposta sem conteudo, o sistema impede o envio e exibe
       "Digite uma mensagem antes de enviar"; se a mensagem original nao estiver mais
-      disponivel, o sistema informa e cancela a referencia.
+      disponivel, o sistema exibe "A mensagem que voce esta respondendo nao esta mais disponivel.",
+      cancela a referencia e mantem o texto no campo; o "x" do bloco Respondendo a ou a tecla Esc
+      cancelam a referencia e mantem o texto; na resposta ja enviada cuja mensagem original deixou
+      de estar disponivel, a citacao mostra "Mensagem indisponivel".
     '''
 
     cliente -> appWeb '1. acessa uma conversa e seleciona a mensagem que deseja responder'
     appWeb -> modChatPessoal '2. identifica a mensagem selecionada'
-    modChatPessoal -> appWeb '2. habilita a opcao de resposta'
+    modChatPessoal -> appWeb '2. abre o menu da mensagem com a opcao Responder'
     cliente -> appWeb '3. seleciona a opcao Responder'
-    appWeb -> cliente '4. exibe a mensagem selecionada como referencia no campo de resposta'
+    appWeb -> cliente '4. exibe acima do campo o bloco Respondendo a @autor com o comeco da mensagem'
     cliente -> appWeb '5. digita a resposta e seleciona a opcao Enviar'
     appWeb -> msgTempoReal '6. envia a mensagem vinculada a mensagem original'
     msgTempoReal -> bancoDados '6. persiste a mensagem vinculada'
-    msgTempoReal -> appWeb '6. atualiza a conversa'
+    msgTempoReal -> appWeb '6. atualiza a conversa com o bloco Respondendo a acima da resposta'
   }
 
   dynamic view ccd046_visualizar_mensagens {
@@ -1176,22 +1179,25 @@ views {
   dynamic view ccd053_visualizar_notificacoes {
     title 'CCD053 - Visualizar Notificacoes'
     description '''
-      **Ator:** Cliente
-      **Pre-condicao:** estar autenticado e possuir acesso a central de notificacoes.
-      **Fluxo alternativo:** sem notificacoes, exibir "Nenhuma notificacao encontrada"; se o
-      conteudo relacionado nao estiver mais disponivel, informar que nao pode ser acessado.
+      **Ator:** Cliente e Vendedor
+      **Pre-condicao:** estar autenticado como cliente ou vendedor e possuir acesso a central de notificacoes.
+      **Fluxo alternativo:** sem notificacoes, exibir "Nenhuma notificacao encontrada"; sem nao lidas, mostrar
+      "Tudo em dia!" com as lidas abaixo; conteudo indisponivel, a pagina de destino avisa e a notificacao fica lida;
+      filtro por categoria; marcar como lida pelo botao ou pelo menu; notificacao nova em qualquer tela mostra o aviso
+      flutuante e soma 1 ao sino; o sino abre as ultimas notificacoes.
     '''
 
-    cliente -> appWeb '1. acessa a central de notificacoes'
+    cliente -> appWeb '1. acessa a central pelo menu ou pelo sino'
     appWeb -> modNotificacoes '2. solicita as notificacoes do usuario'
     modNotificacoes -> bancoDados '2. consulta as notificacoes vinculadas a conta'
-    modNotificacoes -> appWeb '3. retorna as notificacoes em ordem cronologica'
-    appWeb -> cliente '3. apresenta as notificacoes'
-    cliente -> appWeb '4. seleciona uma notificacao'
+    modNotificacoes -> appWeb '3. retorna da mais recente para a mais antiga, 50 por vez, com as contagens'
+    appWeb -> cliente '3. apresenta as notificacoes agrupadas em Hoje e Anteriores'
+    cliente -> appWeb '4. seleciona uma notificacao ou o botao de acao'
     appWeb -> cliente '5. direciona para o conteudo relacionado, quando aplicavel'
     appWeb -> modNotificacoes '6. informa a leitura'
     modNotificacoes -> bancoDados '6. atualiza o status da notificacao para lida'
   }
+
 
   dynamic view ccd054_limpar_central_notificacoes {
     title 'CCD054 - Limpar Central de Notificacoes'
