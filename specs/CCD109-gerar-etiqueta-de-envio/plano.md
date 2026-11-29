@@ -161,3 +161,23 @@ liberado"); `shipBy` só existe com `paidAt`.
 - **Trava do pedido** na compra (ADR-080); a postagem usa o update condicional do ADR-077.
 - **Webhook com corpo cru**, como o da Stripe, porque a assinatura é calculada sobre os bytes recebidos.
 - O link de impressão do Melhor Envio é temporário, por isso é pedido a cada "Imprimir etiqueta".
+
+## Desvios durante o código
+
+- **Formato de `details`:** os erros do projeto levam `details` como lista de `{ field, message }` (`AppError`). Por isso
+  `SHIPPING_LABEL_REJECTED` traz `[{ field: 'reason', message: <motivo> }]` e `SENDER_DATA_REQUIRED` traz um item por
+  campo que falta (`cpf`, `phone`, `address`), no lugar de `details.reason` e `details.missing`.
+- **Assinatura inválida do webhook:** `400 INVALID_SIGNATURE`, igual ao webhook da Stripe (R21 e CA21 já corrigidos na
+  spec antes do código).
+- **Página de exemplo da etiqueta falsa:** com `SHIPPING_DRIVER=fake`, a API serve `GET /api/v1/shipping/fake-labels/:id`,
+  para "Imprimir etiqueta" abrir algo no PC de cada pessoa; com o Melhor Envio a rota não existe.
+- **`MELHOR_ENVIO_WEBHOOK_SECRET` opcional**, mesmo com `SHIPPING_DRIVER=melhor-envio`: sem ele o webhook recusa tudo,
+  mas a API sobe, para o deploy de homologação não quebrar antes de o segredo ser configurado.
+- **Interface do frete separada** em `ShippingQuoteProvider` (cotação, usada pelo checkout) e `ShippingLabelProvider`
+  (etiqueta, agências e webhook), com `ShippingProvider` = as duas (ISP). O cliente HTTP do Melhor Envio saiu do provider
+  para `melhor-envio.client.ts`, e a cotação para `melhor-envio.quote.ts`.
+- **`runInTransaction` aceita `{ timeout }`**, para a compra da etiqueta usar 60 s (ADR-080, item 4).
+- **E-mail "Você vendeu" da CCD072:** o link passou de `/pedidos/:id` (detalhe do comprador, que responde 404 ao vendedor)
+  para `/vendedor/pedidos`, em commit próprio.
+- **Seed:** os pedidos ganharam `shippingService` (pelo nome do frete, com os ids do frete falso) e, nos enviados,
+  `shippingLabelId`, para a impressão e o webhook funcionarem com os dados de exemplo.

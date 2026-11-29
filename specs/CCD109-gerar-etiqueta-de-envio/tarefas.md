@@ -7,22 +7,22 @@
 
 ## Backend — `apps/cromocard-backend`
 
-- [ ] **T1** · Acrescentar compra de etiqueta, impressão, agências e webhook ao ShippingProvider — R5, R8, R9, R12, R19, R21 · CA21 · AB#1516
+- [x] **T1** · Acrescentar compra de etiqueta, impressão, agências e webhook ao ShippingProvider — R5, R8, R9, R12, R19, R21 · CA21 · AB#1516
   - Pronto quando: Melhor Envio e provider falso têm `purchaseLabel`, `labelPrintUrl`, `agencies` e `parsePosting`, e os
     `.spec.ts` cobrem compra, recusa, falha de rede, agências e assinatura válida e inválida.
-- [ ] **T2** · Criar prazo de envio e atraso — R3, R10, R18 · CA1, CA6, CA18 · AB#1517
+- [x] **T2** · Criar prazo de envio e atraso — R3, R10, R18 · CA1, CA6, CA18 · AB#1517
   - Pronto quando: `order-deadlines.spec.ts` cobre 47 h restantes, o fim do prazo e o atraso com 3 dias, e a CCD072 usa `shipByOf`.
-- [ ] **T3** · Acrescentar ao seed as vendas do vendedor em todos os status — R2, R3, R10, R14, R15 · AB#1518
+- [x] **T3** · Acrescentar ao seed as vendas do vendedor em todos os status — R2, R3, R10, R14, R15 · AB#1518
   - Pronto quando: a Elisa tem `PAID` (um atrasado e um da Jadlog), `SHIPPED`, `DELIVERED`, `COMPLETED`, `CANCELED` e um de 40 dias.
-- [ ] **T4** · Criar service da lista de vendas e do detalhe do pedido — R2–R4, R14–R17, R20, R23 · CA1, CA2, CA14, CA15, CA17, CA22 · AB#1519
+- [x] **T4** · Criar service da lista de vendas e do detalhe do pedido — R2–R4, R14–R17, R20, R23 · CA1, CA2, CA14, CA15, CA17, CA22 · AB#1519
   - Pronto quando: `sales.service.spec.ts` e `sale.view.spec.ts` cobrem abas, contagens, período, cartões, nome do comprador,
     remetente que falta e o detalhe com pacote, líquido e dias.
-- [ ] **T5** · Criar compra da etiqueta com e-mail ao comprador e a postagem pelo webhook — R5–R9, R11, R19–R21, R25 · CA3, CA5, CA7, CA10, CA19–CA21 · AB#1520
+- [x] **T5** · Criar compra da etiqueta com e-mail ao comprador e a postagem pelo webhook — R5–R9, R11, R19–R21, R25 · CA3, CA5, CA7, CA10, CA19–CA21 · AB#1520
   - Pronto quando: os services cobrem compra, recusa, status inválido, agência, remetente que falta, impressão, postagem
     repetida e desconhecida, e o e-mail `order-shipped.mail.ts` sai só depois do commit.
-- [ ] **T6** · Criar rotas GET /sales, GET /sales/:id, GET /sales/:id/agencies, POST e GET /sales/:id/shipping-label e POST /shipping/webhook — R1, R8, R21 · CA4, CA8 · AB#1521
+- [x] **T6** · Criar rotas GET /sales, GET /sales/:id, GET /sales/:id/agencies, POST e GET /sales/:id/shipping-label e POST /shipping/webhook — R1, R8, R21 · CA4, CA8 · AB#1521
   - Pronto quando: as rotas aparecem no `/docs`, o webhook recebe o corpo cru e os módulos estão em `src/routes.ts`.
-- [ ] **T7** · Criar testes de integração de pedidos e envios — R1–R11, R14–R21, R25 · CA3, CA4, CA7, CA8, CA10, CA15, CA19, CA21 · AB#1522
+- [x] **T7** · Criar testes de integração de pedidos e envios — R1–R11, R14–R21, R25 · CA3, CA4, CA7, CA8, CA10, CA15, CA19, CA21 · AB#1522
   - Pronto quando: `tests/integration/marketplace/sales.spec.ts` passa, inclusive as duas compras simultâneas e o webhook
     assinado, com 90% de cobertura nos arquivos alterados.
 
