@@ -41,10 +41,10 @@ compra?" vêm do Figma (`1112-6843`).
 
 | Pergunta | Resposta | Link |
 |---|---|---|
-| Quais formas de pagamento posso usar? | Cartão de crédito, Pix e boleto. O pagamento é processado pela Stripe, e a CromoCard não guarda os dados do seu cartão. | — |
+| Quais formas de pagamento posso usar? | Cartão de crédito. O pagamento é feito na página segura da Stripe, e a CromoCard não guarda os dados do seu cartão. | — |
 | Quando o vendedor recebe o dinheiro? | Depois que você confirma o recebimento da carta ou 7 dias depois da entrega, o que acontecer primeiro. O repasse vai para a conta de recebimento que o vendedor conectou na Stripe. | — |
 | Posso pedir o dinheiro de volta? | Se a carta não chegar ou chegar diferente do anúncio, fale com o suporte antes de confirmar o recebimento. A equipe analisa o caso e pode devolver o valor. | — |
-| O boleto demora para ser confirmado? | Sim: o boleto pode levar até 3 dias úteis para compensar. O pedido fica aguardando pagamento até a confirmação, e o vendedor só envia depois dela. | — |
+| Quanto tempo tenho para pagar? | A carta fica reservada para você por 30 minutos enquanto paga na página da Stripe. Se o pagamento não for concluído nesse tempo, o pedido é cancelado e a carta volta a ficar disponível. | — |
 
 **Envio e entrega**
 
