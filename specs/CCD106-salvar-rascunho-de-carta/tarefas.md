@@ -48,3 +48,13 @@
 | R10 | T4, T6, T8 |
 | R11 | T4, T7 |
 | R12 | T2, T7 |
+
+## Fora desta spec (anotado na revisão de 29/11/2026)
+
+- `npm run db:migrate` falha ao recriar o banco sombra ("relation listings does not exist"): a ordem das migrations
+  não fecha. A migration `add_release_year_to_cards_table` foi escrita no formato do Prisma e conferida com
+  `prisma migrate diff`. Corrigir numa tarefa própria do backend.
+- `tests/integration/global-notifications.spec.ts` falha às vezes quando todos os testes rodam juntos e passa sozinho.
+  Corrigir numa tarefa própria do backend.
+- A cadeia de categorias do verso padrão no formulário usa a primeira página de 100 categorias, o mesmo limite da API
+  (`pageSize` máximo 100) e do seletor de franquia. A API grava o verso certo ao publicar mesmo acima disso.
