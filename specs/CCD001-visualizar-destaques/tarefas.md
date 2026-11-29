@@ -14,7 +14,7 @@
 - [ ] **T3** · Criar endpoint GET /listings/most-wanted — R1 · CA2, CA3, CA9 · AB#940
   - Pronto quando: a rota aparece no `/docs` e `tests/integration/listings-most-wanted.spec.ts` responde `200` sem token.
 
-- [ ] **T11** [P] · Criar endpoint GET /categories/default — R1, R7 · CA2, CA4 · AB#pendente
+- [ ] **T11** [P] · Criar endpoint GET /categories/default — R1, R7 · CA2, CA4 · AB#1564
   - Pronto quando: a rota pública aparece no `/docs` e `tests/integration/categories-default.spec.ts` confere a fixada primeiro e `display_order`.
 
 ## Frontend — `apps/cromocard-frontend`, branch `feature/88-visualizar-destaques`
