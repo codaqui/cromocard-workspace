@@ -126,7 +126,7 @@
 - Entrar no grupo ou solicitar entrada (cliente logado) — CCD039.
 - Perfil público do usuário — CCD080 (EA-080-01).
 - Perfil da carta — CCD030.
-- "Adicionar à minha coleção" e "Favoritar" para o cliente logado — Minha Coleção (CCD008/CCD022) e CCD055.
+- "Adicionar à minha coleção" e "Favoritar" para o cliente logado — Minha Coleção (CCD008/CCD022) e CCD055 (a página só monta o `FavoriteButton` da CCD055, L16).
 - Login e cadastro a partir de "Entre para continuar" — CCD004 e CCD003.
 - Explorar marketplace com filtros e ordenação — CCD078 e CCD068.
 
@@ -149,3 +149,4 @@
 | L13 | Imagem e categoria do cartão do anúncio: mesma pergunta da CCD001 (L7 e L8). Decidir uma vez para CCD001, CCD002 e CCD078 | pendente | — |
 | L14 | O que abre o item "Pesquisar" do menu, sem termo? Não há frame nem passo. (proposta: a página "BUSCA" com o campo do topo em foco e sem resultados) | pendente | — |
 | L15 | Estados de carregando e de erro não estão na documentação nem no Figma. (proposta: o padrão da Área do Cliente) | pendente | — |
+| L16 | Quem faz o "Favoritar" da página pública do álbum (`1160-1845`)? | A CCD055 entrega o `FavoriteButton` genérico (alvo + id), exportado por `@/features/notifications`, com o favoritar, o estado "♥ Favoritado", os avisos e o "Entre para continuar" do visitante; esta página só o monta no `CatalogAlbumPage`, com o alvo álbum e o id do álbum, e os CA1 e CA5 da CCD055 são validados aqui quando a página entrar (Daniel, 29/11/2026, L10 da CCD055) | spec da CCD055 (L10, R2); plano.md (Dependências) |
