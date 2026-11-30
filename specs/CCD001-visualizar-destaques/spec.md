@@ -1,12 +1,12 @@
 # CCD001 — Visualizar Destaques
 
-- **Status:** Planejada
+- **Status:** Em implementação
 - **Fase:** MVP
 - **User story:** #88 `CCD001-Visualizar Destaques`
 - **Caso de uso:** [01-visualizar-destaques.md](../../docs/Casos-De-Uso/01-visualizar-destaques.md) · complementos: [escopo-adicional.md](../../docs/Casos-De-Uso/escopo-adicional.md) (EA-001-01, EA-001-03, EA-001-05, EA-001-06, EA-001-07)
 - **Atores:** Visitante · **Pré-condições:** acessar a URL base da aplicação (sem login)
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** 2026-11-29, Lucas Oliveira Lima, com as propostas da spec (L5 e L9, sem proposta na spec, seguem a documentação); validada pelo PO (Felipe Consulim, 29/11/2026) na revisão de codaqui/cromocard-workspace#80
+- **Aprovação:** 2026-11-29, Lucas Oliveira Lima, com as propostas da spec (L5 e L9, sem proposta na spec, seguem a documentação); validada pelo PO (Felipe Consulim, 29/11/2026) na revisão de codaqui/cromocard-workspace#80; fatia da demo (L12–L14) aprovada em 2026-11-30 por Lucas Oliveira Lima
 
 ## Objetivo
 
@@ -108,7 +108,7 @@
 
 | Tela | Frame | Requisitos | Veredito |
 |---|---|---|---|
-| Público - Home | [1112-2169](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1112-2169) | R2–R10, R13–R15, R17–R19 | ⚠️ Difere (decidido): o filtro de categoria abre o Explorar, e não filtra na própria Home (L5); o bloco de 3 passos, o "A partir de" e os links "Ver …" entram (L1, L2, L4: R17–R19) |
+| Público - Home | [1112-2169](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1112-2169) | R2–R10, R13–R15, R17–R19 | ⚠️ Difere (decidido): o filtro de categoria abre o Explorar, e não filtra na própria Home (L5), e na fatia da demo fica escondido (L13); o bloco de 3 passos, o "A partir de" e os links "Ver …" entram (L1, L2, L4: R17–R19) |
 
 - **Diferenças com o Figma** (decididas em Lacunas e decisões): Home — filtro "Todas / Pokémon / Magic …": no frame, os chips
   parecem filtrar a seção na própria Home; o `01`, FP 4, manda abrir o Explorar marketplace filtrado, e vale a documentação (L5).
@@ -126,6 +126,7 @@
 - Perfil da carta — CCD030; detalhe do anúncio — CCD079, CCD080 e CCD072.
 - Como funciona e Central de ajuda (destino dos links do menu e do rodapé) — CCD005; Termos de Uso — CCD003 (EA-001-04).
 - Gravar a ordem das categorias padrão — CCD104 (esta story só aplica a ordem).
+- **Fatia da demo (L13):** o filtro de categorias (R7, R10; CA4, CA5) fica escondido até a CCD078 entregar `GET /categories/default` e o Explorar marketplace; "Explorar o marketplace", "Ver no marketplace →" e "Ver todas →" abrem `/marketplace` em construção até lá.
 - "Categorias", "Comunidades", "Recursos" e "notícias" no menu ou na Home — saíram na revisão da Área Pública (EA-001-01; `escopo-adicional.md`, seção 3).
 
 ## Lacunas e decisões
@@ -143,3 +144,6 @@
 | L9 | O que o cliente logado vê na URL base: esta Home com o menu da Área do Cliente (EA-001-01) ou o Início da coleção (CCD007, `1122-17812`)? | Vale a documentação: o cliente logado vê esta Home com o menu da Área do Cliente | EA-001-01 |
 | L10 | Quantos anúncios "Cartas recém-anunciadas" mostra? O Figma mostra 8 (duas linhas de 4) e o `01` não diz. Anúncio com `available_quantity = 0` ou de vendedor suspenso aparece? (proposta: 8; só `available_quantity > 0` e vendedor `ACTIVE`) | 8 anúncios (duas linhas de 4); só `available_quantity > 0` e vendedor `ACTIVE`, como na CCD078 | `01`, FP 2 (ajustado) |
 | L11 | Os estados de carregando e de erro da Home não estão na documentação nem no Figma. (proposta: o padrão de carregando e erro já usado na Área do Cliente, por seção) | O padrão de carregando e erro já usado na Área do Cliente, por seção | ADR-041 (`LoadingState` e `ErrorState`) |
+| L12 | `GET /listings` (CCD078, spec em Rascunho) não existe e "Cartas recém-anunciadas" depende dele. Esperar a CCD078 ou entregar já uma parte? | Esta story cria `GET /api/v1/listings` mínimo, público, só com `sort=-createdAt`, `page` e `pageSize`, no contrato e nas regras do plano da CCD078; a CCD078 acrescenta os filtros e o `ListingCard` completo | `plano.md` (Contrato da API); plano da CCD078 |
+| L13 | O filtro de categorias e os destinos "Explorar o marketplace" / "Ver todas →" / "Ver no marketplace →" dependem da CCD078. O que fazer na fatia da demo? | Os chips ficam escondidos (R7, R10, CA4, CA5 ⏳ CCD078) e os três links abrem `/marketplace` em construção (`underConstructionRoute`); a tela difere do frame nos chips | Fora do escopo; Telas |
+| L14 | O menu do visitante, o rodapé, o `router.tsx` e a feature `public` também mudam no PR codaqui/cromocard-frontend#42 (CCD005), aberto. Onde fazer o T4? | A branch do frontend sai da branch do #42 e reaproveita o que ele já trouxe; o PR desta story depende do merge do #42 | `tarefas.md` |

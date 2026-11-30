@@ -18,6 +18,8 @@ com "Entrar" e "Criar conta grátis".
 
 ## Dependências
 
+- **Fatia da demo (L12–L14, 30/11/2026):** `GET /listings` mínimo é criado aqui (só `sort=-createdAt`, `page`, `pageSize`, mesmo contrato da CCD078); `GET /categories/default` e `/marketplace` continuam com a CCD078, então os chips ficam escondidos e os links do marketplace abrem a rota em construção. O frontend sai da branch do PR #42 (CCD005).
+
 - **CCD078:** `GET /listings`, `GET /categories/default`, o `ListingCard` e a rota `/marketplace`. Entra antes desta (ou no
   mesmo ciclo); sem ela, "Cartas recém-anunciadas" não tem dados.
 - **CCD097:** `orders` (`create_orders_table`). O `develop` do backend já tem `Listing`, `ListingPhoto`, `CardCondition`,

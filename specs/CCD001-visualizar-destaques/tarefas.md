@@ -3,7 +3,7 @@
 - **Plano:** [plano.md](plano.md) · **User story:** AB#88
 - Ordem de execução de cima para baixo. `[P]` = pode ser feita em paralelo com a anterior.
 - Tasks no Azure criadas em 22/11/2026 (Sprint 08), atribuídas a quem o plano final indica.
-- As branches dos apps saem depois do merge da CCD078.
+- Fatia da demo (L12–L14, 30/11/2026): o backend sai de `origin/develop` e entrega o `GET /listings` mínimo (T12); o frontend sai da branch do PR codaqui/cromocard-frontend#42. Os chips de categoria (parte do T8) ficam ⏳ CCD078.
 
 ## Backend — `apps/cromocard-backend`, branch `feature/88-visualizar-destaques`
 
@@ -13,6 +13,9 @@
   - Pronto quando: `listings.service.spec.ts` cobre top 4, ordem, `fromPrice`, os 30 dias e a lista vazia.
 - [ ] **T3** · Criar endpoint GET /listings/most-wanted — R1 · CA2, CA3, CA9 · AB#940
   - Pronto quando: a rota aparece no `/docs` e `tests/integration/listings-most-wanted.spec.ts` responde `200` sem token.
+
+- [ ] **T12** · Criar `GET /listings` mínimo (só `sort=-createdAt`, `page`, `pageSize`) no contrato da CCD078 — R1, R6, R12 · CA1, CA2, CA10 · AB#88
+  - Pronto quando: a rota pública devolve os anúncios ativos (`available_quantity > 0`, vendedor `ACTIVE`, carta `ACTIVE`) do mais novo ao mais antigo, com `meta`, coberta por service e integração (L12).
 
 - ~~**T11**~~ removida: `GET /categories/default` é da CCD078 (decisão do PO em 29/11/2026, na revisão de codaqui/cromocard-workspace#80). A Task AB#1564 fica com o PO.
 
