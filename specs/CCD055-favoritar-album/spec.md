@@ -1,6 +1,6 @@
 # CCD055 — Favoritar Álbum
 
-- **Status:** Planejada
+- **Status:** Em implementação
 - **Fase:** MVP
 - **User story:** #1315 `CCD055 - Favoritar Álbum` (criada em 22/11/2026)
 - **Caso de uso:** [55-favoritar-album.md](../../docs/Casos-De-Uso/55-favoritar-album.md) · relacionado: [56-favoritar-carta.md](../../docs/Casos-De-Uso/56-favoritar-carta.md) (a mesma central "Meus Favoritos") · escopo adicional: EA-002-01, EA-055-01, EA-055-02 e EA-056-01 ([escopo-adicional.md](../../docs/Casos-De-Uso/escopo-adicional.md))
@@ -72,7 +72,7 @@
 |---|---|---|
 | `favorites` | `id`, `user_id`, `type` (`favorite_type`: `ALBUM`), `album_id`, `created_at`, `deleted_at` | criada pela CCD056 com os índices únicos parciais e o `CHECK` de alvo único (ADR-078); esta spec só acrescenta o alvo `ALBUM` na aplicação |
 | `albums` | `id`, `title`, `publisher`, `total_cards`, `cover_url`, `status` (`album_status`: `ACTIVE`, `INACTIVE`), `deleted_at` | disponibilidade (R7), cartão (R10) e contagem (R12) |
-| `collections` · `user_albums` | `collections.user_id`; `user_albums.collection_id`, `album_id`, `progress_percentage`, `deleted_at` | o álbum está na coleção do usuário? e o percentual (R10); `user_albums.is_favorite` não é usado (L1) |
+| `collections` · `user_albums` | `collections.user_id`; `user_albums.collection_id`, `album_id`, `deleted_at` (a porcentagem é calculada pelas cartas marcadas, L13) | o álbum está na coleção do usuário? e o percentual (R10); `user_albums.is_favorite` não é usado (L1) |
 | `collection_cards` · `cards` | `collection_cards.card_id`, `status` (`OWNED`, `DUPLICATE`), `deleted_at`; `cards.album_id`, `deleted_at` | as cartas possuídas do álbum (R10), com a regra da coleção |
 
 ## Telas (Figma)
@@ -112,3 +112,4 @@
 | L10 | A página pública do álbum (`1160-1845`), onde fica o botão, é da CCD002 (Felipe) e ainda não existe | A CCD055 entrega o backend, a aba Álbuns e um `FavoriteButton` genérico (alvo + id), exportado pelo índice `@/features/notifications`; a CCD002 monta o botão no `CatalogAlbumPage` quando a página existir. O CA8 vira "o botão igual ao do frame", e o CA1 e o CA5 são validados na página quando a CCD002 entrar (Daniel, 29/11/2026) | R2, CA1, CA5, CA8; Telas; spec da CCD002 (L16); plano.md |
 | L11 | Para onde vai "Abrir álbum" no cartão? | Para a página pública do álbum (CCD002), com o "Em construção" (`underConstructionRoute`) até ela entrar (Daniel, 29/11/2026) | `55`, FP 7; R8, CA6 |
 | L12 | A lista pagina? O contrato da CCD056 já aceita `page` e `pageSize`, mas a aba Cartas só mostrava a primeira página | "Carregar mais", de 20 em 20, nas abas Álbuns e Cartas; a CCD056 é corrigida no mesmo trabalho (Daniel, 29/11/2026) | `55`, FP 7; `56`, FP 7; EA-056-01; R15, CA14; CCD056 (R16, L8) |
+| L13 | A porcentagem do progresso vem de `user_albums.progress_percentage`, que nada no código atualiza quando o cliente marca cartas (só o seed grava). Como fica? | Calculada na hora, possuídas ÷ total × 100 (CCD014 R9), na função única da coleção: vale para o cartão do álbum favorito e também para o resumo e o "Álbum em destaque" da CCD007, num commit próprio (`fix(collection)`). A coluna fica sem uso no código e não muda no DER por enquanto. Avisar o Lucca. Daniel, 29/11/2026 | `plano.md`; spec da CCD007, L15 |
