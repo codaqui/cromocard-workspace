@@ -61,18 +61,19 @@ mantendo o pausado e o encerrado (CA1, CA2, CA10).
 
 ## Frontend — `apps/cromocard-frontend`
 
-Feature nova `src/features/marketplace/explore/` (a pasta `listings/` é do vendedor).
+Pasta nova `src/features/public/explore/`, na área pública ao lado da Home (a `features/marketplace/listings/` é do vendedor).
 
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
 | `explore.types.ts` · `explore.api.ts` · `explore.queries.ts` · `explore.labels.ts` | contrato, `useInfiniteQuery` de 8 em 8, `useDefaultCategories`, `useCardConditions`, textos | R4–R8, R14 |
 | `explore.search-params.ts` | lê e grava `busca`, `categoria`, `condicao`, `precoMin`, `precoMax`, `ordem` | R11, R12, L9 |
 | `explore.filters.ts` | etiquetas a partir dos filtros ("Pokémon", "R$ 100 – R$ 2.000") | R12 |
-| `features/public/home/components/ListingCard` → `src/components/ListingCard/` | o cartão da CCD001 vira compartilhado (Home e Explorar) | R4, R13 |
+| `features/public/home/components/{ListingCard,CardThumb}` → `src/components/` · `src/types/public-listing.ts` | o cartão da CCD001 vira compartilhado (Home e Explorar) | R4, R13 |
 | `components/ExploreFilters/` · `components/PriceRangeFilter/` | busca, Categoria, Condição, Preço (painel De/Até), Ordenar | R7–R10, R16 |
 | `components/FilterChips/` | etiquetas com "✕" e o link "Limpar filtros" | R12, R17 |
+| `components/ExplorePanel/` · `components/ListingResults/` · `hooks/useExploreFilters.ts` | painel com total e Ordenar; grade, carregar mais e vazio; filtros ligados à URL | R5, R6, R10–R12, R14 |
 | `pages/ExploreMarketplacePage/` | cabeçalho, filtros, total, grade, "Carregar mais cartas", vazio, carregando e erro | R1–R6, R11, R14 |
-| `features/public/public.routes.ts` | `/marketplace` deixa de ser `underConstructionRoute` | R1, R2 |
+| `features/public/public.routes.ts` · `app/layouts/SiteShell/siteMenu.ts` | `/marketplace` deixa de ser `underConstructionRoute`; "Marketplace" também no menu do cliente (CA9) | R1, R2 |
 
 ## Testes
 

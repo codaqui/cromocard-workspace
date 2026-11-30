@@ -5,26 +5,26 @@
 
 ## Backend — `apps/cromocard-backend`, branch `feature/1397-mostrar-todas-as-cartas`
 
-- [ ] **T1** · Ampliar o seed do marketplace para 20 anúncios ativos — R5 · AB#1398
+- [x] **T1** · Ampliar o seed do marketplace para 20 anúncios ativos — R5 · AB#1398
   - Pronto quando: o seed tem 20 ativos, um pausado e um encerrado, com o teste do seed verde.
-- [ ] **T2** · Tornar públicos `GET /categories/default` e `GET /card-conditions` — R7, R8 · CA9 · AB#1399
+- [x] **T2** · Tornar públicos `GET /categories/default` e `GET /card-conditions` — R7, R8 · CA9 · AB#1399
   - Pronto quando: os dois respondem `200` sem token, na ordem do plano, cobertos na integração.
-- [ ] **T3** · Validar a query da listagem pública e a subárvore de categorias — R7–R10, R16 · CA5 · AB#1400
+- [x] **T3** · Validar a query da listagem pública e a subárvore de categorias — R7–R10, R16 · CA5 · AB#1400
   - Pronto quando: o validator cobre uuids, preços, `minPrice > maxPrice`, `sort` e `q`; `subtreeOf` tem teste.
-- [ ] **T4** · Filtrar e ordenar a listagem pública no repository e no service — R4–R11, R16 · CA1–CA6, CA14, CA16 · AB#1401
+- [x] **T4** · Filtrar e ordenar a listagem pública no repository e no service — R4–R11, R16 · CA1–CA6, CA14, CA16 · AB#1401
   - Pronto quando: `public-listings.service.spec.ts` cobre os filtros e as ordens.
-- [ ] **T5** · Documentar a query no swagger e cobrir na integração — R1 · CA1–CA6, CA9, CA10, CA14, CA16, CA17 · AB#1402
+- [x] **T5** · Documentar a query no swagger e cobrir na integração — R1 · CA1–CA6, CA9, CA10, CA14, CA16, CA17 · AB#1402
   - Pronto quando: `/docs` mostra os parâmetros e `tests/integration/marketplace/public-listings.spec.ts` cobre os CAs.
 
 ## Frontend — `apps/cromocard-frontend`, branch `feature/1397-mostrar-todas-as-cartas`
 
-- [ ] **T6** · Criar types, api, queries e parâmetros de URL do Explorar — R4–R6, R11, R12 · AB#1403
-- [ ] **T7** · Criar as queries de categorias padrão e condições — R7, R8 · AB#1404
-- [ ] **T8** · Criar as etiquetas com "✕" e o link "Limpar filtros" — R12, R17 · CA3, CA15 · AB#1405
-- [ ] **T9** · Mover o cartão do anúncio para `src/components` — R4, R13 · CA7 · AB#1406
-- [ ] **T10** · Criar os filtros: busca, categoria, condição, preço e ordenação — R7–R10, R16 · CA3–CA6, CA14, CA16 · AB#1407
-- [ ] **T11** · Criar a página Explorar marketplace — R1–R6, R11, R14, R15 · CA1, CA2, CA8, CA11, CA12 · AB#1408
-- [ ] **T12** · Ligar a rota `/marketplace` à página — R1, R2 · CA1, CA9 · AB#1409
+- [x] **T6** · Criar types, api, queries e parâmetros de URL do Explorar — R4–R6, R11, R12 · AB#1403
+- [x] **T7** · Criar as queries de categorias padrão e condições — R7, R8 · AB#1404
+- [x] **T8** · Criar as etiquetas com "✕" e o link "Limpar filtros" — R12, R17 · CA3, CA15 · AB#1405
+- [x] **T9** · Mover o cartão do anúncio para `src/components` — R4, R13 · CA7 · AB#1406
+- [x] **T10** · Criar os filtros: busca, categoria, condição, preço e ordenação — R7–R10, R16 · CA3–CA6, CA14, CA16 · AB#1407
+- [x] **T11** · Criar a página Explorar marketplace — R1–R6, R11, R14, R15 · CA1, CA2, CA8, CA11, CA12 · AB#1408
+- [x] **T12** · Ligar a rota `/marketplace` à página — R1, R2 · CA1, CA9 · AB#1409
 
 ## Fechamento — workspace
 
