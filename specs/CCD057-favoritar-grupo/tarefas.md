@@ -33,14 +33,14 @@
 
 ## Frontend — `apps/cromocard-frontend`, branch `feature/1330-favoritar-grupo` (sobre a `feature/1315-favoritar-album`)
 
-- [ ] **T8** [P] · Acrescentar o alvo groups aos tipos, à api, às queries e aos textos de favoritos — R3–R8, R12–R14, R16–R18 · AB# a criar
+- [x] **T8** [P] · Acrescentar o alvo groups aos tipos, à api, às queries e aos textos de favoritos — R3–R8, R12–R14, R16–R18 · AB# a criar
   - Pronto quando: o typecheck passa; `favorites.api.spec.ts` cobre a lista de `groups` em `/me/favorites/groups` com `q` e
     `page`; `favorites.format.spec.ts` cobre as iniciais e "1 membro" / "2.380 membros"; `useFavoriteToggle` mostra o
     indisponível no `404` e no `422` e a falha genérica no `403`; as abas Cartas e Álbuns continuam verdes.
-- [ ] **T9** [P] · Criar a rota em construção do chat do grupo — R13 · AB# a criar
+- [x] **T9** [P] · Criar a rota em construção do chat do grupo — R13 · AB# a criar
   - Pronto quando: `paths.ts` tem `groupChat` e `groupChatPathFor`, cobertos pelo `paths.spec.ts`; `/comunidades/:id` mostra o
     "Em construção" da CCD044; a rota foi combinada com o Gabriel.
-- [ ] **T3** · Criar a aba Grupos de Meus Favoritos — R5, R8, R9, R11–R18 · CA2, CA6–CA8, CA10–CA15 · AB#1333
+- [x] **T3** · Criar a aba Grupos de Meus Favoritos — R5, R8, R9, R11–R18 · CA2, CA6–CA8, CA10–CA15 · AB#1333
   - Pronto quando: `/favoritos/grupos` abre a `FavoritesPage` na aba Grupos, com a aba ativa na barra e sem o "Em construção";
     `FavoritesPage.spec.tsx` e `FavoriteGroupsList.spec.tsx` cobrem lista, iniciais, "<n> membros", a chave só para leitura
     ("Silenciado" e "Notificações ativas"), "Abrir chat" e o nome levando a `/comunidades/:id`, remover com "Grupo removido
