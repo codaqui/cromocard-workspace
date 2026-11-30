@@ -1622,17 +1622,17 @@ views {
     description '''
       **Ator:** Cliente
       **Pre-condicao:** estar autenticado.
-      **Fluxo alternativo:** sem pedidos, exibir "Voce ainda nao possui pedidos"; pedido cancelado mostra o motivo e, se houve pagamento, o reembolso no cartao.
+      **Fluxo alternativo:** sem pedidos, exibir "Voce ainda nao possui pedidos"; pedido cancelado mostra o motivo e, se houve pagamento, o reembolso no cartao; pedido aguardando pagamento mostra so o estado, sem acao.
     '''
 
     cliente -> appWeb '1. acessa Meus pedidos no menu lateral'
     appWeb -> modPagamentos '2. solicita os pedidos do cliente'
     modPagamentos -> bancoDados '2. busca os pedidos com carta, vendedor, data, total e status'
-    modPagamentos -> appWeb '2. retorna a lista com as abas por status'
+    modPagamentos -> appWeb '2. retorna a lista, 20 por pagina, com a aba Todos e as abas por status'
     appWeb -> cliente '2. exibe a lista de pedidos'
     cliente -> appWeb '3. seleciona Ver pedido'
-    appWeb -> cliente '4. exibe a linha do tempo, o rastreio, o endereco, o vendedor e os valores'
-    appWeb -> cliente '5. com o pedido Entregue, mostra a data da liberacao e o botao Confirmar recebimento (CCD110)'
+    appWeb -> cliente '4. exibe o status, a linha do tempo com data e hora, o rastreio, o endereco, a carta, o vendedor e os valores'
+    appWeb -> cliente '5. com o pedido Entregue, mostra a data da liberacao, o botao Confirmar recebimento (CCD110) e o link Falar com o suporte'
   }
 
   dynamic view ccd078_mostrar_todas_cartas {
