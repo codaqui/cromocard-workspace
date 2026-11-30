@@ -1,9 +1,11 @@
 # Teste de carga e de estresse da API (k6)
 
-- **Situação:** plano proposto em 18/11/2026, aguardando a validação do PO junto com o
-  [ADR-065](../ADR/ADR-065-teste-de-carga-com-k6.md) (ferramenta, alvos e metas).
+- **Situação:** plano validado pelo PO em 20/11/2026 junto com o
+  [ADR-065](../ADR/ADR-065-teste-de-carga-com-k6.md), com a fase 2b aprovada. Fase 1 (réplica) iniciada em 30/11/2026;
+  resultados na seção 13.
 - **Responsável:** Lucas (infraestrutura).
-- **Onde ficam os scripts:** `apps/cromocard-backend/tests/load/` (a criar, depois da validação).
+- **Onde ficam os scripts:** `apps/cromocard-backend/tests/load/`, com o passo a passo no `README.md` da pasta
+  (entram no backend pelo PR codaqui/cromocard-backend#71).
 
 O plano diz o que medir, onde, em que ordem, com quais metas e o que entregar no fim. Os números do servidor e
 dos ambientes vêm da [topologia](topologia.md) e do [ADR-055](../ADR/ADR-055-topologia-de-ambientes-e-implantacao.md).
@@ -254,7 +256,72 @@ exatos da réplica e da coleta ficam no `README.md` dos scripts e, depois da pri
 
 ## 13. Resultados
 
-Ainda não executado.
+### Fase 1 — réplica, 30/11/2026 (parcial)
+
+**Contexto:** máquina da equipe (Windows + Docker Desktop), `infra/docker-compose.yml` + `compose.prod.yml` +
+`tests/load/compose.carga.yml`, com os limites de produção (`api` 1,5 CPU e 768 MB; `postgres` 2 CPU e 1,5 GB).
+Imagem da API `fa2355e` (a mesma da `develop` em hml), k6 2.4.0 em container na rede da réplica (2 CPUs, 1 GB).
+Dados: seed + `generate-catalog.sql` (180.271 cartas, 156 álbuns, 36 categorias, 1.011 usuários), restaurados do mesmo
+dump antes de cada teste. Diferenças em relação a produção: `APP_ENV=local` (o `env.ts` recusa os drivers falsos de
+e-mail, pagamento e frete com `APP_ENV=production`; o `NODE_ENV` continua `production`) e `COOKIE_SECURE=false`.
+
+Ajustes que o teste exigiu nos scripts: a carta criada precisa da franquia do próprio álbum
+(`CARD_CATEGORY_MISMATCH`), e cada VU tem a própria sessão, criada em sequência no `setup()`: com uma sessão
+compartilhada, o primeiro refresh revogaria a sessão de todos (detecção de reuso, ADR-005).
+
+| # | Teste | Código | Vazão pedida → alcançada | p95 leitura / escrita | Erros | Fila | Resultado |
+|---|---|---|---|---|---|---|---|
+| 1 | Fumaça | atual | 2 → 2,5 req/s | 550 ms / 82 ms | 0% | 0 | Scripts OK; a busca de cartas já passa de 500 ms sem carga |
+| 2 | Carga média | atual | 34,7 → — | 6,25 s / 8,95 s | 16,3% | 289 | ❌ Colapso, abortado em ~30 s: PostgreSQL a 200% de CPU, pool do Prisma esgotado (`Unable to start a transaction in the given time`) |
+| 2 | Carga média | + índices | 34,7 → 34,8 req/s | 148 ms / 132 ms | 0% | 57 | ⚠️ Quase: só a fila (meta: 0) reprovou; p99 de ~1 s |
+| 3 | Carga de pico | + índices | 105 → **53 req/s** | 2,69 s / 7,53 s | 0,006% | 46.090 | ❌ PostgreSQL a 194% de CPU em média; a `api` a 26% |
+| 8 | Login | atual | 1 → 30 VUs | p95 do login 14 s | 0,25% (timeouts) | — | Teto de ~2,2 logins/s pela CPU da `api` (150%); memória máxima 376 MB de 768 MB, sem OOM |
+
+"+ índices": índices criados à mão na réplica (`pg_trgm` em `cards.name`, `number` e `code`, e `category_id` e
+`rarity_id`, todos parciais com `deleted_at IS NULL`), a formalizar no [ADR-082](../ADR/ADR-082-indices-de-busca-do-catalogo-com-pg-trgm.md).
+Com eles, a contagem de uma busca por nome caiu de ~250 ms para 13 ms.
+
+**Onde o banco gasta o tempo no pico** (`pg_stat_statements`, teste 3 com índices):
+
+| Consulta | Chamadas | Média | Parte do tempo |
+|---|---|---|---|
+| Contagem de cartas por categoria (`catalog-category-counts.repository.ts`, árvore recursiva + `UNION`) | 4.200 | 801 ms | ~49% |
+| Listagem de cartas (`findMany` de `catalog-cards.repository.ts`) | ~7.600 | 140–390 ms | ~26% |
+| `COUNT` da listagem de cartas | ~14.300 | 80–160 ms | ~22% |
+
+Rotas triviais (banner público, idiomas) também passaram de 1 s no pico: não são lentas, esperam na fila das 10
+conexões do pool ocupadas pelas consultas acima.
+
+**Hipóteses:**
+
+| # | Situação |
+|---|---|
+| H1 | **Descartada** com 768 MB: 30 logins simultâneos usaram no máximo 376 MB. O login é limitado pela CPU (~2,2/s), não pela memória. Em hml (512 MB) ainda não medido |
+| H2 | Não medida (réplica sem HDD); fica para as fases 2 e 2b |
+| H3 | **Confirmada**: o pool de 10 conexões esgota quando as consultas passam de centenas de ms, e as requisições falham com timeout de transação |
+| H4 | **Descartada** na réplica: a `api` ficou em 26% de CPU no pico; o banco satura antes |
+| H5 | Não se aplica à réplica |
+| H6 | Não medida; fica para a fase 2b |
+| H7 | **Confirmada**: com 180 mil cartas, a busca e a listagem degradam sem índice; a contagem por categoria cresce com o catálogo |
+
+**Resposta à meta (parcial):** com o código atual, a réplica com os limites de produção **não** sustenta 1 milhão de
+escritas e 2 milhões de leituras por dia. Nem a média (34,7 req/s) passa sem os índices; com eles, a média passa por
+pouco e o pico chega a ~53 req/s, metade da meta. Na réplica, o gargalo é a CPU do PostgreSQL, não a API nem a
+memória; o disco não foi medido (sem HDD). A resposta para o servidor fica para as fases 2 e 2b (seção 4).
+
+**Recomendações:**
+
+1. Índices de busca e de filtro do catálogo, com a extensão `pg_trgm` — [ADR-082](../ADR/ADR-082-indices-de-busca-do-catalogo-com-pg-trgm.md) (Proposto).
+2. Contagem de cartas por categoria fora do caminho de cada requisição — [ADR-083](../ADR/ADR-083-contagem-de-cartas-por-categoria-em-cache.md) (Proposto).
+3. Depois dos dois, medir de novo e atacar a listagem de cartas e o `COUNT` dela, que são o gargalo seguinte.
+4. Login: ~2,2 logins/s por 1,5 CPU é pouco para picos de acesso; avaliar os parâmetros do argon2id quando a Área do
+   Cliente existir.
+5. Pool de conexões (H3 confirmada): depois das recomendações 1 e 2, medir de novo e avaliar o `max` do pool do
+   `PrismaPg` junto com o `max_connections` do PostgreSQL. Aumentar o pool antes disso só põe mais consultas lentas
+   disputando as mesmas 2 CPUs.
+
+**Ainda não executado:** testes 4 a 7 (estresse, pico repentino, ruptura e dia comprimido) e as fases 2 e 2b. Rodar
+agora só repetiria o teto de ~53 req/s; ficam para depois das recomendações 1 e 2.
 
 ## 14. Tarefas sugeridas para o Azure
 
