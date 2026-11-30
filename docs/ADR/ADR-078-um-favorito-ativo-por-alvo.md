@@ -1,9 +1,9 @@
-# ADR-078 — Um favorito ativo por alvo, com índice único parcial e `CHECK` de alvo único
+# ADR-078 — Um favorito ativo por alvo, com índice único parcial, `CHECK` de alvo único e rotas em `/me/favorites`
 
 - **Status:** Proposto
-- **Data:** 2026-11-28
-- **Decisores:** Daniel Andrade (proposta, na CCD056 Favoritar Carta, lacuna L1)
-- **Complementa:** ADR-015 (soft delete) e ADR-032 (alvo polimórfico de `favorites`)
+- **Data:** 2026-11-28 (rotas e `PUT` acrescentados em 2026-11-29)
+- **Decisores:** Daniel Andrade (proposta, na CCD056 Favoritar Carta, lacuna L1; rotas e `PUT` na CCD055 Favoritar Álbum, lacuna L8)
+- **Complementa:** ADR-015 (soft delete), ADR-032 (alvo polimórfico de `favorites`) e ADR-011 (exceção ao "`PUT` não é usado", item 6)
 
 ## Contexto
 
@@ -15,6 +15,9 @@ A tabela `favorites` guarda o favorito de álbum, carta ou grupo com a coluna `t
 Sem índice, duas chamadas de favoritar ao mesmo tempo gravam dois favoritos ativos da mesma carta (CCD056, CA3), e
 favoritar de novo depois de desfavoritar não tem regra: restaurar a linha antiga ou criar outra. A mesma pergunta
 está aberta na CCD055 (L2) e na CCD057 (L3).
+
+O plano da CCD056 expôs o favorito em `/api/v1/favorites/:type/:id`, com `PUT` para favoritar. O ADR-011 põe os
+recursos do usuário logado em `/me` e diz que o `PUT` não é usado.
 
 ## Decisão
 
@@ -30,6 +33,16 @@ está aberta na CCD055 (L2) e na CCD057 (L3).
    alvo preenchido conforme o `type` (`ALBUM` → `album_id`, `CARD` → `card_id`, `GROUP` → `group_id`).
 5. **Crie a tabela inteira na primeira user story que a usa** (a CCD056), com os três índices e o `CHECK`. A CCD055 e
    a CCD057 só acrescentam os seus alvos na aplicação.
+6. **Exponha os favoritos em `/api/v1/me/favorites`**, porque são recursos do usuário logado (ADR-011, URLs), com o alvo
+   no caminho (`:type` = `cards`, `albums` ou `groups`):
+   - `GET /me/favorites/summary`: a contagem por tipo;
+   - `GET /me/favorites/:type`: a lista de um tipo, paginada (`?q=&page=&pageSize=`);
+   - `GET /me/favorites/:type/:id`: o estado (`{ favorited }`);
+   - `PUT /me/favorites/:type/:id`: favoritar, respondendo `200` com `{ favorited: true }`;
+   - `DELETE /me/favorites/:type/:id`: remover, respondendo `204`.
+
+   O `PUT` é uma **exceção registrada ao "`PUT` não é usado" do ADR-011**: favoritar é idempotente (item 3), e o mesmo
+   `PUT` repetido deixa o mesmo estado sem criar duplicata. Fora dos favoritos, a regra do ADR-011 continua valendo.
 
 ## Alternativas consideradas
 
@@ -42,12 +55,15 @@ está aberta na CCD055 (L2) e na CCD057 (L3).
 
 - O DER ganha o bloco `indexes` em `favorites` (só no `03-der-completo.dbml`, como os outros índices) e a nota do
   `CHECK`. A contagem de tabelas e FKs não muda.
-- `PUT /favorites/:type/:id` pode ser chamado de novo sem efeito colateral; o frontend não precisa evitar clique duplo.
+- `PUT /api/v1/me/favorites/:type/:id` pode ser chamado de novo sem efeito colateral; o frontend não precisa evitar
+  clique duplo.
+- A exceção ao ADR-011 vale só para os favoritos e fica registrada aqui; o ADR-011, aceito, não muda.
 - O índice parcial e o `CHECK` são escritos em SQL na migration, porque o Prisma não declara índice com `WHERE` nem
   `CHECK` no `schema.prisma`.
 
 ## Referências
 
 - `specs/CCD056-favoritar-carta/spec.md` (L1, R7, CA3)
+- `specs/CCD055-favoritar-album/spec.md` (L2, L8)
 - `docs/Diagramas/DER/03-der-completo.dbml` (tabela `favorites`)
-- ADR-015, ADR-032, ADR-062
+- ADR-011, ADR-015, ADR-032, ADR-062
