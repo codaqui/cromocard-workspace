@@ -69,7 +69,7 @@ OrderListItem = {
 OrderDetail = OrderResult /* da CCD072: id, code, status, cardName, totalAmount, cancelReason, listingId */ & {
   createdAt: string; itemsAmount: string; shippingAmount: string; shippingMethod: string;
   trackingCode: string | null; trackingUrl: string | null;
-  card: { name: string; number: string | null; frontImageUrl: string | null; albumName: string | null; condition: string };
+  card: { name: string; number: string | null; frontImageUrl: string | null; albumName: string | null; condition: string | null };
   seller: { username: string | null; name: string; city: string | null; state: string | null };
   buyerName: string;
   shippingAddress: { street; number; complement: string | null; neighborhood; city; state; zipCode };
