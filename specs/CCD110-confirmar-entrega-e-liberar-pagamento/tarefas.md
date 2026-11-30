@@ -4,7 +4,7 @@
 - Ordem de execução de cima para baixo. `[P]` = pode ser feita em paralelo com a anterior.
 - Tasks no Azure criadas em 22/11/2026 (Sprint 08), AB#1528–1539. Refeitas no texto em 29/11/2026 com as decisões L1–L18:
   os `AB#` continuam onde a tarefa corresponde (os títulos no Azure ainda são os antigos), e as tarefas novas (T13–T21)
-  estão como "AB# a criar". Os IDs T1–T12 não mudam, por isso a lista não segue a ordem numérica.
+  ganharam Tasks em 30/11/2026, AB#1582–1590. Os IDs T1–T12 não mudam, por isso a lista não segue a ordem numérica.
 - Branches: `feature/922-confirmar-entrega-e-liberar-pagamento` nos dois apps, a partir de
   `origin/feature/921-gerar-etiqueta-de-envio`.
 - **Dois desenvolvedores em paralelo:** o contrato da API está fechado no plano. O backend segue T21 → T8; o frontend
@@ -13,13 +13,13 @@
 
 ## Backend — `apps/cromocard-backend`
 
-- [x] **T21** · Atualizar a branch da CCD110 com o origin/develop — base · AB# a criar
+- [x] **T21** · Atualizar a branch da CCD110 com o origin/develop — base · AB#1590
   - Pronto quando: o merge do `origin/develop` (PRs #57 e #61) está na `feature/922-…`, sem conflito, com lint, tipos e
     testes verdes.
-- [x] **T13** · Criar migration add_release_failed_at_to_orders — R10 · AB# a criar
+- [x] **T13** · Criar migration add_release_failed_at_to_orders — R10 · AB#1582
   - Pronto quando: `schema.prisma` tem `releaseFailedAt` (`@map("release_failed_at") @db.Timestamptz(6)`), a migration
     roda no banco local e o `prisma generate` passa.
-- [x] **T14** [P] · Levar PAYMENT_RELEASE_DAYS e MELHOR_ENVIO_WEBHOOK_SECRET ao compose e ao deploy — R23 · CA24 · AB# a criar
+- [x] **T14** [P] · Levar PAYMENT_RELEASE_DAYS e MELHOR_ENVIO_WEBHOOK_SECRET ao compose e ao deploy — R23 · CA24 · AB#1583
   - Pronto quando: a âncora `x-marketplace` do `infra/docker-compose.yml` tem as duas (`PAYMENT_RELEASE_DAYS` com padrão 7),
     o `deploy.yml` grava as duas no `.env` e o `compose-validate` passa. Commit `ci` ou `build` próprio.
 - [x] **T2** · Acrescentar ao prazo de liberação a transferência, o problema relatado e o repasse pendente — R3, R4, R8, R10, R14, R17, R25 · CA1, CA7, CA9, CA18 · AB#1529
@@ -34,7 +34,7 @@
   - Pronto quando: `parseShipmentEvent` substitui o `parsePosting` no Melhor Envio, no falso e nos doubles; as datas são
     lidas no fuso de Brasília (função nova em `time-zone.ts`, com teste); `order.undelivered` e `order.cancelled` devolvem
     `null` com o log do tipo e da etiqueta; a assinatura inválida continua `InvalidShippingSignatureError`.
-- [x] **T16** [P] · Criar e-mails de carta entregue e de pagamento liberado — R3, R20 · CA1, CA4 · AB# a criar
+- [x] **T16** [P] · Criar e-mails de carta entregue e de pagamento liberado — R3, R20 · CA1, CA4 · AB#1585
   - Pronto quando: `order-delivered.mail.spec.ts` e `payment-released.mail.spec.ts` cobrem os assuntos decididos (L14), o
     número `#PED-…`, a data da liberação (e o e-mail sem ela, ponto em aberto 3), carta, valor, taxa, líquido e os links,
     com o HTML escapado.
@@ -49,11 +49,11 @@
   - Pronto quando: `markDelivered` faz o update condicional `SHIPPED` → `DELIVERED`; `shipping-delivery.service.spec.ts`
     cobre a entrega, o aviso repetido, a etiqueta desconhecida, o pedido com problema relatado e o e-mail só depois do
     commit.
-- [x] **T15** · Ligar a entrega ao webhook e à simulação local — R1, R21, R22 · CA1, CA2, CA22, CA23 · AB# a criar
+- [x] **T15** · Ligar a entrega ao webhook e à simulação local — R1, R21, R22 · CA1, CA2, CA22, CA23 · AB#1584
   - Pronto quando: `ShippingEventsService` despacha postagem e entrega; o controller responde `200` depois de gravar; o
     simulador aplica a entrega alguns segundos depois da postagem com o frete falso em desenvolvimento; o `sales.module.ts`
     monta tudo; o `/docs` descreve o `order.delivered` e os eventos ignorados; `shipping-events.service.spec.ts` passa.
-- [x] **T17** · Criar service de confirmação e relato do comprador com os campos novos do detalhe — R3, R4, R11, R12, R14–R18 · CA11, CA16–CA19 · AB# a criar
+- [x] **T17** · Criar service de confirmação e relato do comprador com os campos novos do detalhe — R3, R4, R11, R12, R14–R18 · CA11, CA16–CA19 · AB#1586
   - Pronto quando: o select do detalhe traz `stripeTransferId`, `problemReportedAt` e `releaseFailedAt`; o `OrderDetail`
     traz `canReportProblem` e `problemReportedAt`; `reportProblemSchema` recusa vazio, só espaços e 501 caracteres;
     `buyer-order-actions.service.spec.ts` cobre a confirmação (dono, `404`, chamada ao `release`, detalhe atualizado) e o
@@ -64,7 +64,7 @@
 - [x] **T7** · Criar job release-payments de hora em hora — R8, R10 · CA7, CA9 · AB#1534
   - Pronto quando: `release-payments.job.ts` agenda `0 * * * *` no fuso `America/Sao_Paulo`, registra início, fim,
     duração e as contagens, e não derruba o processo no erro; está no `startJobs()`; `release-payments.job.spec.ts` passa.
-- [x] **T18** · Ajustar custódia, liquidado e Livro Razão do Dashboard financeiro — R24 · CA25 · AB# a criar
+- [x] **T18** · Ajustar custódia, liquidado e Livro Razão do Dashboard financeiro — R24 · CA25 · AB#1587
   - Pronto quando: a custódia conta `PAID`, `SHIPPED` e `DELIVERED` sem transferência; o liquidado e a "Liberação" do
     Livro Razão usam `COMPLETED` por `released_at`; o retido continua igual; `finance.service.spec.ts` e
     `tests/integration/admin-finance.spec.ts` passam. Commit próprio, e o Lucca avisado.
@@ -75,7 +75,7 @@
 
 ## Frontend — `apps/cromocard-frontend`
 
-- [x] **T19** · Atualizar a branch da CCD110 com o origin/develop — base · AB# a criar
+- [x] **T19** · Atualizar a branch da CCD110 com o origin/develop — base · AB#1588
   - Pronto quando: o merge do `origin/develop` (PR #41, notificações) está na `feature/922-…`, sem conflito, com lint,
     tipos e testes verdes.
 - [x] **T9** [P] · Acrescentar a confirmação e o relato à api, às queries, aos tipos e aos textos de pedidos — R5, R12, R14–R18 · CA11 · AB#1536
@@ -86,7 +86,7 @@
   - Pronto quando: `ConfirmReceiptDialog.spec.tsx` cobre "Cancelar" sem chamada, o carregamento sem segundo clique, o
     `502` com o texto da L2 e o `422` com a mensagem da API; print em 1280 px igual ao frame `1112-9136` e sem quebra em
     375/768/1024 px.
-- [x] **T20** · Criar modal Relatar problema — R13, R15, R16 · CA15–CA17 · AB# a criar
+- [x] **T20** · Criar modal Relatar problema — R13, R15, R16 · CA15–CA17 · AB#1589
   - Pronto quando: `ReportProblemDialog.spec.tsx` cobre o texto, o contador, "Cancelar", "Descreva o problema." com vazio
     e só espaços, o limite de 500 e o envio da descrição; o modal segue o estilo do `1112-9136` e não quebra em
     375/768/1024/1280 px.
