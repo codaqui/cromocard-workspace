@@ -114,7 +114,7 @@ SellerListingDetail = SellerListing /* da CCD076 */ & {
 | `components/EditListingModal/` | modal do frame `675-4218`: carta só para leitura, condição, preço com `ListingFeeSummary`, quantidade, descrição, `ListingPhotosField` com "Clique para trocar a foto" e "✓ Foto atual mantida", "Última edição", "Descartar" e "Salvar Alterações"; foco na quantidade quando vem de "Repor estoque" | R3–R6, R17, R18 |
 | `components/DeleteListingDialog/` | caixa do frame `675-2112`, com "Entendo que esta ação não pode ser desfeita" habilitando "Excluir definitivamente"; sem o motivo | R7–R9 |
 | `components/PauseListingDialog/` | caixa do frame `675-2808` sem o motivo, com "Cancelar" e "Pausar anúncio" | R10, R12, R19 |
-| `hooks/useSellerListingActions.ts` | abre os modais, chama as mutações e mostra o `Toast` de sucesso ou de erro (reativação direta) | R4, R8, R10, R12–R14 |
+| `hooks/useSellerListingActions.ts` · `components/SellerListingDialogs/` · `components/ListingActionDialog/` | abre os modais, chama as mutações e mostra o `Toast` de sucesso ou de erro (reativação direta); o diálogo base traz o cartão do anúncio para Excluir e Pausar | R4, R8, R10, R12–R14 |
 | `components/SellerListingsTable/` | recebe a coluna de ações | R2 |
 
 - **Componentes reaproveitados:** `Modal`, `ConfirmDialog`, `Checkbox`, `Toast`, `Button` e, da CCD084, `ListingPhotosField`,

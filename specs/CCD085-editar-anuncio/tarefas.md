@@ -30,19 +30,19 @@
 
 ## Frontend — `apps/cromocard-frontend`, branch `feature/344-editar-anuncio`
 
-- [ ] **T8** [P] · Criar api, queries, schema e textos da gestão de anúncios — R3–R14 · AB#1468
+- [x] **T8** [P] · Criar api, queries, schema e textos da gestão de anúncios — R3–R14 · AB#1468
   - Pronto quando: o typecheck passa, o `.api.spec.ts` cobre as cinco chamadas e as mutações invalidam a lista.
-- [ ] **T9** · Acrescentar a coluna Ações em Meus Anúncios — R2, R10, R13, R17 · CA1, CA8, CA20, CA23 · AB#1469
+- [x] **T9** · Acrescentar a coluna Ações em Meus Anúncios — R2, R10, R13, R17 · CA1, CA8, CA20, CA23 · AB#1469
   - Pronto quando: `SellerListingActions.spec.tsx` cobre as ações por status, "Repor estoque" no esgotado e a reativação
     direta com o aviso; print em 1280 px igual ao frame `675-1452`, fora as diferenças aceitas, e sem quebra em
     375/768/1024 px. (A página passou para a CCD076.)
-- [ ] **T10** · Criar modal Editar anúncio — R3–R6, R17, R18 · CA2, CA3, CA14, CA20, CA21 · AB#1470
+- [x] **T10** · Criar modal Editar anúncio — R3–R6, R17, R18 · CA2, CA3, CA14, CA20, CA21 · AB#1470
   - Pronto quando: `EditListingModal.spec.tsx` cobre CA2, CA3 e CA21 e o foco na quantidade; print em 1280 px igual ao
     frame `675-4218` e sem quebra em 375/768/1024 px.
-- [ ] **T11** · Criar diálogo Excluir anúncio — R7–R9 · CA4, CA5, CA15, CA18, CA19 · AB#1471
+- [x] **T11** · Criar diálogo Excluir anúncio — R7–R9 · CA4, CA5, CA15, CA18, CA19 · AB#1471
   - Pronto quando: `DeleteListingDialog.spec.tsx` cobre a caixa que habilita o botão, o cancelar e o bloqueio; print em
     1280 px igual ao frame `675-2112` e sem quebra em 375/768/1024 px.
-- [ ] **T12** · Criar diálogo Pausar anúncio e a reativação — R10–R14, R19 · CA6–CA9, CA16, CA17, CA24 · AB#1472
+- [x] **T12** · Criar diálogo Pausar anúncio e a reativação — R10–R14, R19 · CA6–CA9, CA16, CA17, CA24 · AB#1472
   - Pronto quando: `PauseListingDialog.spec.tsx` e `useSellerListingActions.spec.tsx` cobrem pausar, cancelar, a pausa
     bloqueada e a reativação recusada; print em 1280 px igual ao frame `675-2808` e sem quebra em 375/768/1024 px.
 
