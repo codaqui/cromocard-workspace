@@ -1,13 +1,13 @@
 # Plano — CCD056 Favoritar Carta
 
-- **Spec:** [spec.md](spec.md), aprovada em 28/11/2026 (decisões L1–L7)
+- **Spec:** [spec.md](spec.md), aprovada em 28/11/2026 (decisões L1–L7); L8 e L9 em 29/11/2026, vindas da CCD055
 - **Repositórios:** backend (de `origin/develop`) · frontend (empilhado sobre a CCD053, `feature/1294-visualizar-notificacoes`, e a CCD072, `feature/1352-comprar`)
-- **Data:** 2026-11-28 (refeito depois das decisões; o plano de 22/11 dependia da base da CCD055) · **Autor:** Daniel Andrade
+- **Data:** 2026-11-28 (refeito depois das decisões; o plano de 22/11 dependia da base da CCD055; rotas e "Carregar mais" em 29/11) · **Autor:** Daniel Andrade
 
 ## Solução
 
 A CCD056 cria a base de favoritos (L7): a tabela `favorites` inteira, com os índices parciais e o `CHECK` do ADR-078,
-e o módulo `/favorites` genérico por tipo, com um Strategy por alvo (`favorite-targets.ts`) em que só o alvo `cards`
+e o módulo `/me/favorites` genérico por tipo (ADR-078, item 6), com um Strategy por alvo (`favorite-targets.ts`) em que só o alvo `cards`
 existe por enquanto. No frontend, o `FavoriteButton` entra no perfil da carta (`1112-4615`) e no detalhe do anúncio
 (`1112-5772`), e a aba "Meus Favoritos" da central de Notificações & Favoritos (CCD053) ganha a lista de cartas
 (`675-10296`). O visitante continua no "Entre para continuar" da CCD030 (`LoginRequiredDialog`), que já devolve à
@@ -32,11 +32,12 @@ página de origem.
 - **Alvo carta** (R8): inexistente, excluída ou `status = DRAFT` → `404 CARD_NOT_FOUND`, nada gravado.
 - **Favoritar** (R4, R7): `INSERT … ON CONFLICT DO NOTHING` contra o índice parcial; responde `{ favorited: true }` também quando já existia.
 - **Remover** (R6): `deleted_at = now()` no favorito ativo; sem favorito ativo, `204` do mesmo jeito (idempotente).
-- **Lista** (R9, R12, R14): favoritos ativos de cartas ainda públicas (`ACTIVE`, não excluídas), mais recentes primeiro, 20 por página (ADR-011); `q` filtra pelo nome sem diferenciar maiúsculas e acentos (`unaccent` + `ILIKE`); o menor preço vem dos anúncios `ACTIVE` não excluídos, como em `collection-cards.repository.ts`.
+- **Lista** (R9, R12, R14, R16): favoritos ativos de cartas ainda públicas (`ACTIVE`, não excluídas), mais recentes primeiro, 20 por página (ADR-011), que a tela soma com "Carregar mais"; `q` filtra pelo nome sem diferenciar maiúsculas e acentos (`unaccent` + `ILIKE`); o menor preço vem dos anúncios `ACTIVE` não excluídos, como em `collection-cards.repository.ts`.
 - **Resumo** (R13): contagem de favoritos ativos por tipo, só com alvos ainda públicos; `ALBUM` e `GROUP` contam o que houver (hoje 0).
 
 ## Contrato da API
 
+Rotas em `/api/v1/me/favorites`, com o `PUT` de favoritar como exceção registrada ao ADR-011 (ADR-078, item 6; L9).
 `:type` aceita só `cards` nesta spec (a CCD055 e a CCD057 acrescentam `albums` e `groups`).
 
 ```ts
@@ -51,18 +52,18 @@ FavoritesSummary = { cards: number; albums: number; groups: number; total: numbe
 
 | Método e caminho | Sucesso | Erros | Requisitos |
 |---|---|---|---|
-| `GET /api/v1/favorites/:type/:id` | `200` `{ data: FavoriteState }` | `400 VALIDATION_ERROR`, `401` | R5 |
-| `PUT /api/v1/favorites/:type/:id` | `200` `{ data: FavoriteState }` | `400 VALIDATION_ERROR`, `401`, `404 CARD_NOT_FOUND` | R1, R4, R7, R8 |
-| `DELETE /api/v1/favorites/:type/:id` | `204` | `400 VALIDATION_ERROR`, `401` | R6 |
-| `GET /api/v1/favorites/:type?q=&page=&pageSize=` | `200` `{ data: FavoriteCardItem[], meta }` | `400 VALIDATION_ERROR`, `401` | R9, R12, R14 |
-| `GET /api/v1/favorites/summary` | `200` `{ data: FavoritesSummary }` | `401` | R13 |
+| `GET /api/v1/me/favorites/:type/:id` | `200` `{ data: FavoriteState }` | `400 VALIDATION_ERROR`, `401` | R5 |
+| `PUT /api/v1/me/favorites/:type/:id` | `200` `{ data: FavoriteState }` | `400 VALIDATION_ERROR`, `401`, `404 CARD_NOT_FOUND` | R1, R4, R7, R8 |
+| `DELETE /api/v1/me/favorites/:type/:id` | `204` | `400 VALIDATION_ERROR`, `401` | R6 |
+| `GET /api/v1/me/favorites/:type?q=&page=&pageSize=` | `200` `{ data: FavoriteCardItem[], meta }` | `400 VALIDATION_ERROR`, `401` | R9, R12, R14, R16 |
+| `GET /api/v1/me/favorites/summary` | `200` `{ data: FavoritesSummary }` | `401` | R13 |
 
 ## Backend — `apps/cromocard-backend`
 
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
 | `database/schema.prisma` · `database/migrations/<data>_create_favorites_table/` | model, enum, índices parciais e `CHECK` em SQL | R4, R7 |
-| `src/domains/notifications/favorites/favorites.{routes,controller,service,repository,validator,swagger,errors,module}.ts` | módulo autenticado `/favorites` | R1, R4–R9, R12–R14 |
+| `src/domains/notifications/favorites/favorites.{routes,controller,service,repository,validator,swagger,errors,module}.ts` | módulo autenticado `/me/favorites` (`basePath` do módulo e caminhos do Swagger) | R1, R4–R9, R12–R14, R16 |
 | `src/domains/notifications/favorites/favorite-targets.ts` | Strategy por tipo: o alvo `cards` (disponibilidade e coluna) | R4, R8 |
 | `src/routes.ts` | registra o módulo | — |
 | `database/seeds/favorites.seed.ts` · `data/favorites.json` | 3 cartas favoritas da Ana, uma sem anúncio | R9, R12 |
@@ -71,11 +72,11 @@ FavoritesSummary = { cards: number; albums: number; groups: number; total: numbe
 
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `src/features/notifications/favorites/favorites.{api,queries,types,labels,format}.ts` | chamadas, cache (React Query) e textos | R5, R6, R8, R13–R15 |
+| `src/features/notifications/favorites/favorites.{api,queries,types,labels,format}.ts` | chamadas em `/me/favorites`, cache (React Query, a lista com `useInfiniteQuery`) e textos | R5, R6, R8, R13–R16 |
 | `src/features/notifications/favorites/components/FavoriteButton/` · `hooks/useFavoriteToggle.ts` | "Favoritar" / "♥ Favoritada", confirmação e aviso; visitante → `LoginRequiredDialog` | R1–R3, R5, R6, R8, R11 |
 | `src/features/catalog/hooks/useCardProfileActions.ts` · `CardMarketStats` | troca o "Disponível em breve." pelo botão | R3, R5 |
 | `src/features/marketplace/listings/components/ListingPurchasePanel/` · `marketplace.routes.ts` | botão com o `card.id` do anúncio; sai o "Em construção" | R11 |
-| `src/features/notifications/favorites/components/FavoriteCardsList/` · `FavoriteCardItem/` · `FavoritesToolbar/` · `hooks/useFavoriteCardsPage.ts` | abas com contagem, busca, cartões, vazio, sem resultado, carregando e erro | R6, R9, R12–R15 |
+| `src/features/notifications/favorites/components/FavoriteCardsList/` · `FavoriteCardItem/` · `FavoritesToolbar/` · `hooks/useFavoriteCardsPage.ts` | abas com contagem, busca, cartões, "Carregar mais", vazio, sem resultado, carregando e erro | R6, R9, R12–R16 |
 | `src/features/notifications/pages/FavoritesPage/` · `notifications.routes.ts` · `NotificationsHeader` · `NotificationTabs` | página `/favoritos` na central; "Itens Salvos" com o total | R9, R13 |
 
 ## Testes
@@ -88,11 +89,13 @@ FavoritesSummary = { cards: number; albums: number; groups: number; total: numbe
 | CA4 | `DRAFT` e excluída → `404`, nada gravado; aviso na tela | service · integração · `FavoriteButton.spec.tsx` |
 | CA5, CA11 | visitante → "Entre para continuar" → volta à página; `401` sem token; botão do anúncio favorita a carta | `FavoriteButton.spec.tsx` · `ListingPurchasePanel.spec.tsx` · integração |
 | CA6, CA7, CA12–CA14 | lista, ordem, preço ou "Sem anúncios", Comprar, contagens, busca, vazio, carregando e erro | service · integração · `FavoritesPage.spec.tsx` · `FavoriteCardsList.spec.tsx` |
+| CA16 | 25 favoritas: a primeira página traz 20 e `meta.totalPages` 2; a tela mostra "Carregar mais", soma as 25 e o botão some | integração · `FavoritesPage.spec.tsx` · `favorites.api.spec.ts` |
+| L9 | as rotas respondem em `/api/v1/me/favorites` e o caminho antigo `/api/v1/favorites` responde `404` | integração · `favorites.api.spec.ts` |
 | CA8–CA10, CA15 | prints em 1280 px iguais aos frames; sem quebra em 375/768/1024 px | validação no navegador (ADR-060, item 5) |
 
 ## Decisões técnicas
 
-- ADR-078 (índice parcial, `CHECK` e idempotência).
+- ADR-078 (índice parcial, `CHECK`, idempotência e as rotas em `/me/favorites` com o `PUT` como exceção ao ADR-011).
 - Feature `favorites` própria no frontend, montada na rota `/favoritos` da central da CCD053 (o domínio do backend fica em `notifications/favorites`, como o componente "Notificações e Favoritos" do C4).
 
 ## Desvios durante o código (28 e 29/11/2026)
@@ -108,3 +111,11 @@ FavoritesSummary = { cards: number; albums: number; groups: number; total: numbe
   tem `#anuncios` (`useScrollToListingsOnHash`).
 - **Rota de álbuns e grupos:** `/favoritos/albuns` e `/favoritos/grupos` ficam em construção (CCD055 e CCD057). Sai a rota
   `/anuncios/:id/favoritar`, que levava ao "Em construção".
+
+## Mudanças de 29/11/2026 (decisões da CCD055)
+
+- **Rotas** (L9): o módulo sai de `/favorites` para `/me/favorites` (ADR-078, item 6); o `PUT` de favoritar continua, como
+  exceção registrada ao ADR-011. O frontend troca a base das chamadas em `favorites.api.ts`.
+- **"Carregar mais"** (L8, R16): a lista de cartas passa a `useInfiniteQuery`, pedindo `page` de 20 em 20, e o
+  aba mostra "Carregar mais" enquanto `meta.page < meta.totalPages`.
+- **Aba Álbuns** (R13): a CCD055 troca o "Em construção" de `/favoritos/albuns` pela aba de álbuns.

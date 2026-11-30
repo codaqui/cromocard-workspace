@@ -5,8 +5,8 @@
 - **User story:** #1325 `CCD056 - Favoritar Carta` (criada em 22/11/2026)
 - **Caso de uso:** [56-favoritar-carta.md](../../docs/Casos-De-Uso/56-favoritar-carta.md) · relacionado: [30-visualizar-detalhes.md](../../docs/Casos-De-Uso/30-visualizar-detalhes.md) (FA 1–2) · escopo adicional: EA-056-01 a EA-056-03 ([escopo-adicional.md](../../docs/Casos-De-Uso/escopo-adicional.md))
 - **Atores:** Cliente · **Pré-condições:** autenticado; carta disponível para visualização
-- **Data:** 2026-11-21 (decisões em 2026-11-28) · **Autor:** Daniel Andrade
-- **Aprovação:** Daniel Andrade, 2026-11-28 (decisões L1–L7)
+- **Data:** 2026-11-21 (decisões em 2026-11-28 e 2026-11-29) · **Autor:** Daniel Andrade
+- **Aprovação:** Daniel Andrade, 2026-11-28 (decisões L1–L7) e 2026-11-29 (L8 e L9, vindas da CCD055)
 
 ## Objetivo
 
@@ -45,9 +45,10 @@
 | R10 | Cada tela desta user story fica igual ao seu frame do Figma (seção **Telas (Figma)**): layout, medidas, espaçamentos, cores, tipografia, ícones, imagens, textos e estados | Fidelidade | Figma (frames da seção Telas); ADR-060, itens 1 e 5; `CLAUDE.md`, Figma |
 | R11 | O detalhe do anúncio também mostra "Favoritar", com o mesmo estado e as mesmas mensagens, e favorita a carta do anúncio | Ação | `56`, FP 1 e 4; EA-056-03 (L3) |
 | R12 | O cartão da carta em "Meus Favoritos" mostra imagem, nome, coleção • número, o menor preço entre os anúncios ativos e "Comprar", que abre os anúncios no perfil da carta; sem anúncio ativo, mostra "Sem anúncios" e não mostra "Comprar" | Tela | `56`, FP 7; EA-056-02 (L4) |
-| R13 | "Meus Favoritos" mostra as abas "Cartas", "Álbuns" e "Grupos" com a contagem de cada uma e o total "Itens Salvos" no topo da central; "Álbuns" e "Grupos" levam ao "Em construção" até a CCD055 e a CCD057 | Tela | EA-056-01 (L6) |
+| R13 | "Meus Favoritos" mostra as abas "Cartas", "Álbuns" e "Grupos" com a contagem de cada uma e o total "Itens Salvos" no topo da central; "Álbuns" abre a aba de álbuns da CCD055 (o "Em construção" só enquanto ela não entra) e "Grupos" leva ao "Em construção" até a CCD057 | Tela | EA-056-01 (L6); CCD055 (L6) |
 | R14 | "Buscar nos favoritos..." filtra as cartas favoritadas pelo nome, sem diferenciar maiúsculas e acentos | Ação | `56`, FA 5–6; EA-056-01 (L6) |
 | R15 | Sem cartas favoritadas, a aba mostra "Você ainda não favoritou nenhuma carta." e o link "Explorar o Marketplace" | Estado | `56`, FA 7 (L5) |
+| R16 | A aba "Cartas" traz 20 cartas por vez; "Carregar mais", no fim da lista, traz as próximas 20, também na busca, e some quando não há mais | Ação | `56`, FP 7; EA-056-01; ADR-011, Paginação (L8) |
 
 ## Critérios de aceite
 
@@ -62,10 +63,11 @@
 - **CA9** (R10) — **Dado** a tela implementada aberta em 1280 px com os mesmos dados do frame, **quando** o print dela é comparado lado a lado com o print do frame `1112-5461`, **então** não há diferença de layout, medida, espaçamento, cor, fonte, texto, ícone ou imagem; e em 375, 768 e 1024 px o mesmo design se adapta sem quebra, corte nem rolagem horizontal.
 - **CA10** (R10) — **Dado** a tela implementada aberta em 1280 px com os mesmos dados do frame, **quando** o print dela é comparado lado a lado com o print do frame `675-10296`, **então** não há diferença de layout, medida, espaçamento, cor, fonte, texto, ícone ou imagem, fora as diferenças decididas (L4, L6); e em 375, 768 e 1024 px o mesmo design se adapta sem quebra, corte nem rolagem horizontal.
 - **CA11** (R11) — **Dado** o cliente logado no detalhe de um anúncio do "Lionel Messi", **quando** seleciona "Favoritar", **então** a carta "Lionel Messi" fica favoritada (o mesmo favorito do perfil da carta), o botão passa a "♥ Favoritada" e aparece "Carta adicionada aos favoritos."; **dado** um visitante, **então** vê "Entre para continuar" e, depois do login, volta ao anúncio.
-- **CA12** (R13) — **Dado** o cliente com 3 cartas favoritadas, **quando** abre "Meus Favoritos", **então** a aba "Cartas" mostra "Cartas (3)", o topo mostra "3 Itens Salvos" e "Álbuns" e "Grupos" levam ao "Em construção".
+- **CA12** (R13) — **Dado** o cliente com 3 cartas favoritadas, **quando** abre "Meus Favoritos", **então** a aba "Cartas" mostra "Cartas (3)", o topo mostra "3 Itens Salvos", "Álbuns" abre a aba de álbuns da CCD055 (ou o "Em construção", enquanto ela não entra) e "Grupos" leva ao "Em construção".
 - **CA13** (R14) — **Dado** as cartas favoritadas "Lionel Messi", "Neymar Jr" e "Charizard", **quando** o cliente digita "messi" em "Buscar nos favoritos...", **então** só "Lionel Messi" aparece; **quando** digita um nome que não está nos favoritos, **então** a tela diz que nenhuma carta favoritada corresponde à busca.
 - **CA14** (R15) — **Dado** o cliente sem cartas favoritadas, **quando** abre "Meus Favoritos" > "Cartas", **então** vê "Você ainda não favoritou nenhuma carta." e o link "Explorar o Marketplace", que abre o Marketplace.
 - **CA15** (R10, R11) — **Dado** o detalhe do anúncio aberto em 1280 px com os mesmos dados do frame, **quando** o print dele é comparado lado a lado com o frame `1112-5772`, **então** o botão "Favoritar" fica igual ao do frame; e em 375, 768 e 1024 px o botão se adapta sem quebra.
+- **CA16** (R16) — **Dado** o cliente com 25 cartas favoritadas, **quando** abre "Meus Favoritos" > "Cartas", **então** vê as 20 mais recentes e "Carregar mais"; **quando** seleciona "Carregar mais", **então** vê as 25, na mesma ordem, e o botão some.
 
 ## Dados
 
@@ -83,11 +85,11 @@
 | Público — Perfil da carta | [1112-4615](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1112-4615) | R3, R5, R8 | ⚠️ Botão "Favoritar" bate; o estado favoritado e os avisos não estão desenhados (seguem o estilo da tela) |
 | Público — Entre para continuar | [1112-5461](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1112-5461) | R1, R2 | ✅ Bate |
 | Público — Detalhe do anúncio | [1112-5772](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1112-5772) · indisponível [1112-6152](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1112-6152) | R11 | ✅ Botão "Favoritar" bate (L3) |
-| Notificações — meus favoritos (cartas) | [675-10296](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=675-10296) | R6, R9, R12–R15 | ⚠️ Diferenças decididas (L4, L6) |
+| Notificações — meus favoritos (cartas) | [675-10296](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=675-10296) | R6, R9, R12–R16 | ⚠️ Diferenças decididas (L4, L6) |
 
-- Textos: "Favoritar", "♥ Favoritada", "Carta adicionada aos favoritos.", "Carta removida dos favoritos.", "Esta carta não está disponível para ser favoritada.", "Ainda não tem conta? Você pode ver tudo nesta página; para comprar, favoritar ou adicionar à coleção, basta entrar."; no modal, "Entre para continuar", "Faça login para continuar. É rápido e grátis.", "Continuar com Google", "ou", "Entrar com e-mail e senha", "Criar conta grátis", "Ao continuar, você aceita os Termos de Uso e a Política de Privacidade."; em Meus Favoritos, "Cartas (n)", "Álbuns (n)", "Grupos (n)", "n Itens Salvos", "Buscar nos favoritos...", "Recentes", "Comprar", "Sem anúncios", "Você ainda não favoritou nenhuma carta.", "Explorar o Marketplace".
-- **Diferenças com o Figma** (decididas): no cartão de `675-10296`, "coleção • número" no lugar da graduação ("PSA 10", "BGS 9.5"), sem a variação do preço ("-3% hoje", "Estável") e sem "🔔 Avisar abaixo de R$ …" (L4); "Recentes" sem a seta ▾ e sem menu (L6); a contagem das abas Álbuns e Grupos fica `0` até a CCD055 e a CCD057.
-- **O que falta no Figma** (implementar no estilo da tela): R5 o botão favoritado e a confirmação; R8 o aviso de carta indisponível; R15 a lista vazia; a busca sem resultado (CA13).
+- Textos: "Favoritar", "♥ Favoritada", "Carta adicionada aos favoritos.", "Carta removida dos favoritos.", "Esta carta não está disponível para ser favoritada.", "Ainda não tem conta? Você pode ver tudo nesta página; para comprar, favoritar ou adicionar à coleção, basta entrar."; no modal, "Entre para continuar", "Faça login para continuar. É rápido e grátis.", "Continuar com Google", "ou", "Entrar com e-mail e senha", "Criar conta grátis", "Ao continuar, você aceita os Termos de Uso e a Política de Privacidade."; em Meus Favoritos, "Cartas (n)", "Álbuns (n)", "Grupos (n)", "n Itens Salvos", "Buscar nos favoritos...", "Recentes", "Comprar", "Sem anúncios", "Você ainda não favoritou nenhuma carta.", "Explorar o Marketplace", "Carregar mais".
+- **Diferenças com o Figma** (decididas): no cartão de `675-10296`, "coleção • número" no lugar da graduação ("PSA 10", "BGS 9.5"), sem a variação do preço ("-3% hoje", "Estável") e sem "🔔 Avisar abaixo de R$ …" (L4); "Recentes" sem a seta ▾ e sem menu (L6); a contagem da aba Álbuns vem da CCD055 e a da aba Grupos fica `0` até a CCD057.
+- **O que falta no Figma** (implementar no estilo da tela): R5 o botão favoritado e a confirmação; R8 o aviso de carta indisponível; R15 a lista vazia; a busca sem resultado (CA13); R16 o "Carregar mais" (L8).
 
 ## Fora do escopo
 
@@ -109,3 +111,5 @@
 | L5 | Lista de cartas favoritas vazia | "Você ainda não favoritou nenhuma carta." e o link "Explorar o Marketplace" (Daniel, 28/11/2026) | `56`, FA 7; R15, CA14 |
 | L6 | Abas, contadores, "Itens Salvos", busca e ordenação de Meus Favoritos (só no Figma; a mesma L6 da CCD055) | As três abas com contagem, "Itens Salvos" e busca pelo nome; "Recentes" fixo, sem menu; Álbuns e Grupos em construção até a CCD055 e a CCD057 (Daniel, 28/11/2026) | `56`, FA 5–6; EA-056-01; R13, R14, CA12, CA13 |
 | L7 | A base de favoritos (tabela, módulo `/favorites` e `FavoriteButton`) estava no plano da CCD055, que ainda não tem código | A CCD056 cria a base: a tabela inteira, o módulo genérico por `:type` com o alvo `CARD`, o botão e a página Meus Favoritos; a CCD055 e a CCD057 acrescentam os seus alvos (28/11/2026) | ADR-078, item 5; plano.md |
+| L8 | A aba "Cartas" só trazia a primeira página (20 cartas): como ver as outras? | 20 por vez, com "Carregar mais", nas abas Cartas e Álbuns (Daniel, 29/11/2026, decisão tomada na CCD055, L12) | `56`, FP 7; EA-056-01; R16, CA16; plano.md |
+| L9 | As rotas `/api/v1/favorites/...` ficam fora do `/me` e usam `PUT`, que o ADR-011 não usa | Os favoritos vão para `/api/v1/me/favorites/...`, e o `PUT` idempotente de favoritar fica como exceção registrada ao ADR-011 (Daniel, 29/11/2026, decisão tomada na CCD055, L8; vale para as CCD055, CCD056 e CCD057) | ADR-078, item 6; plano.md |

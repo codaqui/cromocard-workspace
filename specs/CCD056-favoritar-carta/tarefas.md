@@ -8,6 +8,8 @@
 
 - [x] **T1** · Criar a base de favoritos com o alvo carta — R1, R4–R9, R12–R14 · CA1–CA7, CA12–CA14 · AB#1326
   - Pronto quando: migration com os índices parciais e o `CHECK`; `favorites.service.spec.ts`, `favorites.repository.spec.ts` e `tests/integration/favorites.spec.ts` cobrem favoritar, repetir, remover, refavoritar, `DRAFT`, excluída (`404`), `401`, a corrida, a lista (ordem, preço, busca) e o resumo; o seed tem as cartas favoritas da Ana.
+- [ ] **T5** · Mover as rotas de favoritos para /me/favorites — R16 · CA16 · L9 · AB# a criar
+  - Pronto quando: o `basePath` e o Swagger usam `/me/favorites`; `tests/integration/favorites.spec.ts` chama `/api/v1/me/favorites`, o caminho antigo responde `404` e a segunda página da lista vem com `meta.page` 2.
 
 ## Frontend — `apps/cromocard-frontend`, branch `feature/1325-favoritar-carta`
 
@@ -15,6 +17,8 @@
   - Pronto quando: `FavoriteButton.spec.tsx` cobre favoritar, remover, indisponível e visitante; o anúncio favorita a carta; prints em 1280 px iguais aos frames `1112-4615`, `1112-5461` e `1112-5772` e sem quebra em 375/768/1024 px.
 - [x] **T3** · Criar a aba Cartas de Meus Favoritos — R6, R9, R10, R12–R15 · CA2, CA6, CA7, CA10, CA12–CA14 · AB#1328
   - Pronto quando: `FavoritesPage.spec.tsx` e `FavoriteCardsList.spec.tsx` cobrem lista, abrir, Comprar, remover, contagens, busca, vazia, sem resultado, carregando e erro; print em 1280 px igual ao frame `675-10296` (fora as diferenças decididas) e sem quebra em 375/768/1024 px.
+- [ ] **T6** · Paginar a aba Cartas com Carregar mais e chamar /me/favorites — R16 · CA16 · L9 · AB# a criar
+  - Pronto quando: `favorites.api.spec.ts` confere os caminhos `/me/favorites` e o `page`; `FavoritesPage.spec.tsx` cobre "Carregar mais" somando a segunda página e sumindo na última; o botão segue o estilo da tela em 1280, 375, 768 e 1024 px.
 
 ## Fechamento — workspace
 
@@ -31,3 +35,4 @@
 | R9, R12–R14 | T1, T3 |
 | R15 | T3 |
 | R10 | T2, T3 |
+| R16 | T5, T6 |
