@@ -1,6 +1,6 @@
 # CCD111 — Gerenciar Pedidos e Pagamentos
 
-- **Status:** Planejada
+- **Status:** Em implementação
 - **Fase:** MVP (fatia mínima do marketplace desde 18/11/2026: legenda de `user-stories.md` e ADR-027)
 - **User story:** #923 `CCD111-Gerenciar Pedidos e Pagamentos`
 - **Caso de uso:** [111-gerenciar-pedidos-e-pagamentos.md](../../docs/Casos-De-Uso/111-gerenciar-pedidos-e-pagamentos.md) · relacionado: [110-confirmar-entrega-e-liberar-pagamento.md](../../docs/Casos-De-Uso/110-confirmar-entrega-e-liberar-pagamento.md)
