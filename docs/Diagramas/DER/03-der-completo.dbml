@@ -443,6 +443,7 @@ Table user_albums [headercolor: #7B4F9D] {
   album_id            uuid         [not null]
   is_favorite         boolean      [not null, default: false]
   progress_percentage decimal(5,2) [not null, default: 0]
+  show_missing_on_share boolean    [not null, default: true, note: 'CCD020: mostra as faltantes na página do link do álbum']
   created_at          timestamptz  [not null, default: `now()`]
   updated_at          timestamptz  [not null, default: `now()`]
   deleted_at          timestamptz

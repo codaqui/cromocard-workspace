@@ -3,7 +3,7 @@
 Modelo de dados derivado dos **Casos de Uso / User Stories** em `../../Casos-De-Uso/`
 e alinhado aos diagramas C4 em `../Diagramas-C4/` (API Node.js + Prisma + PostgreSQL).
 
-**50 entidades organizadas em 8 modulos, 87 chaves estrangeiras e 27 enums.** Em 28/11/2026 entrou `notification_preferences`, com o enum `notification_event` (ADR-074). Em 22/11/2026 sairam `offers`, `reviews` e o enum `offer_status`, junto com as CCD070, CCD081 e CCD089 (ADR-069). Nomes de tabelas, colunas e
+**50 entidades organizadas em 8 modulos, 87 chaves estrangeiras e 27 enums.** Em 30/11/2026 entrou a coluna `user_albums.show_missing_on_share` (CCD020, L8). Em 28/11/2026 entrou `notification_preferences`, com o enum `notification_event` (ADR-074). Em 22/11/2026 sairam `offers`, `reviews` e o enum `offer_status`, junto com as CCD070, CCD081 e CCD089 (ADR-069). Nomes de tabelas, colunas e
 enums em **ingles** (glossario PT → EN no fim deste arquivo). O DER e escrito em DBML para o
 [dbdiagram.io](https://dbdiagram.io/d); cada diagrama tem o `.dbml` e o print tirado do site.
 
