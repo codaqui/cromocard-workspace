@@ -34,14 +34,18 @@
 | ID | Requisito | Tipo | Origem |
 |---|---|---|---|
 | R1 | Listar os álbuns exige login: sem token, a API responde `401`. Cada cliente vê só os álbuns da própria coleção | Permissão | `08`, Pré-condições; ADR-005, item 4; ADR-011 (papel `ADMIN`: L1) |
-| R2 | A opção "Meus Álbuns" do menu principal abre a lista de álbuns do cliente (rótulo: L11) | Ação | `08`, FP 1 |
-| R3 | A lista mostra os álbuns ativos da biblioteca do cliente (`user_albums` sem `deleted_at`), iniciados ou favoritados (o que entra: L3) | Regra | `08`, Finalidade e FP 3 |
+| R2 | A opção "Álbuns" do menu principal abre a página "Meus álbuns", com a lista de álbuns do cliente | Ação | `08`, Pré-condições e FP 1 (L11) |
+| R3 | A lista mostra todos os álbuns da coleção do cliente (`user_albums` sem `deleted_at`, de álbuns sem `deleted_at`; o álbum `INACTIVE` continua), sem paginação; álbum só favoritado (CCD055) não entra | Regra | `08`, Finalidade e FP 2 (L3, L7) |
 | R4 | Cada álbum mostra a capa, o título e a barra de progresso individual (`user_albums.progress_percentage`) | Tela | `08`, FP 3 |
 | R5 | Cada álbum mostra o valor estimado do álbum: a soma do preço médio das cartas dele marcadas como possuo (preço médio = média de `price_history` nos últimos 30 dias) | Campo | EA-007-01; EA-061-05 |
 | R6 | Cada álbum tem a ação de abrir o álbum, que leva ao detalhe com as cartas (CCD013) | Ação | `13`, FP 1 |
-| R7 | Sem álbuns na coleção, a tela mostra uma mensagem informativa e um botão que leva ao Catálogo Global (texto e botão: L4) | Estado | `08`, FA 1 |
+| R7 | Sem álbuns na coleção, a tela mostra a mensagem do frame `1160-29088`, que convida a procurar um álbum no catálogo, com os botões "Ver catálogo" (Pesquisar) e "Solicitar álbum" (CCD010) | Estado | `08`, FA 1 (L4) |
 | R8 | Enquanto a lista carrega, a tela mostra o estado de carregando; se a API falha, mostra o estado de erro com a mensagem da API | Estado | ADR-041, Erros e Consequências (`LoadingState`, `ErrorState`) |
 | R9 | Cada tela desta user story fica igual ao seu frame do Figma (seção **Telas (Figma)**): layout, medidas, espaçamentos, cores, tipografia, ícones, imagens, textos e estados | Fidelidade | Figma (frames da seção Telas: `1160-23080`, `1160-29088`); ADR-060, itens 1 e 5; `CLAUDE.md`, Figma |
+| R10 | O topo de "Meus álbuns" mostra os indicadores "Álbuns" (<n> na sua coleção), "Cartas que possuo" (<n> de <total>, com "+<n> esta semana" = cartas marcadas como possuo nos últimos 7 dias, por `collection_cards.updated_at`), "Cartas faltantes" e "Repetidas", com as regras de contagem da CCD007 (L3) | Tela | `08`, FP 3 (L5) |
+| R11 | Cada cartão de álbum mostra, além do R4, a categoria, a editora e o ano, "<n> de <total> cartas", "<n>% concluído", as faltantes e as repetidas ("a mais"); os selos e a série do rodapé do Figma não entram | Tela | `08`, FP 3 (L6) |
+| R12 | A lista abre do mais recente para o mais antigo (`user_albums.created_at`) e pode ser reordenada por "Mais recentes", "Maior progresso" ou "Nome" | Ação | `08`, FP 2, FA 2 e FA 3 (L8, L10) |
+| R13 | O menu "⋮" de cada cartão abre as ações "Resetar progresso" (CCD035) e "Remover da minha coleção" (CCD011); a lupa ao lado de "Abrir álbum" não entra | Ação | `08`, FA 4 e FA 5 (L9) |
 
 ## Critérios de aceite
 
@@ -54,6 +58,9 @@
 - **CA7** (R8) — **Dado** a API da lista fora do ar, **quando** o cliente abre a tela, **então** vê o estado de erro com a mensagem da API, e enquanto a resposta não chega vê o estado de carregando.
 - **CA8** (R9) — **Dado** a tela implementada aberta em 1280 px com os mesmos dados do frame, **quando** o print dela é comparado lado a lado com o print do frame `1160-23080`, **então** não há diferença de layout, medida, espaçamento, cor, fonte, texto, ícone ou imagem; e em 375, 768 e 1024 px o mesmo design se adapta sem quebra, corte nem rolagem horizontal.
 - **CA9** (R9) — **Dado** a tela implementada aberta em 1280 px sem álbuns, **quando** o print dela é comparado lado a lado com o print do frame `1160-29088`, **então** não há diferença de layout, medida, espaçamento, cor, fonte, texto, ícone ou imagem; e em 375, 768 e 1024 px o mesmo design se adapta sem quebra, corte nem rolagem horizontal.
+- **CA10** (R10) — **Dado** um cliente que marcou 3 cartas como possuo nos últimos 7 dias, **quando** abre "Meus álbuns", **então** o indicador "Cartas que possuo" mostra "+3 esta semana", e os demais indicadores batem com os do Início (CCD007).
+- **CA11** (R12) — **Dado** um cliente com álbuns adicionados em datas diferentes, **quando** abre a lista, **então** o mais recente vem primeiro; **quando** escolhe "Maior progresso", **então** a lista passa a começar pelo álbum mais completo.
+- **CA12** (R13) — **Dado** a lista aberta, **quando** o cliente abre o menu "⋮" de um álbum, **então** vê "Resetar progresso" e "Remover da minha coleção".
 
 ## Dados
 
@@ -70,8 +77,8 @@
 
 | Tela | Frame | Requisitos | Veredito |
 |---|---|---|---|
-| Álbuns - Meus álbuns | [1160-23080](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-23080) | R2–R6, R9 | ❌ Não bate: indicadores, selos, contadores e ordenação só no Figma (L5, L6, L8, L9) |
-| Álbuns - sem álbuns | [1160-29088](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-29088) | R7, R9 | ❌ Não bate: botão "Solicitar álbum" no lugar do botão para o Catálogo Global (L4) |
+| Álbuns - Meus álbuns | [1160-23080](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-23080) | R2–R6, R9–R13 | ✅ Bate, com as decisões de 30/11/2026: sem os selos e a série do rodapé, "prontas p/ troca" vira "a mais" e a lupa sai (L6, L9) |
+| Álbuns - sem álbuns | [1160-29088](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-29088) | R7, R9 | ✅ Bate, com o botão "Ver catálogo" ao lado de "Solicitar álbum" (L4); o Gabriel ajusta o frame |
 
 - **Diferenças com o Figma** (decisão em Lacunas e decisões):
   - Sem álbuns — mostra "Você ainda não tem álbuns", "Procure um álbum no catálogo e use "Adicionar à minha coleção". Não achou? Peça o cadastro." e o botão "Solicitar álbum"; o caso de uso pede um botão que leva ao Catálogo Global (L4).
@@ -100,14 +107,14 @@
 
 | ID | Pergunta | Decisão | Onde foi registrada |
 |---|---|---|---|
-| L1 | O `ADMIN` acessa a lista de álbuns do Painel Cliente? (proposta: não; `CUSTOMER` e `SELLER` acessam, o `ADMIN` recebe `403` na API, como na CCD007, L1) | pendente | — |
-| L2 | O FP 2 do caso de uso ("exibe um formulário solicitando Título, Editora/Ano e uma descrição opcional") é cópia do Solicitar Álbum (CCD010) e não pertence à lista. Tirar do caso de uso? (proposta: sim) | pendente | — |
-| L3 | "Iniciados ou favoritados": um álbum favoritado pela CCD055 (`favorites` do tipo `ALBUM`) que não está na coleção aparece? Álbum `INACTIVE` ou excluído do catálogo continua na lista? (proposta: a lista mostra só `user_albums`; favoritar fica na CCD055; álbum excluído do catálogo some, álbum `INACTIVE` continua) | pendente | — |
-| L4 | Estado vazio: o caso de uso pede o botão para o Catálogo Global; o Figma mostra o texto "Procure um álbum no catálogo…" e o botão "Solicitar álbum". Qual vale? (proposta: o texto do Figma com dois botões: "Ver catálogo" (Pesquisar) e "Solicitar álbum"; o Gabriel ajusta o frame) | pendente | — |
-| L5 | Os indicadores do topo só existem no Figma. Fazem sentido? Como se calcula "+<n> esta semana"? (proposta: sim, com as regras da CCD007, L3; "+<n> esta semana" = cartas marcadas como possuo nos últimos 7 dias, por `collection_cards.updated_at`) | pendente | — |
-| L6 | Os campos extras do cartão só existem no Figma, e o DBML não tem coluna para os selos nem para a série do rodapé ("SWSH Series", "OP-01"). Quais entram? "prontas p/ troca" fala de trocas, que estão fora do MVP (ADR-027). (proposta: entram categoria, editora e ano, "<n> de <total> cartas", "<n>% concluído", faltantes e repetidas; os selos e a série saem do Figma; "prontas p/ troca" vira "a mais", como no detalhe do álbum) | pendente | — |
-| L7 | Paginação: o caso de uso não diz quantos álbuns aparecem por vez. (proposta: todos, sem paginação, porque a coleção de um cliente tem poucos álbuns) | pendente | — |
-| L8 | "Ordenar por: Mais recentes" só existe no Figma. Faz sentido? Quais outras ordens? (proposta: sim, com "Mais recentes" (`user_albums.created_at`), "Maior progresso" e "Nome") | pendente | — |
-| L9 | O botão com lupa ao lado de "Abrir álbum" e o menu "⋮" do cartão não têm função descrita nem frame aberto. O que fazem? (proposta: a lupa sai; o "⋮" abre o mesmo menu do detalhe, com "Resetar progresso" e "Remover da minha coleção") | pendente | — |
-| L10 | Ordem padrão da lista sem a ordenação do Figma. (proposta: mais recentes primeiro) | pendente | — |
-| L11 | O caso de uso chama a opção de "Meus Álbuns"; no Figma, o item do menu é "Álbuns" e a página, "Meus álbuns". (proposta: como no Figma) | pendente | — |
+| L1 | O `ADMIN` acessa a lista de álbuns do Painel Cliente? (proposta: não; `CUSTOMER` e `SELLER` acessam, o `ADMIN` recebe `403` na API, como na CCD007, L1) | Não: `CUSTOMER` e `SELLER` acessam; o `ADMIN` recebe `403` e o frontend o leva ao BackOffice, como na CCD007 (L1) e no ADR-043. Lucca Rocha, 30/11/2026 | R1 |
+| L2 | O FP 2 do caso de uso ("exibe um formulário solicitando Título, Editora/Ano e uma descrição opcional") é cópia do Solicitar Álbum (CCD010) e não pertence à lista. Tirar do caso de uso? (proposta: sim) | Sim: o formulário sai do caso de uso 08 e fica só na CCD010. Lucca Rocha, 30/11/2026 | `08`, FP 2 |
+| L3 | "Iniciados ou favoritados": um álbum favoritado pela CCD055 (`favorites` do tipo `ALBUM`) que não está na coleção aparece? Álbum `INACTIVE` ou excluído do catálogo continua na lista? (proposta: a lista mostra só `user_albums`; favoritar fica na CCD055; álbum excluído do catálogo some, álbum `INACTIVE` continua) | Só os álbuns da coleção (`user_albums`); favoritar fica na CCD055; álbum excluído do catálogo some e o `INACTIVE` continua. Lucca Rocha, 30/11/2026 | `08`, Finalidade e FP 2 |
+| L4 | Estado vazio: o caso de uso pede o botão para o Catálogo Global; o Figma mostra o texto "Procure um álbum no catálogo…" e o botão "Solicitar álbum". Qual vale? (proposta: o texto do Figma com dois botões: "Ver catálogo" (Pesquisar) e "Solicitar álbum"; o Gabriel ajusta o frame) | O texto do Figma com dois botões, "Ver catálogo" (Pesquisar) e "Solicitar álbum" (CCD010); o Gabriel ajusta o frame `1160-29088`. Lucca Rocha, 30/11/2026 | `08`, FA 1 |
+| L5 | Os indicadores do topo só existem no Figma. Fazem sentido? Como se calcula "+<n> esta semana"? (proposta: sim, com as regras da CCD007, L3; "+<n> esta semana" = cartas marcadas como possuo nos últimos 7 dias, por `collection_cards.updated_at`) | Sim, com as regras da CCD007 (L3); "+<n> esta semana" = cartas marcadas como possuo nos últimos 7 dias, por `collection_cards.updated_at`. Lucca Rocha, 30/11/2026 | `08`, FP 3 |
+| L6 | Os campos extras do cartão só existem no Figma, e o DBML não tem coluna para os selos nem para a série do rodapé ("SWSH Series", "OP-01"). Quais entram? "prontas p/ troca" fala de trocas, que estão fora do MVP (ADR-027). (proposta: entram categoria, editora e ano, "<n> de <total> cartas", "<n>% concluído", faltantes e repetidas; os selos e a série saem do Figma; "prontas p/ troca" vira "a mais", como no detalhe do álbum) | Entram categoria, editora e ano, "<n> de <total> cartas", "<n>% concluído", faltantes e repetidas; os selos e a série do rodapé saem do Figma; "prontas p/ troca" vira "a mais", como no detalhe do álbum. Lucca Rocha, 30/11/2026 | `08`, FP 3; Telas |
+| L7 | Paginação: o caso de uso não diz quantos álbuns aparecem por vez. (proposta: todos, sem paginação, porque a coleção de um cliente tem poucos álbuns) | Todos os álbuns, sem paginação. Lucca Rocha, 30/11/2026 | `08`, FP 3 |
+| L8 | "Ordenar por: Mais recentes" só existe no Figma. Faz sentido? Quais outras ordens? (proposta: sim, com "Mais recentes" (`user_albums.created_at`), "Maior progresso" e "Nome") | Sim: "Mais recentes" (`user_albums.created_at`), "Maior progresso" e "Nome". Lucca Rocha, 30/11/2026 | `08`, FA 2 e 3 |
+| L9 | O botão com lupa ao lado de "Abrir álbum" e o menu "⋮" do cartão não têm função descrita nem frame aberto. O que fazem? (proposta: a lupa sai; o "⋮" abre o mesmo menu do detalhe, com "Resetar progresso" e "Remover da minha coleção") | A lupa sai; o "⋮" abre o menu do detalhe, com "Resetar progresso" (CCD035) e "Remover da minha coleção" (CCD011). Lucca Rocha, 30/11/2026 | `08`, FA 4 e 5; Telas |
+| L10 | Ordem padrão da lista sem a ordenação do Figma. (proposta: mais recentes primeiro) | Mais recentes primeiro (`user_albums.created_at` decrescente). Lucca Rocha, 30/11/2026 | `08`, FP 2 |
+| L11 | O caso de uso chama a opção de "Meus Álbuns"; no Figma, o item do menu é "Álbuns" e a página, "Meus álbuns". (proposta: como no Figma) | Como no Figma: o item do menu é "Álbuns" e a página, "Meus álbuns". Lucca Rocha, 30/11/2026 | `08`, Pré-condições, FP 1 e FP 3 |
