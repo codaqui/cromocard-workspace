@@ -102,6 +102,7 @@ ou no texto): isso não muda a decisão e mantém os links funcionando.
 | [079](ADR-079-notificacao-removida-pelo-usuario.md) | Backend | O usuário remove notificações da própria central (limpar tudo ou excluir uma) com soft delete, só as dele (substitui parcialmente o item 4 do 015) | Aceito |
 | [082](ADR-082-indices-de-busca-do-catalogo-com-pg-trgm.md) | Dados | Índices GIN com `pg_trgm` em `cards.name`, `number` e `code` e B-tree em `category_id` e `rarity_id`, todos parciais com `deleted_at IS NULL`, para a busca e os filtros do catálogo (resultado do teste de carga, 065) | Proposto |
 | [083](ADR-083-contagem-de-cartas-por-categoria-em-cache.md) | Backend | Contagem de cartas por categoria em cache de 60 s na `api`, limpo a cada escrita do catálogo (resultado do teste de carga, 065) | Proposto |
+| [086](ADR-086-remover-carta-da-colecao-sem-exclusao-logica.md) | Dados | Remover carta da coleção (CCD018) grava `MISSING` com quantidade 0, sem `deleted_at`; o `deleted_at` de `collection_cards` fica para a remoção do álbum (CCD011) | Proposto |
 
 ## Modelo
 
