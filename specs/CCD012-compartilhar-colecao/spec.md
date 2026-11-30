@@ -33,17 +33,20 @@
 
 | ID | Requisito | Tipo | Origem |
 |---|---|---|---|
-| R1 | Gerar o link de compartilhamento exige login e uma coleção cadastrada: sem token, a API responde `401` | Permissão | `12`, Pré-condições; ADR-005, item 4; ADR-011 (papel `ADMIN`: L1) |
-| R2 | A página da coleção tem a opção "Compartilhar" (rótulo e onde aparece: L11) | Ação | `12`, FP 1 |
-| R3 | A opção gera o link de compartilhamento da coleção, guardado em `collections.share_link` (único) (formato: L2) | Regra | `12`, FP 2; DBML `collections.share_link` |
-| R4 | Junto do link, a tela mostra as opções de redes sociais | Tela | `12`, FP 2 |
+| R1 | Gerar o link de compartilhamento exige login e uma coleção cadastrada: sem token, a API responde `401`; o `ADMIN` recebe `403` | Permissão | `12`, Pré-condições; ADR-005, item 4; ADR-011 (L1) |
+| R2 | O botão "Compartilhar coleção", no Início e em "Meus álbuns", abre o modal de compartilhamento | Ação | `12`, FP 1 (L11) |
+| R3 | O link da coleção é `/u/<nome de usuário>`, guardado em `collections.share_link` (único) | Regra | `12`, FP 2; DBML `collections.share_link` (L2) |
+| R4 | Junto do link, o modal mostra WhatsApp, X, Facebook e "Baixar imagem" | Tela | `12`, FP 2 (L7, L9) |
 | R5 | O cliente copia o link | Ação | `12`, FP 3 |
-| R6 | O cliente escolhe uma rede social e o compartilhamento dela abre com o link (redes e como abre: L9) | Ação | `12`, FP 3 |
-| R7 | A tela confirma que o link foi copiado ou que o compartilhamento foi iniciado (texto: L8) | Mensagem | `12`, FP 4 |
-| R8 | Com a coleção privada (`collections.is_public = false`), a tela avisa que é preciso torná-la pública primeiro (como no Figma: L4; qual coluna vale: L5) | Regra | `12`, FA 1; DBML `collections.is_public` (default `false`) |
-| R9 | Quem abre o link de uma coleção pública vê os álbuns e os itens dela (desenho da página: L3) | Tela | `12`, Finalidade; `user-stories.md`, narrativa da CCD012 |
+| R6 | O cliente escolhe WhatsApp, X ou Facebook, e o link de compartilhamento da rede abre numa nova aba com o link, sem SDK | Ação | `12`, FP 3 (L9) |
+| R7 | Depois de copiar, o botão troca para "Link copiado" por 2 segundos; nas redes, a janela da rede abrindo confirma | Mensagem | `12`, FP 4 (L8) |
+| R8 | O interruptor "Coleção pública" do modal liga e desliga `collections.is_public` (o mesmo de Configurações, CCD051); desligado, o link e as redes ficam desabilitados com "Ligue Coleção pública para compartilhar", e o link aberto por outra pessoa responde `404` | Regra | `12`, FA 1; DBML `collections.is_public` (default `false`) (L4, L5) |
+| R9 | Quem abre o link de uma coleção pública, mesmo sem login, vê o perfil público e os álbuns da coleção, com capa, título, progresso e as cartas de cada um, no estilo do site | Tela | `12`, Finalidade e FP 5; `user-stories.md`, narrativa da CCD012 (L3) |
 | R10 | Se a API falha ao gerar o link, a tela mostra a mensagem de erro da API | Estado | ADR-041, Erros |
 | R11 | Cada tela desta user story fica igual ao seu frame do Figma (seção **Telas (Figma)**): layout, medidas, espaçamentos, cores, tipografia, ícones, imagens, textos e estados. A página pública aberta pelo link segue o frame quando ele existir (L3) | Fidelidade | Figma (frames da seção Telas: `1160-9616`, `1122-17812`, `1160-23080`); ADR-060, itens 1 e 5; `CLAUDE.md`, Figma |
+| R12 | O modal mostra o resumo da coleção: álbuns e cartas possuídas (regras da CCD007, L3) e o progresso de cada álbum | Tela | `12`, FP 2 (L6) |
+| R13 | "Baixar imagem" gera um PNG do resumo do modal no navegador | Ação | `12`, FP 3 (L7) |
+| R14 | Sem nome de usuário, o modal pede para defini-lo no Perfil antes de compartilhar, com o link para o Perfil | Regra | `12`, Pré-condições e FA 2 (L10) |
 
 ## Critérios de aceite
 
@@ -58,6 +61,9 @@
 - **CA9** (R11) — **Dado** a tela implementada aberta em 1280 px com os mesmos dados do frame, **quando** o print dela é comparado lado a lado com o print do frame `1160-9616`, **então** não há diferença de layout, medida, espaçamento, cor, fonte, texto, ícone ou imagem; e em 375, 768 e 1024 px o mesmo design se adapta sem quebra, corte nem rolagem horizontal.
 - **CA10** (R11) — **Dado** o Início aberto em 1280 px, **quando** o print é comparado lado a lado com o frame `1122-17812`, **então** o botão "Compartilhar coleção" não tem diferença; e em 375, 768 e 1024 px se adapta sem quebra, corte nem rolagem horizontal.
 - **CA11** (R11) — **Dado** "Meus álbuns" aberto em 1280 px, **quando** o print é comparado lado a lado com o frame `1160-23080`, **então** o botão "Compartilhar coleção" não tem diferença; e em 375, 768 e 1024 px se adapta sem quebra, corte nem rolagem horizontal.
+- **CA12** (R8) — **Dado** a coleção privada, **quando** o cliente abre o modal, **então** o link e as redes estão desabilitados com "Ligue Coleção pública para compartilhar"; **quando** liga "Coleção pública", **então** eles ficam disponíveis e Configurações mostra a coleção pública.
+- **CA13** (R14) — **Dado** um cliente sem nome de usuário, **quando** abre o modal, **então** vê o pedido para definir o nome de usuário no Perfil, sem link.
+- **CA14** (R9) — **Dado** uma coleção pública, **quando** um visitante sem login abre `/u/<nome de usuário>`, **então** vê os álbuns da coleção com o progresso de cada um.
 
 ## Dados
 
@@ -72,7 +78,7 @@
 
 | Tela | Frame | Requisitos | Veredito |
 |---|---|---|---|
-| Início - compartilhar coleção | [1160-9616](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-9616) | R3–R8, R11 | ❌ Não bate: interruptor "Coleção pública" no lugar do aviso (L4) e blocos só no Figma (L6, L7) |
+| Início - compartilhar coleção | [1160-9616](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-9616) | R3–R8, R11–R14 | ✅ Bate, com as decisões de 30/11/2026: interruptor "Coleção pública" como no Figma (L4), o estado desligado e o pedido de nome de usuário no estilo da tela até o Gabriel desenhar (L4, L10) |
 | Cliente - Início (botão de entrada) | [1122-17812](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1122-17812) | R2, R11 | ✅ Bate: botão "Compartilhar coleção" |
 | Álbuns - Meus álbuns (botão de entrada) | [1160-23080](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-23080) | R2, R11 | ✅ Bate: botão "Compartilhar coleção" |
 
@@ -99,14 +105,14 @@
 
 | ID | Pergunta | Decisão | Onde foi registrada |
 |---|---|---|---|
-| L1 | O `ADMIN` compartilha coleção? (proposta: não, como na CCD007, L1) | pendente | — |
-| L2 | Formato do link: o Figma usa `/u/<nome de usuário>`, o mesmo endereço do perfil público; o DBML tem `collections.share_link`. O `share_link` guarda o nome de usuário ou um código próprio? (proposta: `share_link` = nome de usuário, e a página `/u/<nome de usuário>` mostra o perfil público e, com a coleção pública, os álbuns) | pendente | — |
-| L3 | Falta o desenho da página que quem abre o link vê, e o perfil público (`1160-1396`) não mostra a coleção. O visitante precisa de login? (proposta: sem login; álbuns com capa, título e progresso, e as cartas de cada um; o Gabriel desenha) | pendente | — |
-| L4 | Coleção privada: o caso de uso avisa para torná-la pública primeiro; o Figma deixa ligar e desligar dentro do modal ("Coleção pública"). Qual vale? (proposta: o Figma; com o interruptor desligado, o link e as redes ficam desabilitados com o aviso "Ligue Coleção pública para compartilhar"; o Gabriel desenha o estado) | pendente | — |
-| L5 | O DBML tem duas colunas de privacidade: `collections.is_public` (default `false`) e `profiles.portfolio_privacy` (default `PUBLIC`). Qual governa a coleção e o interruptor de Configurações (CCD051)? (proposta: `collections.is_public`; `portfolio_privacy` fica com o portfólio da CCD036) | pendente | — |
-| L6 | O resumo da coleção no modal só existe no Figma. Faz sentido? (proposta: sim; álbuns e cartas possuídas como na CCD007, L3, e o progresso de cada álbum) | pendente | — |
-| L7 | "Baixar imagem" só existe no Figma. Faz sentido? O que a imagem mostra? (proposta: sim, um PNG gerado no navegador com o resumo do modal) | pendente | — |
-| L8 | Texto da confirmação do FP 4: o Figma não desenha. (proposta: o botão troca para "Link copiado" por 2 segundos; nas redes, a janela da rede abrindo já confirma) | pendente | — |
-| L9 | Quais redes e como abrem? (proposta: WhatsApp, X e Facebook, como no Figma, pelos links de compartilhamento de cada rede numa nova aba, sem SDK) | pendente | — |
-| L10 | O `users.username` é opcional no DBML. Sem nome de usuário, qual é o link? (proposta: o modal pede para definir o nome de usuário no Perfil antes de compartilhar) | pendente | — |
-| L11 | O caso de uso chama a opção de "Compartilhar" na "página da sua coleção"; o Figma tem "Compartilhar coleção" no Início e em "Meus álbuns". (proposta: como no Figma, nos dois lugares) | pendente | — |
+| L1 | O `ADMIN` compartilha coleção? (proposta: não, como na CCD007, L1) | Não: só `CUSTOMER` e `SELLER`; o `ADMIN` recebe `403`, como na CCD007 (L1). Lucca Rocha, 30/11/2026 | R1 |
+| L2 | Formato do link: o Figma usa `/u/<nome de usuário>`, o mesmo endereço do perfil público; o DBML tem `collections.share_link`. O `share_link` guarda o nome de usuário ou um código próprio? (proposta: `share_link` = nome de usuário, e a página `/u/<nome de usuário>` mostra o perfil público e, com a coleção pública, os álbuns) | `share_link` = nome de usuário; `/u/<nome de usuário>` mostra o perfil público e, com a coleção pública, os álbuns (coerente com o link do álbum da CCD020, L6). Lucca Rocha, 30/11/2026 | `12`, FP 2; R3 |
+| L3 | Falta o desenho da página que quem abre o link vê, e o perfil público (`1160-1396`) não mostra a coleção. O visitante precisa de login? (proposta: sem login; álbuns com capa, título e progresso, e as cartas de cada um; o Gabriel desenha) | Sem login, no estilo do site: álbuns com capa, título e progresso, e as cartas de cada um; o Gabriel desenha a página. Lucca Rocha, 30/11/2026 | `12`, FP 5; R9 |
+| L4 | Coleção privada: o caso de uso avisa para torná-la pública primeiro; o Figma deixa ligar e desligar dentro do modal ("Coleção pública"). Qual vale? (proposta: o Figma; com o interruptor desligado, o link e as redes ficam desabilitados com o aviso "Ligue Coleção pública para compartilhar"; o Gabriel desenha o estado) | O Figma: o interruptor "Coleção pública" fica no modal; desligado, o link e as redes ficam desabilitados com "Ligue Coleção pública para compartilhar"; o Gabriel desenha o estado. Lucca Rocha, 30/11/2026 | `12`, FA 1; R8 |
+| L5 | O DBML tem duas colunas de privacidade: `collections.is_public` (default `false`) e `profiles.portfolio_privacy` (default `PUBLIC`). Qual governa a coleção e o interruptor de Configurações (CCD051)? (proposta: `collections.is_public`; `portfolio_privacy` fica com o portfólio da CCD036) | `collections.is_public` governa a coleção, os links e o interruptor de Configurações (CCD051); `profiles.portfolio_privacy` fica com o perfil. Lucca Rocha, 30/11/2026 | `12`, FA 1; R8 |
+| L6 | O resumo da coleção no modal só existe no Figma. Faz sentido? (proposta: sim; álbuns e cartas possuídas como na CCD007, L3, e o progresso de cada álbum) | Sim: álbuns e cartas possuídas como na CCD007 (L3) e o progresso de cada álbum. Lucca Rocha, 30/11/2026 | `12`, FP 2; R12 |
+| L7 | "Baixar imagem" só existe no Figma. Faz sentido? O que a imagem mostra? (proposta: sim, um PNG gerado no navegador com o resumo do modal) | Sim: um PNG gerado no navegador com o resumo do modal. Lucca Rocha, 30/11/2026 | `12`, FP 2 e FP 3; R13 |
+| L8 | Texto da confirmação do FP 4: o Figma não desenha. (proposta: o botão troca para "Link copiado" por 2 segundos; nas redes, a janela da rede abrindo já confirma) | O botão troca para "Link copiado" por 2 segundos; nas redes, a janela da rede abrindo já confirma. Lucca Rocha, 30/11/2026 | `12`, FP 4; R7 |
+| L9 | Quais redes e como abrem? (proposta: WhatsApp, X e Facebook, como no Figma, pelos links de compartilhamento de cada rede numa nova aba, sem SDK) | WhatsApp, X e Facebook, como no Figma, pelos links de compartilhamento de cada rede numa nova aba, sem SDK. Lucca Rocha, 30/11/2026 | `12`, FP 2 e FP 3; R6 |
+| L10 | O `users.username` é opcional no DBML. Sem nome de usuário, qual é o link? (proposta: o modal pede para definir o nome de usuário no Perfil antes de compartilhar) | O modal pede para definir o nome de usuário no Perfil antes de compartilhar, com o link para o Perfil (vale também para a CCD020). Lucca Rocha, 30/11/2026 | `12`, Pré-condições e FA 2; R14 |
+| L11 | O caso de uso chama a opção de "Compartilhar" na "página da sua coleção"; o Figma tem "Compartilhar coleção" no Início e em "Meus álbuns". (proposta: como no Figma, nos dois lugares) | Como no Figma: "Compartilhar coleção" no Início e em "Meus álbuns"; o botão do Início, que a CCD007 deixou em construção, passa a abrir o modal. Lucca Rocha, 30/11/2026 | `12`, FP 1; R2 |
