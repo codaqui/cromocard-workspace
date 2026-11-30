@@ -67,33 +67,33 @@
 
 ## Frontend — `apps/cromocard-frontend`, branch `feature/923-gerenciar-pedidos-e-pagamentos` (sai da `feature/922-confirmar-entrega-e-liberar-pagamento`)
 
-- [ ] **T18** · Atualizar a branch do frontend da CCD111 com a CCD110 e o origin/develop — base · AB# a criar
+- [x] **T18** · Atualizar a branch do frontend da CCD111 com a CCD110 e o origin/develop — base · AB# a criar
   - Pronto quando: a branch sai da `feature/922-confirmar-entrega-e-liberar-pagamento` e tem o `origin/develop` (PR #41; a T19
     da CCD110 já pode ter feito o merge), e `npm run lint`, `npm run typecheck` e `npm test` passam.
-- [ ] **T19** [P] · Exportar pelo índice do marketplace os helpers de pedido — R4, R7, R18 · AB# a criar
+- [x] **T19** [P] · Exportar pelo índice do marketplace os helpers de pedido — R4, R7, R18 · AB# a criar
   - Pronto quando: `src/features/marketplace/index.ts` exporta `orderStatusLabels`, `OrderStatusBadge`, `orderCodeOf`,
     `formatMoney`, `formatOrderDate`, `formatOrderDateTime`, `initialsOf`, `sellerHandleOf`, `OrderTimeline`, `OrderStatus` e
     `TimelineStep`, e o lint de fronteiras da feature passa.
-- [ ] **T20** [P] · Acrescentar ao log de auditoria do frontend as ações de pedido e as que faltam — R9, R11 · AB# a criar
+- [x] **T20** [P] · Acrescentar ao log de auditoria do frontend as ações de pedido e as que faltam — R9, R11 · AB# a criar
   - Pronto quando: `AUDIT_ACTIONS`, `AUDIT_ACTION_META`, `AUDIT_ENTITY_TYPES` e `AUDIT_ENTITY_TYPE_LABELS` têm
     `ORDER_REFUNDED`, `ORDER_PAYMENT_RELEASED` e `ORDER`, mais `USER_WARNED`, `USER_BLOCKED`, `USER_ACTIVATION_RESENT`,
     `GROUP_WARNED` e os 4 `SELLER_*` que o backend já grava, e o `audit-logs.helpers.spec.ts` cobre os rótulos novos.
-- [ ] **T8** [P] · Criar rota, item de menu, tipos, api e queries de pedidos e pagamentos — R1–R13, R15–R22 · CA1 · AB#1547
+- [x] **T8** [P] · Criar rota, item de menu, tipos, api e queries de pedidos e pagamentos — R1–R13, R15–R22 · CA1 · AB#1547
   - Pronto quando: "Pedidos e pagamentos" aparece entre Catálogo e Comunidades com o `menu-orders.svg` (teste no
     `AdminLayout.spec.tsx`), `/backoffice/orders` abre só para `ADMIN`, `admin-orders.types.ts`, `.api.ts` (com o
     `.api.spec.ts` dos 5 endpoints e do `pageSize: 8`), `.queries.ts` e `.labels.ts` existem e o typecheck passa.
-- [ ] **T9** · Criar página Pedidos e pagamentos com totais, filtros, abas, tabela e vazio — R2–R6, R13–R17 · CA1, CA2, CA9, CA12, CA13, CA19–CA22 · AB#1548
+- [x] **T9** · Criar página Pedidos e pagamentos com totais, filtros, abas, tabela e vazio — R2–R6, R13–R17 · CA1, CA2, CA9, CA12, CA13, CA19–CA22 · AB#1548
   - Pronto quando: `AdminOrdersPage.spec.tsx` e `admin-orders.format.spec.ts` cobrem os 4 totais, a busca, o período (abre
     em 30 dias, com 7, 90 e "Todos"), as abas com "Todos" e "Problema relatado", os selos, as linhas de apoio, a paginação
     de 8, o vazio com "Limpar filtros", o carregamento e o erro; print em 1280 px igual aos frames `1157-29979` e
     `1157-35305`, salvo as diferenças decididas, e sem quebra em 375/768/1024 px.
-- [ ] **T10** · Criar painel lateral do detalhe do pedido — R7, R8, R11, R12, R14, R17, R18 · CA3, CA7, CA8, CA12, CA14, CA22 · AB#1549
+- [x] **T10** · Criar painel lateral do detalhe do pedido — R7, R8, R11, R12, R14, R17, R18 · CA3, CA7, CA8, CA12, CA14, CA22 · AB#1549
   - Pronto quando: `OrderDetailDrawer.spec.tsx` e `admin-orders.timeline.spec.ts` cobrem a linha da carta, a linha do tempo
     com "Prevista para … (N dias após a entrega)", o pagamento com `ch_…` e "Aguardando liberação", o envio, o bloco do
     problema relatado, "Comprador e vendedor" com "conta Stripe pronta", as ações por status, o aviso de encerrado e o
     `AWAITING_PAYMENT` sem ações nem aviso; print em 1280 px igual ao frame `1157-30793`, salvo as diferenças decididas, e
     sem quebra em 375/768/1024 px.
-- [ ] **T11** · Criar diálogos Cancelar e reembolsar e Liberar agora com o aviso de sucesso — R8–R11, R14, R19, R21, R22 · CA4–CA6, CA11, CA15–CA18, CA26, CA27 · AB#1550
+- [x] **T11** · Criar diálogos Cancelar e reembolsar e Liberar agora com o aviso de sucesso — R8–R11, R14, R19, R21, R22 · CA4–CA6, CA11, CA15–CA18, CA26, CA27 · AB#1550
   - Pronto quando: `CancelRefundDialog.spec.tsx` e `ReleaseNowDialog.spec.tsx` cobrem o motivo vazio e curto, o limite de
     255, o botão em carregamento sem segundo clique, os sucessos ("Pedido #PED-… cancelado e reembolsado…" e "Pagamento do
     pedido #PED-… liberado…"), "A conta Stripe do vendedor não está pronta" e os `502`; print em 1280 px igual aos frames
