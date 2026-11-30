@@ -427,8 +427,9 @@ registrada em `admin.routes.ts`. O que vem do marketplace entra pelo índice del
    frame. O plano usa um seletor no padrão do `PeriodSelect` da CCD109.
 2. **Linha de apoio do Enviado:** o frame mostra o serviço ("Correios PAC") e a pergunta da L4 o listava, mas a lista da
    decisão não o cita. O plano mostra o serviço, como no frame.
-3. **"cartão final 4242"** na linha "Pago" do detalhe (frame `1157-30793`): o DBML não guarda o final do cartão. Até a
-   decisão, vale a documentação e a linha mostra só a data e a hora.
+3. **"cartão final 4242"** na linha "Pago" do detalhe (frame `1157-30793`): vale a documentação (ADR-066, sem dado de
+   cartão; a CCD077 decidiu o mesmo na L3 de lá), e a linha mostra só a data e a hora. Fica registrado aqui porque nenhuma
+   decisão da CCD111 o cita.
 4. **Contagem das abas com a busca:** a L2 diz que o período vale para as contagens; o plano aplica também a busca (as
    contagens descrevem o resultado da busca).
 5. **"A liberar em 7 dias" com repasse falhado:** a regra inclui todo `DELIVERED` sem problema com a liberação até 7 dias
@@ -436,7 +437,7 @@ registrada em `admin.routes.ts`. O que vem do marketplace entra pelo índice del
    (9 entregues no total e 9 na aba "Entregue", com 1 repasse pendente) indica isso.
 6. **Textos sem frame:** a linha do tempo do Concluído ("Liberação automática" com "Liberado em DD/MM/AAAA às HH:MM") e do
    Cancelado ("Cancelado e reembolsado em …"), a linha "Liberação automática" do pedido com problema relatado (sem data,
-   como na CCD110, ponto em aberto 2 de lá), o título do bloco do problema ("Problema relatado") e os e-mails do
+   como a CCD110 decidiu para a etapa "Concluído" do comprador, L19 de lá), o título do bloco do problema ("Problema relatado") e os e-mails do
    cancelamento.
 7. **Ponto final da mensagem curta:** o `ConfirmDialog` compartilhado (`src/lib/reason.ts`) diz "O motivo precisa ter pelo
    menos 3 caracteres", sem o ponto da L17; mudar o texto compartilhado muda os testes de outras telas.

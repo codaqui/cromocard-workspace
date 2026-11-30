@@ -103,7 +103,7 @@
 
 - [ ] **T21** [P] · Ajustar os frames da CCD111 no Figma — R14 · AB# a criar
   - Pronto quando: com backup de versão, pelo Playwright, os frames mostram `#PED-` no lugar de `#CC-` (e "PED-99999" no
-    vazio), `ch_…` em "Pagamento na Stripe", o selo, a aba e o bloco do problema relatado, o detalhe encerrado com "Pedido
+    vazio), `ch_…` em "Pagamento na Stripe", a linha "Pago" sem "cartão final 4242", o selo, a aba e o bloco do problema relatado, o detalhe encerrado com "Pedido
     encerrado: não há ações disponíveis.", o sucesso do "Liberar agora", os erros dos diálogos e o motivo curto (Telas da
     spec).
 - [ ] **T12** · Atualizar os ponteiros `apps/*` e marcar a spec como `Implementada` · AB#1551

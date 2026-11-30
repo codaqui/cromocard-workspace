@@ -152,9 +152,10 @@ A lista e o detalhe foram conferidos de novo em 29/11/2026 pelo Playwright, no m
   - o motivo com 1 ou 2 caracteres, "O motivo precisa ter pelo menos 3 caracteres." (L17).
 - **O que falta no Figma** (implementar no estilo da tela): o carregamento e o erro da lista e do detalhe (CA12); o detalhe
   do pedido Aguardando pagamento, sem ações (L20).
-- **Visto na conferência de 29/11/2026 e fora das decisões** (a confirmar com o Daniel; até lá vale a documentação): o
-  "cartão final 4242" na linha "Pago" do detalhe, que o DBML não guarda (`payments` não tem o final do cartão). A tela
-  mostra só a data e a hora do pagamento.
+- **Visto na conferência de 29/11/2026 e fora das decisões desta spec:** o "cartão final 4242" na linha "Pago" do detalhe.
+  Vale a documentação: o DBML não guarda o final do cartão e o ADR-066 não deixa dado de cartão no CromoCard, como a CCD077
+  decidiu para o mesmo texto (L3 de lá). A tela mostra só a data e a hora do pagamento, e o frame perde o "• cartão final
+  4242" no ajuste do Figma.
 
 ## Fora do escopo
 
@@ -167,6 +168,7 @@ A lista e o detalhe foram conferidos de novo em 29/11/2026 pelo Playwright, no m
 - Devolução física da carta ao vendedor no pedido já postado: fica fora da plataforma (L13).
 - Registro da resolução do problema relatado numa coluna própria: o relato fica como histórico (L13).
 - IP do administrador no log de auditoria — CCD102 (L19).
+- O final do cartão na linha "Pago" do detalhe (ADR-066; a CCD077 decidiu o mesmo na L3 de lá).
 
 ## Lacunas e decisões
 
