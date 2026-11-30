@@ -106,6 +106,7 @@
     vazio), `ch_…` em "Pagamento na Stripe", a linha "Pago" sem "cartão final 4242", o selo, a aba e o bloco do problema relatado, o detalhe encerrado com "Pedido
     encerrado: não há ações disponíveis.", o sucesso do "Liberar agora", os erros dos diálogos e o motivo curto (Telas da
     spec).
+  - Figma ajustado em 30/11/2026 (backup na versão "Backup antes dos ajustes da CCD055, CCD057 e CCD111", resultado em "CCD055, CCD057 e CCD111 — textos ajustados às specs"): `#CC-` → `#PED-` nos 7 frames de pedidos e pagamentos (o vazio mostra "PED-99999"), `pi_…` → `ch_…` e sem "• cartão final 4242". Falta desenhar: o selo, a aba e o bloco de problema relatado, o aviso "Pedido encerrado: não há ações disponíveis.", o sucesso do "Liberar agora" e os erros dos diálogos.
 - [ ] **T12** · Atualizar os ponteiros `apps/*` e marcar a spec como `Implementada` · AB#1551
   - Pronto quando: os PRs dos apps estão mergeados em `develop` e o índice de `specs/README.md` foi atualizado.
 
