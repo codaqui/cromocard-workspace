@@ -56,7 +56,7 @@
 - [ ] **T4** · Atualizar os ponteiros `apps/*` e marcar a spec como `Implementada` · AB#1334
   - Pronto quando: os PRs dos apps estão mergeados em `develop`, inclusive o da T2 depois da CCD044, e o índice de
     `specs/README.md` foi atualizado.
-  - Figma ajustado em 30/11/2026 (backup na versão "Backup antes dos ajustes da CCD055, CCD057 e CCD111", resultado em "CCD055, CCD057 e CCD111 — textos ajustados às specs"): em `675-11250`, sem cidade ou alcance nas linhas de membros, os selos escondidos e "Recentes" sem a seta. Falta desenhar: o botão "Favoritar"/"♥ Favoritado" no topo do chat `675-14037` (com a CCD044), o vazio, o sem resultado, o aviso de indisponível e o "Carregar mais".
+  - Figma ajustado em 30/11/2026 (backup na versão "Backup antes dos ajustes da CCD055, CCD057 e CCD111", resultado em "CCD055, CCD057 e CCD111 — textos ajustados às specs"): em `675-11250`, sem cidade ou alcance nas linhas de membros, os selos escondidos e "Recentes" sem a seta. Estados desenhados em 30/11/2026 (backup na versão "Backup antes de desenhar os estados das CCD055, CCD057 e CCD111", resultado em "CCD055, CCD057 e CCD111 — estados desenhados conforme as specs"), todos como clones dos frames existentes: no chat do grupo, o botão "Favoritar" `1489-5958`, "♥ Favoritado" com "Grupo adicionado aos favoritos." `1489-6296` e o aviso de grupo indisponível `1489-6638`; na aba Grupos de Meus Favoritos, o vazio com "Explorar comunidades" `1489-4918`, a busca sem resultado `1489-5266` e o "Carregar mais" `1489-5613`. O botão no chat é uma versão compacta (fonte de 12 px), porque o tamanho normal não cabe no cabeçalho.
 
 ## Cobertura
 
