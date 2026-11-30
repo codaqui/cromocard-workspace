@@ -36,15 +36,18 @@ do álbum e poder compartilhá-lo externamente"); o compartilhamento é da CCD02
 
 | ID | Requisito | Tipo | Origem |
 |---|---|---|---|
-| R1 | Ver o progresso exige login: sem token, `401`. O cliente só vê o progresso dos álbuns da própria coleção: álbum que não está na coleção dele responde `404` | Permissão | `19`, Pré-condições; ADR-005, item 4; ADR-011 |
-| R2 | O percentual é a proporção entre as cartas possuídas e o total de cartas do álbum | Regra | `19`, FP 2 |
-| R3 | No detalhe do álbum, o cabeçalho mostra a barra de progresso com "Progresso do Álbum: <n>% Concluído" e "<x> de <total> cartas colecionadas (Faltam apenas <y> cartas)" | Tela | `19`, FP 1 e FP 3; Figma `1160-23696` |
+| R1 | Ver o progresso exige login: sem token, `401`; o `ADMIN` recebe `403`. O cliente (`CUSTOMER` ou `SELLER`) só vê o progresso dos álbuns da própria coleção: álbum que não está na coleção dele responde `404` | Permissão | `19`, Pré-condições; ADR-005, item 4; ADR-011 (L9) |
+| R2 | O percentual é a proporção entre as cartas possuídas (`OWNED` ou `DUPLICATE`, cada carta uma vez) e `albums.total_cards`, arredondada para baixo: 100% só com o álbum completo | Regra | `19`, FP 2 (L1, L2, L3) |
+| R3 | No detalhe do álbum, o cabeçalho mostra a barra de progresso com "Progresso do Álbum: <n>% Concluído" e "<x> de <total> cartas colecionadas (Faltam apenas <y> cartas)" | Tela | `19`, FP 1 e FP 3; Figma `1160-23696` (L4: faltam = total − possuídas) |
 | R4 | Em "Meus álbuns", cada álbum mostra "<x> de <total> cartas", "<n>% concluído" e a barra | Tela | `19`, FP 1 ("resumo da sua coleção") e FP 3; Figma `1160-23080` |
 | R5 | No Início, o bloco "Álbum em destaque: <título>" mostra a barra e "<x> de <total> cartas • <n>% completo" | Tela | `19`, FP 1 e FP 3; Figma `1122-17812` |
-| R6 | Álbum sem total de cartas cadastrado (`albums.total_cards` = 0) mostra "Progresso indisponível" no lugar da barra e do percentual | Estado | `19`, FA 1; DBML `albums.total_cards` (default 0) |
+| R6 | Álbum sem total de cartas cadastrado (`albums.total_cards` = 0) mostra "Progresso indisponível" no lugar da barra e do percentual | Estado | `19`, FA 1; DBML `albums.total_cards` (default 0) (L2, L8: no estilo da tela) |
 | R7 | Álbum sem nenhuma carta possuída mostra 0% e "0 de <total> cartas" | Estado | `19`, FP 2 |
 | R8 | Quando uma marcação muda as cartas possuídas do álbum (CCD014–018, CCD022, CCD035, CCD036), o progresso é recalculado e a tela mostra o valor novo sem recarregar a página | Regra | `14`, FP 4; `22`, FP 3; `35`, FP 5; `36`, FP 6; Figma `1160-23696` ("o progresso do álbum é recalculado na hora") |
 | R9 | Cada tela desta user story fica igual ao seu frame do Figma (seção **Telas (Figma)**): layout, medidas, espaçamentos, cores, tipografia, ícones, imagens, textos e estados | Fidelidade | Figma (frames `1160-23696`, `1160-23080`, `1122-17812`); ADR-060, itens 1 e 5; `CLAUDE.md`, Figma |
+| R10 | O cabeçalho do detalhe mostra os indicadores "NO ÁLBUM" (possuídas), "FALTANTES" (total − possuídas) e "REPETIDAS" (unidades além da primeira, CCD014 L4); "VALOR ESTIMADO" segue a regra da CCD007 | Tela | `19`, FP 4 (L5) |
+| R11 | O cartão do álbum em "Meus álbuns" mostra o selo "QUASE COMPLETO!" de 90% a 99% e o aviso "Apenas <y> cartas!" quando faltam 5 ou menos | Tela | `19`, FA 2 (L6) |
+| R12 | O cartão do álbum mostra as cópias extras como "<n> a mais", no lugar de "<n> prontas p/ troca" | Tela | Figma `1160-23080` (L7) |
 
 ## Critérios de aceite
 
@@ -75,6 +78,8 @@ do álbum e poder compartilhá-lo externamente"); o compartilhamento é da CCD02
   comparado lado a lado com o print do frame `1122-17812`, **então** não há diferença de layout, medida, espaçamento, cor,
   fonte, texto, ícone ou imagem no bloco "Álbum em destaque"; e em 375, 768 e 1024 px o mesmo design se adapta sem quebra,
   corte nem rolagem horizontal.
+- **CA11** (R2) — **Dado** um álbum de 40 cartas com 23 possuídas (57,5%) e outro de 1000 cartas com 999 (99,9%), **quando** o cliente abre "Meus álbuns", **então** vê 57% e 99%, e só o álbum completo mostra 100%.
+- **CA12** (R11) — **Dado** um álbum de 54 cartas com 50 possuídas (92%), **quando** o cliente abre "Meus álbuns", **então** o cartão mostra "QUASE COMPLETO!" e "Apenas 4 cartas!".
 
 ## Dados
 
@@ -90,8 +95,8 @@ do álbum e poder compartilhá-lo externamente"); o compartilhamento é da CCD02
 
 | Tela | Frame | Requisitos | Veredito |
 |---|---|---|---|
-| Álbuns - detalhe do álbum | [1160-23696](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-23696) | R2, R3, R8 | ❌ Não bate: o percentual de exemplo (82% para 44 de 54) não segue nenhuma regra de arredondamento (L3); indicadores do cabeçalho sem dono definido (L5) |
-| Álbuns - Meus álbuns | [1160-23080](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-23080) | R4 | ❌ Não bate: selo "QUASE COMPLETO!" e "Apenas 5 cartas!" só no Figma (L6); "prontas p/ troca" fala de troca, fora do MVP (L7) |
+| Álbuns - detalhe do álbum | [1160-23696](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-23696) | R2, R3, R8, R10 | ✅ Bate, com as decisões de 30/11/2026: o percentual de exemplo vira 81% pela regra (L3) |
+| Álbuns - Meus álbuns | [1160-23080](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-23080) | R4, R11, R12 | ✅ Bate, com as decisões de 30/11/2026: "prontas p/ troca" vira "a mais" (L7) |
 | Cliente - Início (minha coleção) | [1122-17812](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1122-17812) | R5 | ✅ Bate (o critério de escolha do álbum em destaque é da CCD007) |
 
 - **Diferenças com o Figma** (decisão em Lacunas e decisões): detalhe do álbum e Meus álbuns — percentual: 44 de 54
@@ -112,12 +117,12 @@ do álbum e poder compartilhá-lo externamente"); o compartilhamento é da CCD02
 
 | ID | Pergunta | Decisão | Onde foi registrada |
 |---|---|---|---|
-| L1 | Quem conta como "carta possuída" no FP 2? O Figma soma as repetidas nas possuídas (44 no álbum + 10 faltantes = 54; repetidas "a mais"). (proposta: `OWNED` e `DUPLICATE`, cada carta conta uma vez, qualquer que seja a quantidade) | pendente | — |
-| L2 | O total do álbum é `albums.total_cards` ou a contagem das cartas ativas do álbum? O Figma mostra "54 cartas catalogadas". O que fazer se os dois números diferirem? (proposta: `total_cards`, e 0 = indisponível, como no FA 1) | pendente | — |
-| L3 | Arredondamento: o Figma mostra 82% para 44 de 54 (81,48%) e 57% para 23 de 40 (57,5%). Qual regra? (proposta: inteiro arredondado para baixo, 100% só com todas as cartas; corrigir o exemplo do Figma para 81%) | pendente | — |
-| L4 | "Faltam apenas <y> cartas" é o total menos as possuídas ou a contagem das cartas marcadas `MISSING`? (proposta: total menos possuídas) | pendente | — |
-| L5 | Os indicadores do cabeçalho do detalhe ("NO ÁLBUM", "FALTANTES", "REPETIDAS", "VALOR ESTIMADO") entram nesta story? Nenhum caso de uso os cita. (proposta: os três primeiros sim, como o progresso em números; "VALOR ESTIMADO" na CCD007, EA-007-01) | pendente | — |
-| L6 | Selo "QUASE COMPLETO!" e o aviso "Apenas 5 cartas!" no cartão do álbum (`1160-23080`) só existem no Figma: faz sentido implementar? A partir de qual percentual? | pendente | — |
-| L7 | O cartão do álbum diz "6 prontas p/ troca", mas trocas estão fora do MVP (`escopo-adicional.md`, seção 3). Trocar o texto (proposta: "6 a mais", como no detalhe do álbum)? | pendente | — |
-| L8 | O Figma não desenha o estado "Progresso indisponível" (FA 1). Pedir o desenho ou seguir o estilo da tela? | pendente | — |
-| L9 | "Cliente" são os papéis `CUSTOMER` e `SELLER`? E o `ADMIN`? (proposta: `CUSTOMER` e `SELLER`; `ADMIN` recebe `403`, como na CCD103, L8) | pendente | — |
+| L1 | Quem conta como "carta possuída" no FP 2? O Figma soma as repetidas nas possuídas (44 no álbum + 10 faltantes = 54; repetidas "a mais"). (proposta: `OWNED` e `DUPLICATE`, cada carta conta uma vez, qualquer que seja a quantidade) | `OWNED` e `DUPLICATE`, cada carta uma vez, qualquer que seja a quantidade (igual à CCD014, L8). Lucca Rocha, 30/11/2026 | `19`, FP 2; R2 |
+| L2 | O total do álbum é `albums.total_cards` ou a contagem das cartas ativas do álbum? O Figma mostra "54 cartas catalogadas". O que fazer se os dois números diferirem? (proposta: `total_cards`, e 0 = indisponível, como no FA 1) | `albums.total_cards`; 0 = "Progresso indisponível", como no FA 1. Lucca Rocha, 30/11/2026 | `19`, FP 2 e FA 1; R2, R6 |
+| L3 | Arredondamento: o Figma mostra 82% para 44 de 54 (81,48%) e 57% para 23 de 40 (57,5%). Qual regra? (proposta: inteiro arredondado para baixo, 100% só com todas as cartas; corrigir o exemplo do Figma para 81%) | Inteiro arredondado para baixo; 100% só com todas as cartas; o exemplo do frame vira 81%. O Início da CCD007 passa a arredondar igual. Lucca Rocha, 30/11/2026 | `19`, FP 2; R2; CCD007 (frontend) |
+| L4 | "Faltam apenas <y> cartas" é o total menos as possuídas ou a contagem das cartas marcadas `MISSING`? (proposta: total menos possuídas) | O total menos as possuídas, incluindo as cartas nunca marcadas. Lucca Rocha, 30/11/2026 | `19`, FP 3; R3 |
+| L5 | Os indicadores do cabeçalho do detalhe ("NO ÁLBUM", "FALTANTES", "REPETIDAS", "VALOR ESTIMADO") entram nesta story? Nenhum caso de uso os cita. (proposta: os três primeiros sim, como o progresso em números; "VALOR ESTIMADO" na CCD007, EA-007-01) | "NO ÁLBUM", "FALTANTES" e "REPETIDAS" entram aqui, como o progresso em números; "VALOR ESTIMADO" segue a regra da CCD007 (EA-007-01). Lucca Rocha, 30/11/2026 | `19`, FP 4; R10 |
+| L6 | Selo "QUASE COMPLETO!" e o aviso "Apenas 5 cartas!" no cartão do álbum (`1160-23080`) só existem no Figma: faz sentido implementar? A partir de qual percentual? | Sim: "QUASE COMPLETO!" de 90% a 99%; "Apenas <y> cartas!" quando faltam 5 ou menos. Lucca Rocha, 30/11/2026 | `19`, FA 2; R11 |
+| L7 | O cartão do álbum diz "6 prontas p/ troca", mas trocas estão fora do MVP (`escopo-adicional.md`, seção 3). Trocar o texto (proposta: "6 a mais", como no detalhe do álbum)? | Sim: "6 prontas p/ troca" vira "6 a mais", como no detalhe do álbum (igual à CCD008, L6). Lucca Rocha, 30/11/2026 | R12; Telas |
+| L8 | O Figma não desenha o estado "Progresso indisponível" (FA 1). Pedir o desenho ou seguir o estilo da tela? | Segue o estilo da tela: o texto no lugar da barra e do percentual, sem esperar frame. Lucca Rocha, 30/11/2026 | R6; Telas |
+| L9 | "Cliente" são os papéis `CUSTOMER` e `SELLER`? E o `ADMIN`? (proposta: `CUSTOMER` e `SELLER`; `ADMIN` recebe `403`, como na CCD103, L8) | `CUSTOMER` e `SELLER`; o `ADMIN` recebe `403`, como na CCD103 (L8). Lucca Rocha, 30/11/2026 | R1 |
