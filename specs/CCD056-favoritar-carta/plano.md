@@ -32,7 +32,7 @@ página de origem.
 - **Alvo carta** (R8): inexistente, excluída ou `status = DRAFT` → `404 CARD_NOT_FOUND`, nada gravado.
 - **Favoritar** (R4, R7): `INSERT … ON CONFLICT DO NOTHING` contra o índice parcial; responde `{ favorited: true }` também quando já existia.
 - **Remover** (R6): `deleted_at = now()` no favorito ativo; sem favorito ativo, `204` do mesmo jeito (idempotente).
-- **Lista** (R9, R12, R14, R16): favoritos ativos de cartas ainda públicas (`ACTIVE`, não excluídas), mais recentes primeiro, 20 por página (ADR-011), que a tela soma com "Carregar mais"; `q` filtra pelo nome sem diferenciar maiúsculas e acentos (`unaccent` + `ILIKE`); o menor preço vem dos anúncios `ACTIVE` não excluídos, como em `collection-cards.repository.ts`.
+- **Lista** (R9, R12, R14, R16): favoritos ativos de cartas ainda públicas (`ACTIVE`, não excluídas), mais recentes primeiro, 20 por página (ADR-011), que a tela soma com "Carregar mais"; `q` (até 90 caracteres) filtra pelo nome sem diferenciar maiúsculas e acentos (`translate(lower(...))` + `LIKE`); `pageSize` vai até 100, com 20 por padrão; o menor preço vem da service de anúncios (`CardPricesReader.lowestPricesByCards`): anúncio ativo, com estoque e de vendedor ativo (R12).
 - **Resumo** (R13): contagem de favoritos ativos por tipo, só com alvos ainda públicos; `ALBUM` e `GROUP` contam o que houver (hoje 0).
 
 ## Contrato da API
@@ -96,7 +96,7 @@ FavoritesSummary = { cards: number; albums: number; groups: number; total: numbe
 ## Decisões técnicas
 
 - ADR-078 (índice parcial, `CHECK`, idempotência e as rotas em `/me/favorites` com o `PUT` como exceção ao ADR-011).
-- Feature `favorites` própria no frontend, montada na rota `/favoritos` da central da CCD053 (o domínio do backend fica em `notifications/favorites`, como o componente "Notificações e Favoritos" do C4).
+- Frontend em `src/features/notifications/favorites/`, montado na rota `/favoritos` da central da CCD053, espelhando o domínio `notifications/favorites` do backend, como o componente "Notificações e Favoritos" do C4 (ver Desvios).
 
 ## Desvios durante o código (28 e 29/11/2026)
 
@@ -116,6 +116,6 @@ FavoritesSummary = { cards: number; albums: number; groups: number; total: numbe
 
 - **Rotas** (L9): o módulo sai de `/favorites` para `/me/favorites` (ADR-078, item 6); o `PUT` de favoritar continua, como
   exceção registrada ao ADR-011. O frontend troca a base das chamadas em `favorites.api.ts`.
-- **"Carregar mais"** (L8, R16): a lista de cartas passa a `useInfiniteQuery`, pedindo `page` de 20 em 20, e o
+- **"Carregar mais"** (L8, R16): a lista de cartas passa a `useInfiniteQuery`, pedindo `page` de 20 em 20, e a
   aba mostra "Carregar mais" enquanto `meta.page < meta.totalPages`.
 - **Aba Álbuns** (R13): a CCD055 troca o "Em construção" de `/favoritos/albuns` pela aba de álbuns.
