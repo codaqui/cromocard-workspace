@@ -207,6 +207,32 @@ O token do sandbox do Melhor Envio é fixo e vale 30 dias (ADR-072). Ele é **se
 3. Confira no checkout de homologação que o frete aparece. Token vencido faz a cotação responder
    `502 SHIPPING_PROVIDER_ERROR`, e o log da `api` mostra a falha do Melhor Envio com o status `401`.
 
+### `MELHOR_ENVIO_WEBHOOK_SECRET` (avisos de postagem e entrega)
+
+O Melhor Envio avisa a postagem e a entrega da etiqueta por webhook (ADR-067, item 5), assinado com o *secret* do
+aplicativo (`X-ME-Signature`, HMAC-SHA256 do corpo, em base64). O webhook é cadastrado **por aplicativo** e só avisa
+das etiquetas compradas por aquele aplicativo: tem de ser o mesmo do `MELHOR_ENVIO_TOKEN` (no sandbox, o Client ID
+956).
+
+1. No painel do sandbox (`https://app-sandbox.melhorenvio.com.br/integracoes/area-dev`), em *Seus aplicativos*,
+   abra o aplicativo e cadastre o webhook com a URL `https://hml-api.cromocard.com.br/api/v1/shipping/webhook`.
+2. Copie o *Secret* desse aplicativo para o secret `MELHOR_ENVIO_WEBHOOK_SECRET` no Environment do backend e
+   refaça o deploy do backend.
+3. Confira: no sandbox, a etiqueta muda de status sozinha a cada 15 minutos até ser entregue; o pedido passa para
+   Enviado e depois Entregue. Sem o secret, a API responde `400` a todo aviso e o Melhor Envio desiste depois de 5
+   tentativas.
+
+### Stripe (`STRIPE_SECRET_KEY` e webhooks)
+
+1. Nas políticas de API do Dashboard, deixe ligado o **"Accounts v1 support"** (ADR-084), na mesma conta ou área
+   restrita das chaves do ambiente. Sem ele, "Conectar conta Stripe" falha com `502`.
+2. Os dois endpoints de webhook apontam para `https://hml-api.cromocard.com.br/api/v1/payments/webhook`: o da
+   plataforma, com `checkout.session.completed`, `checkout.session.expired` e os dois `async_payment`, e o do
+   Connect, com `account.updated`. O segredo de cada um vai em `STRIPE_WEBHOOK_SECRET` e
+   `STRIPE_CONNECT_WEBHOOK_SECRET`.
+3. Confira: o evento da compra de teste aparece com 0 entregas pendentes no Dashboard (ou `pending_webhooks: 0` em
+   `GET /v1/events`).
+
 ### `TS_AUTHKEY_OPS` (nó `cromocard-ops`)
 
 Só vale no primeiro registro e expira em até 90 dias depois de gerada; só é preciso trocar se o volume
