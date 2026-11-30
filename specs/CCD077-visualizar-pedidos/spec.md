@@ -6,7 +6,7 @@
 - **Caso de uso:** [77-visualizar-pedidos.md](../../docs/Casos-De-Uso/77-visualizar-pedidos.md) · relacionado: [110-confirmar-entrega-e-liberar-pagamento.md](../../docs/Casos-De-Uso/110-confirmar-entrega-e-liberar-pagamento.md)
 - **Atores:** Cliente · **Pré-condições:** autenticado
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade · **Revisão:** 2026-11-29 (decisões L1–L14)
-- **Aprovação:** Daniel Andrade, 2026-11-29
+- **Aprovação:** Daniel Andrade, 2026-11-29 (decisões L1–L14); validada pelo PO (Felipe Consulim, 30/11/2026) na revisão de codaqui/cromocard-workspace#84
 
 ## Objetivo
 
