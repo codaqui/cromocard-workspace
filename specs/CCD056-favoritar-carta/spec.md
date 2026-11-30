@@ -35,7 +35,7 @@
 |---|---|---|---|
 | R1 | Favoritar exige login: a API responde `401` sem token; o visitante que seleciona "Favoritar" no perfil da carta ou no detalhe do anúncio vê "Entre para continuar", com "Continuar com Google", "Entrar com e-mail e senha" e "Criar conta grátis" | Permissão | `56`, Pré-condições; `30`, FA 1–2; ADR-005 |
 | R2 | Depois do login pelo "Entre para continuar", o usuário volta para a página de onde veio (a carta ou o anúncio) | Ação | `30`, FA 2 |
-| R3 | O perfil da carta mostra a opção "Favoritar" | Tela | `56`, FP 1–2; `30`, Pré-condições |
+| R3 | O perfil da carta mostra a opção "Favoritar" ao visitante, ao cliente e ao vendedor; o administrador não vê a opção, e as rotas `/me/favorites` respondem `403` a ele | Tela | `56`, Pré-condições e FP 1–2; `30`, Pré-condições (L10) |
 | R4 | Selecionar "Favoritar" grava o favorito: `favorites` com `user_id`, `type = CARD` e `card_id`, e só o `card_id` preenchido entre os alvos (`CHECK` no banco) | Regra | `56`, FP 3–4; DBML `favorites`; ADR-032; ADR-078, item 4 |
 | R5 | Depois de favoritar, a opção passa a "♥ Favoritada" e o sistema confirma com "Carta adicionada aos favoritos." | Estado | `56`, FP 5 (L2) |
 | R6 | Selecionar de novo numa carta favoritada, ou o ♥ dela em "Meus Favoritos", remove o favorito (`deleted_at = now()`), a opção volta a "Favoritar" e o sistema confirma com "Carta removida dos favoritos." | Ação | `56`, FA 1–2 (L2); ADR-015, item 1 |
@@ -43,11 +43,11 @@
 | R8 | Carta indisponível (`cards.status = DRAFT` ou excluída) não pode ser favoritada: a API recusa com `404 CARD_NOT_FOUND` e a tela informa "Esta carta não está disponível para ser favoritada." | Regra | `56`, FA 3–4 (L2); DBML `cards.status` |
 | R9 | "Meus Favoritos" > "Cartas" lista as cartas favoritadas do usuário, das mais recentes para as mais antigas, e cada uma abre o perfil da carta | Tela | `56`, FP 6–7; EA-056-01 |
 | R10 | Cada tela desta user story fica igual ao seu frame do Figma (seção **Telas (Figma)**): layout, medidas, espaçamentos, cores, tipografia, ícones, imagens, textos e estados | Fidelidade | Figma (frames da seção Telas); ADR-060, itens 1 e 5; `CLAUDE.md`, Figma |
-| R11 | O detalhe do anúncio também mostra "Favoritar", com o mesmo estado e as mesmas mensagens, e favorita a carta do anúncio | Ação | `56`, FP 1 e 4; EA-056-03 (L3) |
+| R11 | O detalhe do anúncio também mostra "Favoritar", com o mesmo estado e as mesmas mensagens, e favorita a carta do anúncio; o administrador também não vê a opção aqui | Ação | `56`, FP 1 e 4; EA-056-03 (L3, L10) |
 | R12 | O cartão da carta em "Meus Favoritos" mostra imagem, nome, coleção • número, o menor preço entre os anúncios ativos, com estoque e de vendedor ativo (decisão do PO (Felipe, 30/11/2026, na revisão de codaqui/cromocard-workspace#78)), e "Comprar", que abre os anúncios no perfil da carta; sem esse anúncio, mostra "Sem anúncios" e não mostra "Comprar" | Tela | `56`, FP 7; EA-056-02 (L4) |
 | R13 | "Meus Favoritos" mostra as abas "Cartas", "Álbuns" e "Grupos" com a contagem de cada uma e o total "Itens Salvos" no topo da central; "Álbuns" abre a aba de álbuns da CCD055 (o "Em construção" só enquanto ela não entra) e "Grupos" leva ao "Em construção" até a CCD057 | Tela | EA-056-01 (L6); CCD055 (L6) |
 | R14 | "Buscar nos favoritos..." filtra as cartas favoritadas pelo nome, sem diferenciar maiúsculas e acentos | Ação | `56`, FA 5–6; EA-056-01 (L6) |
-| R15 | Sem cartas favoritadas, a aba mostra "Você ainda não favoritou nenhuma carta." e o link "Explorar o Marketplace" | Estado | `56`, FA 7 (L5) |
+| R15 | Sem cartas favoritadas, a aba mostra "Você ainda não favoritou nenhuma carta." e o link "Explorar o Marketplace", que abre a pesquisa do Marketplace (`/pesquisar`) | Estado | `56`, FA 7 (L5, L11) |
 | R16 | A aba "Cartas" traz 20 cartas por vez; "Carregar mais", no fim da lista, traz as próximas 20, também na busca, e some quando não há mais | Ação | `56`, FP 7; EA-056-01; ADR-011, Paginação (L8) |
 
 ## Critérios de aceite
@@ -65,9 +65,10 @@
 - **CA11** (R11) — **Dado** o cliente logado no detalhe de um anúncio do "Lionel Messi", **quando** seleciona "Favoritar", **então** a carta "Lionel Messi" fica favoritada (o mesmo favorito do perfil da carta), o botão passa a "♥ Favoritada" e aparece "Carta adicionada aos favoritos."; **dado** um visitante, **então** vê "Entre para continuar" e, depois do login, volta ao anúncio.
 - **CA12** (R13) — **Dado** o cliente com 3 cartas favoritadas, **quando** abre "Meus Favoritos", **então** a aba "Cartas" mostra "Cartas (3)", o topo mostra "3 Itens Salvos", "Álbuns" abre a aba de álbuns da CCD055 (ou o "Em construção", enquanto ela não entra) e "Grupos" leva ao "Em construção".
 - **CA13** (R14) — **Dado** as cartas favoritadas "Lionel Messi", "Neymar Jr" e "Charizard", **quando** o cliente digita "messi" em "Buscar nos favoritos...", **então** só "Lionel Messi" aparece; **quando** digita um nome que não está nos favoritos, **então** vê "Nenhuma carta favoritada encontrada." (decisão do PO (Felipe, 30/11/2026, na revisão de codaqui/cromocard-workspace#78)).
-- **CA14** (R15) — **Dado** o cliente sem cartas favoritadas, **quando** abre "Meus Favoritos" > "Cartas", **então** vê "Você ainda não favoritou nenhuma carta." e o link "Explorar o Marketplace", que abre o Marketplace.
+- **CA14** (R15) — **Dado** o cliente sem cartas favoritadas, **quando** abre "Meus Favoritos" > "Cartas", **então** vê "Você ainda não favoritou nenhuma carta." e o link "Explorar o Marketplace", que abre a pesquisa do Marketplace (`/pesquisar`).
 - **CA15** (R10, R11) — **Dado** o detalhe do anúncio aberto em 1280 px com os mesmos dados do frame, **quando** o print dele é comparado lado a lado com o frame `1112-5772`, **então** o botão "Favoritar" fica igual ao do frame; e em 375, 768 e 1024 px o botão se adapta sem quebra.
 - **CA16** (R16) — **Dado** o cliente com 25 cartas favoritadas, **quando** abre "Meus Favoritos" > "Cartas", **então** vê as 20 mais recentes e "Carregar mais"; **quando** seleciona "Carregar mais", **então** vê as 25, na mesma ordem, e o botão some.
+- **CA17** (R3, R11) — **Dado** o administrador logado, **quando** abre o perfil da carta "Lionel Messi" ou o detalhe de um anúncio dela, **então** não vê "Favoritar"; **quando** chama `GET`, `PUT` ou `DELETE` em `/api/v1/me/favorites/...`, **então** recebe `403`.
 
 ## Dados
 
@@ -113,3 +114,5 @@
 | L7 | A base de favoritos (tabela, módulo `/favorites` e `FavoriteButton`) estava no plano da CCD055, que ainda não tem código | A CCD056 cria a base: a tabela inteira, o módulo genérico por `:type` com o alvo `CARD`, o botão e a página Meus Favoritos; a CCD055 e a CCD057 acrescentam os seus alvos (28/11/2026) | ADR-078, item 5; plano.md |
 | L8 | A aba "Cartas" só trazia a primeira página (20 cartas): como ver as outras? | 20 por vez, com "Carregar mais", nas abas Cartas e Álbuns (Daniel, 29/11/2026, decisão tomada na CCD055, L12) | `56`, FP 7; EA-056-01; R16, CA16; plano.md |
 | L9 | As rotas `/api/v1/favorites/...` ficam fora do `/me` e usam `PUT`, que o ADR-011 não usa | Os favoritos vão para `/api/v1/me/favorites/...`, e o `PUT` idempotente de favoritar fica como exceção registrada ao ADR-011 (Daniel, 29/11/2026, decisão tomada na CCD055, L8; vale para as CCD055, CCD056 e CCD057) | ADR-078, item 6; plano.md |
+| L10 | O administrador vê "Favoritar"? A API recusa o administrador nas rotas `/me/favorites` com `403`, e a tela mostrava a falha passageira | Não: o botão não aparece para o administrador, a consulta do estado não roda para ele e as rotas `/me/favorites` respondem `403` (Felipe Consulim, PO, 30/11/2026, na revisão do frontend #44; o `403` veio no backend #58) | `56`, Pré-condições; R3, R11, CA17 |
+| L11 | "Explorar o Marketplace" levava a `/`, que manda o cliente logado ao perfil | Leva à pesquisa do Marketplace (`/pesquisar`), como o "Continuar comprando" da CCD072 (Felipe Consulim, PO, 30/11/2026, na revisão do frontend #44) | `56`, FA 7; R15, CA14 |
