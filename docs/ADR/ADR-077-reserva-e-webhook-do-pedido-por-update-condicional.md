@@ -1,9 +1,10 @@
 # ADR-077 — Reserva da carta e webhook do pedido por update condicional
 
-- **Status:** Proposto (aguardando validação do PO)
+- **Status:** Aceito (validado pelo PO, Felipe Consulim, em 2026-11-30)
 - **Data:** 2026-11-28
-- **Decisores:** Daniel Andrade, na especificação da CCD072 (Comprar)
-- **Complementa:** ADR-066 (item 6, webhook idempotente) e ADR-071
+- **Decisores:** Daniel Andrade (proposta, na especificação da CCD072 Comprar); validação: Felipe Consulim (PO), na revisão de codaqui/cromocard-workspace#77
+- **Substitui parcialmente:** ADR-066, item 6 (a idempotência do webhook do pedido passa a ser pela transição de status, e não pelo id do evento)
+- **Complementa:** ADR-071
 
 ## Contexto
 
