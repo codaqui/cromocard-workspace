@@ -36,7 +36,7 @@
   - Pronto quando: `FavoriteButton.spec.tsx` cobre favoritar, remover, indisponível e visitante para álbum e carta, com os
     textos de cada alvo; o perfil da carta e o detalhe do anúncio passam o alvo `cards` e os testes deles continuam verdes;
     o botão fica igual ao de `1160-1845` em 1280 px e sem quebra em 375/768/1024 px.
-- [x] **T11** [P] · Criar as rotas em construção da página pública do álbum e do álbum na coleção — R8, R10 · AB# a criar
+- [x] **T11** [P] · Criar as rotas em construção da página pública do álbum e do álbum na coleção — R8, R10 · AB#1575
   - Pronto quando: `paths.ts` tem `catalogAlbum` e `albumDetail` com as funções de caminho, cobertas pelo `paths.spec.ts`;
     `/catalogo/albuns/:id` mostra o "Em construção" da CCD002 e `/albuns/:albumId`, o da CCD013.
 - [x] **T8** · Criar a aba Álbuns de Meus Favoritos — R8–R10, R12–R15 · CA6, CA7, CA9, CA11–CA14 · AB#1323
@@ -44,7 +44,7 @@
     e `FavoriteAlbumsList.spec.tsx` cobrem lista, cartão com e sem progresso, "Abrir álbum", "Faltantes", contagens,
     busca, sem resultado, vazio com "Buscar álbuns", "Carregar mais", carregando e erro; print em 1280 px igual ao frame
     `675-10770` (fora as diferenças decididas) e sem quebra em 375/768/1024 px.
-- [x] **T10** · Remover pela aba Álbuns com o aviso Desfazer — R11 · CA2, CA10 · AB# a criar
+- [x] **T10** · Remover pela aba Álbuns com o aviso Desfazer — R11 · CA2, CA10 · AB#1576
   - Pronto quando: o ♥ tira o álbum da lista e mostra "Álbum “<título>” removido dos favoritos" no `Toast` com a ação
     "Desfazer"; "Desfazer" favorita de novo e o álbum volta ao topo; `FavoritesPage.spec.tsx` cobre os dois passos e a
     falha.
