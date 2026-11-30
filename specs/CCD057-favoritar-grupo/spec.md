@@ -1,6 +1,6 @@
 # CCD057 — Favoritar Grupo
 
-- **Status:** Planejada · o botão "Favoritar" (T2) espera o chat do grupo da CCD044 (L1): com o backend e a aba Grupos prontos, a spec fica `Em implementação` até a T2
+- **Status:** Em implementação · o botão "Favoritar" (T2) espera o chat do grupo da CCD044 (L1): com o backend e a aba Grupos prontos, a spec fica `Em implementação` até a T2
 - **Fase:** MVP
 - **User story:** #1330 `CCD057 - Favoritar Grupo` (criada em 22/11/2026)
 - **Caso de uso:** [57-favoritar-grupo.md](../../docs/Casos-De-Uso/57-favoritar-grupo.md) · relacionados: [44-interagir-no-chat-do-grupo.md](../../docs/Casos-De-Uso/44-interagir-no-chat-do-grupo.md) (onde fica o botão) e [41-silenciar-notificacoes-de-grupo.md](../../docs/Casos-De-Uso/41-silenciar-notificacoes-de-grupo.md) (silenciar) · escopo adicional: EA-056-01, EA-057-01 e EA-057-02 ([escopo-adicional.md](../../docs/Casos-De-Uso/escopo-adicional.md))

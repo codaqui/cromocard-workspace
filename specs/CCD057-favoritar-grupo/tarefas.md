@@ -10,22 +10,22 @@
 
 ## Backend — `apps/cromocard-backend`, branch `feature/1330-favoritar-grupo` (sobre a `feature/1315-favoritar-album`)
 
-- [ ] **T1** · Acrescentar o alvo groups aos favoritos com a regra de membro — R1, R3, R6, R7, R10 · CA3, CA4, CA5, CA9 · AB#1331
+- [x] **T1** · Acrescentar o alvo groups aos favoritos com a regra de membro — R1, R3, R6, R7, R10 · CA3, CA4, CA5, CA9 · AB#1331
   - Pronto quando: `community.errors.ts` tem o `GroupNotFoundError` (reexportado por `community-admin.errors.ts`, com os
     testes do admin verdes) e o `NotGroupMemberError`; `favorites.errors.ts` tem o `GroupUnavailableError`;
     `favorite-targets.ts` tem o alvo `groups` e o `reject` de cada alvo; `targetAvailability(userId, ref)` devolve
     `NOT_FOUND`, `NOT_MEMBER`, `UNAVAILABLE` ou `AVAILABLE` nessa ordem de verificação; `favorites.service.spec.ts` cobre
     favoritar, repetir, `WARNED`, suspenso (`422`), excluído e inexistente (`404`), não membro e quem saiu (`403`), e cartas e
     álbuns continuam com o `404` deles.
-- [ ] **T5** · Listar os grupos favoritos e contar os grupos no resumo pela regra de membro — R8, R11, R12, R14–R16, R18 · CA6, CA10–CA13, CA15 · AB# a criar
+- [x] **T5** · Listar os grupos favoritos e contar os grupos no resumo pela regra de membro — R8, R11, R12, R14–R16, R18 · CA6, CA10–CA13, CA15 · AB# a criar
   - Pronto quando: `findGroupsPage` traz só os grupos não excluídos de que o usuário é membro ativo (o suspenso entra), do
     mais recente ao mais antigo, com a busca pelo nome, `memberCount` só com membros ativos e `muted`; a service despacha
     `groups`; o `summary` conta `groups` com a mesma regra; `favorites.service.spec.ts` cobre a lista e o resumo.
-- [ ] **T6** · Criar o seed de grupos favoritos da Ana — R8, R12, R14 · AB# a criar
+- [x] **T6** · Criar o seed de grupos favoritos da Ana — R8, R12, R14 · AB# a criar
   - Pronto quando: a Ana é membro de "Mestres Pokémon" (com `mutedDays`, que vira `muted_until` no futuro) e de
     "Veteranos do Magic"; o `favorites.json` tem os três grupos dela em dias diferentes; `favorites.seed.spec.ts` confere que
     ela é membro dos três, que um está silenciado e que um está suspenso.
-- [ ] **T7** · Expor o alvo groups em /me/favorites no Swagger e cobrir na integração — R1, R3, R5–R8, R10–R12, R14–R16, R18 · CA2–CA6, CA9–CA13, CA15 · AB# a criar
+- [x] **T7** · Expor o alvo groups em /me/favorites no Swagger e cobrir na integração — R1, R3, R5–R8, R10–R12, R14–R16, R18 · CA2–CA6, CA9–CA13, CA15 · AB# a criar
   - Pronto quando: o Swagger mostra `groups` no `:type`, o `FavoriteGroupItem` e os erros `403`, `404` e `422` do `PUT`;
     `tests/integration/favorites.spec.ts` usa `listings` como tipo inválido e cobre `200`, `204`, `401`, `403`, `404`, `422`,
     `WARNED`, a corrida, favoritar de novo, quem sai e volta ao grupo, suspenso e excluído na lista, `muted`, a busca, a
