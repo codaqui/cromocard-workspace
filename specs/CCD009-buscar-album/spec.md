@@ -33,13 +33,14 @@
 
 | ID | Requisito | Tipo | Origem |
 |---|---|---|---|
-| R1 | Buscar exige login e procura só nos álbuns da coleção do próprio cliente: sem token, a API responde `401` | Permissão | `09`, Finalidade e Pré-condições; ADR-005, item 4; ADR-011 (papel `ADMIN`: L1) |
-| R2 | A tela "Meus Álbuns" tem um campo de busca interno visível | Campo | `09`, Pré-condições (desenho: L2) |
-| R3 | O cliente busca pelo nome (`albums.title`) ou pelo ano (`albums.year`) do álbum (como compara: L4) | Regra | `09`, Finalidade e FP 1 |
+| R1 | Buscar exige login e procura só nos álbuns da coleção do próprio cliente: sem token, a API responde `401`; o `ADMIN` recebe `403` | Permissão | `09`, Finalidade e Pré-condições; ADR-005, item 4; ADR-011 (L1) |
+| R2 | A tela "Meus álbuns" tem o campo de busca "Buscar álbum pelo nome ou ano" na linha das abas, à esquerda de "Ordenar por" | Campo | `09`, Pré-condições e FP 1 (L2) |
+| R3 | O cliente busca por um trecho do nome (`albums.title`), sem diferenciar maiúsculas e acentos, ou pelo ano exato de 4 dígitos (`albums.year`) | Regra | `09`, Finalidade, FP 1 e FP 2 (L4) |
 | R4 | A lista de álbuns é filtrada em tempo real, a cada caractere digitado | Ação | `09`, FP 2 |
 | R5 | O cliente seleciona um álbum nos resultados e abre o detalhe dele (CCD013) | Ação | `09`, FP 3; `13`, FP 1 |
-| R6 | Sem álbuns na coleção, a tela mostra uma mensagem informativa e um botão que leva ao Catálogo Global (o mesmo estado vazio da CCD008) | Estado | `09`, FA 1; `08`, FA 1 |
+| R6 | Sem álbuns na coleção, a tela mostra o mesmo estado vazio da CCD008, com "Ver catálogo" e "Solicitar álbum" | Estado | `09`, FA 1; `08`, FA 1 (L5; CCD008, L4) |
 | R7 | Cada tela desta user story fica igual ao seu frame do Figma (seção **Telas (Figma)**): layout, medidas, espaçamentos, cores, tipografia, ícones, imagens, textos e estados. O campo de busca, que o Figma ainda não desenha, segue o frame quando ele existir | Fidelidade | Figma (frames da seção Telas: `1160-23080`, `1160-29088`); ADR-060, itens 1 e 5; `CLAUDE.md`, Figma |
+| R8 | Quando nenhum álbum combina com o texto, a tela mostra "Nenhum álbum encontrado para "<texto>"" e o bloco "Não encontrou a coleção que você coleciona?" com "Solicitar álbum" (CCD010) | Estado | `09`, FA 2 (L3, L5) |
 
 ## Critérios de aceite
 
@@ -51,6 +52,8 @@
 - **CA6** (R1) — **Dado** um álbum que só está na coleção de outro cliente, **quando** o cliente busca pelo nome dele, **então** o álbum não aparece; sem login, a API responde `401`.
 - **CA7** (R7) — **Dado** a tela implementada aberta em 1280 px com os mesmos dados do frame, **quando** o print dela é comparado lado a lado com o print do frame `1160-23080` (com o campo de busca desenhado, L2), **então** não há diferença de layout, medida, espaçamento, cor, fonte, texto, ícone ou imagem; e em 375, 768 e 1024 px o mesmo design se adapta sem quebra, corte nem rolagem horizontal.
 - **CA8** (R7) — **Dado** a tela implementada aberta em 1280 px sem álbuns, **quando** o print dela é comparado lado a lado com o print do frame `1160-29088`, **então** não há diferença de layout, medida, espaçamento, cor, fonte, texto, ícone ou imagem; e em 375, 768 e 1024 px o mesmo design se adapta sem quebra, corte nem rolagem horizontal.
+- **CA9** (R3) — **Dado** os álbuns "Copa do Mundo 2026" e "Pokémon Espada", **quando** o cliente digita "pokemon", **então** vê só "Pokémon Espada"; **quando** digita "2026", **então** vê os álbuns do ano 2026.
+- **CA10** (R8) — **Dado** a coleção com álbuns, **quando** o cliente digita "xyz", **então** vê "Nenhum álbum encontrado para "xyz"" e o botão "Solicitar álbum".
 
 ## Dados
 
@@ -63,8 +66,8 @@
 
 | Tela | Frame | Requisitos | Veredito |
 |---|---|---|---|
-| Álbuns - Meus álbuns | [1160-23080](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-23080) | R2–R5, R7 | ❌ Não bate: não tem o campo de busca (L2) |
-| Álbuns - sem álbuns | [1160-29088](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-29088) | R6, R7 | ❌ Não bate: botão "Solicitar álbum" no lugar do botão para o Catálogo Global (L4 da CCD008) |
+| Álbuns - Meus álbuns | [1160-23080](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-23080) | R2–R5, R7, R8 | ✅ Bate, com as decisões de 30/11/2026: o campo de busca e o resultado vazio seguem o estilo da tela até o Gabriel desenhar (L2, L3) |
+| Álbuns - sem álbuns | [1160-29088](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-29088) | R6, R7 | ✅ Bate, com "Ver catálogo" ao lado de "Solicitar álbum", como na CCD008 (L4) |
 
 - **Diferenças com o Figma** (decisão em Lacunas e decisões): sem álbuns — o mesmo ponto da CCD008, L4.
 - **Só no Figma**: nada específico da busca. As abas por categoria e "Ordenar por: Mais recentes" pertencem à CCD034 e à CCD008 (L8).
@@ -83,8 +86,8 @@
 
 | ID | Pergunta | Decisão | Onde foi registrada |
 |---|---|---|---|
-| L1 | O `ADMIN` usa a busca do Painel Cliente? (proposta: não, como na CCD008, L1) | pendente | — |
-| L2 | Falta o desenho do campo de busca em "Meus álbuns" (`1160-23080`): o caso de uso pede a barra de pesquisa interna. Onde e com qual texto de ajuda? (proposta: o Gabriel desenha o campo na linha das abas, à esquerda de "Ordenar por", com o texto "Buscar álbum pelo nome ou ano", no estilo de "Buscar carta na coleção" do Início) | pendente | — |
-| L3 | O caso de uso não diz o que aparece quando nenhum álbum combina com o texto, e o Figma não desenha. (proposta: "Nenhum álbum encontrado para "<texto>"" e o bloco "Não encontrou a coleção que você coleciona?" com "Solicitar álbum") | pendente | — |
-| L4 | Como compara o texto: trecho do nome, sem diferenciar maiúsculas e acentos? O ano precisa ser exato? A busca combina com a aba de categoria selecionada (CCD034)? (proposta: trecho do nome sem diferenciar maiúsculas e acentos; ano exato com 4 dígitos; combina com a aba) | pendente | — |
-| L5 | O FA 1 do caso de uso (sem álbuns) repete o da CCD008 e não trata a busca. Manter ou trocar pelo resultado vazio (L3)? (proposta: manter o FA 1 e acrescentar o resultado vazio como FA 2) | pendente | — |
+| L1 | O `ADMIN` usa a busca do Painel Cliente? (proposta: não, como na CCD008, L1) | Não: só `CUSTOMER` e `SELLER`; o `ADMIN` recebe `403`, como na CCD008 (L1). Lucca Rocha, 30/11/2026 | R1 |
+| L2 | Falta o desenho do campo de busca em "Meus álbuns" (`1160-23080`): o caso de uso pede a barra de pesquisa interna. Onde e com qual texto de ajuda? (proposta: o Gabriel desenha o campo na linha das abas, à esquerda de "Ordenar por", com o texto "Buscar álbum pelo nome ou ano", no estilo de "Buscar carta na coleção" do Início) | Na linha das abas, à esquerda de "Ordenar por", com o texto "Buscar álbum pelo nome ou ano", no estilo de "Buscar carta na coleção" do Início; o Gabriel desenha. Lucca Rocha, 30/11/2026 | `09`, Pré-condições e FP 1; R2 |
+| L3 | O caso de uso não diz o que aparece quando nenhum álbum combina com o texto, e o Figma não desenha. (proposta: "Nenhum álbum encontrado para "<texto>"" e o bloco "Não encontrou a coleção que você coleciona?" com "Solicitar álbum") | "Nenhum álbum encontrado para "<texto>"" e o bloco "Não encontrou a coleção que você coleciona?" com "Solicitar álbum" (CCD010). Lucca Rocha, 30/11/2026 | `09`, FA 2; R8 |
+| L4 | Como compara o texto: trecho do nome, sem diferenciar maiúsculas e acentos? O ano precisa ser exato? A busca combina com a aba de categoria selecionada (CCD034)? (proposta: trecho do nome sem diferenciar maiúsculas e acentos; ano exato com 4 dígitos; combina com a aba) | Trecho do nome sem diferenciar maiúsculas e acentos; ano exato com 4 dígitos; combina com a aba de categoria quando a CCD034 existir. Lucca Rocha, 30/11/2026 | `09`, FP 2; R3 |
+| L5 | O FA 1 do caso de uso (sem álbuns) repete o da CCD008 e não trata a busca. Manter ou trocar pelo resultado vazio (L3)? (proposta: manter o FA 1 e acrescentar o resultado vazio como FA 2) | Mantém o FA 1, igual ao vazio da CCD008 (com "Ver catálogo" e "Solicitar álbum", CCD008 L4), e o resultado vazio da busca vira o FA 2. Lucca Rocha, 30/11/2026 | `09`, FA 1 e FA 2; R6, R8 |
