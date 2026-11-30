@@ -1,6 +1,6 @@
 # CCD078 — Mostrar Todas as Cartas
 
-- **Status:** Em implementação
+- **Status:** Implementada
 - **Fase:** MVP (fatia mínima do marketplace, ADR-027)
 - **User story:** #1397 `CCD078 - Mostrar Todas as Cartas` (criada em 22/11/2026)
 - **Caso de uso:** [78-mostrar-todas-as-cartas.md](../../docs/Casos-De-Uso/78-mostrar-todas-as-cartas.md)
