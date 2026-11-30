@@ -1,6 +1,6 @@
 # CCD085 — Editar Anúncio
 
-- **Status:** Planejada
+- **Status:** Em implementação
 - **Fase:** MVP (sem marca nas user stories do Painel Vendedor)
 - **User story:** #344 `CCD085-Editar Anúncio`
 - **Agrupa:** CCD086 Excluir Anúncio (#345), CCD087 Pausar Anúncio (#346), CCD088 Reativar Anúncio (#347)

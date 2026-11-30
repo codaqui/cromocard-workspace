@@ -98,10 +98,10 @@ SellerListingDetail = SellerListing /* da CCD076 */ & {
 | `database/seeds/data/marketplace.json` | anúncio esgotado e anúncio com pedido `AWAITING_PAYMENT` do vendedor do seed | R12, R17 |
 | `src/domains/marketplace/listings/seller-listings.validator.ts` | `updateListingSchema` (o `createListingSchema` sem `cardId`) e `listingIdParamSchema` | R5, R18 |
 | `seller-listings.errors.ts` | `ListingNotFoundError`, `InvalidListingStatusError`, `ListingHasPendingOrderError`, `ListingHasOpenOrdersError` | R1, R8, R12, R15 |
-| `seller-listings.repository.ts` | `findOwnedListing`, `update` com troca de fotos (transação), `softDelete` (anúncio e fotos), `setStatus`, `countOrders(listingId, statuses)` | R3, R4, R8, R10, R12, R13 |
+| `seller-listing-actions.repository.ts` | `findOwned`, `lockOwned` (`FOR UPDATE`), `update` com troca de fotos, `softDelete` (anúncio e fotos), `setStatus`, `countOrders(listingId, statuses)` | R3, R4, R8, R10, R12, R13 |
 | `seller-listings.status.ts` (+ `.spec.ts`) | regras puras das transições (pode editar, excluir, pausar, reativar) | R15 |
-| `seller-listings.service.ts` · `seller-listings.manage.spec.ts` | `getDetail`, `update`, `remove`, `pause`, `reactivate` | R1, R3–R5, R8, R10, R12–R15, R18 |
-| `seller-listings.controller.ts` · `.routes.ts` · `.swagger.ts` | as cinco rotas novas | R1, R3–R15 |
+| `seller-listing-actions.service.ts` · `seller-listings.manage.spec.ts` | `getDetail`, `update`, `remove`, `pause`, `reactivate`, num service próprio para não inchar o da criação e da lista | R1, R3–R5, R8, R10, R12–R15, R18 |
+| `seller-listing-actions.controller.ts` · `seller-listing-actions.swagger.ts` · `seller-listings.routes.ts` · `.module.ts` | as cinco rotas novas, no mesmo router `/me/listings` | R1, R3–R15 |
 | `tests/integration/marketplace/seller-listings-manage.spec.ts` | integração das ações, com o anúncio sumindo da listagem pública `GET /cards/:id/listings` | CA2–CA11, CA19, CA22, CA23 |
 
 ## Frontend — `apps/cromocard-frontend`

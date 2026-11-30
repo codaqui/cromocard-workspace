@@ -8,23 +8,23 @@
 
 ## Backend — `apps/cromocard-backend`, branch `feature/344-editar-anuncio`
 
-- [ ] **T1** · Acrescentar ao seed um anúncio esgotado e um com pedido aguardando pagamento — R12, R17 · AB#1461
+- [x] **T1** · Acrescentar ao seed um anúncio esgotado e um com pedido aguardando pagamento — R12, R17 · AB#1461
   - Pronto quando: o vendedor do seed tem anúncio ativo, pausado, esgotado e um ativo com pedido `AWAITING_PAYMENT`.
-- [ ] **T2** · Criar detalhe do anúncio do vendedor (GET /me/listings/:id) — R1, R3 · CA11 · AB#1462
+- [x] **T2** · Criar detalhe do anúncio do vendedor (GET /me/listings/:id) — R1, R3 · CA11 · AB#1462
   - Pronto quando: `getDetail` devolve o anúncio com fotos, taxa, líquido e `updatedAt`, e o `404` de outro vendedor ou
     excluído está coberto. (A lista passou para a CCD076.)
-- [ ] **T3** · Criar edição de anúncio com troca de fotos — R3–R5, R15, R18 · CA2, CA3, CA22 · AB#1463
+- [x] **T3** · Criar edição de anúncio com troca de fotos — R3–R5, R15, R18 · CA2, CA3, CA22 · AB#1463
   - Pronto quando: o service grava condição, preço, quantidade, descrição e fotos, recusa status inválido e foto de outro
     vendedor, e o pedido aberto mantém o valor.
-- [ ] **T4** · Criar exclusão de anúncio com soft delete — R7–R9, R15 · CA4, CA19 · AB#1464
+- [x] **T4** · Criar exclusão de anúncio com soft delete — R7–R9, R15 · CA4, CA19 · AB#1464
   - Pronto quando: `deleted_at` é gravado no anúncio e nas fotos, e pedido `AWAITING_PAYMENT`, `PAID`, `SHIPPED` ou
     `DELIVERED` bloqueia com `422 LISTING_HAS_OPEN_ORDERS`.
-- [ ] **T5** · Criar ações pausar e reativar anúncio — R10–R15 · CA6–CA10, CA23 · AB#1465
+- [x] **T5** · Criar ações pausar e reativar anúncio — R10–R15 · CA6–CA10, CA23 · AB#1465
   - Pronto quando: o service cobre a pausa bloqueada só por `AWAITING_PAYMENT`, a conta Stripe não pronta, a reativação
     sem estoque e as transições inválidas (`seller-listings.status.spec.ts`).
-- [ ] **T6** · Criar rotas GET, PATCH e DELETE /me/listings/:id e POST /pause e /reactivate — R1 · CA11 · AB#1466
+- [x] **T6** · Criar rotas GET, PATCH e DELETE /me/listings/:id e POST /pause e /reactivate — R1 · CA11 · AB#1466
   - Pronto quando: as cinco rotas aparecem no `/docs` com os erros do plano.
-- [ ] **T7** · Criar testes de integração da gestão de anúncios — R1–R15 · CA2–CA11, CA19, CA22, CA23 · AB#1467
+- [x] **T7** · Criar testes de integração da gestão de anúncios — R1–R15 · CA2–CA11, CA19, CA22, CA23 · AB#1467
   - Pronto quando: a integração passa, inclusive o anúncio pausado ou excluído fora da listagem pública, com 90% de
     cobertura nos arquivos alterados.
 
