@@ -3,8 +3,8 @@
 - **Plano:** [plano.md](plano.md) · **User story:** AB#1217
 - Ordem de execução de cima para baixo. `[P]` = pode ser feita em paralelo com a anterior.
 - As branches dos apps (`feature/1217-visualizar-mensagens`) saem empilhadas sobre a Onda 0 (backend #42, frontend #33).
-- Tasks no Azure criadas em 22/11/2026 (Sprint 08). As T14–T16, que vieram das decisões de 24/11/2026, ficam "AB# a
-  criar" até o pedido do Daniel, e os commits delas usam o AB#1217 da user story.
+- Tasks no Azure criadas em 22/11/2026 (Sprint 08). As T14–T16, que vieram das decisões de 24/11/2026, ganharam
+  Tasks em 30/11/2026 (AB#1599–1601).
 
 ## Backend — `apps/cromocard-backend`, branch `feature/1217-visualizar-mensagens`
 
@@ -17,13 +17,13 @@
   - Pronto quando: os schemas recusam `id`/`cursor`/`userId` que não é UUID, `limit` fora de 1–50, `filter`/`scope` fora da lista e `content` vazio ou com mais de 2000 caracteres.
 - [ ] **T3** · Criar repository e service de conversas e mensagens — R1, R3–R5, R9, R11, R12, R14 · CA1–CA3, CA8, CA12, CA15 · AB#1221
   - Pronto quando: `chat.service.spec.ts` cobre CA1–CA3, CA8, CA12 e o selo do CA15 com 90% de cobertura no domínio.
-- [ ] **T14** · Criar a busca de contatos e o abrir conversa com alguém — R13, R14 · CA13, CA14 · AB# a criar
+- [ ] **T14** · Criar a busca de contatos e o abrir conversa com alguém — R13, R14 · CA13, CA14 · AB#1599
   - Pronto quando: `chat.service.spec.ts` cobre os quatro `scope`, os bloqueados e suspensos fora e a conversa reaproveitada.
 - [ ] **T4** · Criar endpoints GET/POST /me/conversations, GET /me/conversations/:id/messages, POST /me/conversations/:id/read e GET /me/contacts — R1, R3–R5, R11–R14 · CA1, CA3, CA7, CA12–CA14 · AB#1222
   - Pronto quando: as rotas aparecem no `/docs` e `conversations.spec.ts` e `contacts.spec.ts` cobrem os CAs com o PostgreSQL.
 - [ ] **T5** · Criar handlers do Socket.IO conversation:join, conversation:leave e message:send — R1, R8, R18 · CA6, CA7, CA16 · AB#1223
   - Pronto quando: `chat-socket.spec.ts` mostra a mensagem gravada antes do `message:new`, o `404` no join de quem não participa e nada emitido se a gravação falhar.
-- [ ] **T15** · Criar a presença online no processo ws (presence:list e presence:changed) — R15 · CA15 · AB# a criar
+- [ ] **T15** · Criar a presença online no processo ws (presence:list e presence:changed) — R15 · CA15 · AB#1600
   - Pronto quando: `chat-socket.spec.ts` mostra o ponto online ao conectar o primeiro socket e o offline ao desconectar o último, avisando só quem tem conversa.
 
 ## Frontend — `apps/cromocard-frontend`, branch `feature/1217-visualizar-mensagens`
@@ -36,7 +36,7 @@
   - Pronto quando: `ConversationList.spec.tsx` e `ConversationListItem.spec.tsx` cobrem "Você: ", o contador, a busca, as abas, o selo e o ponto online; print igual à coluna do frame `1160-32980`.
 - [ ] **T8** · Criar conversa aberta com topo, dica de segurança, mensagens, separador de dia e campo de envio — R4, R5, R16–R18 · CA1, CA3, CA16 · AB#1227
   - Pronto quando: `ConversationView.spec.tsx` e `MessageComposer.spec.tsx` cobrem a ordem, o destaque, as anteriores ao rolar e o envio com falha; print igual ao frame `1160-32980`.
-- [ ] **T16** · Criar o modal Nova conversa — R13 · CA11, CA13 · AB# a criar
+- [ ] **T16** · Criar o modal Nova conversa — R13 · CA11, CA13 · AB#1601
   - Pronto quando: `NewConversationModal.spec.tsx` cobre a busca, as abas, "Conversar" e "Cancelar"; print igual ao frame `1160-34999`.
 - [ ] **T9** · Ligar a conversa e a lista ao Socket.IO (mensagens e presença) — R8, R15 · CA6, CA15 · AB#1228
   - Pronto quando: `useChatSocket.spec.tsx` e `usePresence.spec.tsx` mostram o `message:new` entrando lido e o ponto online mudando.
