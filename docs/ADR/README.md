@@ -96,6 +96,12 @@ ou no texto): isso não muda a decisão e mantém os links funcionando.
 | [073](ADR-073-prints-como-evidencia-da-denuncia.md) | Backend | A denúncia do chat pessoal leva de 1 a 3 prints obrigatórios, na tabela `report_evidences`, com as regras de upload do ADR-050, no storage privado do ADR-068 (complementa o 032, o 050 e o 068) | Aceito |
 | [074](ADR-074-preferencias-de-aviso-por-evento.md) | Backend | Preferências de aviso por evento na tabela `notification_preferences`; o `notify()` não grava nem emite com o site desligado (complementa o 051 e o 058) | Aceito |
 | [075](ADR-075-ponte-da-api-com-o-websocket-pelo-postgresql.md) | Backend | A `api` emite eventos do Socket.IO para o `ws` pelo adapter do PostgreSQL (`LISTEN/NOTIFY`), com a tabela técnica `socket_io_attachments` (complementa o 012 e o 055) | Aceito |
+| [076](ADR-076-numero-do-pedido-sequencial.md) | Dados | Número do pedido sequencial em `orders.code`, exibido como `#PED-00001` | Aceito |
+| [077](ADR-077-reserva-e-webhook-do-pedido-por-update-condicional.md) | Backend | A reserva da carta baixa `available_quantity` num update condicional, e o webhook do pedido é idempotente pela transição de status (substitui parcialmente o item 6 do 066) | Aceito |
+| [078](ADR-078-um-favorito-ativo-por-alvo.md) | Backend | Um favorito ativo por alvo: índices únicos parciais `(user_id, <alvo>)` com `deleted_at IS NULL`, `CHECK` de alvo único e favoritar idempotente; favoritar de novo cria outra linha; rotas em `/api/v1/me/favorites` com `PUT` para favoritar, exceção ao "`PUT` não é usado" do 011 (complementa o 011, o 015 e o 032) | Aceito |
+| [079](ADR-079-notificacao-removida-pelo-usuario.md) | Backend | O usuário remove notificações da própria central (limpar tudo ou excluir uma) com soft delete, só as dele (substitui parcialmente o item 4 do 015) | Aceito |
+| [082](ADR-082-indices-de-busca-do-catalogo-com-pg-trgm.md) | Dados | Índices GIN com `pg_trgm` em `cards.name`, `number` e `code` e B-tree em `category_id` e `rarity_id`, todos parciais com `deleted_at IS NULL`, para a busca e os filtros do catálogo (resultado do teste de carga, 065) | Proposto |
+| [083](ADR-083-contagem-de-cartas-por-categoria-em-cache.md) | Backend | Contagem de cartas por categoria em cache de 60 s na `api`, limpo a cada escrita do catálogo (resultado do teste de carga, 065) | Proposto |
 
 ## Modelo
 

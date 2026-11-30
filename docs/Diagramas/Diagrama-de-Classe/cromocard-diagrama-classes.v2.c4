@@ -745,6 +745,7 @@ model {
       """
       atributos """
         - id: UUID
+        - numero: Integer
         - quantidade: Integer
         - valorItens: Decimal
         - valorFrete: Decimal
@@ -826,7 +827,7 @@ model {
 
   favorito = class "Favorito" {
     metadata {
-      observacoes """Alvo polimórfico: exatamente um entre album/carta/grupo é preenchido, conforme `tipo`."""
+      observacoes """Alvo polimórfico: exatamente um entre album/carta/grupo é preenchido, conforme `tipo`. Um favorito ativo por alvo; favoritar de novo cria outro (ADR-078)."""
       atributos """
         - id: UUID
         - tipo: TipoFavorito

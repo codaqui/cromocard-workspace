@@ -3,7 +3,7 @@
 
 > Legenda:
 > - `**` = Futuro
-> - `***` = Futuro Marketplace. Desde 18/11/2026, a fatia mínima do marketplace (explorar, ver anúncio, comprar com Stripe, enviar com Melhor Envio e liberar o pagamento) é MVP e perdeu a marca: CCD068, 069, 071, 072, 074, 075, 078, 079 e 080, e as novas CCD108–111. Em 22/11/2026 a CCD034, a CCD067 e a CCD082 também viraram MVP (o Figma ganhou as telas), e a CCD033, a CCD070, a CCD081 e a CCD089 saíram do projeto (ADR-069); a CCD032, a CCD037, a CCD038, a CCD073, a CCD076 e a CCD083, que já tinham tela no Figma, também viraram MVP.
+> - `***` = Futuro Marketplace. Desde 18/11/2026, a fatia mínima do marketplace (explorar, ver anúncio, comprar com Stripe, enviar com Melhor Envio e liberar o pagamento) é MVP e perdeu a marca: CCD068, 069, 071, 072, 074, 075, 077, 078, 079 e 080, e as novas CCD108–111. Em 22/11/2026 a CCD034, a CCD067 e a CCD082 também viraram MVP (o Figma ganhou as telas), e a CCD033, a CCD070, a CCD081 e a CCD089 saíram do projeto (ADR-069); a CCD032, a CCD037, a CCD038, a CCD073, a CCD076 e a CCD083, que já tinham tela no Figma, também viraram MVP.
 > - `++` = Escopo Adicional: veio do protótipo no Figma e não estava na documentação ([escopo-adicional.md](escopo-adicional.md))
 
 ## 1. Painel Público (Home, Login, Cadastro)
@@ -58,7 +58,7 @@
 | Ampliar Carta | Como Cliente preciso ampliar as imagens da carta para analisar seus detalhes e estado de conservação.** |
 | Visualizar Histórico de Preços | Como Cliente preciso visualizar o histórico de preços para acompanhar a variação do valor da carta. |
 | Visualizar Anúncios Ativos | Como Vendedor preciso visualizar meus anúncios ativos para acompanhar os itens que estão atualmente disponíveis para venda. |
-| Visualizar Pedidos | Como Cliente preciso visualizar meus pedidos para acompanhar as compras e vendas realizadas na plataforma. |
+| Visualizar Pedidos | Como Cliente preciso visualizar meus pedidos para acompanhar as compras realizadas na plataforma. |
 | Confirmar Entrega e Liberar Pagamento | Como Cliente quero que o pagamento só seja liberado ao vendedor depois que a carta for entregue para comprar com segurança. |
 | Escanear Carta por Imagem | Como Cliente preciso escanear uma carta por imagem para identificar o item de forma automática.** |
 | Escanear Código | Como Cliente preciso escanear o código de uma carta para localizar suas informações de forma rápida.** |
