@@ -53,7 +53,7 @@
 
 - [ ] **T9** · Atualizar os ponteiros `apps/*` e marcar a spec como `Implementada` · AB#1324
   - Pronto quando: os PRs dos apps estão mergeados em `develop` e o índice de `specs/README.md` foi atualizado.
-  - Figma ajustado em 30/11/2026 (backup na versão "Backup antes dos ajustes da CCD055, CCD057 e CCD111", resultado em "CCD055, CCD057 e CCD111 — textos ajustados às specs"): em `675-10770`, os avisos com sino escondidos e "Recentes" sem a seta. Falta desenhar: o estado "♥ Favoritado" em `1160-1845`, os avisos de confirmação e de indisponível, o vazio, o sem resultado, o "Carregar mais" e o cartão de álbum fora da coleção.
+  - Figma ajustado em 30/11/2026 (backup na versão "Backup antes dos ajustes da CCD055, CCD057 e CCD111", resultado em "CCD055, CCD057 e CCD111 — textos ajustados às specs"): em `675-10770`, os avisos com sino escondidos e "Recentes" sem a seta. Estados desenhados em 30/11/2026 (backup na versão "Backup antes de desenhar os estados das CCD055, CCD057 e CCD111", resultado em "CCD055, CCD057 e CCD111 — estados desenhados conforme as specs"), todos como clones dos frames existentes: "♥ Favoritado" com "Álbum adicionado aos favoritos." `1489-3400` e álbum indisponível `1489-3619`, na página pública do álbum; aba Álbuns vazia com "Buscar álbuns" `1489-3838`, busca sem resultado `1489-4200` e "Carregar mais" com o cartão fora da coleção (só "Abrir álbum") `1489-4561`, em Meus Favoritos.
 
 ## Cobertura
 
