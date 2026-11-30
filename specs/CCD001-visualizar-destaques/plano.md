@@ -92,7 +92,7 @@ contrato `CategoryRootsReader` exportado no `catalog.module.ts` (o marketplace n
 | `catalog/category-roots.repository.ts` · `category-roots.service.ts` | `CategoryRootsReader.rootsOf(ids)`: a categoria raiz não excluída de cada id (L7) | R4, R6 |
 | `public-listings.service.ts` + `.service.spec.ts` | `listRecent` e `listMostWanted`: top 4, `fromPrice` (`CardPricesReader`), categoria raiz | R4–R6, R11, R18 |
 | `public-listings.{controller,routes,swagger,validator,view,module}.ts` | `GET /listings` e `GET /listings/most-wanted`, públicos | R1, R6 |
-| `tests/integration/marketplace/public-listings.spec.ts` | CA2, CA3, CA9 e o filtro de R6 | R1, R4–R6, R11 |
+| `tests/integration/marketplace/public-listings.spec.ts` | CA2, CA3, o filtro de R6 e a raiz excluída (L7) | R1, R4–R6, R11 |
 
 ## Frontend — `apps/cromocard-frontend`
 
@@ -131,7 +131,7 @@ Feature nova `src/features/public/` (Área Pública: Home, Central de ajuda e Co
 | CA4, CA5 | ⏳ CCD078 (L13) | — |
 | CA6, CA7 | carta abre `/cartas/:id`; anúncio abre `/anuncios/:id` | `HomePage.spec.tsx` |
 | CA8 | os atalhos abrem `/cadastro` e `/marketplace` | `HomePage.spec.tsx` |
-| CA9 | sem vendas, a lista sai vazia e a seção não aparece | `public-listings.service.spec.ts` · integração · `HomePage.spec.tsx` |
+| CA9 | sem vendas, a lista sai vazia e a seção não aparece (a integração roda sobre o seed, que tem vendas) | `public-listings.service.spec.ts` · `HomePage.spec.tsx` |
 | CA10 | sem anúncios, o aviso da L6 | `HomePage.spec.tsx` |
 | CA11 | visitante com "Início" destacado e rodapé; cliente com o menu da Área do Cliente | `SiteShell.spec.tsx` · `HomeIndex.spec.tsx` |
 | CA12 | termo na barra abre `/pesquisar?q=` | `SiteShell.spec.tsx` |
