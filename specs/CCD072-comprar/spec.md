@@ -1,6 +1,6 @@
 # CCD072 — Comprar
 
-- **Status:** Em implementação
+- **Status:** Implementada
 - **Fase:** MVP (fatia mínima do marketplace, ADR-027)
 - **User story:** #1352 `CCD072 - Comprar` (criada em 22/11/2026)
 - **Caso de uso:** [72-comprar.md](../../docs/Casos-De-Uso/72-comprar.md) · decisões: ADR-066 (Stripe), ADR-067 (Melhor Envio)
