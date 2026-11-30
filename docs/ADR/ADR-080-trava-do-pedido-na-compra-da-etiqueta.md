@@ -1,6 +1,6 @@
 # ADR-080 — Trava da linha do pedido na compra da etiqueta
 
-- **Status:** Proposto (aguardando validação do PO)
+- **Status:** Aceito (validado pelo PO, Felipe Consulim, em 2026-11-30)
 - **Data:** 2026-11-29
 - **Decisores:** Daniel Andrade, na especificação da CCD109 (Gerar Etiqueta de Envio)
 - **Complementa:** ADR-077 (item 3) e ADR-067 (item 4)
