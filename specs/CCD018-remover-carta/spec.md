@@ -33,14 +33,16 @@
 
 | ID | Requisito | Tipo | Origem |
 |---|---|---|---|
-| R1 | Remover exige login e só vale para carta da coleção do próprio cliente: sem token, a API responde `401` | Permissão | `18`, Pré-condições; ADR-005, item 4; ADR-011 (papel `ADMIN`: L1) |
-| R2 | Cada carta tem o botão de diminuir a quantidade ("−") e a opção "Remover" (qual elemento é o "Remover": L2) | Ação | `18`, FP 1 |
-| R3 | A API subtrai a quantidade informada de `collection_cards.quantity` (quanto cada ação tira: L3) | Regra | `18`, FP 2 |
-| R4 | Quando a quantidade chega a zero, o status da carta passa a Faltante (`MISSING`) | Regra | `18`, FP 3 |
+| R1 | Remover exige login e só vale para carta da coleção do próprio cliente: sem token, a API responde `401`; o `ADMIN` recebe `403` | Permissão | `18`, Pré-condições; ADR-005, item 4; ADR-011 (L1) |
+| R2 | Cada carta tem o botão de diminuir a quantidade ("−") e a lixeira, que é o "Remover", com o texto de ajuda e o nome acessível "Remover da coleção" | Ação | `18`, FP 1 (L2) |
+| R3 | O "−" tira 1 unidade de `collection_cards.quantity`; o "Remover" zera a quantidade | Regra | `18`, FP 2 (L3) |
+| R4 | Quando a quantidade chega a zero, o status da carta passa a Faltante (`MISSING`), sem preencher `deleted_at` | Regra | `18`, FP 3; ADR-086 (L6) |
 | R5 | Depois da remoção, a carta e o progresso do álbum (`user_albums.progress_percentage`) são atualizados na tela | Regra | `18`, FP 4; `19`, FP 2 |
-| R6 | Com a quantidade já em zero, a ação de remover fica desabilitada (ou um aviso diz que ela não é possível: L5); a API responde `422` | Estado | `18`, FA 1–2; ADR-011 |
+| R6 | Com a quantidade já em zero, o "−" e a lixeira ficam desabilitados, sem aviso; a API responde `422` | Estado | `18`, FA 1 e FA 2; ADR-011 (L5) |
 | R7 | Se a API falha ao salvar, a tela mostra a mensagem de erro da API e a quantidade anterior continua | Estado | ADR-041, Erros |
 | R8 | Cada tela desta user story fica igual ao seu frame do Figma (seção **Telas (Figma)**): layout, medidas, espaçamentos, cores, tipografia, ícones, imagens, textos e estados | Fidelidade | Figma (frames da seção Telas: `1160-23696`); ADR-060, itens 1 e 5; `CLAUDE.md`, Figma |
+| R9 | A lixeira pede confirmação num modal no estilo de `1160-27915`: "Remover <carta> da sua coleção?", com "Cancelar" e "Remover carta"; "Cancelar" não muda nada | Ação | `18`, FP 2 (L4) |
+| R10 | Descer de 2 para 1 unidade volta a carta de `DUPLICATE` para `OWNED` (selo "NO ÁLBUM") | Regra | `18`, FP 3; CCD014, L4 (L7) |
 
 ## Critérios de aceite
 
@@ -51,6 +53,8 @@
 - **CA5** (R1) — **Dado** um visitante sem login, **quando** chama a API de remoção, **então** recebe `401`; **dado** uma carta que não está na coleção do cliente, **quando** ele tenta removê-la, **então** nenhuma coleção muda.
 - **CA6** (R7) — **Dado** a API fora do ar, **quando** o cliente seleciona "−", **então** vê a mensagem de erro e a quantidade anterior continua.
 - **CA7** (R8) — **Dado** a tela implementada aberta em 1280 px com os mesmos dados do frame, **quando** o print dela é comparado lado a lado com o print do frame `1160-23696`, **então** não há diferença de layout, medida, espaçamento, cor, fonte, texto, ícone ou imagem no "−" (normal e desabilitado em "Qtd: 0") e no ícone de lixeira do cartão; e em 375, 768 e 1024 px o mesmo design se adapta sem quebra, corte nem rolagem horizontal.
+- **CA8** (R9) — **Dado** uma carta com "Qtd: 3", **quando** o cliente seleciona a lixeira e depois "Cancelar", **então** a carta continua com 3 unidades; **quando** confirma "Remover carta", **então** ela fica "FALTANDO" com 0.
+- **CA9** (R10) — **Dado** uma carta repetida com "Qtd: 2", **quando** o cliente seleciona "−", **então** ela fica com "Qtd: 1" e o selo "NO ÁLBUM".
 
 ## Dados
 
@@ -64,7 +68,7 @@
 
 | Tela | Frame | Requisitos | Veredito |
 |---|---|---|---|
-| Álbuns - detalhe do álbum | [1160-23696](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-23696) | R2, R6, R8 | ❌ Não bate: não há botão "Remover"; há um ícone de lixeira sem texto no canto do cartão (L2) |
+| Álbuns - detalhe do álbum | [1160-23696](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-23696) | R2, R6, R8–R10 | ✅ Bate, com as decisões de 30/11/2026: a lixeira é o "Remover" (L2) e o modal de confirmação segue o estilo de `1160-27915` até ter frame (L4) |
 
 - **Diferenças com o Figma** (decisão em Lacunas e decisões): o caso de uso pede o "−" ou "Remover"; o frame tem o "−" e um ícone de lixeira no canto de cada cartão, sem rótulo e sem modal (L2).
 - **Só no Figma**: ícone de lixeira (L2).
@@ -84,10 +88,10 @@
 
 | ID | Pergunta | Decisão | Onde foi registrada |
 |---|---|---|---|
-| L1 | O `ADMIN` remove cartas pelo Painel Cliente? (proposta: não, `403`, como na CCD007, L1) | pendente | — |
-| L2 | O ícone de lixeira no canto do cartão (só no Figma, sem rótulo) é o "Remover" do caso de uso? (proposta: sim, com o texto de ajuda "Remover da coleção" ao passar o mouse) | pendente | — |
-| L3 | "Subtrai a quantidade informada": o "−" tira 1 e o "Remover" tira todas as unidades? (proposta: sim; o "Remover" zera a quantidade e marca a carta como faltante) | pendente | — |
-| L4 | O "Remover" pede confirmação? O Figma não tem o modal. (proposta: sim, um modal no estilo de "Remover o álbum da sua coleção?", `1160-27915`: "Remover <carta> da sua coleção?", "Cancelar" e "Remover carta"; o Gabriel desenha) | pendente | — |
-| L5 | Com quantidade zero: o caso de uso aceita ação desabilitada ou aviso; o Figma desenha o "−" desabilitado. E a lixeira numa carta já faltante? (proposta: os dois desabilitados, sem aviso) | pendente | — |
-| L6 | O ADR-015 cita a CCD018 entre as exclusões com `deleted_at`, mas o caso de uso muda o status para Faltante (FP 3). Remover a carta preenche `deleted_at` ou só grava `MISSING` com 0? (proposta: segue o caso de uso: `MISSING` com quantidade 0, sem `deleted_at`; a citação do ADR-015 é revista num ADR novo) | pendente | — |
-| L7 | Descer de 2 para 1 unidade volta a carta de Repetida para Possuo? (proposta: sim, a regra da CCD014, L4) | pendente | — |
+| L1 | O `ADMIN` remove cartas pelo Painel Cliente? (proposta: não, `403`, como na CCD007, L1) | Não: só `CUSTOMER` e `SELLER`; o `ADMIN` recebe `403`, como na CCD007 (L1). Lucca Rocha, 30/11/2026 | R1 |
+| L2 | O ícone de lixeira no canto do cartão (só no Figma, sem rótulo) é o "Remover" do caso de uso? (proposta: sim, com o texto de ajuda "Remover da coleção" ao passar o mouse) | Sim: a lixeira é o "Remover", com o texto de ajuda e o nome acessível "Remover da coleção". Lucca Rocha, 30/11/2026 | `18`, FP 1; R2 |
+| L3 | "Subtrai a quantidade informada": o "−" tira 1 e o "Remover" tira todas as unidades? (proposta: sim; o "Remover" zera a quantidade e marca a carta como faltante) | Sim: o "−" tira 1 unidade; o "Remover" zera a quantidade e marca a carta como faltante. Lucca Rocha, 30/11/2026 | `18`, FP 2; R3 |
+| L4 | O "Remover" pede confirmação? O Figma não tem o modal. (proposta: sim, um modal no estilo de "Remover o álbum da sua coleção?", `1160-27915`: "Remover <carta> da sua coleção?", "Cancelar" e "Remover carta"; o Gabriel desenha) | Sim: modal no estilo de `1160-27915`, "Remover <carta> da sua coleção?", com "Cancelar" e "Remover carta"; o Gabriel desenha. Lucca Rocha, 30/11/2026 | `18`, FP 2; R9 |
+| L5 | Com quantidade zero: o caso de uso aceita ação desabilitada ou aviso; o Figma desenha o "−" desabilitado. E a lixeira numa carta já faltante? (proposta: os dois desabilitados, sem aviso) | Os dois ("−" e lixeira) ficam desabilitados na carta com quantidade 0, sem aviso; a API responde `422` se receber. Lucca Rocha, 30/11/2026 | `18`, FA 2; R6 |
+| L6 | O ADR-015 cita a CCD018 entre as exclusões com `deleted_at`, mas o caso de uso muda o status para Faltante (FP 3). Remover a carta preenche `deleted_at` ou só grava `MISSING` com 0? (proposta: segue o caso de uso: `MISSING` com quantidade 0, sem `deleted_at`; a citação do ADR-015 é revista num ADR novo) | Segue o caso de uso: `MISSING` com quantidade 0, sem `deleted_at`; registrado no ADR-086 (Proposto), que revê a citação do ADR-015. Lucca Rocha, 30/11/2026 | `18`, FP 3; ADR-086; R4 |
+| L7 | Descer de 2 para 1 unidade volta a carta de Repetida para Possuo? (proposta: sim, a regra da CCD014, L4) | Sim: com 1 unidade a carta volta a `OWNED` (CCD014, L4). Lucca Rocha, 30/11/2026 | `18`, FP 3; R10 |
