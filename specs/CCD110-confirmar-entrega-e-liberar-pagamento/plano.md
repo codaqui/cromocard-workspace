@@ -320,7 +320,9 @@ decidido na L2, e não a mensagem da API.
 - **Mutations com o `OrderDetail` devolvido:** como o sucesso devolve o detalhe (L10), a query do detalhe é atualizada na
   hora e invalidada para o refetch, e a lista "Meus pedidos" é invalidada.
 
-## Pontos em aberto (não decididos; o plano segue o que as decisões já implicam)
+## Pontos decididos depois do plano
+
+Os sete pontos abaixo ficaram em aberto na primeira versão do plano e foram decididos como propostos (Daniel, 29/11/2026; L19 da spec).
 
 1. **Retido em garantia da CCD097** (R4 e L1 de lá): continua `DELIVERED` nos últimos 7 dias fixos (`GUARANTEE_DAYS`),
    agora dentro da custódia e sem usar `PAYMENT_RELEASE_DAYS`. A L18 não mexe nele; o plano mantém.
