@@ -101,6 +101,8 @@ ou no texto): isso não muda a decisão e mantém os links funcionando.
 | [078](ADR-078-um-favorito-ativo-por-alvo.md) | Backend | Um favorito ativo por alvo: índices únicos parciais `(user_id, <alvo>)` com `deleted_at IS NULL`, `CHECK` de alvo único e favoritar idempotente; favoritar de novo cria outra linha; rotas em `/api/v1/me/favorites` com `PUT` para favoritar, exceção ao "`PUT` não é usado" do 011 (complementa o 011, o 015 e o 032) | Aceito |
 | [079](ADR-079-notificacao-removida-pelo-usuario.md) | Backend | O usuário remove notificações da própria central (limpar tudo ou excluir uma) com soft delete, só as dele (substitui parcialmente o item 4 do 015) | Aceito |
 | [080](ADR-080-trava-do-pedido-na-compra-da-etiqueta.md) | Backend | A compra da etiqueta trava a linha do pedido (`SELECT … FOR UPDATE`) até gravar o envio, para dois cliques não comprarem duas etiquetas (complementa o 077) | Proposto |
+| [084](ADR-084-conta-conectada-da-stripe-no-brasil.md) | Backend | Conta conectada da Stripe pelo Accounts v1 com o "Accounts v1 support" ligado, pedindo `card_payments` junto de `transfers` (exigência no Brasil) e com a chave de idempotência pelo id do vendedor e um resumo dos dados (complementa o 066) | Proposto |
+| [085](ADR-085-seguro-do-envio-nao-comercial-ate-mil-reais.md) | Backend | Seguro do envio não comercial do Melhor Envio limitado a R$ 1.000,00 na cotação e na etiqueta; o valor declarado continua o preço da carta (complementa o 067) | Proposto |
 
 ## Modelo
 
