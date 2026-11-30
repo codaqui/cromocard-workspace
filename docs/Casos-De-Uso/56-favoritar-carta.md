@@ -14,7 +14,7 @@
 |  | 4. O sistema registra a carta como favorita para o usuário. No detalhe do anúncio, a favorita é a carta do anúncio. |
 |  | 5. O sistema mostra a opção como "♥ Favoritada" e confirma a ação com "Carta adicionada aos favoritos." |
 | 6. O usuário acessa "Meus Favoritos" > "Cartas". |  |
-|  | 7. O sistema lista as cartas favoritadas, das mais recentes para as mais antigas, cada uma com imagem, nome, coleção e número, o menor preço entre os anúncios ativos (ou "Sem anúncios") e a opção "Comprar", que abre os anúncios no perfil da carta. |
+|  | 7. O sistema lista as cartas favoritadas, das mais recentes para as mais antigas, 20 por vez, com "Carregar mais" no fim, cada uma com imagem, nome, coleção e número, o menor preço entre os anúncios ativos (ou "Sem anúncios") e a opção "Comprar", que abre os anúncios no perfil da carta. |
 
 ### Fluxo Alternativo
 
