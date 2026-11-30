@@ -1,6 +1,6 @@
 # CCD108 — Conectar Conta de Recebimento
 
-- **Status:** Em implementação
+- **Status:** Implementada
 - **Fase:** MVP (fatia mínima do marketplace desde 18/11/2026: legenda de `user-stories.md` e ADR-027)
 - **User story:** #920 `CCD108-Conectar Conta de Recebimento`
 - **Caso de uso:** [108-conectar-conta-de-recebimento.md](../../docs/Casos-De-Uso/108-conectar-conta-de-recebimento.md)
