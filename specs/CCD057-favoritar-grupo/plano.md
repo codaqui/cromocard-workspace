@@ -197,3 +197,7 @@ continuam passando.
 - **Rota do grupo:** `/comunidades/:id`, com os nomes `groupChat` e `groupChatPathFor` dos planos da CCD039 e da CCD044.
   **Combinar com o Gabriel.**
 - **Sem "Desfazer" na aba Grupos:** o EA-055-02 restringe o "Desfazer" à aba Álbuns e o frame `675-11250` não o mostra.
+
+## Pontos decididos depois do plano
+
+Os sete pontos que as decisões não cobriam foram decididos como o plano propõe (Daniel, 29/11/2026; L10 da spec): aviso genérico de falha no 403 do botão; recusas na ordem 404 → 403 → 422; iniciais do grupo no lugar da capa; iniciais das duas primeiras palavras com letra, sem "de", "da", "do", "das", "dos" e "e"; "1 membro" no singular; contagem dos membros ativos sem descontar contas bloqueadas ou excluídas; sem "Desfazer" na aba Grupos.
