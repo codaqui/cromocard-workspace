@@ -56,6 +56,7 @@
 - [ ] **T4** · Atualizar os ponteiros `apps/*` e marcar a spec como `Implementada` · AB#1334
   - Pronto quando: os PRs dos apps estão mergeados em `develop`, inclusive o da T2 depois da CCD044, e o índice de
     `specs/README.md` foi atualizado.
+  - Figma ajustado em 30/11/2026 (backup na versão "Backup antes dos ajustes da CCD055, CCD057 e CCD111", resultado em "CCD055, CCD057 e CCD111 — textos ajustados às specs"): em `675-11250`, sem cidade ou alcance nas linhas de membros, os selos escondidos e "Recentes" sem a seta. Falta desenhar: o botão "Favoritar"/"♥ Favoritado" no topo do chat `675-14037` (com a CCD044), o vazio, o sem resultado, o aviso de indisponível e o "Carregar mais".
 
 ## Cobertura
 
