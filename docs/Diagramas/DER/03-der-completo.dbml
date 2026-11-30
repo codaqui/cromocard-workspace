@@ -392,6 +392,11 @@ Table cards [headercolor: #2E7D5B] {
   indexes {
     (album_id, number) [unique]
     code [unique, note: 'Indice parcial: WHERE deleted_at IS NULL (ADR-063)']
+    name [type: gin, note: 'GIN gin_trgm_ops, parcial WHERE deleted_at IS NULL: busca ILIKE (ADR-082)']
+    number [type: gin, note: 'GIN gin_trgm_ops, parcial WHERE deleted_at IS NULL: busca ILIKE (ADR-082)']
+    code [type: gin, name: 'idx_cards_code_trgm', note: 'GIN gin_trgm_ops, parcial WHERE deleted_at IS NULL: busca ILIKE (ADR-082)']
+    category_id [note: 'Parcial WHERE deleted_at IS NULL: filtro e contagem por categoria (ADR-082)']
+    rarity_id [note: 'Parcial WHERE deleted_at IS NULL: filtro por raridade (ADR-082)']
   }
 }
 
