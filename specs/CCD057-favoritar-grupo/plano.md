@@ -43,7 +43,8 @@ Nada muda no DER.
 
 ## Regras
 
-- **Favoritar** (R3, R6, R7, R10; L2, L9): o alvo grupo responde, nesta ordem:
+- **Favoritar** (R3, R6, R7, R10; L2, L9, L11): antes do alvo, a rota recusa o administrador com `403 FORBIDDEN`
+  (`authorize('CUSTOMER', 'SELLER')` em todas as rotas `/me/favorites`, desde o backend #58). Depois, o alvo grupo responde, nesta ordem:
   1. inexistente ou excluído (`groups.deleted_at` preenchido) → `404 GROUP_NOT_FOUND`;
   2. o usuário não é membro ativo do grupo (sem `group_members` com `deleted_at` nulo) → `403 NOT_GROUP_MEMBER`;
   3. `status = SUSPENDED` → `422 GROUP_UNAVAILABLE`;
@@ -179,7 +180,7 @@ continuam passando.
 - **Disponibilidade com três estados e o `userId`:** `targetAvailability(userId, ref)` devolve `NOT_FOUND`, `UNAVAILABLE` ou
   `AVAILABLE`, e o alvo grupo acrescenta `NOT_MEMBER` (a regra de membro precisa do `userId`). Cada alvo traduz a recusa no
   seu erro (`reject`), o que mantém a service igual para os três alvos (Strategy de `favorite-targets.ts`).
-- **Ordem das recusas:** `404` → `403` → `422`, porque ser membro é pré-condição e vem antes do status do grupo.
+- **Ordem das recusas:** `401` → `403 FORBIDDEN` (perfil, L11) → `404` → `403 NOT_GROUP_MEMBER` → `422`, porque ser membro é pré-condição e vem antes do status do grupo.
 - **Lugar dos erros de grupo (L9):** `GroupNotFoundError` e `NotGroupMemberError` em `src/domains/community/community.errors.ts`.
   O backend não tem `index.ts` por domínio: o precedente é o `catalog.errors.ts`, na raiz do domínio, importado direto pela
   CCD056 (`@/domains/catalog/catalog.errors`). O `community-admin.errors.ts` reexporta o `GroupNotFoundError`. O plano da
