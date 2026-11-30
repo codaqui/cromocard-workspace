@@ -7,6 +7,7 @@
 - **Atores:** Administrador · **Pré-condições:** autenticado com papel `ADMIN`
 - **Data:** 2026-10-22 · **Autor:** Daniel Andrade
 - **Aprovação:** 2026-10-22, Daniel Andrade (PO); reaprovada em 2026-11-12, depois da revisão do Figma do painel admin; reaprovada em 2026-11-24, Felipe Consulim (PO), sem `reviews` e sem a reputação (ADR-069)
+- **Revisão:** 2026-11-29, a CCD110 altera R2, R3 e R7 com a liberação real do pagamento (L8) e faz a mudança no código; avisar o Lucca Rocha, dono do Dashboard
 
 ## Objetivo
 
@@ -17,12 +18,12 @@
 | ID | Requisito | Tipo | Origem |
 |---|---|---|---|
 | R1 | Só `ADMIN`; `401` sem token, `403` para outro papel | Permissão | `97`, Pré-condições; ADR-005, item 4; ADR-011 |
-| R2 | Valor em custódia: soma dos pagamentos `APPROVED` de pedidos `PAID` ou `SHIPPED` | Campo | `97`, FP 2; DBML `payments`, `orders` |
-| R3 | Valor liquidado no período e quantidade de pedidos liberados (`DELIVERED` no período); no filtro Hoje, "liquidado hoje" | Campo | `97`, FP 3 (L6) |
+| R2 | Valor em custódia: soma dos pagamentos `APPROVED` de pedidos `PAID`, `SHIPPED` ou `DELIVERED` ainda não liberados (revisto em 29/11/2026 pela CCD110, L8; antes, só `PAID` e `SHIPPED`) | Campo | `97`, FP 2; DBML `payments`, `orders`; spec CCD110, R24 |
+| R3 | Valor liquidado no período e quantidade de pedidos liberados (`COMPLETED` com `released_at` no período; revisto em 29/11/2026 pela CCD110, L8; antes, `DELIVERED` no período); no filtro Hoje, "liquidado hoje" | Campo | `97`, FP 3 (L6); spec CCD110, R24 |
 | R4 | Valor retido em garantia, sempre junto da custódia e do liquidado | Campo | `97`, FP 3 (L6) |
 | R5 | Volume anunciado de cada vendedor na lista de vendedores (a reputação saiu em 22/11/2026 junto com `reviews`, ADR-069) | Campo | `97`, FP 4; DBML `listings` |
 | R6 | Filtro de período (Hoje, 7 dias, 30 dias, 1 ano) | Campo | `97`, FP 5–6 |
-| R7 | "Ver Livro Razão de Hoje": lista dos pagamentos recebidos e das liberações do dia, com hora, pedido, comprador, vendedor, tipo (pagamento ou liberação) e valor, e os totais recebido, liberado e retido | Tela | `97`, FP 7–8 (L7) |
+| R7 | "Ver Livro Razão de Hoje": lista dos pagamentos recebidos e das liberações do dia (pedidos `COMPLETED`, na hora de `released_at`; revisto em 29/11/2026 pela CCD110, L8), com hora, pedido, comprador, vendedor, tipo (pagamento ou liberação) e valor, e os totais recebido, liberado e retido | Tela | `97`, FP 7–8 (L7); spec CCD110, R24 |
 | R8 | Sem movimentação: indicadores em zero e a mensagem | Estado | `97`, FA 1–2 |
 | R9 | População e preço médio de referência de cada carta na Gestão de Catálogo | Campo | EA-061-05; DBML `collection_cards`, `price_history` |
 | R10 | Volume negociado e negociações ativas de cada grupo na Gestão de Comunidade | Campo | EA-062-03 (cálculo em L5) |
@@ -31,7 +32,7 @@
 ## Critérios de aceite
 
 - **CA1** (R2) — **Dado** dois pagamentos aprovados de pedidos pagos, de R$ 100 e R$ 50, **quando** o admin abre o Dashboard, **então** a custódia mostra R$ 150,00.
-- **CA2** (R3) — **Dado** um pedido entregue hoje de R$ 80 e outro há 10 dias de R$ 20, **quando** o admin seleciona Hoje, **então** "liquidado hoje" mostra R$ 80,00 e 1 pedido; no filtro de 30 dias, "liquidado no período" mostra R$ 100,00 e 2 pedidos.
+- **CA2** (R3) — **Dado** um pedido concluído (pagamento liberado) hoje de R$ 80 e outro liberado há 10 dias de R$ 20, **quando** o admin seleciona Hoje, **então** "liquidado hoje" mostra R$ 80,00 e 1 pedido; no filtro de 30 dias, "liquidado no período" mostra R$ 100,00 e 2 pedidos.
 - **CA3** (R7) — **Dado** um pagamento recebido e uma liberação hoje, **quando** o admin abre o livro razão, **então** vê as duas linhas com hora, pedido, comprador, vendedor, tipo e valor, e os totais do dia.
 - **CA4** (R8) — **Dado** nenhuma movimentação no período, **quando** o admin filtra, **então** os indicadores mostram zero e a mensagem.
 - **CA5** (R5) — **Dado** um vendedor com anúncios ativos, **quando** o admin vê a lista de vendedores, **então** vê o volume anunciado, sem coluna de reputação.
@@ -81,3 +82,4 @@ Conferidas em 11/11/2026, depois do ajuste do Figma à documentação. Links: `h
 | L5 | Volume por grupo (proposta: soma dos anúncios ativos compartilhados no grupo, mensagens `LISTING`) | Soma dos anúncios ativos compartilhados no grupo, mensagens `LISTING` | `escopo-adicional.md`, EA-062-03 |
 | L6 | O card mostra custódia, liquidado e garantia juntos? O que é "liquidado" fora do filtro Hoje? | Os três sempre juntos; "liquidado no período" (no filtro Hoje, "liquidado hoje"). Decisão do PO (Daniel, 11/11/2026), na revisão do Figma | `97`, FP 3 |
 | L7 | Colunas do Livro Razão de Hoje | Hora, pedido, comprador, vendedor, tipo (pagamento ou liberação) e valor, mais os totais recebido, liberado e retido. Frame `795-2761`. Decisão do PO (Daniel, 11/11/2026), na revisão do Figma | `97`, FP 8 |
+| L8 | A CCD110 libera o pagamento de verdade (`COMPLETED`, com `released_at`) e a custódia não contava os pedidos entregues ainda não liberados. Como ficam custódia, liquidado e Livro Razão? | Custódia = total dos `PAID`, `SHIPPED` e `DELIVERED` ainda não liberados; "Liquidado" e a entrada "Liberação" do Livro Razão = `COMPLETED` por `released_at`. A CCD110 ajusta as consultas de `src/domains/admin/finance/finance.repository.ts` num commit próprio. Decisão do Daniel, 29/11/2026, na CCD110 (L18). Avisar o Lucca Rocha, dono do Dashboard | `97`, FP 2, 3 e 8; R2, R3, R7; spec CCD110, R24 |

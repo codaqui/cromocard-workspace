@@ -766,6 +766,7 @@ model {
         - enviadoEm: DateTime
         - entregueEm: DateTime
         - liberadoEm: DateTime
+        - falhaRepasseEm: DateTime
       """
       metodos """
         + calcularTotal()
