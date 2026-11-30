@@ -26,6 +26,14 @@
 - [x] **T11** · Criar a página Explorar marketplace — R1–R6, R11, R14, R15 · CA1, CA2, CA8, CA11, CA12 · AB#1408
 - [x] **T12** · Ligar a rota `/marketplace` à página — R1, R2 · CA1, CA9 · AB#1409
 
+## Ajustes da validação — 2026-11-30 (L13, L14)
+
+- [ ] **T14** · Dar nome de usuário a todo vendedor do seed — R4 · L13 · AB#1398 (backend)
+  - Pronto quando: todo anúncio ativo do seed tem `seller.username`, com o teste do seed verde.
+- [ ] **T15** · Menu público com 18rem, como no frame — R15 · L14 · AB#1409 (frontend)
+  - Pronto quando: o menu do `PublicLayout` mede 288 px no desktop e o do chat continua com 160 px.
+- [ ] **T16** · Cobrir o cartão sem @ quando o vendedor não tem nome de usuário — R4 · CA18 · AB#1406 (frontend)
+
 ## Fechamento — workspace
 
 - [ ] **T13** · Atualizar os ponteiros `apps/*` e marcar a spec como `Implementada` · AB#1410

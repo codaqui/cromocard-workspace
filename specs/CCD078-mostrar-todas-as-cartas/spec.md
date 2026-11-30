@@ -6,7 +6,7 @@
 - **Caso de uso:** [78-mostrar-todas-as-cartas.md](../../docs/Casos-De-Uso/78-mostrar-todas-as-cartas.md)
 - **Atores:** Visitante, Cliente · **Pré-condições:** nenhuma
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade · revisada em 2026-11-30 por Lucas Oliveira Lima (decisões L1–L11)
-- **Aprovação:** Aprovada em 2026-11-30 por Lucas Oliveira Lima
+- **Aprovação:** Aprovada em 2026-11-30 por Lucas Oliveira Lima (reaprovada no mesmo dia com L13, L14 e CA18)
 
 ## Objetivo
 
@@ -36,7 +36,7 @@
 | R1 | O Explorar marketplace abre sem login, e a API da listagem responde sem token; o cliente logado vê a mesma tela com o menu da Área do Cliente | Permissão | `78`, Atores e Pré-condições; EA-001-01 |
 | R2 | "Marketplace" no menu lateral e "Explorar o marketplace" na Home abrem o Explorar marketplace | Ação | `78`, FP 1; `01`, FP 2 |
 | R3 | Cabeçalho com o rótulo "MARKETPLACE", o título "Explorar marketplace" e o texto "Encontre cartas anunciadas por colecionadores de todo o Brasil." | Tela | `78`, FP 2 |
-| R4 | Lista dos anúncios ativos (`listings.status = ACTIVE`, sem `deleted_at`), cada um com imagem, "<categoria> • <coleção>", nome da carta, condição, "Preço", preço e @vendedor | Tela | `78`, FP 2 (L6, L7) |
+| R4 | Lista dos anúncios ativos (`listings.status = ACTIVE`, sem `deleted_at`), cada um com imagem, "<categoria> • <coleção>", nome da carta, condição, "Preço", preço e @vendedor (omitido quando o vendedor não tem nome de usuário, L13) | Tela | `78`, FP 2 (L6, L7, L13) |
 | R5 | A lista mostra 8 anúncios por vez; "Carregar mais cartas" traz os próximos 8 | Ação | `78`, FP 2 |
 | R6 | Total de anúncios encontrados com os filtros aplicados ("<n> anúncios") | Tela | `78`, FP 2 |
 | R7 | Filtro "Categoria:" com "Todas" e as categorias padrão (`is_default`) | Campo | `78`, FP 3 (L4, L6) |
@@ -84,6 +84,7 @@
 - **CA15** (R17) — **Dado** a categoria Pokémon aplicada e com resultados, **quando** o visitante seleciona o link "Limpar filtros", **então** todos os filtros saem e a lista volta a ter todas as categorias.
 - **CA16** (R10) — **Dado** anúncios de R$ 50, R$ 380 e R$ 2.500, **quando** o visitante escolhe "Menor preço", **então** a ordem é 50, 380, 2.500; com "Maior preço", a ordem inversa.
 - **CA17** (R4) — **Dado** um anúncio com `available_quantity = 0` e outro de vendedor suspenso, **quando** o Explorar abre, **então** nenhum dos dois aparece.
+- **CA18** (R4) — **Dado** um anúncio de vendedor sem nome de usuário, **quando** o Explorar abre, **então** o cartão aparece sem o @ e com os demais dados.
 ## Dados
 
 | Tabela | Colunas e enums usados | Observação |
@@ -109,6 +110,7 @@
   etiquetas (L2, implementar, sempre que houver filtro); filtro "Vendedor: Todos" (L11, **não** implementar: a tela fica
   sem esse filtro).
 - **Herdado da CCD001 (L15):** o topo (busca global) segue como na Home até a CCD002.
+- **Menu lateral (L14):** 288 px (18rem) no menu público, como no frame, independente da largura do menu do chat e da Área do Cliente.
 - **O que falta no Figma** (implementar mesmo assim, no estilo da tela): R7–R10 as listas abertas dos filtros e da ordenação
   (L3); R12 o Explorar com filtros aplicados e com resultados.
 
@@ -137,3 +139,5 @@
 | L10 | Estados de carregando e de erro não estão na documentação nem no Figma. (proposta: o padrão da Área do Cliente) | padrão do app: `LoadingState` e `ErrorState`; "Carregar mais cartas" fica em carregando (2026-11-30) | plano |
 | L11 | O Figma (`1112-3281`) tem o filtro "Vendedor: Todos", que nenhuma documentação pede. Faz sentido implementar? | não: fica fora do escopo (2026-11-30) | Fora do escopo; Telas |
 | L12 | O `78`, FP 3 pede menor e maior preço; o plano deixava para a CCD068. Entregar agora? | sim, as três ordenações agora (2026-11-30) | R10, CA16 |
+| L13 | `users.username` aceita nulo no DBML. O que o cartão mostra quando o vendedor não tem nome de usuário? | o cartão omite o @; o seed passa a dar nome de usuário a todo vendedor (2026-11-30) | `78`, FP 2; R4, CA18 |
+| L14 | Com a `develop` (PR #36), `--size-sidebar` do tema `site` virou 10rem (160 px), e o menu do frame `1112-3281` tem 288 px. Qual largura vale? | 18rem só no menu público (`PublicLayout`); o chat e a Área do Cliente ficam com 10rem (2026-11-30) | Telas |
