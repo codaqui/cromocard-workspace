@@ -25,9 +25,10 @@ criados à mão na réplica, a mesma busca caiu para 13 ms e a carga média pass
 2. Crie índices GIN com `gin_trgm_ops` em `cards.name`, `cards.number` e `cards.code`, parciais com
    `WHERE deleted_at IS NULL`, como o resto das consultas (ADR-015).
 3. Crie índices B-tree parciais (`WHERE deleted_at IS NULL`) em `cards.category_id` e `cards.rarity_id`.
-4. Como o Prisma não descreve índice GIN com operador de classe nem índice parcial no `schema.prisma`, os índices
-   vivem só no SQL da migration (como o índice parcial do ADR-063), e o `03-der-completo.dbml` registra cada um no bloco
-   `indexes` da tabela `cards`, com a nota do ADR.
+4. Declare os índices e a extensão no `schema.prisma` (`@@index` com `type: Gin`, `ops: raw("gin_trgm_ops")` e
+   `where: raw("deleted_at IS NULL")`, com os previews `partialIndexes` e `postgresqlExtensions`), para a migration sair
+   do próprio Prisma e o próximo `prisma migrate dev` não gerar um `DROP INDEX` por drift. O `03-der-completo.dbml`
+   registra cada um no bloco `indexes` da tabela `cards`, com a nota deste ADR.
 5. A consulta da API não muda: o planejador do PostgreSQL passa a usar os índices sozinho para `ILIKE '%termo%'`.
 
 ## Alternativas consideradas
@@ -49,8 +50,9 @@ criados à mão na réplica, a mesma busca caiu para 13 ms e a carga média pass
 - Cada escrita em `cards` atualiza mais cinco índices; os GIN de trigramas são os mais caros. No teste, o p95 das
   escritas ficou em 132 ms na carga média; a confirmação no HDD do servidor fica para a fase 2b.
 - Os índices ocupam disco (alguns MB com 180 mil cartas) e a migration precisa criar a extensão antes deles.
-- Índice parcial e GIN não aparecem no `schema.prisma`: quem ler só o schema não os vê. O SQL da migration e o DER
-  são a referência.
+- O backend passa a depender de mais um recurso em preview do Prisma (`postgresqlExtensions`), além do
+  `partialIndexes` que já usava; numa atualização do Prisma, conferir se os dois continuam iguais.
+- A extensão é criada pela migration, que roda com o usuário dono do banco (superusuário na imagem oficial e no CI).
 
 ## Referências
 
