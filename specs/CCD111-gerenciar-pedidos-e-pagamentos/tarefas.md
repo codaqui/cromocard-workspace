@@ -101,12 +101,12 @@
 
 ## Fechamento — workspace
 
-- [ ] **T21** [P] · Ajustar os frames da CCD111 no Figma — R14 · AB#1598
+- [x] **T21** [P] · Ajustar os frames da CCD111 no Figma — R14 · AB#1598
   - Pronto quando: com backup de versão, pelo Playwright, os frames mostram `#PED-` no lugar de `#CC-` (e "PED-99999" no
     vazio), `ch_…` em "Pagamento na Stripe", a linha "Pago" sem "cartão final 4242", o selo, a aba e o bloco do problema relatado, o detalhe encerrado com "Pedido
     encerrado: não há ações disponíveis.", o sucesso do "Liberar agora", os erros dos diálogos e o motivo curto (Telas da
     spec).
-  - Figma ajustado em 30/11/2026 (backup na versão "Backup antes dos ajustes da CCD055, CCD057 e CCD111", resultado em "CCD055, CCD057 e CCD111 — textos ajustados às specs"): `#CC-` → `#PED-` nos 7 frames de pedidos e pagamentos (o vazio mostra "PED-99999"), `pi_…` → `ch_…` e sem "• cartão final 4242". Falta desenhar: o selo, a aba e o bloco de problema relatado, o aviso "Pedido encerrado: não há ações disponíveis.", o sucesso do "Liberar agora" e os erros dos diálogos.
+  - Figma ajustado em 30/11/2026 (backup na versão "Backup antes dos ajustes da CCD055, CCD057 e CCD111", resultado em "CCD055, CCD057 e CCD111 — textos ajustados às specs"): `#CC-` → `#PED-` nos 7 frames de pedidos e pagamentos (o vazio mostra "PED-99999"), `pi_…` → `ch_…` e sem "• cartão final 4242". Estados desenhados em 30/11/2026 como clones dos frames existentes (backups nas versões "Backup antes de desenhar os estados das CCD055, CCD057 e CCD111" e "Backup antes dos estados de motivo curto e erro da Stripe da CCD111"; resultados em "CCD055, CCD057 e CCD111 — estados desenhados conforme as specs" e "CCD111 — motivo curto e erro da Stripe no Liberar agora"): problema relatado na lista, com o selo e a aba "Problema relatado (1)", `1489-809`; problema relatado no detalhe `1489-1168`; pedido encerrado `1489-1635`; sucesso do "Liberar agora" `1489-2103`; erro da Stripe no cancelar `1489-2463` e no "Liberar agora" `1490-850`; conta Stripe não pronta `1489-2932`; motivo curto `1490-381`. Com problema relatado, a lista e o detalhe não mostram "Libera em…" nem "Prevista para…", porque a liberação fica suspensa.
 - [ ] **T12** · Atualizar os ponteiros `apps/*` e marcar a spec como `Implementada` · AB#1551
   - Pronto quando: os PRs dos apps estão mergeados em `develop` e o índice de `specs/README.md` foi atualizado.
 
