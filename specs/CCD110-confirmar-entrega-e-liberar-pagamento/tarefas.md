@@ -75,22 +75,22 @@
 
 ## Frontend — `apps/cromocard-frontend`
 
-- [ ] **T19** · Atualizar a branch da CCD110 com o origin/develop — base · AB# a criar
+- [x] **T19** · Atualizar a branch da CCD110 com o origin/develop — base · AB# a criar
   - Pronto quando: o merge do `origin/develop` (PR #41, notificações) está na `feature/922-…`, sem conflito, com lint,
     tipos e testes verdes.
-- [ ] **T9** [P] · Acrescentar a confirmação e o relato à api, às queries, aos tipos e aos textos de pedidos — R5, R12, R14–R18 · CA11 · AB#1536
+- [x] **T9** [P] · Acrescentar a confirmação e o relato à api, às queries, aos tipos e aos textos de pedidos — R5, R12, R14–R18 · CA11 · AB#1536
   - Pronto quando: `OrderDetail` tem `canReportProblem` e `problemReportedAt`; `orders.api.spec.ts` cobre
     `confirmReceipt` e `reportProblem`; as mutations atualizam o detalhe e invalidam as listas; `orders.schemas.ts` tem o
     `reportProblemSchema`; o typecheck passa.
-- [ ] **T10** · Criar diálogo Confirmar recebimento — R5, R13, R18 · CA6, CA12, CA14, CA21 · AB#1537
+- [x] **T10** · Criar diálogo Confirmar recebimento — R5, R13, R18 · CA6, CA12, CA14, CA21 · AB#1537
   - Pronto quando: `ConfirmReceiptDialog.spec.tsx` cobre "Cancelar" sem chamada, o carregamento sem segundo clique, o
     `502` com o texto da L2 e o `422` com a mensagem da API; print em 1280 px igual ao frame `1112-9136` e sem quebra em
     375/768/1024 px.
-- [ ] **T20** · Criar modal Relatar problema — R13, R15, R16 · CA15–CA17 · AB# a criar
+- [x] **T20** · Criar modal Relatar problema — R13, R15, R16 · CA15–CA17 · AB# a criar
   - Pronto quando: `ReportProblemDialog.spec.tsx` cobre o texto, o contador, "Cancelar", "Descreva o problema." com vazio
     e só espaços, o limite de 500 e o envio da descrição; o modal segue o estilo do `1112-9136` e não quebra em
     375/768/1024/1280 px.
-- [ ] **T11** · Acrescentar ao detalhe do pedido a confirmação, o relato e o aviso de sucesso — R3, R4, R13, R14, R16, R18 · CA1, CA13, CA15, CA17, CA20 · AB#1538
+- [x] **T11** · Acrescentar ao detalhe do pedido a confirmação, o relato e o aviso de sucesso — R3, R4, R13, R14, R16, R18 · CA1, CA13, CA15, CA17, CA20 · AB#1538
   - Pronto quando: "Confirmar recebimento" abre o diálogo (sem a rota provisória e sem `paths.orderConfirmReceipt`); o
     aviso com "Relatar problema" aparece no Enviado e no Entregue sem problema; o status de problema relatado mostra a data;
     o toast aparece nos dois sucessos; `OrderDetailPage.spec.tsx` e `marketplace.routes.spec.ts` passam; print em 1280 px

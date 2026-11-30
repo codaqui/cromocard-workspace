@@ -1,6 +1,6 @@
 # CCD110 — Confirmar Entrega e Liberar Pagamento
 
-- **Status:** Planejada
+- **Status:** Em implementação
 - **Fase:** MVP (fatia mínima do marketplace desde 18/11/2026: legenda de `user-stories.md` e ADR-027)
 - **User story:** #922 `CCD110-Confirmar Entrega e Liberar Pagamento`
 - **Caso de uso:** [110-confirmar-entrega-e-liberar-pagamento.md](../../docs/Casos-De-Uso/110-confirmar-entrega-e-liberar-pagamento.md) · relacionado: [77-visualizar-pedidos.md](../../docs/Casos-De-Uso/77-visualizar-pedidos.md) (FP 5)
