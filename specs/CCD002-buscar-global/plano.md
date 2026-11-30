@@ -23,6 +23,9 @@ em "Tudo", 4 anúncios, 2 usuários, 2 grupos e 2 álbuns (depende da L11); numa
 - **CCD048:** `profiles` (`avatar_url`); até lá, o cartão do usuário mostra as iniciais (R9).
 - **CCD001:** dona do topo do visitante (botões "Entrar" e "Criar conta grátis"); esta story muda só a barra de busca.
 - **CCD030 / CCD080 / CCD039:** destinos de "Ver carta", "Ver perfil" e "Entrar no grupo" para o cliente logado.
+- **CCD055:** o `FavoriteButton` genérico de `@/features/notifications` (L16 da spec). O `CatalogAlbumPage` monta o
+  botão, com o alvo álbum e o id do álbum, no lugar do "Favoritar" e não grava nada por conta própria; o botão já abre o
+  "Entre para continuar" para o visitante.
 - **ADR novo `Proposto` (busca sem acentos):** ver Decisões técnicas; precisa estar registrado antes do código.
 
 ## Dados
