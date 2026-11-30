@@ -43,7 +43,8 @@ carta com 10 vendas há 40 dias (CA1, CA3). Nenhuma coluna nova.
 ## Regras
 
 - **Venda concluída** (R5, L3): pedido `COMPLETED`, `released_at` nos últimos 30 dias (contados do momento da
-  consulta), somando `quantity` por carta (`listings.card_id`); só cartas `ACTIVE` e não excluídas.
+  consulta), somando `quantity` por carta (`listings.card_id`); só cartas `ACTIVE` e não excluídas. A venda conta mesmo
+  que o anúncio tenha sido excluído depois, porque a L3 define a venda pelo pedido.
 - **Mais procuradas** (R4): as 4 de maior soma, decrescente; empate pelo nome da carta. Sem nenhuma, `data: []` e a seção
   some (R11).
 - **"A partir de"** (R18, L2): o menor `price` entre os anúncios ativos da carta; sem anúncio, `fromPrice: null` e o
@@ -80,15 +81,18 @@ Convenções do ADR-011: `/api/v1`, `{ data }` / `{ data, meta }`, JSON camelCas
 
 ## Backend — `apps/cromocard-backend`
 
-Domínio `src/domains/marketplace/listings/` (da CCD078).
+Domínio `src/domains/marketplace/listings/`, num módulo público próprio (`public-listings.*`), registrado antes do
+`listingDetailModule` para `/listings/:id` não capturar `/listings/most-wanted`. A categoria raiz vem do catálogo, pelo
+contrato `CategoryRootsReader` exportado no `catalog.module.ts` (o marketplace não lê `categories`).
 
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `database/seeds/marketplace.seed.ts` · `data/orders.json` | vendas recentes e antigas | R4, R5 |
-| `listings.most-wanted.repository.ts` | uma consulta SQL: soma de `orders.quantity` por carta, `COMPLETED`, `released_at >= now() - 30 dias`, menor preço ativo e categoria | R4, R5 |
-| `listings.service.ts` + `listings.service.spec.ts` | `findMostWanted()`: top 4, empate, `fromPrice` | R4, R5, R11 |
-| `listings.controller.ts` · `listings.routes.ts` · `listings.swagger.ts` | `GET /listings/most-wanted`, registrada antes de `/listings/:id` | R1 |
-| `tests/integration/listings-most-wanted.spec.ts` | CA2, CA3, CA9 | R1, R4, R5, R11 |
+| `database/seeds/marketplace.seed.ts` · `data/marketplace.json` | vendas `COMPLETED` recentes (com `quantity`) e uma de 40 dias | R4, R5 |
+| `public-listings.repository.ts` | `findRecent` (CCD078 mínimo, L12) e `findMostWanted`: soma de `orders.quantity` por carta, `COMPLETED`, `released_at >= now() - 30 dias`, carta ativa, álbum não excluído | R4–R6 |
+| `catalog/category-roots.repository.ts` · `category-roots.service.ts` | `CategoryRootsReader.rootsOf(ids)`: a categoria raiz não excluída de cada id (L7) | R4, R6 |
+| `public-listings.service.ts` + `.service.spec.ts` | `listRecent` e `listMostWanted`: top 4, `fromPrice` (`CardPricesReader`), categoria raiz | R4–R6, R11, R18 |
+| `public-listings.{controller,routes,swagger,validator,view,module}.ts` | `GET /listings` e `GET /listings/most-wanted`, públicos | R1, R6 |
+| `tests/integration/marketplace/public-listings.spec.ts` | CA2, CA3, CA9 e o filtro de R6 | R1, R4–R6, R11 |
 
 ## Frontend — `apps/cromocard-frontend`
 
@@ -97,16 +101,17 @@ Feature nova `src/features/public/` (Área Pública: Home, Central de ajuda e Co
 
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `src/routes/paths.ts` | `marketplace` (se a CCD078 não criou), `howItWorks: '/como-funciona'`, `terms: '/termos'`; sai `highlights` | R3, R13, R14 |
+| `src/routes/paths.ts` | `marketplace`, `marketplacePathFor({ sort })`, `terms: '/termos'`; sai `highlights` | R3, R13, R14 |
 | `app/layouts/SiteShell/siteMenu.ts` | `visitorMainMenu` (Início, Marketplace, Pesquisar) e `visitorSecondaryMenu` (Como funciona, Central de ajuda); sai `siteLinks` | R13 |
 | `app/layouts/SiteShell/SiteShell.tsx` · `SiteShell.module.css` | menu do visitante ou do cliente pelo `useAuth`; topo com a barra e "Entrar" / "Criar conta grátis"; `SiteFooter` só para o visitante, frame `1112-2169` | R13–R15 |
 | `app/layouts/SiteShell/SiteFooter/` | "© 2026 CromoCard", "Como funciona", "Central de ajuda", "Termos de Uso e Privacidade", frame `1112-2169` | R14 |
 | `public/home/home.{types,api,queries,labels}.ts` | `useMostWanted`; textos do destaque e do vazio (texto: L6) | R2, R4, R12 |
 | `public/home/components/HomeHero/` | rótulo, título, texto e os dois atalhos, frame `1112-2169` | R2, R3 |
-| `public/home/components/HowItWorksSteps/` | "1 Encontre a carta / 2 Pague com proteção / 3 Receba e confirme", estático (L1), frame `1112-2169` | R16, R17 |
+| `public/home/components/HomeSteps/` | "1 Encontre a carta / 2 Pague com proteção / 3 Receba e confirme", estático (L1), frame `1112-2169` | R16, R17 |
 | `public/home/components/MostWantedSection/` | 4 cartões com imagem, "<n> vendas • <categoria>", nome e "A partir de" (L2); link "Ver no marketplace →" (L4); some sem dados; frame `1112-2169` | R4, R8, R11, R18, R19 |
-| `public/home/components/RecentListingsSection/` | chips "Todas" + categorias (navegam para o Explorar filtrado, L5), 8 `ListingCard` (CCD078), "Ver todas →" (L4) e o vazio "Ainda não há anúncios" (L6), frame `1112-2169` | R6, R7, R9, R10, R12, R19 |
+| `public/home/components/RecentListingsSection/` · `ListingCard/` · `CardThumb/` · `SectionHeader/` | 8 `ListingCard` (criado aqui pela fatia L12; a CCD078 o move para um lugar compartilhado; chips ⏳ CCD078, L13), "Ver todas →" (L4) e o vazio "Ainda não há anúncios" (L6), frame `1112-2169` | R6, R7, R9, R10, R12, R19 |
 | `public/home/pages/HomePage/` | monta as seções; carregando e erro por seção (L11) | R1–R12, R16–R19 |
+| `public/home/pages/HomeIndex/` | a URL base: Home para visitante, cliente e vendedor (L9); o `ADMIN` vai ao BackOffice | R1 |
 | `public/public.routes.ts` · `public/index.ts` · `app/router.tsx` | a rota índice do `PublicLayout` vira a `HomePage` (no lugar do `RoleHomeRedirect` para `CUSTOMER` e `SELLER`, L9; o `ADMIN` continua indo para o BackOffice); `/como-funciona` e `/termos` em construção até a CCD005 e a CCD003 | R1, R13, R14 |
 | `src/features/catalog/catalog.routes.ts` | sai a rota em construção de `/destaques` | R13 |
 
@@ -114,32 +119,32 @@ Feature nova `src/features/public/` (Área Pública: Home, Central de ajuda e Co
 - **Estados:** carregando e erro com `LoadingState` e `ErrorState` por seção (L11); vazio de anúncios com
   `EmptyState` (L6).
 - **Componentes reaproveitados de `src/components/`:** `Button`, `Badge`, `SearchBar`, `NavItem`, `EmptyState`,
-  `LoadingState`, `ErrorState`; `ListingCard` da CCD078.
+  `LoadingState`, `ErrorState`, `ButtonLink`.
 
 ## Testes
 
 | Critério | O que o teste verifica | Onde |
 |---|---|---|
-| CA1 | destaque com os atalhos, 4 mais procuradas em ordem e recém-anunciadas do mais novo ao mais antigo | `listings.service.spec.ts` · `HomePage.spec.tsx` |
-| CA2 | `GET /listings/most-wanted` sem token responde `200` | `tests/integration/listings-most-wanted.spec.ts` |
-| CA3 | 10 vendas há 40 dias não entram | `listings.service.spec.ts` · integração |
-| CA4 | filtro "Todas", Pokémon, Futebol, Magic | `RecentListingsSection.spec.tsx` |
-| CA5 | "Pokémon" leva a `/marketplace?categoria=<id>` (conforme a L5) | `RecentListingsSection.spec.tsx` |
-| CA6, CA7 | carta abre `/cartas/:id`; anúncio abre `/anuncios/:id` | `MostWantedSection.spec.tsx` · `ListingCard.spec.tsx` |
-| CA8 | os atalhos abrem `/cadastro` e `/marketplace` | `HomeHero.spec.tsx` |
-| CA9 | sem vendas, a seção não aparece | integração · `HomePage.spec.tsx` |
-| CA10 | sem anúncios, o aviso da L6 | `RecentListingsSection.spec.tsx` |
-| CA11 | visitante com "Início" destacado e rodapé; cliente com o menu da Área do Cliente | `SiteShell.spec.tsx` · `SiteFooter.spec.tsx` |
+| CA1 | destaque com os atalhos, 4 mais procuradas em ordem e recém-anunciadas do mais novo ao mais antigo | `public-listings.service.spec.ts` · integração · `HomePage.spec.tsx` |
+| CA2 | `GET /listings` e `GET /listings/most-wanted` sem token respondem `200` | `tests/integration/marketplace/public-listings.spec.ts` · `home.api.spec.ts` |
+| CA3 | a venda de 40 dias não entra | integração |
+| CA4, CA5 | ⏳ CCD078 (L13) | — |
+| CA6, CA7 | carta abre `/cartas/:id`; anúncio abre `/anuncios/:id` | `HomePage.spec.tsx` |
+| CA8 | os atalhos abrem `/cadastro` e `/marketplace` | `HomePage.spec.tsx` |
+| CA9 | sem vendas, a lista sai vazia e a seção não aparece | `public-listings.service.spec.ts` · integração · `HomePage.spec.tsx` |
+| CA10 | sem anúncios, o aviso da L6 | `HomePage.spec.tsx` |
+| CA11 | visitante com "Início" destacado e rodapé; cliente com o menu da Área do Cliente | `SiteShell.spec.tsx` · `HomeIndex.spec.tsx` |
 | CA12 | termo na barra abre `/pesquisar?q=` | `SiteShell.spec.tsx` |
-| CA13 | print em 1280 px igual ao frame `1112-2169`; sem quebra em 375/768/1024 px | validação no navegador do `/cromocard-desenvolver` (ADR-060, item 5) |
-| CA14 | os três passos abaixo do destaque | `HowItWorksSteps.spec.tsx` |
-| CA15 | `fromPrice` é o menor preço ativo e `null` sem anúncio ativo; sem preço, o cartão não mostra "A partir de" | `listings.service.spec.ts` · `MostWantedSection.spec.tsx` |
-| CA16 | "Ver no marketplace →" e "Ver todas →" abrem o Explorar; "Ver todas →" na ordem "Mais recentes" | `MostWantedSection.spec.tsx` · `RecentListingsSection.spec.tsx` |
+| CA13 | print em 1280 px igual ao frame `1112-2169` (menos L13 e L15); sem quebra em 375/768/1024 px | validação no navegador (ADR-060, item 5) |
+| CA14 | os três passos abaixo do destaque | `HomePage.spec.tsx` |
+| CA15 | `fromPrice` é o menor preço ativo e `null` sem anúncio ativo | `public-listings.service.spec.ts` · integração · `HomePage.spec.tsx` |
+| CA16 | "Ver no marketplace →" e "Ver todas →" abrem o Explorar; "Ver todas →" na ordem "Mais recentes" | `HomePage.spec.tsx` |
 
 ## Dependências e riscos
 
-- **CCD078 em Rascunho:** o `ListingCard`, `GET /listings`, `GET /categories/default` e a rota `/marketplace` vêm dela. Sem ela, "Cartas recém-anunciadas"
-  e os destinos dos atalhos ficam sem dados; o desenvolvimento do frontend desta story espera o merge da CCD078.
+- **CCD078 em Rascunho:** pela fatia da demo (L12–L14), esta story entrega o `GET /listings` mínimo e um `ListingCard` em
+  `features/public/home`; a CCD078 acrescenta os filtros, `GET /categories/default`, a rota `/marketplace` e move o
+  `ListingCard` para um lugar compartilhado.
 - **"Mais procuradas" vazia na prática:** `released_at` só é preenchido pelo fluxo da CCD110; até lá só o seed alimenta a seção
   e, sem dados, ela some (R11).
 - **L7:** a regra de subcategorias é a mesma da CCD078 (L6), da CCD024 e da CCD027; se uma delas decidir diferente, alinhar.

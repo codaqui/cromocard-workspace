@@ -6,7 +6,7 @@
 - **Caso de uso:** [01-visualizar-destaques.md](../../docs/Casos-De-Uso/01-visualizar-destaques.md) · complementos: [escopo-adicional.md](../../docs/Casos-De-Uso/escopo-adicional.md) (EA-001-01, EA-001-03, EA-001-05, EA-001-06, EA-001-07)
 - **Atores:** Visitante · **Pré-condições:** acessar a URL base da aplicação (sem login)
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** 2026-11-29, Lucas Oliveira Lima, com as propostas da spec (L5 e L9, sem proposta na spec, seguem a documentação); validada pelo PO (Felipe Consulim, 29/11/2026) na revisão de codaqui/cromocard-workspace#80; fatia da demo (L12–L14) aprovada em 2026-11-30 por Lucas Oliveira Lima
+- **Aprovação:** 2026-11-29, Lucas Oliveira Lima, com as propostas da spec (L5 e L9, sem proposta na spec, seguem a documentação); validada pelo PO (Felipe Consulim, 29/11/2026) na revisão de codaqui/cromocard-workspace#80; fatia da demo (L12–L15) aprovada em 2026-11-30 por Lucas Oliveira Lima
 
 ## Objetivo
 
@@ -112,6 +112,7 @@
 
 - **Diferenças com o Figma** (decididas em Lacunas e decisões): Home — filtro "Todas / Pokémon / Magic …": no frame, os chips
   parecem filtrar a seção na própria Home; o `01`, FP 4, manda abrir o Explorar marketplace filtrado, e vale a documentação (L5).
+- **Diferença aceita no topo (L15):** a logo fica na barra de topo de largura inteira, e não na coluna do menu, e a busca é a `SearchBar` compartilhada, com os botões Cartas/Usuários/Grupos, até a CCD002.
 - **Só no Figma** (entram, decididos em Lacunas e decisões): Home — bloco "1 Encontre a carta / 2 Pague com
   proteção / 3 Receba e confirme" (L1, R17); "A partir de" com o preço nas cartas de "Mais procuradas" (L2, R18); links "Ver no
   marketplace →" e "Ver todas →" (L4, R19).
@@ -147,3 +148,4 @@
 | L12 | `GET /listings` (CCD078, spec em Rascunho) não existe e "Cartas recém-anunciadas" depende dele. Esperar a CCD078 ou entregar já uma parte? | Esta story cria `GET /api/v1/listings` mínimo, público, só com `sort=-createdAt`, `page` e `pageSize`, no contrato e nas regras do plano da CCD078; a CCD078 acrescenta os filtros e o `ListingCard` completo | `plano.md` (Contrato da API); plano da CCD078 |
 | L13 | O filtro de categorias e os destinos "Explorar o marketplace" / "Ver todas →" / "Ver no marketplace →" dependem da CCD078. O que fazer na fatia da demo? | Os chips ficam escondidos (R7, R10, CA4, CA5 ⏳ CCD078) e os três links abrem `/marketplace` em construção (`underConstructionRoute`); a tela difere do frame nos chips | Fora do escopo; Telas |
 | L14 | O menu do visitante, o rodapé, o `router.tsx` e a feature `public` também mudam no PR codaqui/cromocard-frontend#42 (CCD005), aberto. Onde fazer o T4? | A branch do frontend sai da branch do #42 e reaproveita o que ele já trouxe; o PR desta story depende do merge do #42 | `tarefas.md` |
+| L15 | O topo do frame `1112-2169` põe a logo na coluna do menu lateral e usa um campo de busca estreito, sem os botões de escopo; o `SiteShell` tem uma barra de topo de largura inteira, com a `SearchBar` compartilhada (Cartas/Usuários/Grupos, CCD002), usada em todas as telas do site. Seguir o frame agora? | Não nesta story: o topo atual fica, e a diferença vale até a CCD002 definir o campo de busca e o topo | Telas |
