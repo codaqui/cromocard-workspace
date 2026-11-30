@@ -59,7 +59,7 @@ sem resposta nos ADRs existentes:
    agora" e o "Cancelar e reembolsar" da CCD111 abrem uma transação, leem o pedido com `SELECT … FOR UPDATE` (como o
    ADR-080 e o `lockForLabel` de `sales/shipping-labels.repository.ts`), conferem o estado dentro da trava e chamam a
    Stripe dentro dela, com chave de idempotência e com `runInTransaction(work, { timeout })` de 3 × `STRIPE_TIMEOUT_MS`,
-   como a compra da CCD072. A segunda chamada espera a primeira e recebe `422 INVALID_ORDER_STATUS`. Diferente do item 3
+   como a compra da CCD072. A segunda chamada espera a primeira e recebe `422 INVALID_ORDER_STATUS`; nas rotas do administrador (CCD111), recebe `422 ORDER_ALREADY_CLOSED` (L18 da CCD111). Diferente do item 3
    do ADR-080, a falha da Stripe não desfaz a transação: o serviço grava `release_failed_at`, deixa a transação terminar
    e só então devolve o erro (`502 PAYMENT_PROVIDER_ERROR`).
 8. **Um serviço só faz o repasse:** `PaymentReleaseService.release(orderId)` calcula a taxa, cria a transferência,
