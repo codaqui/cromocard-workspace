@@ -4,7 +4,8 @@
   [ADR-065](../ADR/ADR-065-teste-de-carga-com-k6.md), com a fase 2b aprovada. Fase 1 (réplica) iniciada em 30/11/2026;
   resultados na seção 13.
 - **Responsável:** Lucas (infraestrutura).
-- **Onde ficam os scripts:** `apps/cromocard-backend/tests/load/` (como rodar no `README.md` da pasta).
+- **Onde ficam os scripts:** `apps/cromocard-backend/tests/load/`, com o passo a passo no `README.md` da pasta
+  (entram no backend pelo PR codaqui/cromocard-backend#71).
 
 O plano diz o que medir, onde, em que ordem, com quais metas e o que entregar no fim. Os números do servidor e
 dos ambientes vêm da [topologia](topologia.md) e do [ADR-055](../ADR/ADR-055-topologia-de-ambientes-e-implantacao.md).
@@ -271,10 +272,10 @@ compartilhada, o primeiro refresh revogaria a sessão de todos (detecção de re
 | # | Teste | Código | Vazão pedida → alcançada | p95 leitura / escrita | Erros | Fila | Resultado |
 |---|---|---|---|---|---|---|---|
 | 1 | Fumaça | atual | 2 → 2,5 req/s | 550 ms / 82 ms | 0% | 0 | Scripts OK; a busca de cartas já passa de 500 ms sem carga |
-| 2 | Carga média | atual | 34,7 → parou em ~30 s | 6,25 s / 8,95 s | 16,3% | 289 | ❌ Colapso: PostgreSQL a 200% de CPU, pool do Prisma esgotado (`Unable to start a transaction in the given time`) |
-| 8 | Login | atual | 1 → 30 VUs | p95 do login 14 s | 0,25% (timeouts) | — | Teto de ~2,2 logins/s pela CPU da `api` (150%); memória máxima 376 MB de 768 MB, sem OOM |
+| 2 | Carga média | atual | 34,7 → — | 6,25 s / 8,95 s | 16,3% | 289 | ❌ Colapso, abortado em ~30 s: PostgreSQL a 200% de CPU, pool do Prisma esgotado (`Unable to start a transaction in the given time`) |
 | 2 | Carga média | + índices | 34,7 → 34,8 req/s | 148 ms / 132 ms | 0% | 57 | ⚠️ Quase: só a fila (meta: 0) reprovou; p99 de ~1 s |
 | 3 | Carga de pico | + índices | 105 → **53 req/s** | 2,69 s / 7,53 s | 0,006% | 46.090 | ❌ PostgreSQL a 194% de CPU em média; a `api` a 26% |
+| 8 | Login | atual | 1 → 30 VUs | p95 do login 14 s | 0,25% (timeouts) | — | Teto de ~2,2 logins/s pela CPU da `api` (150%); memória máxima 376 MB de 768 MB, sem OOM |
 
 "+ índices": índices criados à mão na réplica (`pg_trgm` em `cards.name`, `number` e `code`, e `category_id` e
 `rarity_id`, todos parciais com `deleted_at IS NULL`), a formalizar no [ADR-082](../ADR/ADR-082-indices-de-busca-do-catalogo-com-pg-trgm.md).
@@ -303,9 +304,10 @@ conexões do pool ocupadas pelas consultas acima.
 | H6 | Não medida; fica para a fase 2b |
 | H7 | **Confirmada**: com 180 mil cartas, a busca e a listagem degradam sem índice; a contagem por categoria cresce com o catálogo |
 
-**Resposta à meta (parcial):** com o código atual, o servidor **não** sustenta 1 milhão de escritas e 2 milhões de
-leituras por dia. Nem a média (34,7 req/s) passa sem os índices; com eles, a média passa por pouco e o pico chega a
-~53 req/s, metade da meta. O gargalo é a CPU do PostgreSQL, não a API, a memória ou o disco.
+**Resposta à meta (parcial):** com o código atual, a réplica com os limites de produção **não** sustenta 1 milhão de
+escritas e 2 milhões de leituras por dia. Nem a média (34,7 req/s) passa sem os índices; com eles, a média passa por
+pouco e o pico chega a ~53 req/s, metade da meta. Na réplica, o gargalo é a CPU do PostgreSQL, não a API nem a
+memória; o disco não foi medido (sem HDD). A resposta para o servidor fica para as fases 2 e 2b (seção 4).
 
 **Recomendações:**
 
@@ -314,6 +316,9 @@ leituras por dia. Nem a média (34,7 req/s) passa sem os índices; com eles, a m
 3. Depois dos dois, medir de novo e atacar a listagem de cartas e o `COUNT` dela, que são o gargalo seguinte.
 4. Login: ~2,2 logins/s por 1,5 CPU é pouco para picos de acesso; avaliar os parâmetros do argon2id quando a Área do
    Cliente existir.
+5. Pool de conexões (H3 confirmada): depois das recomendações 1 e 2, medir de novo e avaliar o `max` do pool do
+   `PrismaPg` junto com o `max_connections` do PostgreSQL. Aumentar o pool antes disso só põe mais consultas lentas
+   disputando as mesmas 2 CPUs.
 
 **Ainda não executado:** testes 4 a 7 (estresse, pico repentino, ruptura e dia comprimido) e as fases 2 e 2b. Rodar
 agora só repetiria o teto de ~53 req/s; ficam para depois das recomendações 1 e 2.

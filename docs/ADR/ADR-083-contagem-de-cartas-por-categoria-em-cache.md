@@ -6,8 +6,9 @@
 
 ## Contexto
 
-A lista de categorias do BackOffice (`GET /api/v1/admin/catalog/categories`) e o detalhe de uma categoria mostram
-quantas cartas cada uma tem, contando as subcategorias e as cartas dos álbuns da categoria. A contagem
+A lista de categorias do BackOffice (`GET /api/v1/admin/catalog/categories`), o detalhe de uma categoria e as
+categorias padrão das configurações (`GET` e `PATCH /api/v1/admin/settings/default-categories`, este dentro de uma
+transação) mostram quantas cartas cada uma tem, contando as subcategorias e as cartas dos álbuns da categoria. A contagem
 (`src/domains/catalog/catalog-category-counts.repository.ts`) é uma consulta recursiva que, a cada requisição, junta
 as cartas achadas pela categoria e pelo álbum e as deduplica com `UNION`. Como toda carta pertence a alguma categoria,
 cada página da lista percorre o catálogo inteiro.
@@ -22,10 +23,12 @@ O número muda pouco (só quando o administrador cria, edita, move ou exclui car
 ## Decisão
 
 1. Guarde a contagem por categoria num cache em memória na `api`, com validade curta (proposta: **60 s**), atrás da
-   mesma interface `CategoryCardCounts`, sem mudar o contrato da API.
-2. Limpe o cache inteiro em toda escrita do catálogo que muda a contagem: criar, editar, restaurar, excluir e excluir em
-   lote cartas, importar CSV, e criar, editar e excluir álbuns e categorias. A escrita do próprio administrador aparece
-   na hora; a validade cobre qualquer caminho esquecido.
+   mesma interface `CategoryCardCounts`, sem mudar o contrato da API. As leituras feitas dentro de uma transação
+   (parâmetro `tx`) também usam o cache, porque nenhuma delas muda a contagem.
+2. Limpe o cache inteiro em toda escrita do catálogo que muda a contagem: criar (inclusive quando reaproveita uma carta
+   excluída), editar, excluir e excluir em lote cartas, importar CSV, e criar, editar e excluir álbuns e categorias. Essas
+   escritas ficam em três services: `catalog.service.ts`, `catalog-import.service.ts` e `catalog-bulk-delete.service.ts`.
+   A escrita do próprio administrador aparece na hora; a validade cobre qualquer caminho esquecido.
 3. Mantenha a consulta recursiva atual como a fonte do valor: o cache só evita repeti-la a cada requisição.
 4. O cache vale para uma instância da `api`, que é a topologia atual (ADR-055). Se a API passar a ter mais de uma
    instância, esta decisão precisa ser revista.
@@ -58,4 +61,6 @@ O número muda pouco (só quando o administrador cria, edita, move ou exclui car
 - [ADR-065](ADR-065-teste-de-carga-com-k6.md) e a seção 13 de [teste-de-carga.md](../Infraestrutura/teste-de-carga.md).
 - [ADR-082](ADR-082-indices-de-busca-do-catalogo-com-pg-trgm.md) — índices do catálogo.
 - [ADR-055](ADR-055-topologia-de-ambientes-e-implantacao.md) — uma instância da `api` por ambiente.
-- `apps/cromocard-backend/src/domains/catalog/catalog-category-counts.repository.ts` e `catalog.service.ts`.
+- `apps/cromocard-backend/src/domains/catalog/`: `catalog-category-counts.repository.ts` (a contagem),
+  `catalog.service.ts` e `catalog-default-categories.service.ts` (leituras), `catalog-import.service.ts` e
+  `catalog-bulk-delete.service.ts` (escritas, além do `catalog.service.ts`).

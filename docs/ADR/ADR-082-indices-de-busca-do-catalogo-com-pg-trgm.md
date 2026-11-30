@@ -15,8 +15,8 @@ réplica de produção com 180 mil cartas. A listagem do catálogo do BackOffice
 
 Resultado medido: cada busca faz *seq scan* nas 180 mil linhas (~250 ms de CPU), e a 34,7 req/s (a média da meta) o
 PostgreSQL chegou a 200% de CPU, esgotou o pool de conexões e a API devolveu 16% de erros 500. Com os índices abaixo,
-criados à mão na réplica, a mesma busca caiu para 13 ms e a carga média passou sem erro (p95 de leitura de 6,25 s para
-148 ms).
+criados à mão na réplica, a mesma busca caiu para 13 ms e a carga média passou sem erro, com o p95 de leitura caindo de
+6,25 s para 148 ms. Uma meta ainda reprovou: a fila, com 57 iterações descartadas (meta 0) e o p99 perto de 1 s.
 
 ## Decisão
 
@@ -28,7 +28,9 @@ criados à mão na réplica, a mesma busca caiu para 13 ms e a carga média pass
 4. Declare os índices e a extensão no `schema.prisma` (`@@index` com `type: Gin`, `ops: raw("gin_trgm_ops")` e
    `where: raw("deleted_at IS NULL")`, com os previews `partialIndexes` e `postgresqlExtensions`), para a migration sair
    do próprio Prisma e o próximo `prisma migrate dev` não gerar um `DROP INDEX` por drift. O `03-der-completo.dbml`
-   registra cada um no bloco `indexes` da tabela `cards`, com a nota deste ADR.
+   e o `01-diagrama-entidades.dbml` registram cada um no bloco `indexes` da tabela `cards`, com o mesmo nome da
+   migration (`idx_cards_name_trgm`, `idx_cards_number_trgm`, `idx_cards_code_trgm`, `idx_cards_category_id` e
+   `idx_cards_rarity_id`) e a nota deste ADR.
 5. A consulta da API não muda: o planejador do PostgreSQL passa a usar os índices sozinho para `ILIKE '%termo%'`.
 
 ## Alternativas consideradas
@@ -45,8 +47,8 @@ criados à mão na réplica, a mesma busca caiu para 13 ms e a carga média pass
 
 ## Consequências
 
-- A busca e os filtros do catálogo deixam de depender do tamanho da tabela; o gargalo seguinte passa a ser a contagem
-  por categoria (ADR-083) e a listagem com ordenação por álbum.
+- A busca e os filtros do catálogo deixam de fazer *seq scan* em `cards`, e o custo passa a acompanhar o número de
+  resultados. O gargalo seguinte passa a ser a contagem por categoria (ADR-083) e a listagem com ordenação por álbum.
 - Cada escrita em `cards` atualiza mais cinco índices; os GIN de trigramas são os mais caros. No teste, o p95 das
   escritas ficou em 132 ms na carga média; a confirmação no HDD do servidor fica para a fase 2b.
 - Os índices ocupam disco (alguns MB com 180 mil cartas) e a migration precisa criar a extensão antes deles.
