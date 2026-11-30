@@ -28,8 +28,7 @@
 
 ## Ajustes da validação — 2026-11-30 (L13, L14)
 
-- [ ] **T14** · Dar nome de usuário a todo vendedor do seed — R4 · L13 · AB#1398 (backend)
-  - Pronto quando: todo anúncio ativo do seed tem `seller.username`, com o teste do seed verde.
+- ~~**T14** · Dar nome de usuário a todo vendedor do seed~~ removida: o Igor fica sem @ como exemplo do CA18 e da L17 da CCD048 (L13)
 - [ ] **T15** · Menu público com 18rem, como no frame — R15 · L14 · AB#1409 (frontend)
   - Pronto quando: o menu do `PublicLayout` mede 288 px no desktop e o do chat continua com 160 px.
 - [ ] **T16** · Cobrir o cartão sem @ quando o vendedor não tem nome de usuário — R4 · CA18 · AB#1406 (frontend)

@@ -139,5 +139,5 @@
 | L10 | Estados de carregando e de erro não estão na documentação nem no Figma. (proposta: o padrão da Área do Cliente) | padrão do app: `LoadingState` e `ErrorState`; "Carregar mais cartas" fica em carregando (2026-11-30) | plano |
 | L11 | O Figma (`1112-3281`) tem o filtro "Vendedor: Todos", que nenhuma documentação pede. Faz sentido implementar? | não: fica fora do escopo (2026-11-30) | Fora do escopo; Telas |
 | L12 | O `78`, FP 3 pede menor e maior preço; o plano deixava para a CCD068. Entregar agora? | sim, as três ordenações agora (2026-11-30) | R10, CA16 |
-| L13 | `users.username` aceita nulo no DBML. O que o cartão mostra quando o vendedor não tem nome de usuário? | o cartão omite o @; o seed passa a dar nome de usuário a todo vendedor (2026-11-30) | `78`, FP 2; R4, CA18 |
+| L13 | `users.username` aceita nulo no DBML. O que o cartão mostra quando o vendedor não tem nome de usuário? | o cartão omite o @; o seed mantém o vendedor Igor sem @, como exemplo do CA18 e da L17 da CCD048 (2026-11-30) | `78`, FP 2; R4, CA18 |
 | L14 | Com a `develop` (PR #36), `--size-sidebar` do tema `site` virou 10rem (160 px), e o menu do frame `1112-3281` tem 288 px. Qual largura vale? | 18rem só no menu público (`PublicLayout`); o chat e a Área do Cliente ficam com 10rem (2026-11-30) | Telas |
