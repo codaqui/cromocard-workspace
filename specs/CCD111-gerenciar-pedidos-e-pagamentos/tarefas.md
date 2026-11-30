@@ -2,15 +2,15 @@
 
 - **Plano:** [plano.md](plano.md) · **User story:** AB#923
 - Ordem de execução de cima para baixo. `[P]` = pode ser feita em paralelo com a anterior.
-- Tasks no Azure T1–T12 criadas em 22/11/2026 (Sprint 08), atribuídas a quem o plano final indica; T13–T21 ainda sem Task
-  ("AB# a criar").
+- Tasks no Azure T1–T12 criadas em 22/11/2026 (Sprint 08), atribuídas a quem o plano final indica; T13–T16 e T18–T21 criadas
+  em 30/11/2026, AB#1591–1598.
 - **Dois desenvolvedores em paralelo:** o contrato da API (plano.md) está fechado, então o frontend começa junto com o
   backend, com os dados de teste das specs, sem esperar as rotas. As dependências da CCD110 (tarefas do
   [tarefas.md da CCD110](../CCD110-confirmar-entrega-e-liberar-pagamento/tarefas.md)) estão em cada tarefa.
 
 ## Backend — `apps/cromocard-backend`, branch `feature/923-gerenciar-pedidos-e-pagamentos` (sai da `feature/922-confirmar-entrega-e-liberar-pagamento`)
 
-- [x] **T13** · Atualizar a branch da CCD111 com a CCD110 e o origin/develop — base · AB# a criar
+- [x] **T13** · Atualizar a branch da CCD111 com a CCD110 e o origin/develop — base · AB#1591
   - Pronto quando: a branch sai da `feature/922-confirmar-entrega-e-liberar-pagamento` e tem o `origin/develop` (PRs #57 e
     #61; a T21 da CCD110 já pode ter feito o merge), e `npm run lint`, `npm run typecheck` e `npm test` passam.
 - [x] **T1** [P] · Acrescentar o reembolso ao PaymentProvider — R9, R22 · CA4, CA11 · AB#1540
@@ -19,15 +19,15 @@
     status e as falhas como `PaymentProviderError`) e no provider falso (mesmo reembolso para o mesmo pedido, recusa pela
     `FAKE_REJECTED_REFUND_CHARGE`), com os `.spec.ts`.
   - Depende de: T1 da CCD110 (o `PaymentProvider` com o `createTransfer`, para não conflitar no mesmo arquivo).
-- [x] **T14** [P] · Acrescentar o cancelamento da etiqueta ao ShippingLabelProvider — R19 · CA23 · AB# a criar
+- [x] **T14** [P] · Acrescentar o cancelamento da etiqueta ao ShippingLabelProvider — R19 · CA23 · AB#1592
   - Pronto quando: `cancelLabel(labelId)` devolve `CANCELED` ou `NOT_CANCELLABLE` no Melhor Envio (status da etiqueta em
     `/orders/{id}`, depois `/shipment/cancellable` e `/shipment/cancel`; falha → `ShippingProviderError`) e no provider
     falso (`-postada` → não cancelável; `-fora-do-ar` → `ShippingProviderError`), com os `.spec.ts` dos dois.
   - Depende de: T4 da CCD110 (que troca o `parsePosting` pelo `parseShipmentEvent` nos mesmos arquivos).
-- [x] **T15** [P] · Acrescentar as ações de pedido ao log de auditoria do backend — R9, R11 · CA4, CA6 · AB# a criar
+- [x] **T15** [P] · Acrescentar as ações de pedido ao log de auditoria do backend — R9, R11 · CA4, CA6 · AB#1593
   - Pronto quando: `ORDER_REFUNDED` e `ORDER_PAYMENT_RELEASED` estão no `AUDIT_ACTIONS`, `ORDER_REFUNDED` exige motivo e o
     `audit-logs.service.spec.ts` cobre as duas.
-- [x] **T16** [P] · Criar e-mail de pedido cancelado ao comprador e ao vendedor — R9 · CA4 · AB# a criar
+- [x] **T16** [P] · Criar e-mail de pedido cancelado ao comprador e ao vendedor — R9 · CA4 · AB#1594
   - Pronto quando: `order-canceled.mail.ts` monta as duas mensagens (número `#PED-…`, carta, motivo, valor reembolsado ao
     comprador; "nada será transferido" ao vendedor; link de cada um), com o HTML escapado, e o `.spec.ts` passa.
 - [x] **T2** · Acrescentar ao seed a cobrança, o repasse, o problema relatado e os pedidos dos critérios — R3–R5, R16–R18 · CA1, CA3, CA6, CA21–CA23 · AB#1541
@@ -67,14 +67,14 @@
 
 ## Frontend — `apps/cromocard-frontend`, branch `feature/923-gerenciar-pedidos-e-pagamentos` (sai da `feature/922-confirmar-entrega-e-liberar-pagamento`)
 
-- [x] **T18** · Atualizar a branch do frontend da CCD111 com a CCD110 e o origin/develop — base · AB# a criar
+- [x] **T18** · Atualizar a branch do frontend da CCD111 com a CCD110 e o origin/develop — base · AB#1595
   - Pronto quando: a branch sai da `feature/922-confirmar-entrega-e-liberar-pagamento` e tem o `origin/develop` (PR #41; a T19
     da CCD110 já pode ter feito o merge), e `npm run lint`, `npm run typecheck` e `npm test` passam.
-- [x] **T19** [P] · Exportar pelo índice do marketplace os helpers de pedido — R4, R7, R18 · AB# a criar
+- [x] **T19** [P] · Exportar pelo índice do marketplace os helpers de pedido — R4, R7, R18 · AB#1596
   - Pronto quando: `src/features/marketplace/index.ts` exporta `orderStatusLabels`, `OrderStatusBadge`, `orderCodeOf`,
     `formatMoney`, `formatOrderDate`, `formatOrderDateTime`, `initialsOf`, `sellerHandleOf`, `OrderTimeline`, `OrderStatus` e
     `TimelineStep`, e o lint de fronteiras da feature passa.
-- [x] **T20** [P] · Acrescentar ao log de auditoria do frontend as ações de pedido e as que faltam — R9, R11 · AB# a criar
+- [x] **T20** [P] · Acrescentar ao log de auditoria do frontend as ações de pedido e as que faltam — R9, R11 · AB#1597
   - Pronto quando: `AUDIT_ACTIONS`, `AUDIT_ACTION_META`, `AUDIT_ENTITY_TYPES` e `AUDIT_ENTITY_TYPE_LABELS` têm
     `ORDER_REFUNDED`, `ORDER_PAYMENT_RELEASED` e `ORDER`, mais `USER_WARNED`, `USER_BLOCKED`, `USER_ACTIVATION_RESENT`,
     `GROUP_WARNED` e os 4 `SELLER_*` que o backend já grava, e o `audit-logs.helpers.spec.ts` cobre os rótulos novos.
@@ -101,7 +101,7 @@
 
 ## Fechamento — workspace
 
-- [ ] **T21** [P] · Ajustar os frames da CCD111 no Figma — R14 · AB# a criar
+- [ ] **T21** [P] · Ajustar os frames da CCD111 no Figma — R14 · AB#1598
   - Pronto quando: com backup de versão, pelo Playwright, os frames mostram `#PED-` no lugar de `#CC-` (e "PED-99999" no
     vazio), `ch_…` em "Pagamento na Stripe", a linha "Pago" sem "cartão final 4242", o selo, a aba e o bloco do problema relatado, o detalhe encerrado com "Pedido
     encerrado: não há ações disponíveis.", o sucesso do "Liberar agora", os erros dos diálogos e o motivo curto (Telas da
