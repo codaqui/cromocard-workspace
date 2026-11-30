@@ -421,7 +421,9 @@ registrada em `admin.routes.ts`. O que vem do marketplace entra pelo índice del
 - **Erro próprio só para o encerrado** (`OrderAlreadyClosedError` em `admin/orders/`); os outros vêm de `orders.errors.ts`
   da CCD110, que já recebe a mensagem por chamada.
 
-## Pontos em aberto (não decididos; o plano segue o que as decisões já implicam)
+## Pontos decididos depois do plano
+
+Os pontos abaixo ficaram em aberto na primeira versão do plano e foram decididos como propostos (Daniel, 29/11/2026; L22 da spec), com o 7 e o 8 fechados assim: o texto compartilhado passa a "O motivo precisa ter pelo menos 3 caracteres." (com ponto, ajustando os testes das outras telas), e o tempo-limite do cancelamento é a soma das chamadas que ele pode fazer: 3 × `STRIPE_TIMEOUT_MS` mais três vezes o tempo-limite do Melhor Envio.
 
 1. **Componente do período:** a decisão cita o `PeriodFilter`, que não tem 90 dias, "Todos" nem o formato de seletor do
    frame. O plano usa um seletor no padrão do `PeriodSelect` da CCD109.
@@ -446,3 +448,5 @@ registrada em `admin.routes.ts`. O que vem do marketplace entra pelo índice del
    transação passa de 30 s e desfaz; o admin tenta de novo.
 9. **`PAYMENT_CHARGE_MISSING` no cancelamento:** sem `charge_id` não há o que reembolsar; o plano reaproveita o erro da
    CCD110, que nenhuma decisão da CCD111 cita.
+10. **Segunda chamada simultânea nas rotas do administrador:** recebe `422 ORDER_ALREADY_CLOSED` (L18); o ADR-081, item 7, foi alinhado.
+11. **Seed do CA3:** o pedido de R$ 1.750,00 + R$ 38,40 que já existe é da Helena (conta `VERIFYING`) e serve ao CA26; a T2 cria um pedido novo de mesmo valor com vendedor de conta `READY` para o CA3.
