@@ -57,7 +57,7 @@ Nada muda no DER (L1): `user_albums.is_favorite` não é lido nem gravado.
   cartas.
 - **Progresso** (R10): com o álbum ativo na coleção do usuário (`user_albums` não excluído, da `collections` dele),
   `ownedCards` = cartas do álbum marcadas `OWNED` ou `DUPLICATE` (a regra da coleção), `totalCards` = `albums.total_cards`
-  e `percentage` = `user_albums.progress_percentage` (possuídas ÷ total, CCD014 R9). Sem o álbum na coleção, ou sem
+  e `percentage` = possuídas ÷ total × 100, calculado na hora (CCD014 R9; L13 da spec: a coluna `user_albums.progress_percentage` só era gravada pelo seed e sai de uso). Sem o álbum na coleção, ou sem
   coleção, `progress: null`.
 - **Resumo** (R12): `albums` passa a contar só os favoritos ativos de álbuns `ACTIVE` e não excluídos, como `cards` já faz
   com as cartas; `total` soma os três.
