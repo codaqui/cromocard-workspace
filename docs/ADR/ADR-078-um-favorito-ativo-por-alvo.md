@@ -53,8 +53,8 @@ recursos do usuário logado em `/me` e diz que o `PUT` não é usado.
 
 ## Consequências
 
-- O DER ganha o bloco `indexes` em `favorites` (só no `03-der-completo.dbml`, como os outros índices) e a nota do
-  `CHECK`. A contagem de tabelas e FKs não muda.
+- O DER ganha o bloco `indexes` em `favorites` (no `01-diagrama-entidades.dbml` e no `03-der-completo.dbml`, como os
+  índices parciais do ADR-062 e do ADR-063) e a nota do `CHECK`. A contagem de tabelas e FKs não muda.
 - `PUT /api/v1/me/favorites/:type/:id` pode ser chamado de novo sem efeito colateral; o frontend não precisa evitar
   clique duplo.
 - A exceção ao ADR-011 vale só para os favoritos e fica registrada aqui; o ADR-011, aceito, não muda.
