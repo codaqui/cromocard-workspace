@@ -1,8 +1,8 @@
 # ADR-078 — Um favorito ativo por alvo, com índice único parcial, `CHECK` de alvo único e rotas em `/me/favorites`
 
-- **Status:** Proposto
+- **Status:** Aceito (validado pelo PO, Felipe Consulim, em 2026-11-30)
 - **Data:** 2026-11-28 (rotas e `PUT` acrescentados em 2026-11-29)
-- **Decisores:** Daniel Andrade (proposta, na CCD056 Favoritar Carta, lacuna L1; rotas e `PUT` na CCD055 Favoritar Álbum, lacuna L8)
+- **Decisores:** Daniel Andrade (proposta, na CCD056 Favoritar Carta, lacuna L1; rotas e `PUT` na CCD055 Favoritar Álbum, lacuna L8); validação: Felipe Consulim (PO), na revisão de codaqui/cromocard-workspace#78
 - **Complementa:** ADR-015 (soft delete), ADR-032 (alvo polimórfico de `favorites`) e ADR-011 (exceção ao "`PUT` não é usado", item 6)
 
 ## Contexto
