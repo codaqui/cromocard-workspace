@@ -10,7 +10,7 @@
 |---|---|
 | 1. O usuário acessa a central de notificações pelo menu, pelo sino do topo ou por "Ver todas as notificações". |  |
 |  | 2. O sistema consulta as notificações vinculadas à conta do usuário, sem as excluídas. |
-|  | 3. O sistema apresenta as notificações da mais recente para a mais antiga, agrupadas em "Hoje" e "Anteriores", 50 por vez, com "Carregar mais" no fim. Mostra o total de não lidas e os filtros "Todas", "Novas Mensagens", "Convites de Grupos" e "Avisos da Plataforma", cada um com a contagem. Cada notificação mostra o rótulo do tipo, quando chegou, o título, a mensagem e, se tiver destino, um botão de ação; a não lida aparece destacada. |
+|  | 3. O sistema apresenta as notificações da mais recente para a mais antiga, agrupadas em "Hoje" (só as não lidas) e "Anteriores" (todas as que não estão em "Hoje"), 50 por vez, com "Carregar mais" no fim. Mostra o total de não lidas e os filtros "Todas", "Novas Mensagens", "Convites de Grupos" e "Avisos da Plataforma", cada um com a contagem. Cada notificação mostra o rótulo do tipo, quando chegou, o título, a mensagem e, se tiver destino, um botão de ação; a não lida aparece destacada. |
 | 4. O usuário seleciona uma notificação ou o botão de ação dela. |  |
 |  | 5. O sistema direciona o usuário para o conteúdo relacionado à notificação, quando aplicável. |
 |  | 6. O sistema atualiza o status da notificação para "lida" e diminui o contador de não lidas. |

@@ -35,7 +35,7 @@
 |---|---|---|---|
 | R1 | Só `CUSTOMER` e `SELLER` autenticados têm a central: `401` sem token e `403` para o `ADMIN`. Cada um vê e altera só as próprias notificações; a de outro usuário responde `404` | Permissão | `53`, Atores e Pré-condições (L1); ADR-005; ADR-011 |
 | R2 | Central de notificações com as notificações do usuário (`notifications.user_id`), sem as excluídas (`deleted_at` nulo) | Tela | `53`, FP 1–2 (L13); DBML `notifications` |
-| R3 | As notificações aparecem da mais recente para a mais antiga, agrupadas em "HOJE" e "ANTERIORES", sem corte por data | Regra | `53`, FP 3 (L9) |
+| R3 | As notificações aparecem da mais recente para a mais antiga, agrupadas em "HOJE" e "ANTERIORES", sem corte por data; "HOJE" mostra só as não lidas, e "ANTERIORES" mostra todas (CCD054, L6) | Regra | `53`, FP 3 (L9); `54`, FA 6; EA-054-03 |
 | R4 | Cada notificação mostra o rótulo do tipo, quando chegou, o título e a mensagem (`type`, `created_at`, `title`, `message`), e a não lida se distingue da lida (`is_read`); no lugar da imagem do frame, um ícone por categoria (L17), e na `NEW_MESSAGE` o trecho vem entre aspas (L19) | Campo | `53`, FP 3; DBML `notifications` (L17, L19) |
 | R5 | Notificação com destino (`reference_link`) tem um botão de ação com o rótulo do tipo ("Ver pedido", "Ver álbum", "Responder"…); selecionar a notificação ou o botão leva o usuário ao conteúdo relacionado | Ação | `53`, FP 3–5 (L7); DBML `notifications.reference_link` |
 | R6 | Abrir uma notificação marca a notificação como lida (`is_read = true`) e o contador de não lidas diminui | Regra | `53`, FP 6 |

@@ -14,7 +14,7 @@
 |  | 4. O sistema registra a carta como favorita para o usuário. No detalhe do anúncio, a favorita é a carta do anúncio. |
 |  | 5. O sistema mostra a opção como "♥ Favoritada" e confirma a ação com "Carta adicionada aos favoritos." |
 | 6. O usuário acessa "Meus Favoritos" > "Cartas". |  |
-|  | 7. O sistema lista as cartas favoritadas, das mais recentes para as mais antigas, 20 por vez, com "Carregar mais" no fim, cada uma com imagem, nome, coleção e número, o menor preço entre os anúncios ativos (ou "Sem anúncios") e a opção "Comprar", que abre os anúncios no perfil da carta. |
+|  | 7. O sistema lista as cartas favoritadas, das mais recentes para as mais antigas, 20 por vez, com "Carregar mais" no fim, cada uma com imagem, nome, coleção e número, o menor preço entre os anúncios ativos, com estoque e de vendedor ativo (ou "Sem anúncios", e aí sem a opção "Comprar"), e a opção "Comprar", que abre os anúncios no perfil da carta. |
 
 ### Fluxo Alternativo
 
@@ -25,5 +25,5 @@
 | 3. O usuário tenta favoritar uma carta indisponível. |  |
 |  | 4. O sistema impede a operação e informa "Esta carta não está disponível para ser favoritada." |
 | 5. O usuário digita parte do nome em "Buscar nos favoritos...". |  |
-|  | 6. O sistema mostra só as cartas favoritadas cujo nome contém o texto digitado. |
+|  | 6. O sistema mostra só as cartas favoritadas cujo nome contém o texto digitado, sem diferenciar maiúsculas e acentos. Se nenhuma corresponde, mostra "Nenhuma carta favoritada encontrada." |
 |  | 7. Se o usuário não tem cartas favoritadas, o sistema mostra "Você ainda não favoritou nenhuma carta." e o link "Explorar o Marketplace". |

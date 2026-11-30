@@ -1,8 +1,8 @@
 # ADR-078 — Um favorito ativo por alvo, com índice único parcial, `CHECK` de alvo único e rotas em `/me/favorites`
 
-- **Status:** Proposto
+- **Status:** Aceito (validado pelo PO, Felipe Consulim, em 2026-11-30)
 - **Data:** 2026-11-28 (rotas e `PUT` acrescentados em 2026-11-29)
-- **Decisores:** Daniel Andrade (proposta, na CCD056 Favoritar Carta, lacuna L1; rotas e `PUT` na CCD055 Favoritar Álbum, lacuna L8)
+- **Decisores:** Daniel Andrade (proposta, na CCD056 Favoritar Carta, lacuna L1; rotas e `PUT` na CCD055 Favoritar Álbum, lacuna L8); validação: Felipe Consulim (PO), na revisão de codaqui/cromocard-workspace#78
 - **Complementa:** ADR-015 (soft delete), ADR-032 (alvo polimórfico de `favorites`) e ADR-011 (exceção ao "`PUT` não é usado", item 6)
 
 ## Contexto
@@ -53,8 +53,8 @@ recursos do usuário logado em `/me` e diz que o `PUT` não é usado.
 
 ## Consequências
 
-- O DER ganha o bloco `indexes` em `favorites` (só no `03-der-completo.dbml`, como os outros índices) e a nota do
-  `CHECK`. A contagem de tabelas e FKs não muda.
+- O DER ganha o bloco `indexes` em `favorites` (no `01-diagrama-entidades.dbml` e no `03-der-completo.dbml`, como os
+  índices parciais do ADR-062 e do ADR-063) e a nota do `CHECK`. A contagem de tabelas e FKs não muda.
 - `PUT /api/v1/me/favorites/:type/:id` pode ser chamado de novo sem efeito colateral; o frontend não precisa evitar
   clique duplo.
 - A exceção ao ADR-011 vale só para os favoritos e fica registrada aqui; o ADR-011, aceito, não muda.
