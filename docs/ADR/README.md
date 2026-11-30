@@ -99,6 +99,7 @@ ou no texto): isso não muda a decisão e mantém os links funcionando.
 | [076](ADR-076-numero-do-pedido-sequencial.md) | Dados | Número do pedido sequencial em `orders.code`, exibido como `#PED-00001` | Proposto |
 | [077](ADR-077-reserva-e-webhook-do-pedido-por-update-condicional.md) | Backend | A reserva da carta baixa `available_quantity` num update condicional, e o webhook do pedido é idempotente pela transição de status (complementa o 066) | Proposto |
 | [080](ADR-080-trava-do-pedido-na-compra-da-etiqueta.md) | Backend | A compra da etiqueta trava a linha do pedido (`SELECT … FOR UPDATE`) até gravar o envio, para dois cliques não comprarem duas etiquetas (complementa o 077) | Proposto |
+| [081](ADR-081-liberacao-do-pagamento-job-falha-e-trava.md) | Backend | A liberação do pagamento roda num job de hora em hora, grava a falha do repasse em `orders.release_failed_at`, não chama a Stripe sem conta pronta ou sem cobrança e trava a linha do pedido; a entrega chega só pelo webhook, sem job de rastreio (complementa o 010, o 066 e o 080; substitui parcialmente o item 5 do 067) | Proposto |
 
 ## Modelo
 
