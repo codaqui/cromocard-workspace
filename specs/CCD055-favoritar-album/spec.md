@@ -1,6 +1,6 @@
 # CCD055 — Favoritar Álbum
 
-- **Status:** Planejada
+- **Status:** Em implementação
 - **Fase:** MVP
 - **User story:** #1315 `CCD055 - Favoritar Álbum` (criada em 22/11/2026)
 - **Caso de uso:** [55-favoritar-album.md](../../docs/Casos-De-Uso/55-favoritar-album.md) · relacionado: [56-favoritar-carta.md](../../docs/Casos-De-Uso/56-favoritar-carta.md) (a mesma central "Meus Favoritos") · escopo adicional: EA-002-01, EA-055-01, EA-055-02 e EA-056-01 ([escopo-adicional.md](../../docs/Casos-De-Uso/escopo-adicional.md))
