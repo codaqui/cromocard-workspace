@@ -50,7 +50,7 @@ concluído". Stripe e Melhor Envio já estão atrás do `PaymentProvider` e do `
   rótulo (até 60), CEP (8 dígitos, com ou sem hífen, gravado `00000-000`), rua, número, bairro, cidade, UF (2 letras),
   complemento opcional; o primeiro endereço do usuário nasce `is_primary`.
 - **CPF** (R7): `cpfRequired = users.cpf == null`. No `POST /orders`, CPF ausente com `cpfRequired` ou com dígitos
-  errados → `400 VALIDATION_ERROR` no campo `cpf`; já usado por outra conta → `409 CPF_IN_USE`. Gravado na transação do
+  errados → `400 VALIDATION_ERROR` no campo `cpf`; já usado por outra conta → `409 CPF_TAKEN`, o mesmo código do cadastro. Gravado na transação do
   pedido. O CPF não entra nos logs (o redact do pino já cobre `cpf`; conferir).
 - **Cotação** (R8, R18, R24, R28): origem = CEP do endereço principal do vendedor (sem ele →
   `422 SELLER_WITHOUT_ADDRESS`); pacote 16 × 11 × 2 cm, 0,1 kg; valor declarado = preço em centavos. Lista vazia →
@@ -97,7 +97,7 @@ OrderResult = { id, code, status, cardName, totalAmount, cancelReason, listingId
 | `POST /api/v1/me/addresses` | `authenticate` | `{ label, zipCode, street, number, complement?, neighborhood, city, state }` | `201` `{ data: Address }` | `400 VALIDATION_ERROR`, `401` | R6, R26 |
 | `GET /api/v1/listings/:id/checkout` | `authenticate` + `authorize('CUSTOMER', 'SELLER')` | — | `200` `{ data: Checkout }` | `401`, `403`, `404 LISTING_NOT_FOUND`, `422 LISTING_UNAVAILABLE`, `422 OWN_LISTING` | R1–R4, R6, R7 |
 | `POST /api/v1/listings/:id/shipping-quotes` | igual | `{ addressId }` | `200` `{ data: ShippingOption[] }` | `400`, `404 LISTING_NOT_FOUND`, `404 ADDRESS_NOT_FOUND`, `422 LISTING_UNAVAILABLE`, `422 OWN_LISTING`, `422 NO_SHIPPING_AVAILABLE`, `422 SELLER_WITHOUT_ADDRESS`, `502 SHIPPING_PROVIDER_ERROR` | R8, R18, R24, R28 |
-| `POST /api/v1/orders` | igual | `{ listingId, addressId, shippingServiceId, cpf? }` | `201` `{ data: { order: OrderResult, checkoutUrl } }` | `400 VALIDATION_ERROR`, `401`, `403`, `404`, `409 CPF_IN_USE`, `422 LISTING_UNAVAILABLE`, `422 OWN_LISTING`, `422 NO_SHIPPING_AVAILABLE`, `422 SELLER_WITHOUT_ADDRESS`, `502 SHIPPING_PROVIDER_ERROR`, `502 PAYMENT_PROVIDER_ERROR` | R1, R2, R5, R7, R9–R11, R17 |
+| `POST /api/v1/orders` | igual | `{ listingId, addressId, shippingServiceId, cpf? }` | `201` `{ data: { order: OrderResult, checkoutUrl } }` | `400 VALIDATION_ERROR`, `401`, `403`, `404`, `409 CPF_TAKEN`, `422 LISTING_UNAVAILABLE`, `422 OWN_LISTING`, `422 NO_SHIPPING_AVAILABLE`, `422 SELLER_WITHOUT_ADDRESS`, `502 SHIPPING_PROVIDER_ERROR`, `502 PAYMENT_PROVIDER_ERROR` | R1, R2, R5, R7, R9–R11, R17 |
 | `GET /api/v1/orders/:id` | `authenticate` (só o comprador) | — | `200` `{ data: OrderResult }` | `401`, `404 ORDER_NOT_FOUND` | R14, R20, R27 |
 | `POST /api/v1/orders/:id/cancel-checkout` | igual | — | `200` `{ data: OrderResult }` | `401`, `404 ORDER_NOT_FOUND` | R19, R20 |
 | `POST /api/v1/payments/webhook` (CCD108) | público, `Stripe-Signature` | corpo cru | `200` `{ received: true }` | `400 INVALID_SIGNATURE` | R12, R13, R19 |
@@ -160,8 +160,8 @@ Feature `src/features/marketplace/`, no modelo de `src/features/users/` (ADR-040
   público sem `optionalAuth`.
 - A cidade do vendedor vem como `seller.location: { city, state } | null`, e não como `seller.city`, para a tela montar
   "São Paulo - SP" sem quebrar texto.
-- O CPF em uso responde `409 CPF_IN_USE`, como no contrato. O domínio `users` continua usando `CPF_TAKEN` no cadastro, e os
-  dois códigos ficam diferentes.
+- O CPF em uso responde `409 CPF_TAKEN`, o mesmo código do cadastro e do BackOffice (decisão do PO na revisão de codaqui/cromocard-workspace#77; o código
+  tinha saído `CPF_IN_USE`).
 - O provedor de pagamento falso gera um id único por sessão (`cs_fake_<uuid>`): o contador recomeçava a cada processo, e o
   webhook achava um pedido antigo com a mesma sessão.
 - O checkout manda um aviso no `state` da navegação quando a carta esgota (`LISTING_UNAVAILABLE`). O detalhe do anúncio

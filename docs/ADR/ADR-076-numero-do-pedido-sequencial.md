@@ -1,8 +1,8 @@
 # ADR-076 — Número do pedido sequencial
 
-- **Status:** Proposto (aguardando validação do PO)
+- **Status:** Aceito (validado pelo PO, Felipe Consulim, em 2026-11-30)
 - **Data:** 2026-11-28
-- **Decisores:** Daniel Andrade, na especificação da CCD072 (Comprar)
+- **Decisores:** Daniel Andrade (proposta, na especificação da CCD072 Comprar); validação: Felipe Consulim (PO), na revisão de codaqui/cromocard-workspace#77
 
 ## Contexto
 
