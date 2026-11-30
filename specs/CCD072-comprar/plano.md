@@ -79,11 +79,11 @@ Convenções do ADR-011; dinheiro como string decimal (`"1750.00"`).
 
 ```ts
 ListingDetail = { id, price, availableQuantity, availability: 'AVAILABLE' | 'UNAVAILABLE',
-  card: { id, name, number, frontImageUrl, album: { name } | null, category: { name } | null,
+  card: { id, name, number, frontImageUrl, album: { title } | null, category: { name } | null,
           rarity: { name } | null, language: { name } | null },
   condition: { name } | null, seller: { id, username, location: { city, state } | null } }
 Address = { id, label, zipCode, street, number, complement, neighborhood, city, state, isPrimary }
-Checkout = { listing: { id, price, card: { id, name, number, frontImageUrl, albumName }, condition: { name } | null,
+Checkout = { listing: { id, price, card: { id, name, number, frontImageUrl, albumTitle }, condition: { name } | null,
   seller: { id, username, location } }, addresses: Address[], defaultAddressId: string | null, cpfRequired: boolean }
 ShippingOption = { serviceId, carrier: 'Correios' | 'Jadlog', service, price, deliveryDays }
 OrderResult = { id, code, status, cardName, totalAmount, cancelReason, listingId }
@@ -93,8 +93,8 @@ OrderResult = { id, code, status, cardName, totalAmount, cancelReason, listingId
 |---|---|---|---|---|---|
 | `GET /api/v1/listings/:id` | público | — | `200` `{ data: ListingDetail }` | `404 LISTING_NOT_FOUND` | R16, R25 |
 | `GET /api/v1/cards/:id/listings` (CCD030) | público | `excludeListingId` | `200`, agora com `seller.location` | — | R25 |
-| `GET /api/v1/me/addresses` | `authenticate` | — | `200` `{ data: Address[] }` | `401` | R6, R26 |
-| `POST /api/v1/me/addresses` | `authenticate` | `{ label, zipCode, street, number, complement?, neighborhood, city, state }` | `201` `{ data: Address }` | `400 VALIDATION_ERROR`, `401` | R6, R26 |
+| `GET /api/v1/me/addresses` | `authenticate` + `authorize('CUSTOMER', 'SELLER')` | — | `200` `{ data: Address[] }` | `401`, `403` | R6, R26 |
+| `POST /api/v1/me/addresses` | `authenticate` + `authorize('CUSTOMER', 'SELLER')` | `{ label, zipCode, street, number, complement?, neighborhood, city, state }` | `201` `{ data: Address }` | `400 VALIDATION_ERROR`, `401`, `403` | R6, R26 |
 | `GET /api/v1/listings/:id/checkout` | `authenticate` + `authorize('CUSTOMER', 'SELLER')` | — | `200` `{ data: Checkout }` | `401`, `403`, `404 LISTING_NOT_FOUND`, `422 LISTING_UNAVAILABLE`, `422 OWN_LISTING` | R1–R4, R6, R7 |
 | `POST /api/v1/listings/:id/shipping-quotes` | igual | `{ addressId }` | `200` `{ data: ShippingOption[] }` | `400`, `404 LISTING_NOT_FOUND`, `404 ADDRESS_NOT_FOUND`, `422 LISTING_UNAVAILABLE`, `422 OWN_LISTING`, `422 NO_SHIPPING_AVAILABLE`, `422 SELLER_WITHOUT_ADDRESS`, `502 SHIPPING_PROVIDER_ERROR` | R8, R18, R24, R28 |
 | `POST /api/v1/orders` | igual | `{ listingId, addressId, shippingServiceId, cpf? }` | `201` `{ data: { order: OrderResult, checkoutUrl } }` | `400 VALIDATION_ERROR`, `401`, `403`, `404`, `409 CPF_TAKEN`, `422 LISTING_UNAVAILABLE`, `422 OWN_LISTING`, `422 NO_SHIPPING_AVAILABLE`, `422 SELLER_WITHOUT_ADDRESS`, `502 SHIPPING_PROVIDER_ERROR`, `502 PAYMENT_PROVIDER_ERROR` | R1, R2, R5, R7, R9–R11, R17 |
@@ -150,6 +150,10 @@ Feature `src/features/marketplace/`, no modelo de `src/features/users/` (ADR-040
 
 - Reserva e webhook por update condicional (ADR-077); número do pedido sequencial (ADR-076).
 - O frete é cotado de novo no `POST /orders`: o total gravado nunca depende de um valor vindo do navegador.
+- A transação do pedido tem `timeout` de 3 × o tempo da Stripe (`STRIPE_TIMEOUT_MS`), porque a chamada e a nova tentativa
+  do cliente da Stripe passam dos 5 s padrão do Prisma (revisão do backend #57).
+- O nome do álbum sai como `album: { title }` e `albumTitle`, como a coluna `albums.title`, e `/me/addresses` aceita só
+  `CUSTOMER` e `SELLER` (o ADMIN não compra): decisão do PO na revisão de codaqui/cromocard-backend#57 (30/11/2026).
 - A sessão da Stripe é criada dentro da transação do pedido, depois das escritas e antes do commit; se ela falha, nada fica
   gravado. Se o commit falha depois da sessão criada, a sessão expira sozinha e o webhook não acha o pedido (log).
 - O token do Melhor Envio é fixo no sandbox (ADR-072).
