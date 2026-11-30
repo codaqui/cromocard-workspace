@@ -1528,23 +1528,23 @@ views {
     description '''
       **Ator:** Cliente
       **Pre-condicao:** estar autenticado com a conta ativa; o anuncio deve estar ativo, com quantidade disponivel, e nao ser do proprio cliente.
-      **Fluxo alternativo:** visitante ve Entre para continuar; anuncio esgotado ou pausado mostra Indisponivel; carta esgotada antes do pagamento volta ao anuncio; sem frete para o CEP, pede outro endereco; pagamento cancelado (a sessao da Stripe expira na hora, ao voltar) ou nao feito em 30 minutos cancela o pedido com o motivo pagamento nao concluido e devolve a carta ao estoque; cartao recusado e tratado na pagina da Stripe; falha no calculo do frete mostra Nao foi possivel calcular o frete agora, diferente do sem frete.
+      **Fluxo alternativo:** visitante ve Entre para continuar; anuncio esgotado ou pausado mostra Indisponivel; carta esgotada antes do pagamento volta ao anuncio; sem frete para o CEP, pede outro endereco; pagamento cancelado (a sessao da Stripe expira na hora, ao voltar) ou nao feito em 30 minutos cancela o pedido com o motivo pagamento nao concluido e devolve a carta ao estoque; cartao recusado e tratado na pagina da Stripe; falha no calculo do frete mostra Nao foi possivel calcular o frete agora, diferente do sem frete; volta da Stripe antes da confirmacao mostra Confirmando o pagamento; CPF invalido ou de outra conta nao cria o pedido; vendedor sem endereco principal nao deixa seguir; anuncio excluido ou de vendedor suspenso mostra conteudo nao encontrado.
     '''
 
     cliente -> appWeb '1. seleciona Comprar no detalhe do anuncio'
     appWeb -> cliente '2. apresenta o checkout com a carta, o vendedor, o endereco e as opcoes de frete'
-    cliente -> appWeb '3. escolhe ou cadastra o endereco de entrega e informa o CPF'
+    cliente -> appWeb '3. escolhe o endereco (o principal vem escolhido) ou cadastra um novo e informa o CPF, se o cadastro nao tiver'
     appWeb -> modPagamentos '4. solicita as opcoes de frete'
     modPagamentos -> transportadora '4. cota o frete (Correios e Jadlog) do CEP do vendedor ao CEP de entrega, com o pacote padrao'
     cliente -> appWeb '5. escolhe o frete e seleciona Ir para o pagamento'
     appWeb -> modPagamentos '6. envia o pedido'
-    modPagamentos -> bancoDados '6. confere a disponibilidade, cria o pedido Aguardando pagamento e reserva a carta por 30 minutos'
+    modPagamentos -> bancoDados '6. confere a disponibilidade, cria o pedido Aguardando pagamento com o numero sequencial e reserva a carta por 30 minutos (baixa a quantidade, ADR-077)'
     modPagamentos -> gatewayPagamento '6. cria a sessao do Stripe Checkout com o total (carta + frete)'
     cliente -> gatewayPagamento '7. paga com cartao na pagina da Stripe'
     gatewayPagamento -> modPagamentos '8. confirma o pagamento (webhook)'
     modPagamentos -> bancoDados '8. marca o pedido como Pago, com o valor retido na plataforma'
     modPagamentos -> modNotificacoes '8. avisa o vendedor por e-mail que ha uma venda paga para enviar'
-    appWeb -> cliente '9. mostra Pagamento confirmado, com o numero do pedido e o prazo de 2 dias para o envio'
+    appWeb -> cliente '9. mostra Pagamento confirmado, com o numero do pedido (#PED-00001), a carta, o total e o prazo de 2 dias para o envio'
   }
 
   dynamic view ccd073_entrar_em_contato {
