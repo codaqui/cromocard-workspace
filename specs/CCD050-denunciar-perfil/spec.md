@@ -6,7 +6,7 @@
 - **Caso de uso:** [50-denunciar-perfil.md](../../docs/Casos-De-Uso/50-denunciar-perfil.md)
 - **Atores:** Cliente · **Pré-condições:** autenticado e com acesso ao perfil que deseja denunciar
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** —
+- **Aprovação:** — (L2, L3, L5, L8, L9 e L11 validadas pelo PO na revisão de codaqui/cromocard-backend#101 em 01/12/2026; L1, L4, L6 e L7 seguem pendentes)
 
 ## Objetivo
 
@@ -41,8 +41,11 @@
 | R6 | "Enviar denúncia" grava `reports` com `reporter_id` = usuário, `target_user_id` = dono do perfil, `target_type = PROFILE`, `reason`, `description` e `status = PENDING` | Regra | `50`, FP 7–8; DBML `reports`, `report_target_type`; ADR-032 |
 | R7 | Depois de gravar, a tela informa que a denúncia foi enviada para análise | Mensagem | `50`, FP 8 (L6) |
 | R8 | "Cancelar" ou o "✕" fecha o modal sem registrar a denúncia | Ação | `50`, FA 3–4 |
-| R9 | Perfil inexistente ou de conta excluída responde `404` | Regra | ADR-015, item 8; ADR-011 |
+| R9 | Perfil inexistente ou de conta excluída responde `404`; perfil de usuário suspenso ou bloqueado pode ser denunciado (L11) | Regra | ADR-015, item 8; ADR-011 |
 | R10 | Cada tela desta user story fica igual ao seu frame do Figma (seção **Telas (Figma)**): layout, medidas, espaçamentos, cores, tipografia, ícones, imagens, textos e estados | Fidelidade | Figma (`1160-1396`, `1160-17495`); ADR-060, itens 1 e 5; `CLAUDE.md`, Figma |
+| R11 | Denunciar de novo um perfil que o usuário já denunciou, com a denúncia ainda `PENDING`, responde `409 REPORT_ALREADY_PENDING` e nada é gravado | Regra | `47` (mesma regra da denúncia pelo chat); L3 |
+| R12 | Denunciar o próprio perfil responde `400 CANNOT_REPORT_SELF`, e o link "Denunciar perfil" não aparece para o dono | Regra | L2 |
+| R13 | Só `CUSTOMER` e `SELLER` denunciam; `ADMIN` recebe `403` | Permissão | L9 |
 
 ## Critérios de aceite
 
@@ -51,9 +54,12 @@
 - **CA3** (R4) — **Dado** um detalhe com mais de 500 caracteres, **quando** Gabriel envia, **então** a API responde `400` e nada é gravado.
 - **CA4** (R8) — **Dado** o modal com um motivo escolhido, **quando** Gabriel seleciona "Cancelar" ou o "✕", **então** o modal fecha e nada é gravado.
 - **CA5** (R1) — **Dado** um visitante sem login, **quando** chama a rota de denúncia, **então** recebe `401`.
-- **CA6** (R9) — **Dado** um perfil de conta excluída, **quando** Gabriel tenta denunciá-lo, **então** recebe `404`.
+- **CA6** (R9) — **Dado** um perfil de conta excluída, **quando** Gabriel tenta denunciá-lo, **então** recebe `404`; já um perfil de usuário suspenso ou bloqueado é denunciado normalmente (`201`).
 - **CA7** (R10) — **Dado** a tela implementada aberta em 1280 px com os mesmos dados do frame, **quando** o print dela é comparado lado a lado com o print do frame `1160-1396` (perfil público com "Denunciar perfil"), **então** não há diferença de layout, medida, espaçamento, cor, fonte, texto, ícone ou imagem; e em 375, 768 e 1024 px o mesmo design se adapta sem quebra, corte nem rolagem horizontal.
 - **CA8** (R10) — **Dado** a tela implementada aberta em 1280 px com os mesmos dados do frame, **quando** o print dela é comparado lado a lado com o print do frame `1160-17495` (denunciar perfil), **então** não há diferença de layout, medida, espaçamento, cor, fonte, texto, ícone ou imagem; e em 375, 768 e 1024 px o mesmo design se adapta sem quebra, corte nem rolagem horizontal.
+- **CA9** (R11) — **Dado** Gabriel com uma denúncia `PENDING` contra tiago_trocas, **quando** denuncia o mesmo perfil de novo, **então** a API responde `409 REPORT_ALREADY_PENDING` e continua só uma denúncia gravada.
+- **CA10** (R12) — **Dado** Gabriel logado, **quando** a rota de denúncia recebe o id dele mesmo, **então** a API responde `400 CANNOT_REPORT_SELF` e nada é gravado; no próprio perfil, o link "Denunciar perfil" não aparece.
+- **CA11** (R13) — **Dado** um administrador logado, **quando** chama a rota de denúncia, **então** recebe `403`.
 
 ## Dados
 
@@ -87,12 +93,13 @@
 | ID | Pergunta | Decisão | Onde foi registrada |
 |---|---|---|---|
 | L1 | O visitante vê "Denunciar perfil" no frame `1160-1396`. Ao selecionar, o que acontece? (proposta: o "Entre para continuar" da busca, `1160-2457`) Ou o link só aparece para quem está logado? | pendente | — |
-| L2 | O dono do perfil vê "Denunciar perfil" na própria página? (proposta: não; a API recusa denunciar a si mesmo com `400`) | pendente | — |
-| L3 | Denunciar o mesmo perfil de novo, com uma denúncia ainda `PENDING`, cria outra ou é recusado? | pendente | — |
+| L2 | O dono do perfil vê "Denunciar perfil" na própria página? (proposta: não; a API recusa denunciar a si mesmo com `400`) | Não: o link fica escondido para o dono e a API recusa com `400 CANNOT_REPORT_SELF`; validada pelo PO (Felipe Consulim, 01/12/2026) na revisão de codaqui/cromocard-backend#101 | R12; CA10; plano (Regras) |
+| L3 | Denunciar o mesmo perfil de novo, com uma denúncia ainda `PENDING`, cria outra ou é recusado? | Recusada com `409 REPORT_ALREADY_PENDING`, igual à denúncia pelo chat (CCD047); quando a denúncia deixa de ser `PENDING`, o usuário pode denunciar de novo; validada pelo PO (Felipe Consulim, 01/12/2026) na revisão de codaqui/cromocard-backend#101 | R11; CA9; plano (Regras) |
 | L4 | Só no Figma: "A denúncia é sigilosa: a pessoa não sabe quem denunciou. A moderação analisa em até 24 horas.". Faz sentido prometer sigilo e prazo? (sigilo: a API nunca mostra o denunciante ao denunciado) | pendente | — |
-| L5 | Os motivos são fixos? Como ficam gravados em `reports.reason` (texto da tela ou código)? "Outro motivo" exige detalhes? A lista difere da do chat (CCD047) | pendente | — |
+| L5 | Os motivos são fixos? Como ficam gravados em `reports.reason` (texto da tela ou código)? "Outro motivo" exige detalhes? A lista difere da do chat (CCD047) | Os quatro motivos são fixos e o texto da tela é gravado como está em `reports.reason`; "Outro motivo" não exige detalhe; validada pelo PO (Felipe Consulim, 01/12/2026) na revisão de codaqui/cromocard-backend#101 | R3, R4; plano (Regras) |
 | L6 | Texto exato da confirmação de envio e do aviso de motivo obrigatório; pedir o frame ao Gabriel | pendente | — |
 | L7 | Quem analisa a denúncia de perfil? A fila do BackOffice (CCD062) só trata `GROUP_MESSAGE` | pendente | — |
-| L8 | O perfil do frame é de um vendedor: a denúncia usa `PROFILE` ou `SELLER` (CCD083)? (proposta: `PROFILE` sempre que vier desta página) | pendente | — |
-| L9 | O ator é Cliente: `SELLER` e `ADMIN` também denunciam por aqui? (proposta: `CUSTOMER` e `SELLER`) | pendente | — |
+| L8 | O perfil do frame é de um vendedor: a denúncia usa `PROFILE` ou `SELLER` (CCD083)? (proposta: `PROFILE` sempre que vier desta página) | `PROFILE` sempre que a denúncia vier desta página, também para o vendedor; validada pelo PO (Felipe Consulim, 01/12/2026) na revisão de codaqui/cromocard-backend#101 | R6; plano (Regras) |
+| L9 | O ator é Cliente: `SELLER` e `ADMIN` também denunciam por aqui? (proposta: `CUSTOMER` e `SELLER`) | `CUSTOMER` e `SELLER` denunciam; `ADMIN` recebe `403`; validada pelo PO (Felipe Consulim, 01/12/2026) na revisão de codaqui/cromocard-backend#101 | R13; CA11; plano (Regras) |
 | L10 | A CCD090 (Denunciar Usuário) pede "Denunciar" no perfil do comprador para o vendedor, com o mesmo modal desta spec. Onde fica? | Nesta spec: o "⚑ Denunciar perfil" vale para cliente e vendedor, e a CCD090 fechou sem código. Decisão do Gabriel na CCD090 (30/11/2026) | CCD090, L2; **Fora do escopo** |
+| L11 | O perfil de um usuário suspenso ou bloqueado pode ser denunciado? | Pode: só conta excluída ou inexistente responde `404` (R9). A página pública não abre perfil suspenso ou bloqueado (CCD080, L10), então esse caso só chega pela API; validada pelo PO (Felipe Consulim, 01/12/2026) na revisão de codaqui/cromocard-backend#101 | R9; CA6 |
