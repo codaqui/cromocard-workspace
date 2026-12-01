@@ -453,6 +453,7 @@ model {
         - id: UUID
         - favorito: Boolean
         - progressoPercentual: Decimal
+        - mostrarFaltantesNoLink: Boolean
         - dataInicio: DateTime
       """
       metodos """
