@@ -2258,21 +2258,27 @@ views {
     description '''
       **Ator:** Vendedor
       **Pre-condicao:** estar autenticado e ter um pedido Pago, ainda nao enviado.
-      **Fluxo alternativo:** se o Melhor Envio recusar a etiqueta, informa o motivo e o pedido continua Pago; passado o prazo de 2 dias, o pedido ganha o selo atrasado para o administrador.
+      **Fluxo alternativo:** se o Melhor Envio recusar a etiqueta, informa o motivo e o pedido continua Pago; passado o prazo de 48 h sem etiqueta, o pedido ganha o selo atrasado para o administrador; frete da Jadlog pede a agencia de postagem da cidade do vendedor; sem CPF, telefone ou endereco principal, informa o que falta e nao deixa confirmar; Acompanhar abre o rastreio; Ver detalhes mostra o pedido entregue so para leitura; troca de aba ou de periodo atualiza a lista; sem vendas, mostra o estado vazio com Criar anuncio.
     '''
 
-    vendedor -> appWeb '1. acessa Pedidos e envios no Painel do vendedor'
-    appWeb -> modPagamentos '2. solicita as vendas do vendedor'
-    modPagamentos -> bancoDados '2. busca as vendas por status, com o prazo de 2 dias para enviar'
-    appWeb -> vendedor '2. lista Aguardando envio, Em transito, Entregues e Cancelados'
+    vendedor -> appWeb '1. seleciona Pedidos e envios no grupo Vendedor do menu lateral'
+    appWeb -> modPagamentos '2. solicita os cartoes e as vendas dos ultimos 30 dias'
+    modPagamentos -> bancoDados '2. conta aguardando envio, em transito, entregues no mes e soma o valor retido; busca as vendas por aba, com as horas do prazo de 48 h'
+    appWeb -> vendedor '2. mostra os cartoes e as abas Aguardando envio, Em transito, Entregues e Cancelados'
     vendedor -> appWeb '3. seleciona Gerar etiqueta num pedido aguardando envio'
-    appWeb -> vendedor '4. mostra a carta, o comprador, o endereco, o frete escolhido, o pacote padrao e o remetente'
+    appWeb -> vendedor '4. mostra a carta, o comprador, o endereco, o frete escolhido, o pacote padrao, o remetente e o valor liquido'
     vendedor -> appWeb '5. confirma Gerar etiqueta'
     appWeb -> modPagamentos '6. solicita a etiqueta'
     modPagamentos -> transportadora '6. compra a etiqueta como envio nao comercial com declaracao de conteudo'
     modPagamentos -> bancoDados '6. marca o pedido como Enviado com o codigo e o link de rastreio'
     modPagamentos -> modNotificacoes '6. avisa o comprador por e-mail com o codigo de rastreio'
-    appWeb -> vendedor '7. mostra Etiqueta gerada, com o codigo de rastreio e Imprimir etiqueta'
+    appWeb -> vendedor '7. mostra Etiqueta gerada, com o codigo, o prazo para postar e Imprimir etiqueta'
+    vendedor -> appWeb '8. seleciona Imprimir etiqueta'
+    appWeb -> modPagamentos '9. solicita o link de impressao'
+    modPagamentos -> transportadora '9. pede o link da etiqueta para impressao'
+    appWeb -> vendedor '9. abre a etiqueta numa nova aba'
+    transportadora -> modPagamentos '10. avisa a postagem (webhook order.posted)'
+    modPagamentos -> bancoDados '10. grava a data da postagem e o codigo de rastreio da transportadora'
   }
 
   dynamic view ccd110_confirmar_entrega_liberar_pagamento {
