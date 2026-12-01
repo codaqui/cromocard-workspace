@@ -33,8 +33,8 @@
 
 | ID | Requisito | Tipo | Origem |
 |---|---|---|---|
-| R1 | Resetar exige login: sem token, `401`; o `ADMIN` recebe `403`. O cliente só reseta álbum da própria coleção: álbum fora da coleção dele responde `404` | Permissão | `35`, Pré-condições; ADR-005, item 4; ADR-011 |
-| R2 | No detalhe do álbum, o menu "⋯" do cabeçalho tem a opção "Resetar progresso"; o "⋮" do cartão em "Meus álbuns" abre o mesmo menu (CCD008, L9) | Ação | `35`, FP 1–2; Figma `1160-26090` |
+| R1 | Resetar exige login: sem token, `401`; o `ADMIN` recebe `403`. O cliente só reseta álbum da própria coleção: álbum fora da coleção dele responde `404` | Permissão | `35`, Pré-condições; ADR-005, item 4; ADR-011 (L4) |
+| R2 | No detalhe do álbum, o menu "⋯" do cabeçalho tem a opção "Resetar progresso"; o "⋮" do cartão em "Meus álbuns" abre o mesmo menu (CCD008, L9) | Ação | `35`, FP 1–2; Figma `1160-26090`; CCD008, L9 |
 | R3 | "Resetar progresso" abre a confirmação "Resetar o progresso do álbum?", com "Todas as marcações do álbum <título> (possuo, faltante, repetida e quantidades) serão apagadas e o progresso volta a 0%. Isso não pode ser desfeito.", "Cancelar", "Resetar progresso" e "✕" | Tela | `35`, FP 3; Figma `1160-27304` |
 | R4 | Confirmar remove todas as marcações e quantidades das cartas daquele álbum na coleção do cliente e põe o progresso em 0% | Regra | `35`, FP 4–5; DBML `collection_cards`, `user_albums.progress_percentage` |
 | R5 | A remoção é lógica: as marcações ganham `deleted_at`, sem `DELETE` físico | Regra | ADR-015, itens 1 e 2 |
@@ -49,7 +49,8 @@
 
 - **CA1** (R2–R7) — **Dado** a Copa do Mundo 2026 com 44 cartas possuídas, 6 repetidas e 10 faltantes, **quando** o
   cliente abre "⋯", seleciona "Resetar progresso" e confirma, **então** as marcações das cartas desse álbum ficam com
-  `deleted_at`, o progresso vai a 0%, a tela mostra a mensagem de sucesso e a grade aparece sem marcação.
+  `deleted_at`, o progresso vai a 0%, a tela mostra "Progresso do álbum resetado" e a grade aparece com todas as cartas
+  "FALTANDO".
 - **CA2** (R6) — **Dado** cartas marcadas em dois álbuns, **quando** o cliente reseta um deles, **então** as marcações do
   outro continuam iguais e o álbum resetado continua em "Meus álbuns".
 - **CA3** (R8) — **Dado** a confirmação aberta, **quando** o cliente seleciona "Cancelar" ou "✕", **então** a confirmação
@@ -82,13 +83,13 @@
 
 | Tela | Frame | Requisitos | Veredito |
 |---|---|---|---|
-| Álbuns - menu do álbum | [1160-26090](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-26090) | R2 | ✅ Bate |
+| Álbuns - menu do álbum | [1160-26090](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-26090) | R2, R10 | ✅ Bate |
 | Álbuns - resetar progresso | [1160-27304](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-27304) | R3, R8 | ✅ Bate |
 
 - **Diferenças com o Figma** (decisão em Lacunas e decisões): nenhuma.
 - **Só no Figma** (faz sentido implementar? decisão em Lacunas e decisões): nenhum.
-- **O que falta no Figma** (implementar mesmo assim, no estilo da tela): R7 a mensagem de sucesso (L2); o estado do menu
-  quando o álbum não tem carta marcada (L1).
+- **O que falta no Figma** (implementar mesmo assim, no estilo da tela): R7 a mensagem de sucesso (L2); R10 a opção
+  desabilitada quando o álbum não tem carta marcada (L1).
 
 ## Fora do escopo
 
