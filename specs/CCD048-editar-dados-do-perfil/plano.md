@@ -2,6 +2,10 @@
 
 Plano feito com a spec em Rascunho, a pedido do Daniel (22/11/2026): revisar depois que o PO decidir as lacunas.
 
+> ⚠️ **Desatualizado em relação à spec de 29/11/2026** (codaqui/cromocard-workspace#82): remover o principal passou a
+> `422` (R16, CA11), e não `409`; a foto acima de 4 MB responde `413` (R10, CA5); e o R18 (troca do @) e o CA20 são
+> novos, sem tarefa. Não implemente a partir deste plano: ele será refeito pelo `/planejar` depois da aprovação da spec.
+
 - **Spec:** [spec.md](spec.md), em `Rascunho` (feito sobre a spec em Rascunho)
 - **Repositórios:** backend · frontend
 - **Data:** 2026-11-22 · **Autor:** Daniel Andrade

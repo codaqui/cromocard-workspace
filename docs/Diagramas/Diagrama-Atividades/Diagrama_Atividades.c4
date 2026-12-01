@@ -278,11 +278,11 @@ views {
 
     visitante -> appWeb '1. acessa a tela Home da aplicacao'
     appWeb -> modAcessoPublico '2. solicita o destaque, as mais procuradas e os anuncios recentes'
-    modAcessoPublico -> bancoDados '2. busca as 4 cartas com mais vendas concluidas em 30 dias, os anuncios ativos mais recentes e as categorias padrao na ordem da CCD104'
+    modAcessoPublico -> bancoDados '2. busca as 4 cartas com mais vendas concluidas em 30 dias, os 8 anuncios ativos mais recentes e as categorias padrao na ordem da CCD104'
     modAcessoPublico -> appWeb '2. retorna as secoes da Home'
     appWeb -> visitante '2. apresenta o destaque, Mais procuradas e Cartas recem-anunciadas com o filtro por categoria'
     visitante -> appWeb '3. navega pelas categorias e itens em destaque'
-    appWeb -> visitante '4. abre o Explorar marketplace filtrado, o perfil da carta ou o anuncio escolhido'
+    appWeb -> visitante '4. abre o Explorar marketplace filtrado (com as subcategorias), o perfil da carta ou o anuncio escolhido'
   }
 
   dynamic view ccd002_buscar_global {
@@ -988,22 +988,25 @@ views {
   dynamic view ccd045_responder_mensagem {
     title 'CCD045 - Responder Mensagem Especifica'
     description '''
-      **Ator:** Cliente
+      **Ator:** Cliente, Vendedor
       **Pre-condicao:** estar autenticado e possuir uma conversa ativa com outro usuario.
       **Fluxo alternativo:** ao enviar resposta sem conteudo, o sistema impede o envio e exibe
       "Digite uma mensagem antes de enviar"; se a mensagem original nao estiver mais
-      disponivel, o sistema informa e cancela a referencia.
+      disponivel, o sistema exibe "A mensagem que voce esta respondendo nao esta mais disponivel.",
+      cancela a referencia e mantem o texto no campo; o "x" do bloco Respondendo a ou a tecla Esc
+      cancelam a referencia e mantem o texto; na resposta ja enviada cuja mensagem original deixou
+      de estar disponivel, a citacao mostra "Mensagem indisponivel".
     '''
 
     cliente -> appWeb '1. acessa uma conversa e seleciona a mensagem que deseja responder'
     appWeb -> modChatPessoal '2. identifica a mensagem selecionada'
-    modChatPessoal -> appWeb '2. habilita a opcao de resposta'
+    modChatPessoal -> appWeb '2. abre o menu da mensagem com a opcao Responder'
     cliente -> appWeb '3. seleciona a opcao Responder'
-    appWeb -> cliente '4. exibe a mensagem selecionada como referencia no campo de resposta'
+    appWeb -> cliente '4. exibe acima do campo o bloco Respondendo a @autor com o comeco da mensagem'
     cliente -> appWeb '5. digita a resposta e seleciona a opcao Enviar'
     appWeb -> msgTempoReal '6. envia a mensagem vinculada a mensagem original'
     msgTempoReal -> bancoDados '6. persiste a mensagem vinculada'
-    msgTempoReal -> appWeb '6. atualiza a conversa'
+    msgTempoReal -> appWeb '6. atualiza a conversa com o bloco Respondendo a acima da resposta'
   }
 
   dynamic view ccd046_visualizar_mensagens {
@@ -1176,30 +1179,34 @@ views {
   dynamic view ccd053_visualizar_notificacoes {
     title 'CCD053 - Visualizar Notificacoes'
     description '''
-      **Ator:** Cliente
-      **Pre-condicao:** estar autenticado e possuir acesso a central de notificacoes.
-      **Fluxo alternativo:** sem notificacoes, exibir "Nenhuma notificacao encontrada"; se o
-      conteudo relacionado nao estiver mais disponivel, informar que nao pode ser acessado.
+      **Ator:** Cliente e Vendedor
+      **Pre-condicao:** estar autenticado como cliente ou vendedor e possuir acesso a central de notificacoes.
+      **Fluxo alternativo:** sem notificacoes, exibir "Nenhuma notificacao encontrada"; sem nao lidas, mostrar
+      "Tudo em dia!" com as lidas abaixo; conteudo indisponivel, a pagina de destino avisa e a notificacao fica lida;
+      filtro por categoria; marcar como lida pelo botao ou pelo menu; notificacao nova em qualquer tela mostra o aviso
+      flutuante e soma 1 ao sino; o sino abre as ultimas notificacoes.
     '''
 
-    cliente -> appWeb '1. acessa a central de notificacoes'
+    cliente -> appWeb '1. acessa a central pelo menu ou pelo sino'
     appWeb -> modNotificacoes '2. solicita as notificacoes do usuario'
     modNotificacoes -> bancoDados '2. consulta as notificacoes vinculadas a conta'
-    modNotificacoes -> appWeb '3. retorna as notificacoes em ordem cronologica'
-    appWeb -> cliente '3. apresenta as notificacoes'
-    cliente -> appWeb '4. seleciona uma notificacao'
+    modNotificacoes -> appWeb '3. retorna da mais recente para a mais antiga, 50 por vez, com as contagens'
+    appWeb -> cliente '3. apresenta as notificacoes agrupadas em Hoje e Anteriores'
+    cliente -> appWeb '4. seleciona uma notificacao ou o botao de acao'
     appWeb -> cliente '5. direciona para o conteudo relacionado, quando aplicavel'
     appWeb -> modNotificacoes '6. informa a leitura'
     modNotificacoes -> bancoDados '6. atualiza o status da notificacao para lida'
   }
 
+
   dynamic view ccd054_limpar_central_notificacoes {
     title 'CCD054 - Limpar Central de Notificacoes'
     description '''
-      **Ator:** Cliente
-      **Pre-condicao:** estar autenticado e possuir notificacoes na central.
-      **Fluxo alternativo:** ao cancelar, o sistema mantem as notificacoes sem alteracoes;
-      se nao existirem notificacoes, informa que a central ja esta vazia.
+      **Ator:** Cliente e Vendedor
+      **Pre-condicao:** estar autenticado como cliente ou vendedor e possuir notificacoes na central.
+      **Fluxo alternativo:** ao cancelar, o sistema mantem as notificacoes sem alteracoes; sem notificacoes,
+      informa "Sua central ja esta vazia."; "Marcar todas como lidas" zera o contador e oferece "Desfazer";
+      "Excluir notificacao" no menu remove so aquela notificacao; HOJE mostra so as nao lidas.
     '''
 
     cliente -> appWeb '1. acessa a central de notificacoes'
@@ -1207,11 +1214,11 @@ views {
     modNotificacoes -> bancoDados '2. consulta as notificacoes'
     appWeb -> cliente '2. apresenta as notificacoes disponiveis'
     cliente -> appWeb '3. seleciona a opcao Limpar notificacoes'
-    appWeb -> cliente '4. solicita a confirmacao da acao'
+    appWeb -> cliente '4. pede a confirmacao: Limpar a central?'
     cliente -> appWeb '5. confirma a limpeza'
     appWeb -> modNotificacoes '5. envia a confirmacao'
-    modNotificacoes -> bancoDados '6. remove as notificacoes da central'
-    appWeb -> cliente '7. atualiza a interface e informa que a central foi limpa'
+    modNotificacoes -> bancoDados '6. remove todas as notificacoes do usuario (soft delete, ADR-079)'
+    appWeb -> cliente '7. atualiza a interface e informa: Central de notificacoes limpa.'
   }
 
   dynamic view ccd055_057_favoritar_item {
@@ -1521,23 +1528,23 @@ views {
     description '''
       **Ator:** Cliente
       **Pre-condicao:** estar autenticado com a conta ativa; o anuncio deve estar ativo, com quantidade disponivel, e nao ser do proprio cliente.
-      **Fluxo alternativo:** visitante ve Entre para continuar; anuncio esgotado ou pausado mostra Indisponivel; carta esgotada antes do pagamento volta ao anuncio; sem frete para o CEP, pede outro endereco; pagamento cancelado (a sessao da Stripe expira na hora, ao voltar) ou nao feito em 30 minutos cancela o pedido com o motivo pagamento nao concluido e devolve a carta ao estoque; cartao recusado e tratado na pagina da Stripe; falha no calculo do frete mostra Nao foi possivel calcular o frete agora, diferente do sem frete.
+      **Fluxo alternativo:** visitante ve Entre para continuar; anuncio esgotado ou pausado mostra Indisponivel; carta esgotada antes do pagamento volta ao anuncio; sem frete para o CEP, pede outro endereco; pagamento cancelado (a sessao da Stripe expira na hora, ao voltar) ou nao feito em 30 minutos cancela o pedido com o motivo pagamento nao concluido e devolve a carta ao estoque; cartao recusado e tratado na pagina da Stripe; falha no calculo do frete mostra Nao foi possivel calcular o frete agora, diferente do sem frete; volta da Stripe antes da confirmacao mostra Confirmando o pagamento; CPF invalido ou de outra conta nao cria o pedido; vendedor sem endereco principal nao deixa seguir; anuncio excluido ou de vendedor suspenso mostra conteudo nao encontrado.
     '''
 
     cliente -> appWeb '1. seleciona Comprar no detalhe do anuncio'
     appWeb -> cliente '2. apresenta o checkout com a carta, o vendedor, o endereco e as opcoes de frete'
-    cliente -> appWeb '3. escolhe ou cadastra o endereco de entrega e informa o CPF'
+    cliente -> appWeb '3. escolhe o endereco (o principal vem escolhido) ou cadastra um novo e informa o CPF, se o cadastro nao tiver'
     appWeb -> modPagamentos '4. solicita as opcoes de frete'
     modPagamentos -> transportadora '4. cota o frete (Correios e Jadlog) do CEP do vendedor ao CEP de entrega, com o pacote padrao'
     cliente -> appWeb '5. escolhe o frete e seleciona Ir para o pagamento'
     appWeb -> modPagamentos '6. envia o pedido'
-    modPagamentos -> bancoDados '6. confere a disponibilidade, cria o pedido Aguardando pagamento e reserva a carta por 30 minutos'
+    modPagamentos -> bancoDados '6. confere a disponibilidade, cria o pedido Aguardando pagamento com o numero sequencial e reserva a carta por 30 minutos (baixa a quantidade, ADR-077)'
     modPagamentos -> gatewayPagamento '6. cria a sessao do Stripe Checkout com o total (carta + frete)'
     cliente -> gatewayPagamento '7. paga com cartao na pagina da Stripe'
     gatewayPagamento -> modPagamentos '8. confirma o pagamento (webhook)'
     modPagamentos -> bancoDados '8. marca o pedido como Pago, com o valor retido na plataforma'
     modPagamentos -> modNotificacoes '8. avisa o vendedor por e-mail que ha uma venda paga para enviar'
-    appWeb -> cliente '9. mostra Pagamento confirmado, com o numero do pedido e o prazo de 2 dias para o envio'
+    appWeb -> cliente '9. mostra Pagamento confirmado, com o numero do pedido (#PED-00001), a carta, o total e o prazo de 2 dias para o envio'
   }
 
   dynamic view ccd073_entrar_em_contato {
@@ -1615,17 +1622,17 @@ views {
     description '''
       **Ator:** Cliente
       **Pre-condicao:** estar autenticado.
-      **Fluxo alternativo:** sem pedidos, exibir "Voce ainda nao possui pedidos"; pedido cancelado mostra o motivo e, se houve pagamento, o reembolso no cartao.
+      **Fluxo alternativo:** sem pedidos, exibir "Voce ainda nao possui pedidos"; pedido cancelado mostra o motivo e, se houve pagamento, o reembolso no cartao; pedido aguardando pagamento mostra so o estado, sem acao.
     '''
 
     cliente -> appWeb '1. acessa Meus pedidos no menu lateral'
     appWeb -> modPagamentos '2. solicita os pedidos do cliente'
     modPagamentos -> bancoDados '2. busca os pedidos com carta, vendedor, data, total e status'
-    modPagamentos -> appWeb '2. retorna a lista com as abas por status'
+    modPagamentos -> appWeb '2. retorna a lista, 20 por pagina, com a aba Todos e as abas por status'
     appWeb -> cliente '2. exibe a lista de pedidos'
     cliente -> appWeb '3. seleciona Ver pedido'
-    appWeb -> cliente '4. exibe a linha do tempo, o rastreio, o endereco, o vendedor e os valores'
-    appWeb -> cliente '5. com o pedido Entregue, mostra a data da liberacao e o botao Confirmar recebimento (CCD110)'
+    appWeb -> cliente '4. exibe o status, a linha do tempo com data e hora, o rastreio, o endereco, a carta, o vendedor e os valores'
+    appWeb -> cliente '5. com o pedido Entregue, mostra a data da liberacao, o botao Confirmar recebimento (CCD110) e o link Falar com o suporte'
   }
 
   dynamic view ccd078_mostrar_todas_cartas {

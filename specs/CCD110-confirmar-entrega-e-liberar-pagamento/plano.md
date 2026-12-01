@@ -11,7 +11,7 @@
 O aviso `order.delivered` do Melhor Envio chega em `POST /api/v1/webhooks/melhor-envio`, que confere a assinatura, responde
 `200` e marca o pedido `DELIVERED`; um job de hora em hora consulta o rastreio dos pedidos `SHIPPED` para cobrir o aviso
 perdido. O comprador recebe o e-mail e vê no detalhe do pedido a data da liberação e "Confirmar recebimento"
-(`POST /api/v1/me/orders/:id/confirm-receipt`). Confirmar, ou passar o prazo (job de liberação), chama o
+(`POST /api/v1/orders/:id/confirm-receipt`). Confirmar, ou passar o prazo (job de liberação), chama o
 `PaymentReleaseService`, que cria a transferência na Stripe (carta menos 5%, origem na cobrança do pedido), marca o pedido
 `COMPLETED` e avisa o vendedor. O mesmo service atende o "Liberar agora" da CCD111.
 
@@ -23,8 +23,10 @@ perdido. O comprador recebe o e-mail e vê no detalhe do pedido a data da libera
   aqui a data da liberação e a regra de repasse pendente.
 - **CCD108:** `users.stripe_account_id` e `stripe_account_status` do vendedor (destino da transferência).
 - **CCD084:** `platform-fee.ts` (taxa de 5% arredondada para baixo).
-- **CCD077 (Visualizar Pedidos):** dona do detalhe do pedido do comprador (`GET /api/v1/me/orders/:id` e a página do frame
-  `1112-8820`). Esta story acrescenta `releaseAt` e `canConfirmReceipt` ao detalhe e o botão com o diálogo.
+- **CCD077 (Visualizar Pedidos):** dona do detalhe do pedido do comprador (`GET /api/v1/orders/:id` e a página do frame
+  `1112-8820`), que já devolve `releaseAt` (com `DELIVERED`) e `canConfirmReceipt` (`DELIVERED`) e cria o
+  `PAYMENT_RELEASE_DAYS` (CCD077, L13). Esta story acrescenta a condição "sem transferência" ao `canConfirmReceipt` e o
+  diálogo do botão.
 - **CCD111:** usa `PaymentReleaseService` no "Liberar agora" e `isReleasePending` no selo "Repasse pendente".
 - **ADR-010:** jobs com `node-cron` em `src/jobs/` (a pasta real do backend), só com `JOBS_ENABLED=true`.
 
@@ -74,7 +76,7 @@ details? }`.
 - **Sucesso:** `200` `{ "received": true }`
 - **Erros:** `400 INVALID_WEBHOOK_SIGNATURE` (assinatura ausente ou inválida) — R1.
 
-### `POST /api/v1/me/orders/:id/confirm-receipt` — R4–R7, R9, R11, R12
+### `POST /api/v1/orders/:id/confirm-receipt` — R4–R7, R9, R11, R12
 
 - **Acesso:** `authenticate`; só o comprador do pedido (`buyer_id` do token).
 - **Entrada:** sem corpo.
@@ -89,9 +91,9 @@ details? }`.
   | 422 | `INVALID_ORDER_STATUS` | pedido fora de `DELIVERED` (inclusive `CANCELED` e `COMPLETED`) | R9, R11 |
   | 502 | `PAYMENT_TRANSFER_FAILED` | a Stripe recusou a transferência; o pedido continua `DELIVERED` | R10 |
 
-### `GET /api/v1/me/orders/:id` (CCD077) — R3, R4
+### `GET /api/v1/orders/:id` (CCD077) — R3, R4
 
-- Acrescenta ao corpo `releaseAt` (com `DELIVERED`) e `canConfirmReceipt` (`DELIVERED` e sem transferência).
+- `releaseAt` e `canConfirmReceipt` já vêm da CCD077; esta story acrescenta "sem transferência" ao `canConfirmReceipt`.
 
 ## Backend — `apps/cromocard-backend`
 
@@ -102,7 +104,7 @@ details? }`.
 | `src/domains/marketplace/orders/order-deadlines.ts` (CCD109) | `releaseAt` e `isReleasePending` | R3, R8, R10 |
 | `src/domains/marketplace/orders/order-delivery.service.ts` (+ `.spec.ts`) | `markDelivered` idempotente, e-mail ao comprador e consulta do rastreio dos `SHIPPED` | R1–R3 |
 | `src/domains/marketplace/orders/payment-release.service.ts` (+ `.spec.ts`) | liberação com lock, taxa, transferência, e-mail ao vendedor, falha e lote dos vencidos | R6–R11 |
-| `src/domains/marketplace/orders/buyer-orders.{controller,routes,swagger,errors}.ts` (CCD077) | ação `confirm-receipt` e os campos novos do detalhe | R4, R11, R12 |
+| `src/domains/marketplace/orders/orders.{controller,routes,swagger,errors}.ts` (CCD072 e CCD077) | ação `confirm-receipt` e os campos novos do detalhe | R4, R11, R12 |
 | `src/domains/marketplace/shipping/melhor-envio-webhook.{controller,routes,signature}.ts` + módulo (`basePath: '/webhooks/melhor-envio'`) | rota com corpo bruto e conferência da assinatura | R1 |
 | `src/providers/mail/templates/order-delivered.mail.ts` · `payment-released.mail.ts` | e-mail ao comprador (com a data da liberação) e ao vendedor | R3, R6 |
 | `src/jobs/sync-shipments.job.ts` · `release-payments.job.ts` (+ `.spec.ts`) · `src/jobs/index.ts` | os dois jobs de hora em hora | R2, R8, R10 |

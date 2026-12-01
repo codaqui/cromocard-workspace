@@ -8,7 +8,7 @@
 | Buscar Global | Como visitante eu quero buscar cartas, usuários e grupos diretamente no painel público. |
 | Criar Conta | Como visitante eu quero me cadastrar via e-mail informando nome de usuário e tipo de usuário, aceitando termos e confirmando o e-mail. |
 | Realizar Login | Como visitante eu quero fazer login com e-mail/senha ou Google, com a opção de lembrar usuário. |
-| Central de Ajuda /FAQ | Como visitante eu quero acessar uma página de dúvidas frequentes (FAQ) para entender como a plataforma gerencia trocas e álbuns antes de criar minha conta. |
+| Central de Ajuda /FAQ | Como visitante eu quero acessar uma página de dúvidas frequentes (FAQ) para entender como funcionam as compras, as vendas e os álbuns antes de criar minha conta. |
 | Recuperar Senha | Como visitante eu quero solicitar a recuperação da minha senha caso eu a esqueça. |
 
 ## 2. Painel Cliente (Dashboard)
@@ -51,8 +51,8 @@
 | Visualizar Fotos | Como Cliente preciso visualizar fotos da carta para verificar visualmente o item antes da compra. |
 | Ampliar Carta | Como Cliente preciso ampliar as imagens da carta para analisar seus detalhes e estado de conservação.** |
 | Visualizar Histórico de Preços | Como Cliente preciso visualizar o histórico de preços para acompanhar a variação do valor da carta. |
-| Visualizar Anúncios Ativos | Como Cliente preciso visualizar meus anúncios ativos para acompanhar os itens que estão atualmente disponíveis para venda. |
-| Visualizar Pedidos | Como Cliente preciso visualizar meus pedidos para acompanhar as compras e vendas realizadas na plataforma. |
+| Visualizar Anúncios Ativos | Como Vendedor preciso visualizar meus anúncios ativos para acompanhar os itens que estão atualmente disponíveis para venda. |
+| Visualizar Pedidos | Como Cliente preciso visualizar meus pedidos para acompanhar as compras realizadas na plataforma. |
 | Confirmar Entrega e Liberar Pagamento | Como Cliente quero que o pagamento só seja liberado ao vendedor depois que a carta for entregue para comprar com segurança. |
 | Escanear Carta por Imagem | Como Cliente preciso escanear uma carta por imagem para identificar o item de forma automática.** |
 | Escanear Código | Como Cliente preciso escanear o código de uma carta para localizar suas informações de forma rápida.** |
@@ -60,7 +60,7 @@
 | Visualizar Estado da Carta | Como Cliente preciso visualizar o estado da carta para avaliar sua condição de conservação antes da compra.** |
 | Visualizar Quantidade Disponível | Como Cliente preciso visualizar a quantidade disponível para saber quantas unidades podem ser adquiridas. |
 | Visualizar Dados do Vendedor | Como Cliente preciso visualizar os dados do vendedor para conhecer o responsável pelo anúncio. |
-| Conversar com Vendedor | Como Cliente preciso conversar com o vendedor para esclarecer dúvidas sobre a carta antes da compra.*** |
+| Conversar com Vendedor | Como Cliente preciso conversar com o vendedor para esclarecer dúvidas sobre a carta antes da compra (atendida pela CCD073 Entrar em Contato, decisão de 27/11/2026).*** |
 | Comprar Carta | Como Cliente preciso comprar a carta diretamente pelo anúncio para realizar a aquisição do item. |
 | Compartilhar Anúncio | Como Cliente preciso compartilhar um anúncio para permitir que outras pessoas visualizem a carta disponível.** |
 | Denunciar Anúncio | Como Cliente preciso denunciar um anúncio para informar à plataforma possíveis irregularidades. |

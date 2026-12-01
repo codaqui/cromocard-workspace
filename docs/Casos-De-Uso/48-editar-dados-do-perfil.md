@@ -26,3 +26,4 @@
 |  | 4. O sistema descarta as alterações e mantém os dados anteriores. |
 | 5. O usuário tenta remover o endereço principal. |  |
 |  | 6. O sistema não remove e pede que outro endereço seja escolhido como principal antes. |
+|  | 7. Caso o endereço editado ou removido já tenha sido usado como entrega de um pedido, o sistema não altera esse registro: a edição grava um endereço novo no lugar dele e a remoção só o esconde da lista, para o pedido manter o endereço com que foi feito. |
