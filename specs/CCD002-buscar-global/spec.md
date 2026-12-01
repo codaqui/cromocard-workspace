@@ -5,7 +5,7 @@
 - **User story:** #107 `CCD002-Buscar Global`
 - **Caso de uso:** [02-buscar-global.md](../../docs/Casos-De-Uso/02-buscar-global.md) · complemento: [escopo-adicional.md](../../docs/Casos-De-Uso/escopo-adicional.md) (EA-002-01)
 - **Atores:** Visitante (o cliente logado usa a mesma busca) · **Pré-condições:** estar na Home ou com a barra de busca visível
-- **Data:** 2026-11-21 · **Autor:** Daniel Andrade
+- **Data:** 2026-11-21 · **Autor:** Daniel Andrade · **Revisão:** 2026-11-30, Felipe Consulim (decisões L1–L3 da CCD024: a pesquisa de cartas com filtros entra na aba "Cartas" desta página, e as duas stories são feitas juntas)
 - **Aprovação:** —
 
 ## Objetivo
@@ -49,7 +49,8 @@
 | R14 | Para o visitante, "Adicionar à minha coleção" e "Favoritar" pedem login: abrem "Entre para continuar" com "Continuar com Google", "Entrar com e-mail e senha" e "Criar conta grátis" | Regra | EA-002-01; `30`, FA 1–2 |
 | R15 | Sem nenhum resultado, a página mostra "0 resultados" e "Nenhum resultado encontrado para o termo pesquisado" | Mensagem | `02`, FA 1 |
 | R16 | Só entram cartas `ACTIVE` não excluídas, anúncios `ACTIVE` não excluídos e registros sem `deleted_at` | Regra | ADR-053, item 5; ADR-015; DBML `listings.status` |
-| R17 | Cada tela desta user story fica igual ao seu frame do Figma (seção **Telas (Figma)**): layout, medidas, espaçamentos, cores, tipografia, ícones, imagens, textos e estados | Fidelidade | Figma (frames da seção Telas); ADR-060, itens 1 e 5; `CLAUDE.md`, Figma |
+| R17 | Cada tela desta user story fica igual ao seu frame do Figma (seção **Telas (Figma)**): layout, medidas, espaçamentos, cores, tipografia, ícones, imagens, textos e estados | Fidelidade | Figma (frames da seção Telas); ADR-060, itens 1 e 5; ADR-070; `CLAUDE.md`, Figma |
+| R18 | A aba "Cartas" aberta sozinha recebe a pesquisa de cartas da CCD024: as cartas do catálogo com o painel de filtros (nome ou número, coleção, categoria, raridade e idioma), aberta ao visitante | Tela | `24`–`29`, Atores e Pré-condições (reescritos em 30/11/2026); CCD024, L1–L3 (L16) |
 
 ## Critérios de aceite
 
@@ -85,6 +86,7 @@
 - **CA15** (R17 de Fidelidade) — Idem ao CA12, com a página do álbum do catálogo e o frame `1160-1845`.
 
 - **CA16** (R17) — **Dado** cada tela implementada aberta em 1280 px com os mesmos dados do frame, **quando** o print dela é comparado lado a lado com o print do frame correspondente (`1112-4356`, `1160-2457`, `1160-1845`), **então** não há diferença de layout, medida, espaçamento, cor, fonte, texto, ícone ou imagem; e em 375, 768 e 1024 px o mesmo design se adapta sem quebra, corte nem rolagem horizontal.
+- **CA17** (R18) — **Dado** o visitante sem login em "Resultados para “charizard”", **quando** seleciona a aba "Cartas (<n>)", **então** vê as cartas do catálogo com o painel de filtros da CCD024 (o conteúdo da lista depende da L16).
 ## Dados
 
 | Tabela | Colunas e enums usados | Observação |
@@ -129,6 +131,8 @@
 - "Adicionar à minha coleção" e "Favoritar" para o cliente logado — Minha Coleção (CCD008/CCD022) e CCD055.
 - Login e cadastro a partir de "Entre para continuar" — CCD004 e CCD003.
 - Explorar marketplace com filtros e ordenação — CCD078 e CCD068.
+- As regras dos filtros da aba "Cartas" (nome, número, coleção, categoria, raridade e idioma) — CCD024 a CCD029, feitas junto
+  com esta story; aqui fica só o lugar delas na página (R18).
 
 ## Lacunas e decisões
 
@@ -149,3 +153,5 @@
 | L13 | Imagem e categoria do cartão do anúncio: mesma pergunta da CCD001 (L7 e L8). Decidir uma vez para CCD001, CCD002 e CCD078 | pendente | — |
 | L14 | O que abre o item "Pesquisar" do menu, sem termo? Não há frame nem passo. (proposta: a página "BUSCA" com o campo do topo em foco e sem resultados) | pendente | — |
 | L15 | Estados de carregando e de erro não estão na documentação nem no Figma. (proposta: o padrão da Área do Cliente) | pendente | — |
+| L16 | O `02`, FP 5, diz que "Cartas" são os anúncios ativos (e o Figma `1112-3970` mostra anúncios com preço e @vendedor), mas a CCD024 (L1, L3) pôs na aba "Cartas" a pesquisa das cartas do catálogo com filtros. Como a aba junta as duas coisas? (proposta: na aba "Tudo", o grupo "Cartas" continua com os anúncios do frame; a aba "Cartas" aberta sozinha lista as cartas do catálogo com os filtros, e cada carta leva ao perfil dela, onde estão os anúncios, CCD030) | pendente | — |
+| L17 | O que a contagem "Cartas (<n>)" e o "<n> cartas" do resumo contam: anúncios ativos ou cartas do catálogo? Depende da L16. (proposta: cartas do catálogo, a mesma lista da aba) | pendente | — |
