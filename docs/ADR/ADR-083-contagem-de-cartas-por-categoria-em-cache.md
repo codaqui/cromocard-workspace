@@ -1,6 +1,6 @@
 # ADR-083 — Contagem de cartas por categoria em cache na API
 
-- **Status:** Aceito (validado pelo PO em 01/12/2026)
+- **Status:** Substituído parcialmente por ADR-090 (itens 1 e 2: a limpeza do cache a cada escrita); o resto segue aceito (validado pelo PO em 01/12/2026)
 - **Data:** 2026-11-30
 - **Decisores:** Lucas Lima (infraestrutura); validação: Felipe Consulim (PO)
 
