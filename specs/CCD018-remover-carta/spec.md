@@ -47,9 +47,9 @@
 ## Critérios de aceite
 
 - **CA1** (R2, R3, R5) — **Dado** uma carta com "Qtd: 3", **quando** o cliente seleciona "−", **então** a API grava `quantity = 2` e a carta mostra "Qtd: 2".
-- **CA2** (R3, R4, R5) — **Dado** uma carta possuída com "Qtd: 1" num álbum de 54 cartas com 44 possuídas, **quando** o cliente seleciona "−", **então** a API grava `quantity = 0` e status `MISSING`, a carta aparece como faltante e o progresso do álbum cai para 79,63%.
-- **CA3** (R2, R3, R4) — **Dado** uma carta com "Qtd: 3", **quando** o cliente usa "Remover" e confirma, **então** a carta fica faltante com quantidade 0 (conforme a decisão da L3).
-- **CA4** (R6) — **Dado** uma carta com "Qtd: 0", **quando** o cliente olha o controle, **então** o "−" está desabilitado; a API, chamada para remover, responde `422`.
+- **CA2** (R3, R4, R5) — **Dado** uma carta possuída com "Qtd: 1" num álbum de 54 cartas com 44 possuídas, **quando** o cliente seleciona "−", **então** a API grava `quantity = 0` e status `MISSING`, a carta aparece como faltante e `progress_percentage` cai para 79,63 (79% na tela, CCD019, L3).
+- **CA3** (R2, R3, R4) — **Dado** uma carta com "Qtd: 3", **quando** o cliente usa "Remover" e confirma, **então** a carta fica faltante com quantidade 0.
+- **CA4** (R6) — **Dado** uma carta com "Qtd: 0", **quando** o cliente olha o controle, **então** o "−" e a lixeira estão desabilitados; a API, chamada para remover, responde `422`.
 - **CA5** (R1) — **Dado** um visitante sem login, **quando** chama a API de remoção, **então** recebe `401`; **dado** uma carta que não está na coleção do cliente, **quando** ele tenta removê-la, **então** nenhuma coleção muda.
 - **CA6** (R7) — **Dado** a API fora do ar, **quando** o cliente seleciona "−", **então** vê a mensagem de erro e a quantidade anterior continua.
 - **CA7** (R8) — **Dado** a tela implementada aberta em 1280 px com os mesmos dados do frame, **quando** o print dela é comparado lado a lado com o print do frame `1160-23696`, **então** não há diferença de layout, medida, espaçamento, cor, fonte, texto, ícone ou imagem no "−" (normal e desabilitado em "Qtd: 0") e no ícone de lixeira do cartão; e em 375, 768 e 1024 px o mesmo design se adapta sem quebra, corte nem rolagem horizontal.
@@ -73,7 +73,7 @@
 - **Diferenças com o Figma** (decisão em Lacunas e decisões): o caso de uso pede o "−" ou "Remover"; o frame tem o "−" e um ícone de lixeira no canto de cada cartão, sem rótulo e sem modal (L2).
 - **Só no Figma**: ícone de lixeira (L2).
 - **O que falta no Figma** (implementar mesmo assim, no estilo da tela):
-  - Confirmação do "Remover", se decidida (L4).
+  - R9 modal de confirmação da lixeira, no estilo de `1160-27915` até o Gabriel desenhar (L4).
   - R7 mensagem de erro ao salvar.
 - O "−" desabilitado em "Qtd: 0" (carta faltante) bate com o FA 1–2.
 
