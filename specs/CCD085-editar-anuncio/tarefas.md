@@ -46,6 +46,19 @@
   - Pronto quando: `PauseListingDialog.spec.tsx` e `useSellerListingActions.spec.tsx` cobrem pausar, cancelar, a pausa
     bloqueada e a reativação recusada; print em 1280 px igual ao frame `675-2808` e sem quebra em 375/768/1024 px.
 
+## Correções da revisão — 30/11/2026 (PRs #78 e #57)
+
+- [x] **T14** · Gravar a descrição vazia como `null` no editar — R4 · L9, L18 · AB#1463 (backend) e AB#1470 (frontend)
+  - Pronto quando: a integração e o `EditListingModal.spec.tsx` cobrem "apagar a descrição grava vazio".
+- [x] **T15** · Dar o código `ACCOUNT_RESTRICTED` ao erro da reativação — R14 · L18 · AB#1465 (backend) e AB#1472 (frontend)
+  - Pronto quando: o Swagger e os testes usam o código novo, e o frontend mostra a mensagem da API.
+- [x] **T16** · Mostrar "Última edição" como hoje, ontem ou data — R3 · L17 · AB#1470
+  - Pronto quando: `listings.labels.spec.ts` cobre os três casos com o relógio fixo.
+- [x] **T17** · Igualar a coluna Ações, o "Reativar" e o modal de editar ao Figma e dar 40 px de toque às ações até 1024 px — R16 · CA13, CA14 · AB#1469 e AB#1470
+  - Pronto quando: os prints em 1440 px batem com `675-1452` e `675-4218`, e a matriz de responsividade passa.
+- [x] **T18** · Travar "Reativar" enquanto salva e aplicar os opcionais da revisão — R13 · AB#1472 (frontend) e AB#1465 (backend)
+  - Pronto quando: dois cliques rápidos em "Reativar" fazem uma requisição só.
+
 ## Fechamento — workspace
 
 - [ ] **T13** · Atualizar os ponteiros `apps/*` e marcar a spec como `Implementada` · AB#1473

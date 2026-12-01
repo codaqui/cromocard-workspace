@@ -9,7 +9,7 @@
 | Ações do Ator | Ações do Sistema |
 |---|---|
 | 1. O vendedor acessa "Meus Anúncios" e seleciona 'Editar' em um deles |  |
-|  | 2. O sistema abre "Editar Anúncio" com os dados atuais: a carta do catálogo (só para leitura), a condição, o preço, a quantidade, a descrição e as fotos, e o rodapé "Última edição: hoje às 09:42" ("ontem às 09:42" no dia anterior; nos outros dias, a data e a hora) |
+|  | 2. O sistema abre "Editar Anúncio" com os dados atuais: a carta do catálogo (só para leitura), a condição, o preço, a quantidade, a descrição e as fotos, e o rodapé "Última edição: hoje às HH:mm" ("ontem às HH:mm" na véspera e "DD/MM/AAAA às HH:mm" nos outros dias). Apagar a descrição a deixa vazia |
 | 3. O vendedor modifica as informações (condição, preço, quantidade, descrição ou fotos) e seleciona "Salvar Alterações" |  |
 |  | 4. O sistema atualiza o anúncio e mostra o aviso "Anúncio atualizado". Os pedidos já criados mantêm o valor da compra; o preço novo vale só para compras novas |
 
