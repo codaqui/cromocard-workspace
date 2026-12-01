@@ -20,3 +20,4 @@
 |---|---|
 |  | 1. Caso a coleção do cliente esteja privada, o link e as redes ficam desabilitados com o aviso 'Ligue Coleção pública para compartilhar'; o cliente pode ligar o interruptor no próprio modal. |
 |  | 2. Se o cliente não tiver nome de usuário, o sistema pede para defini-lo no Perfil antes de compartilhar. |
+|  | 3. Se a coleção estiver privada, quem abre o link vê o perfil público sem os álbuns; se o nome de usuário não existir ou a conta estiver excluída, suspensa ou bloqueada, o sistema mostra 'Perfil não encontrado'. |
