@@ -1,13 +1,13 @@
 # CCD014 — Marcar Carta como Possuo
 
-- **Status:** Rascunho
+- **Status:** Aprovada
 - **Fase:** MVP
 - **User story:** #120 `CCD014 -Marcar Carta como Possuo`
 - **Agrupa:** CCD015 Marcar Carta como Faltante (#121 `CCD015 -Marcar Carta como Faltante`), CCD016 Marcar Carta Repetida (#122 `CCD016 -Marcar Carta Repetida`)
 - **Caso de uso:** [14-marcar-carta-como-possuo.md](../../docs/Casos-De-Uso/14-marcar-carta-como-possuo.md) · [15-marcar-carta-como-faltante.md](../../docs/Casos-De-Uso/15-marcar-carta-como-faltante.md) · [16-marcar-carta-repetida.md](../../docs/Casos-De-Uso/16-marcar-carta-repetida.md)
 - **Atores:** Cliente · **Pré-condições:** autenticado e na tela de cartas de um álbum da sua coleção (CCD014, CCD015); para Repetida, possuir pelo menos uma unidade da carta (CCD016)
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** —
+- **Aprovação:** Daniel Andrade, em 01/12/2026, com as decisões de Lucca Rocha; sem a validação do PO, por falta de tempo
 
 ## Objetivo
 
@@ -85,7 +85,7 @@
 
 | Tela | Frame | Requisitos | Veredito |
 |---|---|---|---|
-| Álbuns - detalhe do álbum | [1160-23696](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-23696) | R2, R5, R7, R10, R13–R15 | ✅ Bate, com as decisões de 30/11/2026: marcadores e selos do frame (L2), repetidas = unidades − 1 (L4) e os estados desabilitados e o aviso de erro no estilo da tela (L5, L6, L9) |
+| Álbuns - detalhe do álbum | [1160-23696](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-23696) | R2, R5, R7, R10, R13–R15 | ✅ Bate, com as decisões de 30/11/2026: marcadores e selos do frame (L2), repetidas = unidades − 1 (L4) e os estados desabilitados e o aviso de erro no estilo da tela (L5, L6, L9). Revisto em 01/12/2026 pelo Playwright (1280 × 2343 px): sem mudança nos marcadores e nos selos; a barra de progresso do frame só aparece com a CCD019 (L12) |
 
 - Textos do frame para esta story: marcadores "Possuo", "Falta" e "Repetida"; selos "NO ÁLBUM", "2 REPETIDAS" e "FALTANDO"; "Clique nos marcadores Possuo, Falta ou Repetida para atualizar instantaneamente."; e o bloco "Dica: marque cada carta do álbum" / "Marque Possuo, Falta ou Repetida em cada carta: o progresso do álbum é recalculado na hora. As repetidas podem ser anunciadas no marketplace.".
 - **Diferenças com o Figma** (decisão em Lacunas e decisões):
@@ -120,3 +120,6 @@
 | L9 | Texto e desenho do erro ao salvar (`14`, FA 1) não existem. A atualização é otimista, como sugere "atualizar instantaneamente"? (proposta: otimista; em erro, a carta volta ao status anterior e o aviso padrão mostra "Não foi possível salvar. Verifique a conexão e tente novamente.") | Otimista: a carta e o progresso mudam na hora; em erro, a carta volta ao status anterior e o aviso mostra "Não foi possível salvar. Verifique a conexão e tente novamente.". Lucca Rocha, 30/11/2026 | `14`, FP 5 e FA 1; R10, R11 |
 | L10 | O Início (`1122-17812`) também mostra o status das cartas. A marcação acontece só no detalhe do álbum? (proposta: só no detalhe, como dizem as pré-condições; o Início só mostra) | Só no detalhe do álbum, como dizem as pré-condições; o Início só mostra. Lucca Rocha, 30/11/2026 | R16 |
 | L11 | Carta de um álbum que não está na coleção do cliente, ou carta avulsa (`album_id` nulo): pode marcar? (proposta: não; a API responde `404` e o cliente adiciona o álbum antes, CCD022) | Não: a API responde `404` e o cliente adiciona o álbum antes (CCD022), coerente com a CCD013 (L2). Lucca Rocha, 30/11/2026 | `14`, Pré-condições e FA 3; R1 |
+| L12 | O CA1 e o R10 dizem que a barra de progresso muda na tela, mas a barra é da CCD019 (Fora do escopo) e não aparece no detalhe do álbum até lá (CCD013, L13, aguardando o PO). O que muda na tela nesta story? | O que muda na hora são a carta (selo, marcadores e "Qtd:") e as contagens das abas "Todas", "Possuo", "Faltantes" e "Repetidas"; a API grava o `progress_percentage` e o devolve na resposta, e a CCD019 liga a barra a essa mesma resposta. Proposta de Daniel Andrade, 01/12/2026, aguardando o PO | CA1; R9, R10 |
+| L13 | O CA5 e o CA12 escrevem o selo "1 REPETIDAS", mas o selo é da CCD013, que mostra "1 REPETIDA" no singular (CCD013, L14, aguardando o PO). Qual texto vale aqui? | O selo segue a CCD013: com uma cópia a mais, "1 REPETIDA"; de 2 em diante, "<n> REPETIDAS". O CA5 e o CA12 valem com o texto que a L14 da CCD013 decidir. Proposta de Daniel Andrade, 01/12/2026, aguardando o PO | CA5, CA12 |
+| L14 | Numa aba filtrada (por exemplo "Faltantes"), a carta marcada com outro status ("Possuo") continua na lista ou sai dela? Nenhum documento diz. | A carta muda na hora e continua visível até a resposta da API; com a resposta, a lista da aba é recarregada e a carta sai dela, como o filtro manda. As contagens das abas mudam na hora (L12). Proposta de Daniel Andrade, 01/12/2026, aguardando o PO | R10 |
