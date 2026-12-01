@@ -1,6 +1,6 @@
 # ADR-082 — Índices de busca e de filtro do catálogo com `pg_trgm`
 
-- **Status:** Proposto (aguardando validação do PO)
+- **Status:** Aceito (validado pelo PO em 01/12/2026)
 - **Data:** 2026-11-30
 - **Decisores:** Lucas Lima (infraestrutura); validação: Felipe Consulim (PO)
 
