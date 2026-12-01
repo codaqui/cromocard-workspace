@@ -1,12 +1,12 @@
 # CCD093 — Visualizar Cartas Mais Vendidas
 
-- **Status:** Rascunho
+- **Status:** Em implementação
 - **Fase:** MVP (sem marca nas user stories do Painel Vendedor)
 - **User story:** #352 `CCD093-Visualizar Cartas Mais Vendidas`
 - **Caso de uso:** [93-visualizar-cartas-mais-vendidas.md](../../docs/Casos-De-Uso/93-visualizar-cartas-mais-vendidas.md)
 - **Atores:** Vendedor · **Pré-condições:** autenticado como `SELLER`, no painel de métricas da conta (Visão geral do Painel do vendedor)
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** —
+- **Aprovação:** Felipe Consulim (PO), em 30/11/2026
 
 ## Objetivo
 
@@ -34,21 +34,24 @@
 | ID | Requisito | Tipo | Origem |
 |---|---|---|---|
 | R1 | Só `SELLER` vê o ranking, e só das próprias vendas: `401` sem token, `403` para outro papel | Permissão | `93`, Atores e Pré-condições; ADR-005, item 4; ADR-011 |
-| R2 | O ranking "Cartas mais vendidas" fica no painel de métricas do vendedor (Visão geral) | Tela | `93`, FP 1; Figma `492-2007` (L1) |
-| R3 | O sistema agrupa o histórico de vendas do vendedor por carta e ordena das cartas de maior saída para as de menor | Regra | `93`, FP 2; DBML `orders`, `listings.card_id` |
-| R4 | O ranking é uma lista com a posição, a carta e o volume vendido de cada uma | Tela | `93`, FP 3 |
-| R5 | O ranking respeita o período selecionado | Regra | `93`, FA 1 |
-| R6 | Sem dados no período, o sistema mostra "Não há dados suficientes para formar o ranking no período escolhido" | Estado | `93`, FA 1 |
+| R2 | O ranking "Cartas mais vendidas" é um bloco da Visão geral do Painel do vendedor | Tela | `93`, FP 1 (L1); Figma `492-2007` |
+| R3 | O sistema agrupa por carta as vendas do vendedor no período (pedidos `PAID`, `SHIPPED`, `DELIVERED` e `COMPLETED`; `AWAITING_PAYMENT` e `CANCELED` ficam fora) e ordena pelo faturamento total, de maior para menor | Regra | `93`, FP 2 (L2, L6); DBML `orders`, `listings.card_id` |
+| R4 | O ranking mostra as 5 primeiras cartas, cada uma com a posição, a miniatura, o nome e o número, a coleção, o selo da condição mais vendida, "<n> vendidas", o preço médio e o faturamento total | Tela | `93`, FP 3 (L4, L5) |
+| R5 | O ranking respeita o período: a API recebe o período (padrão "Este Mês", pela data `paid_at`) e, até a CCD092 trazer o seletor, a tela mostra o mês atual | Regra | `93`, FP 2 (L7); `92`, L2 |
+| R6 | Vazio: quem nunca vendeu vê "Nenhuma carta vendida ainda."; quem tem vendas, mas nenhuma no período, vê "Não há dados suficientes para formar o ranking no período escolhido" | Estado | `93`, FA 3–4 (L3) |
+| R8 | "Ordenar por:" alterna entre "Volume Total (R$)" (padrão) e "Unidades vendidas", que ordena pelas unidades, de maior para menor | Ação | `93`, FA 1–2 (L2) |
 | R7 | Cada tela desta user story fica igual ao seu frame do Figma (seção **Telas (Figma)**): layout, medidas, espaçamentos, cores, tipografia, ícones, imagens, textos e estados | Fidelidade | Figma (frames `492-2007`, `1112-9866`); ADR-060, itens 1 e 5; `CLAUDE.md`, Figma |
 
 ## Critérios de aceite
 
-- **CA1** (R2–R4) — **Dado** um vendedor com 15 unidades vendidas de Suicune, 8 de Charizard e 6 de Messi no período, **quando** abre a Visão geral, **então** "Cartas mais vendidas" lista Suicune em 1º, Charizard em 2º e Messi em 3º, com "15 vendidas", "8 vendidas" e "6 vendidas" (ordem conforme a L2).
-- **CA2** (R3) — **Dado** vendas de outro vendedor e pedidos cancelados, **quando** o vendedor abre o ranking, **então** nenhum deles entra na contagem.
-- **CA3** (R5) — **Dado** vendas de Charizard só no mês passado, **quando** o vendedor seleciona "Este Mês", **então** Charizard não aparece no ranking; com "1 Ano", aparece.
-- **CA4** (R6) — **Dado** um período sem vendas, **quando** o vendedor abre o ranking, **então** vê "Não há dados suficientes para formar o ranking no período escolhido" (texto conforme a L3).
+- **CA1** (R2–R4) — **Dado** um vendedor com 8 Charizard vendidos por R$ 6.400,00, 6 Messi por R$ 4.200,00 e 15 Suicune por R$ 3.600,00 no mês, **quando** abre a Visão geral, **então** "Cartas mais vendidas" lista Charizard, Messi e Suicune, nessa ordem, com "8 vendidas", o preço médio de R$ 800,00 e o faturamento de R$ 6.400,00 na primeira linha.
+- **CA2** (R3) — **Dado** vendas de outro vendedor e pedidos `CANCELED` e `AWAITING_PAYMENT`, **quando** o vendedor abre o ranking, **então** nenhum deles entra na contagem.
+- **CA3** (R5) — **Dado** vendas de Charizard pagas só no mês passado, **quando** a API recebe o período "Este Mês", **então** Charizard não aparece no ranking; com o período de 1 ano, aparece.
+- **CA4** (R6) — **Dado** um vendedor com vendas só no mês passado, **quando** abre o ranking de "Este Mês", **então** vê "Não há dados suficientes para formar o ranking no período escolhido"; **dado** um vendedor que nunca vendeu, vê "Nenhuma carta vendida ainda.".
 - **CA5** (R1) — **Dado** um visitante sem login, **quando** chama o ranking, **então** recebe `401`; **dado** um `CUSTOMER` ou `ADMIN`, recebe `403`.
 - **CA6** (R4) — **Dado** o ranking carregando, **quando** a Visão geral abre, **então** a tabela mostra o carregamento; se a API falhar, mostra o erro com a opção de tentar de novo.
+- **CA9** (R8) — **Dado** o ranking do CA1, **quando** o vendedor muda "Ordenar por:" para "Unidades vendidas", **então** a ordem passa a Suicune, Charizard e Messi.
+- **CA10** (R4) — **Dado** um vendedor com 7 cartas diferentes vendidas no período, **quando** abre a Visão geral, **então** o ranking mostra só as 5 primeiras; **dado** um Charizard vendido 3 vezes como Mint e 1 como Near Mint, **então** a linha dele mostra o selo "Mint".
 - **CA7** (R7) — **Dado** a tela implementada aberta em 1280 px com os mesmos dados do frame, **quando** o print dela é comparado lado a lado com o print do frame `492-2007` (bloco "Cartas mais vendidas"), **então** não há diferença de layout, medida, espaçamento, cor, fonte, texto, ícone ou imagem; e em 375, 768 e 1024 px o mesmo design se adapta sem quebra, corte nem rolagem horizontal.
 - **CA8** (R7) — **Dado** a tela implementada aberta em 1280 px com os mesmos dados do frame, **quando** o print dela é comparado lado a lado com o print do frame `1112-9866` (ranking vazio), **então** não há diferença de layout, medida, espaçamento, cor, fonte, texto, ícone ou imagem; e em 375, 768 e 1024 px o mesmo design se adapta sem quebra, corte nem rolagem horizontal.
 
@@ -66,8 +69,8 @@
 
 | Tela | Frame | Requisitos | Veredito |
 |---|---|---|---|
-| Painel Vendedor (bloco "Cartas mais vendidas") | [492-2007](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=492-2007) | R2–R5 | ❌ Não bate (L1, L2, L4, L5) |
-| Painel Vendedor - ranking vazio (sem conta de recebimento) | [1112-9866](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1112-9866) | R6 | ❌ Não bate (L3) |
+| Painel Vendedor (bloco "Cartas mais vendidas") | [492-2007](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=492-2007) | R2–R5, R8 | ⚠️ Decidido (30/11/2026): segue o frame, com até 5 linhas e "Unidades vendidas" no "Ordenar por:" |
+| Painel Vendedor - ranking vazio (sem conta de recebimento) | [1112-9866](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1112-9866) | R6 | ✅ Bate para quem nunca vendeu; o vazio do período usa o texto do caso de uso (L3) |
 
 - Bloco: "Cartas mais vendidas" com troféu, "As cartas que mais venderam no período.", "Ordenar por:" "Volume Total (R$)",
   colunas "CLASSIFICAÇÃO & CARTA", "CONDIÇÃO", "VENDAS REALIZADAS", "PREÇO MÉDIO" e "FATURAMENTO TOTAL"; cada linha tem a
@@ -92,8 +95,10 @@
 
 | ID | Pergunta | Decisão | Onde foi registrada |
 |---|---|---|---|
-| L1 | O ranking é um relatório próprio (`93`, FP 1) ou o bloco da Visão geral (Figma)? (proposta: o bloco da Visão geral; ajustar o FP 1) | pendente | — |
-| L2 | Ordem padrão: unidades vendidas (`93`, FP 2) ou "Volume Total (R$)" (Figma)? Que opções o "Ordenar por:" tem? (proposta: duas opções, "Unidades vendidas" e "Volume Total (R$)", começando por unidades, como no caso de uso) | pendente | — |
-| L3 | Texto do vazio: "Não há dados suficientes para formar o ranking no período escolhido" (caso de uso) ou "Nenhuma carta vendida ainda." (Figma)? (proposta: o do caso de uso quando há vendas fora do período; o do Figma quando o vendedor nunca vendeu) | pendente | — |
-| L4 | Colunas "Condição", "Preço médio" e "Faturamento total" só existem no Figma, e a condição na linha faz o ranking agrupar por carta e condição. Faz sentido implementar? (proposta: sim; agrupar por carta, com a condição mais vendida no selo) | pendente | — |
-| L5 | Quantas cartas o ranking mostra? O frame mostra 3 (proposta: as 5 primeiras) | pendente | — |
+| L1 | O ranking é um relatório próprio (`93`, FP 1) ou o bloco da Visão geral (Figma)? (proposta: o bloco da Visão geral; ajustar o FP 1) | Bloco da Visão geral, como no Figma; o FP 1 do caso de uso foi ajustado. Decisão do PO (Felipe, 30/11/2026) | `93`, FP 1; R2 |
+| L2 | Ordem padrão: unidades vendidas (`93`, FP 2) ou "Volume Total (R$)" (Figma)? Que opções o "Ordenar por:" tem? (proposta: duas opções, "Unidades vendidas" e "Volume Total (R$)", começando por unidades, como no caso de uso) | "Ordenar por:" com "Volume Total (R$)" (padrão, como no frame) e "Unidades vendidas". Decisão do PO (Felipe, 30/11/2026) | `93`, FP 2 e FA 1–2; R3, R8 |
+| L3 | Texto do vazio: "Não há dados suficientes para formar o ranking no período escolhido" (caso de uso) ou "Nenhuma carta vendida ainda." (Figma)? (proposta: o do caso de uso quando há vendas fora do período; o do Figma quando o vendedor nunca vendeu) | Os dois: "Nenhuma carta vendida ainda." para quem nunca vendeu e o texto do caso de uso para o período sem vendas. Decisão do PO (Felipe, 30/11/2026) | `93`, FA 3–4; R6 |
+| L4 | Colunas "Condição", "Preço médio" e "Faturamento total" só existem no Figma, e a condição na linha faz o ranking agrupar por carta e condição. Faz sentido implementar? (proposta: sim; agrupar por carta, com a condição mais vendida no selo) | Sim, as três colunas; o ranking agrupa por carta, e o selo mostra a condição mais vendida dela. Decisão do PO (Felipe, 30/11/2026) | `93`, FP 3; R4 |
+| L5 | Quantas cartas o ranking mostra? O frame mostra 3 (proposta: as 5 primeiras) | As 5 primeiras. Decisão do PO (Felipe, 30/11/2026) | `93`, FP 3; R4 |
+| L6 | Quais pedidos contam como venda? (mesma pergunta da L1 da CCD092) | Pedidos pagos e não cancelados: `PAID`, `SHIPPED`, `DELIVERED` e `COMPLETED`, com o valor `items_amount`. Decisão do PO (Felipe, 30/11/2026) | `93`, FP 2; R3; CCD092, L1 |
+| L7 | O filtro de período é da CCD092, ainda não feita. Como fazer a CCD093 agora? | A API recebe o período (padrão "Este Mês", pela data `paid_at`); a tela mostra o mês atual até a CCD092 trazer o seletor, que só passa o período ao bloco. Decisão do PO (Felipe, 30/11/2026) | `93`, FP 2; R5; CCD092, L2 |
