@@ -1,171 +1,164 @@
-# Plano — CCD002 Buscar Global
+# Plano — CCD002 Buscar Global (com a CCD024 na aba "Cartas")
 
-> Plano feito com a spec em Rascunho, a pedido do Daniel (22/11/2026): revisar depois que o PO decidir as lacunas.
-
-- **Spec:** [spec.md](spec.md), em Rascunho (lacunas L1–L15 pendentes)
-- **Repositórios:** backend · frontend (lidos da branch `feature/336-remove-tipo-categoria` dos dois apps)
-- **Data:** 2026-11-22 · **Autor:** Daniel Andrade
+- **Spec:** [spec.md](spec.md), Aprovada em 30/11/2026 (L1–L20 decididas)
+- **Repositórios:** lidos do `origin/develop` de 30/11/2026: backend `48fa8bd`, frontend `6ec2bf3`
+- **Data:** 2026-11-22 · **Autor:** Daniel Andrade · **Revisão:** 2026-11-30, Felipe Consulim (refeito sobre a spec aprovada e
+  o código atual; feito junto com o [plano da CCD024](../CCD024-buscar-por-nome/plano.md))
 
 ## Solução
 
-A barra do topo valida o termo (2 a 100 caracteres, depende da L1) e abre `/pesquisar?q=<termo>&tipo=<aba>`. A página
-"BUSCA" chama `GET /api/v1/search`, que devolve, num só pedido, as contagens dos quatro grupos e os itens da aba aberta:
-em "Tudo", 4 anúncios, 2 usuários, 2 grupos e 2 álbuns (depende da L11); numa aba só, 8 por vez com "Carregar mais"
-(depende da L10). O grupo "Cartas" usa a listagem pública da CCD078 com `q`. "Ver álbum" abre a página pública do álbum
-(`/catalogo/albuns/:id`), que chama `GET /api/v1/albums/:id` e `GET /api/v1/albums/:id/cards`. Para o visitante,
-"Favoritar", "Adicionar à minha coleção" e "Entrar no grupo" abrem o modal "Entre para continuar" sem gravar nada.
+A barra do topo valida o termo (2 a 100 caracteres) e abre `/pesquisar?q=<termo>&tipo=<aba>`. A página "BUSCA" chama
+`GET /api/v1/search`, que devolve as contagens das quatro abas e os itens da aba "Tudo": 4 anúncios, 2 usuários, 2 grupos e
+2 álbuns. As abas "Usuários", "Grupos" e "Álbuns" chamam `GET /api/v1/search/<grupo>`, 8 por vez com "Carregar mais". A aba
+"Cartas" é a pesquisa do catálogo com filtros da CCD024 (`GET /api/v1/search/cards`). "Ver álbum" abre
+`/catalogo/albuns/:id`, que chama `GET /api/v1/albums/:id` e `GET /api/v1/albums/:id/cards`. Para o visitante, "Entrar no
+grupo", "Solicitar entrada", "Adicionar à minha coleção" e "Favoritar" abrem o `LoginRequiredDialog` com o texto da ação.
 
 ## Dependências
 
-- **CCD078:** `GET /listings` com `q`, o `ListingCard` e o módulo `catalog/public/`. O grupo "Cartas" reaproveita os dois.
-- **CCD106:** `cards.status`, para só mostrar cartas `ACTIVE` (R16).
-- **CCD097:** `orders`, para "<n> vendas" (R9, depende da L4); sem a tabela, o número fica `0`.
-- **CCD048:** `profiles` (`avatar_url`); até lá, o cartão do usuário mostra as iniciais (R9).
-- **CCD001:** dona do topo do visitante (botões "Entrar" e "Criar conta grátis"); esta story muda só a barra de busca.
-- **CCD030 / CCD080 / CCD039:** destinos de "Ver carta", "Ver perfil" e "Entrar no grupo" para o cliente logado.
-- **ADR novo `Proposto` (busca sem acentos):** ver Decisões técnicas; precisa estar registrado antes do código.
+- **Já na develop:** `GET /listings?q=` público (anúncios ativos com estoque, `imageUrl` da foto ou da carta e categoria raiz,
+  CCD001/CCD078), o `ListingCard`, o `LoginRequiredDialog` (CCD030), `categoryRootsService`, `activeCardWhere`, `profiles`,
+  `groups`, `group_members` e `orders`.
+- **CCD024:** a aba "Cartas" com os filtros, planejada junto.
+- **CCD030 / CCD080 / CCD039:** destinos de "Ver carta", "Ver perfil" (`/usuarios/:id`, em construção) e "Entrar no grupo"
+  para o cliente logado (`/comunidades`, em construção).
+- **CCD008:** "Adicionar à minha coleção" do álbum para o cliente logado: até essa story ligar a ação, o botão do cliente
+  logado usa `underConstructionRoute` da story.
+- **CCD055:** o `FavoriteButton` genérico de `@/features/notifications` (L22 da spec). O `CatalogAlbumPage` monta o
+  botão, com o alvo álbum e o id do álbum, no lugar do "Favoritar" e não grava nada por conta própria; o botão já abre o
+  "Entre para continuar" para o visitante.
 
 ## Dados
 
-| Tabela | Já no `schema.prisma`? | Migration | Observação |
-|---|---|---|---|
-| `listings`, `listing_photos`, `card_conditions` | não | da CCD078/CCD084/CCD097 | grupo Cartas (R7) |
-| `cards`, `albums`, `categories` | sim | — | `cards.status` da CCD106 (R12, R16) |
-| `users` | sim | — | `username`, `role`, `status`, `deleted_at` (R9, L3) |
-| `profiles` | não | da CCD048 | `avatar_url` (R9) |
-| `orders` | não | da CCD097 | `seller_id`, `status = COMPLETED` (R9, L4) |
-| `groups`, `group_members` | sim | — | `access_type`, `status` (R10, L5) |
-| — | — | `enable_unaccent_extension` | `CREATE EXTENSION IF NOT EXISTS unaccent` (depende do ADR novo) |
+Nenhuma tabela nova e nenhuma migration: `cards`, `albums`, `categories`, `listings`, `listing_photos`, `card_conditions`,
+`users`, `profiles`, `orders`, `groups` e `group_members` já estão no `schema.prisma`.
 
 ## Regras
 
-- **Termo** (R4, depende da L1): `trim`, 2 a 100 caracteres; vazio não é enviado.
-- **Comparação** (depende da L2): por trecho, sem diferenciar maiúsculas e acentos: cartas por `cards.name` dos anúncios
-  ativos; usuários por `username`; grupos por `name`; álbuns por `title`.
-- **Usuários** (depende da L3): `CUSTOMER` e `SELLER` com `status = ACTIVE`; "<n> vendas" só para `SELLER`, contando pedidos
-  `COMPLETED` (depende da L4).
-- **Grupos** (depende da L5): status diferente de `SUSPENDED`, não excluídos; `OPEN` = "PÚBLICO" e "Entrar no grupo",
-  `CLOSED` = "REQUER APROVAÇÃO" e "Solicitar entrada".
-- **Álbuns** (depende da L8): só `ACTIVE` e não excluídos; todos com o selo "ÁLBUM OFICIAL".
-- **Cartas e anúncios** (R16): só carta `ACTIVE`, anúncio `ACTIVE` e sem `deleted_at`, pela regra da CCD078.
-- **Grupos e álbuns** (depende da L12): na aba "Tudo", a seção "Grupos e álbuns" do Figma; as abas continuam separadas.
+- **Termo** (R4, L1): `trim`, de 2 a 100 caracteres.
+- **Comparação** (L2): `contains` com `mode: 'insensitive'` (o acento conta, índices `pg_trgm` do ADR-082): anúncios pelo
+  `q` do `GET /listings` (nome da carta ou título do álbum); cartas do catálogo por nome e número (CCD024); usuários por
+  `username`; grupos por `name`; álbuns por `title`.
+- **Usuários** (R9, L3, L4): `CUSTOMER` e `SELLER`, `status = ACTIVE`, sem `deleted_at`; `salesCount` = pedidos `COMPLETED`
+  como vendedor, só para `SELLER` (`null` para o `CUSTOMER`); avatar de `profiles.avatar_url`.
+- **Grupos** (R10, L5): `ACTIVE` e `WARNED`, sem `deleted_at`; `membersCount` pelos membros ativos.
+- **Álbuns** (R11, L8): `ACTIVE`, sem `deleted_at`; categoria raiz pelo `categoryRootsService`; `totalCards` = cartas
+  `ACTIVE` do álbum.
+- **Contagens** (R5, R6, L17): `cards` conta as cartas do catálogo (a lista da aba "Cartas", CCD024); "Tudo" é a soma das quatro.
+- **Aba "Tudo"** (R6, L11, L12, L16): 4 anúncios (`GET /listings` com `q`, `pageSize` 4), 2 usuários, 2 grupos e 2 álbuns; grupo
+  vazio não aparece; grupos e álbuns numa seção "Grupos e álbuns".
+- **Abas de um grupo** (L10): 8 por vez, "Carregar mais".
+- **Página do álbum** (R12, L9, L20): cartas `ACTIVE` do álbum por `number`, 8 por vez, com busca por nome ou número.
 
 ## Contrato da API
 
 Convenções do ADR-011: `/api/v1`, `{ data }` / `{ data, meta }`, JSON camelCase, erros `{ error, message, details? }`.
+Todas as rotas são públicas (R1).
 
-### `GET /api/v1/search` — R1, R3–R11, R15, R16
+### `GET /api/v1/search` — R1, R4–R11, R15, R16
 
-- **Acesso:** público.
-- **Entrada:** `q` (obrigatório), `type` (`all` padrão, `cards`, `users`, `groups`, `albums`), `page`, `pageSize` (padrão
-  8; ignorado em `all`).
+- **Entrada (query):** `q` (2 a 100 caracteres, com `trim`).
 - **Sucesso:** `200`
 
   ```json
   { "data": {
-      "cards": [{ "...": "ListingCard da CCD078" }],
-      "users": [{ "id": "uuid", "username": "tiago_trocas", "avatarUrl": null, "role": "SELLER", "salesCount": 12 }],
-      "groups": [{ "id": "uuid", "name": "Pokémon BR", "membersCount": 340, "accessType": "OPEN" }],
-      "albums": [{ "id": "uuid", "title": "Base Set", "category": { "id": "uuid", "name": "Pokémon" }, "totalCards": 102 }] },
-    "meta": { "counts": { "cards": 842, "users": 2, "groups": 2, "albums": 2, "total": 848 },
-              "page": 1, "pageSize": 8 } }
+      "listings": [{ "...": "PublicListing, o mesmo item do GET /listings" }],
+      "users": [{ "id": "uuid", "username": "charizard_king", "avatarUrl": null, "salesCount": 312 }],
+      "groups": [{ "id": "uuid", "name": "Clube do Charizard", "membersCount": 1120, "accessType": "OPEN" }],
+      "albums": [{ "id": "uuid", "title": "Destinos Brilhantes", "category": { "id": "uuid", "name": "Pokémon" }, "totalCards": 198 }],
+      "counts": { "cards": 842, "users": 36, "groups": 12, "albums": 5 } } }
   ```
 
-  Em `type=all`, cada grupo traz até 4 cartas, 2 usuários, 2 grupos e 2 álbuns; numa aba só, os outros grupos vêm vazios
-  e as contagens continuam completas (para as abas).
-- **Erros:**
+  `salesCount` é `null` para o `CUSTOMER`; `avatarUrl` e `category` podem vir `null`.
 
-  | Status | `error` | Quando | Requisito |
-  |---|---|---|---|
-  | 400 | `VALIDATION_ERROR` | `q` ausente, só com espaços ou fora de 2 a 100 caracteres; `type` fora da lista | R4 |
+- **Erros:** `400 VALIDATION_ERROR` — `q` ausente, só com espaços ou fora de 2 a 100 caracteres (R4).
+
+### `GET /api/v1/search/users` · `/search/groups` · `/search/albums` — R6, R9–R11
+
+- **Entrada:** `q` (como acima), `page` (padrão 1), `pageSize` (padrão 8, máximo 100).
+- **Sucesso:** `200` `{ "data": [<item do grupo, como no /search>], "meta": { page, pageSize, total, totalPages } }`
+- **Erros:** `400 VALIDATION_ERROR` (R4).
+
+### `GET /api/v1/search/cards` — CCD024
+
+Contrato no [plano da CCD024](../CCD024-buscar-por-nome/plano.md).
 
 ### `GET /api/v1/albums/:id` — R12
 
-- **Acesso:** público.
-- **Sucesso:** `200` `{ "data": { "id", "title", "description", "coverUrl", "totalCards", "year", "category": { "id", "name" } } }`
-- **Erros:** `400 VALIDATION_ERROR` (`id` não é uuid); `404 ALBUM_NOT_FOUND` (inexistente, excluído ou `INACTIVE`, depende
-  da L8) — R12.
+- **Sucesso:** `200` `{ "data": { "id", "title", "description", "coverUrl", "totalCards", "year", "category": { "id", "name" } | null } }`
+- **Erros:** `400 VALIDATION_ERROR` (`id` não é uuid); `404 ALBUM_NOT_FOUND` (inexistente, excluído ou `INACTIVE`) — R12.
 
 ### `GET /api/v1/albums/:id/cards` — R12, R13
 
-- **Acesso:** público.
-- **Entrada:** `q` (nome ou número, depende da L9), `page`, `pageSize` (padrão 8, depende da L9).
+- **Entrada:** `q` (opcional, 2 a 100 caracteres: nome ou número), `page`, `pageSize` (padrão 8).
 - **Sucesso:** `200` `{ "data": [{ "id", "number", "name", "frontImageUrl" }], "meta": { page, pageSize, total, totalPages } }`,
-  por `number`, só cartas `ACTIVE`.
-- **Erros:** `404 ALBUM_NOT_FOUND` — R12.
+  por `number`.
+- **Erros:** `400 VALIDATION_ERROR`; `404 ALBUM_NOT_FOUND` — R12.
 
 ## Backend — `apps/cromocard-backend`
 
+Domínio novo `src/domains/search/` (componente "Acesso Público" do C4) que só lê pelas services exportadas pelos módulos
+dos outros domínios (ADR-004).
+
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `database/migrations/<data>_enable_unaccent_extension/` | extensão `unaccent` (depende do ADR novo) | R3, R5 |
-| `src/domains/search/search.validator.ts` + `.spec.ts` | `q` com `trim` e tamanho, `type`, paginação | R4 |
-| `src/domains/search/search.service.ts` + `.spec.ts` | junta os quatro grupos pelos services de cada domínio, com limites por aba e contagens | R5–R11, R15 |
-| `src/domains/search/search.controller.ts` · `search.routes.ts` · `search.swagger.ts` · `search.module.ts` | `GET /search` público | R1 |
-| `src/domains/marketplace/listings/listings.service.ts` (CCD078) | `q` sem acentos e `countPublic(filters)` | R7, R16 |
-| `src/domains/users/users.repository.ts` · `users.service.ts` | `searchPublic(q, page)` e `countSearchPublic(q)`, com `salesCount` (depende das L3, L4) | R9 |
-| `src/domains/community/groups.repository.ts` · `groups.service.ts` (novos) | `searchPublic` com `membersCount` (`_count` de `group_members`) | R10 |
-| `src/domains/catalog/public/catalog-public.{repository,service,controller,routes,swagger}.ts` (CCD078) | `searchAlbums`, `GET /albums/:id`, `GET /albums/:id/cards` | R11–R13 |
-| `src/domains/catalog/catalog.errors.ts` | `AlbumNotFoundError` (`404 ALBUM_NOT_FOUND`), se ainda não existir | R12 |
-| `src/routes.ts` | registra `searchModule` | R1 |
-| `database/seeds/` | anúncios, usuários, grupos e álbuns com "charizard" no nome | CA1 |
-| `tests/integration/search.spec.ts` · `catalog-public.spec.ts` | CA1–CA11 sem token | R1–R16 |
+| `src/domains/search/search.validator.ts` + `.spec.ts` | `searchQuerySchema` (`q`) e `searchPageQuerySchema` (`q`, `page`, `pageSize` 8) | R4 |
+| `src/domains/users/users.repository.ts` · `users.service.ts` · `users.module.ts` | `searchPublic({ q, skip, take })` e `countPublic(q)` com `salesCount` e `avatarUrl`; exporta `usersSearchReader` | R9 |
+| `src/domains/community/groups/groups-search.{repository,service}.ts` · `groups-search.module.ts` | `searchPublic` e `countPublic` com `membersCount` | R10 |
+| `src/domains/catalog/public-albums/public-albums.{validator,repository,service,view,controller,routes,swagger,module}.ts` | `searchPublic`/`countPublic` (para a busca), `GET /albums/:id` e `GET /albums/:id/cards`; `basePath: '/albums'` | R11–R13 |
+| `src/domains/catalog/catalog.errors.ts` | `AlbumNotFoundError` (`404 ALBUM_NOT_FOUND`) | R12 |
+| `src/domains/marketplace/listings/public-listings.module.ts` | exporta a service para a busca ler os 4 anúncios | R7 |
+| `src/domains/search/search.service.ts` + `.spec.ts` | junta os grupos, os limites da aba "Tudo" e as contagens (as cartas pela service da CCD024) | R5–R11, R15, R16 |
+| `src/domains/search/search.{controller,routes,swagger,module}.ts` | `GET /search`, `/search/users`, `/search/groups`, `/search/albums` (e `/search/cards` da CCD024) | R1 |
+| `src/routes.ts` | registra `searchModule` e `publicAlbumsModule` | R1 |
+| `tests/integration/search.spec.ts` · `public-albums.spec.ts` | CA1, CA5, CA7–CA11 sem token | R1–R16 |
 
 ## Frontend — `apps/cromocard-frontend`
 
-Feature nova `src/features/search/` no modelo de `src/features/users/` (ADR-040); a página do álbum fica em
-`src/features/catalog/public/`.
+Feature nova `src/features/search/` (ADR-040); a página do álbum fica em `src/features/catalog/public-album/`.
 
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `src/components/SearchBar/` · `app/layouts/SiteShell/SiteShell.tsx` · `siteMenu.ts` | sem as abas de escopo, texto de exemplo "Buscar cartas, álbuns, usuários e grupos", validação do termo e aviso no estilo do campo (depende da L1), frame `1112-2169` | R2–R4 |
-| `src/routes/paths.ts` | `searchPathFor(term, tab = 'tudo')`, `catalogAlbum: '/catalogo/albuns/:id'` e `catalogAlbumPathFor(id)` | R3, R11 |
-| `search.types.ts` · `search.api.ts` · `search.queries.ts` · `search.labels.ts` · `search.search-params.ts` | contrato, query por aba, `useInfiniteQuery` numa aba só, textos (resumo, selos, botões, vazio) | R5, R6, R10, R15 |
-| `components/SearchHeader/` | "BUSCA", "Resultados para “<termo>”" e o resumo "<n> cartas, <n> usuários, <n> grupos e <n> álbuns", frame `1112-3970` | R5 |
-| `components/SearchTabs/` | "Tudo (<n>)" … "Álbuns (<n>)" com `Tabs`, na URL (`tipo`), frame `1112-3970` (aba de um grupo só: L10) | R6 |
-| `components/UserResultCard/` · `GroupResultCard/` · `AlbumResultCard/` | cartões de usuário ("Ver perfil"), grupo (selo e botão por `accessType`) e álbum ("ÁLBUM OFICIAL", "Ver álbum"), frame `1112-3970` | R9–R11 |
-| `components/SearchSection/` | título do grupo e "Ver todas →" / "Ver todos →", que trocam a aba; "Grupos e álbuns" juntos em "Tudo" (depende da L12) | R6, R7, R9 |
-| `pages/SearchPage/` | página com `ListingCard` (CCD078) no grupo Cartas, "Carregar mais" por aba e o vazio "0 resultados" / "Nenhum resultado encontrado para o termo pesquisado" (texto de apoio: L7), frames `1112-3970` e `1112-4356` | R5–R8, R15, R17 |
-| `search.routes.ts` · `index.ts` · `src/features/catalog/catalog.routes.ts` | troca o `underConstructionRoute` de `/pesquisar` pela página; item "Pesquisar" sem termo mostra a página com o campo em foco (depende da L14) | R1, R3 |
-| `src/features/catalog/public/pages/CatalogAlbumPage/` · `components/AlbumCardList/` | trilha "Início / Busca / <álbum>", "ÁLBUM OFICIAL • <categoria>", capa, dados, "Adicionar à minha coleção", "Favoritar", "Buscar carta no álbum", "Cartas do álbum (<n>)" com "Ver carta" e "Carregar mais cartas" (depende da L9), frame `1160-1845` | R12, R13 |
-| `src/features/catalog/public/catalog-public.{api,queries}.ts` | `useCatalogAlbum`, `useAlbumCards` | R12 |
-| `src/features/auth/components/LoginRequiredDialog/` + `index.ts` | "Entre para continuar" com "Continuar com Google" (`GoogleButton`), "Entrar com e-mail e senha" e "Criar conta grátis"; volta à página depois do login (depende da L6), frame `1160-2457` | R14 |
+| `src/components/SearchBar/` · `app/layouts/SiteShell/SiteShell.tsx` · `siteMenu.ts` | tira os escopos do campo (o Figma não tem), valida 2 a 100 caracteres e avisa "Digite pelo menos 2 caracteres" no estilo do campo | R2–R4 |
+| `src/routes/paths.ts` | `searchPathFor(term, tab)` com as abas `tudo`, `cartas`, `usuarios`, `grupos`, `albuns`; `catalogAlbum: '/catalogo/albuns/:id'` e `catalogAlbumPathFor(id)` | R3, R11 |
+| `search.types.ts` · `search.api.ts` · `search.queries.ts` · `search.labels.ts` · `search.search-params.ts` | contrato, `useSearchSummary(q)`, `useSearchTab(tab, q)` infinita, textos (resumo, selos, botões, vazio) e a aba na URL | R5, R6, R10, R15 |
+| `components/SearchHeader/` | "BUSCA", "Resultados para “<termo>”" e o resumo "<n> cartas, <n> usuários, <n> grupos e <n> álbuns" | R5 |
+| `components/SearchTabs/` | `Tabs` (`pills`) com "Tudo (<n>)" … "Álbuns (<n>)" | R6 |
+| `components/SearchSection/` | título e "Ver todas →"/"Ver todos →", que troca a aba | R6, R7, R9 |
+| `components/UserResultCard/` · `GroupResultCard/` · `AlbumResultCard/` | usuário ("<n> vendas" só do vendedor, "Ver perfil"), grupo ("PÚBLICO"/"REQUER APROVAÇÃO" e o botão), álbum ("ÁLBUM OFICIAL", "Ver álbum") | R9–R11 |
+| `pages/SearchPage/` | aba "Tudo" com `ListingCard` (4), usuários, "Grupos e álbuns"; abas de um grupo com "Carregar mais"; aba "Cartas" da CCD024; vazio "0 resultados", "Nenhum resultado encontrado para o termo pesquisado" e "Confira a grafia ou busque pelo nome da coleção."; sem termo, a página vazia com o campo do topo em foco | R5–R11, R15, R17 |
+| `search.routes.ts` · `index.ts` · `src/features/catalog/catalog.routes.ts` · `app/router.tsx` | troca o `underConstructionRoute` de `/pesquisar` pela `SearchPage` no `PublicLayout` | R1, R3 |
+| `src/features/catalog/public-album/` (`types`, `api`, `queries`, `pages/CatalogAlbumPage/`, `components/AlbumCardGrid/`) | trilha "Início / Busca / Álbum <título>", "ÁLBUM OFICIAL • <categoria>", capa, dados, os dois botões, "Buscar carta no álbum", "Cartas do álbum (<n>)" com Nº, imagem, nome e "Ver carta", "Carregar mais cartas" | R12, R13 |
+| uso do `LoginRequiredDialog` (feature `auth`) | `message` com o texto da ação: grupo, adicionar o álbum, favoritar o álbum | R14 |
 
-- **Rotas:** `/pesquisar` e `/catalogo/albuns/:id`, públicas.
-- **Estados:** carregando e erro com `LoadingState` e `ErrorState` por página (depende da L15); vazio com `EmptyState`.
-- **Componentes reaproveitados de `src/components/`:** `SearchBar`, `Tabs`, `Badge`, `Button`, `Modal`, `EmptyState`,
-  `LoadingState`, `ErrorState`, `Icon`.
+- **Rotas:** `/pesquisar` e `/catalogo/albuns/:id`, públicas (`/albuns` continua a Minha Coleção do cliente, CCD008).
+- **Estados:** `LoadingState` e `ErrorState` (L15); vazio com `EmptyState`.
+- **Componentes reaproveitados:** `ListingCard`, `CardThumb`, `Tabs`, `Badge`, `Button`, `ButtonLink`, `EmptyState`,
+  `LoadingState`, `ErrorState`, `UserIdentity`, `LoginRequiredDialog`.
 
 ## Testes
 
 | Critério | O que o teste verifica | Onde |
 |---|---|---|
-| CA1 | "charizard" traz contagens e os quatro grupos | `search.service.spec.ts` · `tests/integration/search.spec.ts` · `SearchPage.spec.tsx` |
-| CA2 | aba "Usuários" e "Ver todos →" mostram só usuários | `SearchPage.spec.tsx` |
-| CA3, CA4 | carta abre o perfil da carta; "Ver perfil" abre o perfil público | `SearchPage.spec.tsx` · `UserResultCard.spec.tsx` |
-| CA5 | "Ver álbum" abre a página com capa, dados e cartas; "Ver carta" abre a carta | integração · `CatalogAlbumPage.spec.tsx` |
-| CA6 | visitante em "Favoritar" e "Adicionar à minha coleção" vê o modal e nenhuma chamada de escrita sai | `CatalogAlbumPage.spec.tsx` · `LoginRequiredDialog.spec.tsx` |
-| CA7 | termo sem resultado mostra "0 resultados" e a mensagem | integração · `SearchPage.spec.tsx` |
+| CA1 | "charizard" traz as contagens e os quatro grupos com os limites da aba "Tudo" | `search.service.spec.ts` · `tests/integration/search.spec.ts` · `SearchPage.spec.tsx` |
+| CA2 | aba "Usuários" e "Ver todos →" mostram só usuários, 8 por vez | `SearchPage.spec.tsx` · integração |
+| CA3, CA4 | o anúncio da aba "Tudo" abre o detalhe do anúncio e a carta da aba "Cartas" abre o perfil (L21); "Ver perfil" abre `/usuarios/:id` | `SearchPage.spec.tsx` · `UserResultCard.spec.tsx` |
+| CA5 | "Ver álbum" abre a página com capa, dados e cartas; "Ver carta" abre a carta; busca no álbum e "Carregar mais cartas" | `public-albums.spec.ts` · `CatalogAlbumPage.spec.tsx` |
+| CA6 | visitante em "Favoritar" e "Adicionar à minha coleção" vê o modal com o texto da ação, e nada é gravado | `CatalogAlbumPage.spec.tsx` |
+| CA7 | termo sem resultado: "0 resultados", a mensagem e o texto de apoio | integração · `SearchPage.spec.tsx` |
 | CA8 | sem token `200`; logado, menu do cliente com "Pesquisar" destacado | integração · `SiteShell.spec.tsx` |
-| CA9 | termo de 1 caractere não é enviado e a API responde `400` | `search.validator.spec.ts` · `SearchBar.spec.tsx` |
-| CA10 | anúncio pausado e carta em rascunho não aparecem | integração |
+| CA9 | 1 caractere não é enviado e a API responde `400` | `search.validator.spec.ts` · `SearchBar.spec.tsx` |
+| CA10 | anúncio pausado, carta em rascunho, usuário suspenso, grupo suspenso e álbum `INACTIVE` não aparecem | integração |
 | CA11 | grupo fechado com "REQUER APROVAÇÃO" e "Solicitar entrada"; aberto com "PÚBLICO" e "Entrar no grupo" | `GroupResultCard.spec.tsx` |
-| CA12–CA16 | print em 1280 px igual aos frames `1112-3970`, `1112-4356`, `1160-2457` e `1160-1845`; sem quebra em 375/768/1024 px | validação no navegador do `/cromocard-desenvolver` (ADR-060, item 5) |
-
-## Dependências e riscos
-
-- A busca sem acentos precisa da extensão `unaccent` no PostgreSQL de todos os ambientes (local, CI, homologação): é
-  decisão de arquitetura e pede um ADR novo `Proposto` (T1) antes da migration.
-- A página do álbum fica em `/catalogo/albuns/:id` porque `/albuns` já é a Minha Coleção do cliente (CCD008).
+| CA12–CA16 | print em 1280 px igual aos frames `1112-3970`, `1112-4356`, `1160-2457` e `1160-1845`; matriz de responsividade | validação no navegador do `/cromocard-desenvolver` (ADR-060) |
+| CA17 | a aba "Cartas" mostra o catálogo com os filtros da CCD024 | `SearchPage.spec.tsx` (detalhes na CCD024) |
 
 ## Decisões técnicas
 
-- **ADR novo `Proposto` — busca textual sem acentos com `unaccent`:** comparação por `unaccent(lower(coluna)) LIKE
-  unaccent(lower('%termo%'))` em SQL (o `mode: 'insensitive'` do Prisma só ignora maiúsculas). Vale também para a CCD024 e a
-  CCD078 (L1). Sem o ADR aceito, a busca ignora só maiúsculas.
-- A busca global fica num domínio próprio `src/domains/search/` (componente "Acesso Público" do C4), que só lê pelos
-  services de `marketplace`, `users`, `community` e `catalog` (ADR-001); o escopo de commit `search` precisa entrar na lista
-  da `.claude/rules/git.md` (ou usar `catalog`).
-- Um pedido só devolve contagens e itens, para as abas mostrarem os números sem quatro chamadas.
-- O `LoginRequiredDialog` fica na feature `auth` e sai pelo `index.ts`, porque a CCD030 e a CCD039 usam o mesmo modal.
-  Ele recebe a mensagem por prop (aqui, "Faça login para entrar no grupo."; na CCD030, "Faça login para continuar. É rápido e grátis.") e mostra o rodapé de "Termos de Uso e Política de Privacidade" do frame `1112-5461`.
+- A busca fica no domínio próprio `src/domains/search/`, que só lê pelas services dos outros domínios (ADR-001, ADR-004),
+  com rotas em `/search/<grupo>`. Assim a pesquisa pública de cartas não colide com o `GET /cards` do anúncio (autenticado) nem
+  com o `GET /cards/search` da CCD021 (só cliente). Escopo de commit: `search`, acrescentado à `.claude/rules/git.md`.
+- Sem `unaccent` (L2): as antigas T1 e T2 (ADR e migration da extensão) foram canceladas.
+- Um pedido só devolve as contagens e a aba "Tudo", para as abas mostrarem os números sem quatro chamadas.
+- A página do álbum fica em `/catalogo/albuns/:id`, porque `/albuns` é a Minha Coleção, atrás do login.
+- O anúncio da aba "Tudo" abre o detalhe do anúncio, pelo próprio `ListingCard` (L21).

@@ -1,12 +1,12 @@
 # CCD079 — Visualizar Quantidade Disponível
 
-- **Status:** Rascunho
+- **Status:** Aprovada
 - **Fase:** MVP (fatia mínima do marketplace, ADR-027; a user story perdeu a marca `***` em 18/11/2026)
 - **User story:** #1411 `CCD079 - Visualizar Quantidade Disponível` (criada em 22/11/2026)
 - **Caso de uso:** [79-visualizar-quantidade-disponivel.md](../../docs/Casos-De-Uso/79-visualizar-quantidade-disponivel.md)
 - **Atores:** Visitante, Cliente · **Pré-condições:** o ator está no detalhe de um anúncio
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** —
+- **Aprovação:** Felipe Consulim (PO), em 01/12/2026; registrada por Lucas Oliveira Lima a pedido do PO
 
 ## Objetivo
 
@@ -102,8 +102,8 @@
 
 | ID | Pergunta | Decisão | Onde foi registrada |
 |---|---|---|---|
-| L1 | O que a tela mostra para um anúncio encerrado (`CLOSED`) ou excluído (`deleted_at` preenchido)? O caso de uso só fala de quantidade zero e de pausado (proposta: encerrado mostra o mesmo estado indisponível; excluído responde `404` com "Anúncio não encontrado") | pendente | — |
-| L2 | A quantidade reservada por um checkout em andamento (30 minutos, CCD072 FP 6) sai da quantidade exibida? (proposta: sim, a tela mostra só o que está livre para comprar) | pendente | — |
-| L3 | Quais anúncios entram em "Outros anúncios desta carta" e o que a tela mostra se não houver nenhum? Não há frame para a lista vazia (proposta: só anúncios `ACTIVE` com quantidade maior que zero, de outros vendedores ou não, sem o atual, por menor preço; sem nenhum, a seção some) | pendente | — |
-| L4 | O Figma mostra "Outros anúncios desta carta" também no anúncio disponível (`1112-5772`), com "Ordenar: Menor preço"; o caso de uso só pede a lista no estado indisponível. Faz sentido implementar no anúncio disponível? E a ordenação, é desta story? | pendente | — |
-| L5 | O dono do anúncio vê o próprio anúncio com "Disponível"? A CCD072 (FA 3) diz que, no próprio anúncio, o botão "Comprar" não aparece, mas não há frame dessa versão (proposta: vê a quantidade e não vê "Comprar") | pendente | — |
+| L1 | O que a tela mostra para um anúncio encerrado (`CLOSED`) ou excluído (`deleted_at` preenchido)? O caso de uso só fala de quantidade zero e de pausado (proposta: encerrado mostra o mesmo estado indisponível; excluído responde `404` com "Anúncio não encontrado") | Encerrado mostra o estado indisponível; excluído responde 404 "Anúncio não encontrado" (decisão de 01/12/2026) | `79`, FA 1–2; R4 |
+| L2 | A quantidade reservada por um checkout em andamento (30 minutos, CCD072 FP 6) sai da quantidade exibida? (proposta: sim, a tela mostra só o que está livre para comprar) | Sim, como o código atual: a reserva do checkout já baixa `available_quantity` (CCD072), então a tela mostra só o que está livre (decisão de 01/12/2026) | `79`, FP 2; R2 |
+| L3 | Quais anúncios entram em "Outros anúncios desta carta" e o que a tela mostra se não houver nenhum? Não há frame para a lista vazia (proposta: só anúncios `ACTIVE` com quantidade maior que zero, de outros vendedores ou não, sem o atual, por menor preço; sem nenhum, a seção some) | Como o código atual: só anúncios `ACTIVE` com estoque, sem o atual, do menor preço para o maior; sem nenhum, a lista mostra "Não há outros anúncios desta carta." (decisão de 01/12/2026, seguir o código) | `79`, FP 3; R6 |
+| L4 | O Figma mostra "Outros anúncios desta carta" também no anúncio disponível (`1112-5772`), com "Ordenar: Menor preço"; o caso de uso só pede a lista no estado indisponível. Faz sentido implementar no anúncio disponível? E a ordenação, é desta story? | Como o Figma: a lista aparece nos dois estados, com "Ordenar" e "Ver anúncio" (decisão de 01/12/2026) | `79`, FP 3; R6 |
+| L5 | O dono do anúncio vê o próprio anúncio com "Disponível"? A CCD072 (FA 3) diz que, no próprio anúncio, o botão "Comprar" não aparece, mas não há frame dessa versão (proposta: vê a quantidade e não vê "Comprar") | O dono vê a quantidade, sem o botão "Comprar" (decisão de 01/12/2026) | `79`, FP 3; R3 |
