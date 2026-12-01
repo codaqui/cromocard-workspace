@@ -70,7 +70,8 @@ SellerListingDetail = SellerListing /* da CCD076 */ & {
 ### `PATCH /api/v1/me/listings/:id` — R3–R6, R15, R18
 
 - **Entrada:** `{ conditionId, price, availableQuantity, description?, photoUrls? }` (as regras do `createListingSchema`,
-  sem `cardId`)
+  sem `cardId`). Campo opcional ausente não muda; `description: ""` apaga a descrição (grava `null`) e `photoUrls` enviado
+  substitui as fotos na ordem do corpo
 - **Sucesso:** `200 { data: SellerListingDetail }`
 - **Erros:** `400 VALIDATION_ERROR` (campo vazio, preço ≤ 0 com "Por favor, insira um valor válido maior que zero",
   quantidade fora de 1 a 99, mais de 4 fotos ou foto de outro vendedor) (R5, R18) · `404 LISTING_NOT_FOUND` (R1) ·
@@ -95,9 +96,9 @@ SellerListingDetail = SellerListing /* da CCD076 */ & {
 
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `database/seeds/data/marketplace.json` | anúncio esgotado e anúncio com pedido `AWAITING_PAYMENT` do vendedor do seed | R12, R17 |
-| `src/domains/marketplace/listings/seller-listings.validator.ts` | `updateListingSchema` (o `createListingSchema` sem `cardId`) e `listingIdParamSchema` | R5, R18 |
-| `seller-listings.errors.ts` | `ListingNotFoundError`, `InvalidListingStatusError`, `ListingHasPendingOrderError`, `ListingHasOpenOrdersError` | R1, R8, R12, R15 |
+| `database/seeds/data/marketplace.json` | anúncio esgotado da Elisa (o ativo com pedido `AWAITING_PAYMENT`, `elisa-pikachu`, já existia) | R12, R17 |
+| `src/domains/marketplace/listings/seller-listings.validator.ts` | `updateListingSchema` (o `createListingSchema` sem `cardId`, com a descrição vazia virando `null`) e `listingIdParamsSchema` | R5, R18 |
+| `seller-listings.errors.ts` | `InvalidListingStatusError`, `ListingHasPendingOrderError`, `ListingHasOpenOrdersError` e `ReactivationAccountRestrictedError` (`STRIPE_ACCOUNT_NOT_READY`); o `ListingNotFoundError` é o do `listing-detail.errors.ts` | R1, R8, R12, R14, R15 |
 | `seller-listing-actions.repository.ts` | `findOwned`, `lockOwned` (`FOR UPDATE`), `update` com troca de fotos, `softDelete` (anúncio e fotos), `setStatus`, `countOrders(listingId, statuses)` | R3, R4, R8, R10, R12, R13 |
 | `seller-listings.status.ts` (+ `.spec.ts`) | regras puras das transições (pode editar, excluir, pausar, reativar) | R15 |
 | `seller-listing-actions.service.ts` · `seller-listings.manage.spec.ts` | `getDetail`, `update`, `remove`, `pause`, `reactivate`, num service próprio para não inchar o da criação e da lista | R1, R3–R5, R8, R10, R12–R15, R18 |
@@ -109,7 +110,8 @@ SellerListingDetail = SellerListing /* da CCD076 */ & {
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
 | `src/features/marketplace/listings/listings.{types,api,queries,labels}.ts` | `SellerListingDetail`, `getMine`, `update`, `remove`, `pause`, `reactivate`, as mutações (que invalidam `listingsKeys.mine()`) e os 8 textos da L11 | R3–R14 |
-| `listings.schemas.ts` | `updateListingSchema`, espelho do validator | R5 |
+| `listings.schemas.ts` | `updateListingSchema`, espelho do validator (a descrição apagada vai vazia) | R4, R5 |
+| `hooks/useEditListingForm.ts` · `hooks/useConditionOptions.ts` | formulário do editar (valores atuais, erros da API, foco na quantidade) e as opções de condição, compartilhadas com a criação | R3, R5, R17 |
 | `components/SellerListingActions/` | coluna "Ações" da `SellerListingsTable`: Editar, Pausar ou Reativar, Repor estoque no esgotado, Excluir | R2, R10, R13, R17 |
 | `components/EditListingModal/` | modal do frame `675-4218`: carta só para leitura, condição, preço com `ListingFeeSummary`, quantidade, descrição, `ListingPhotosField` com "Clique para trocar a foto" e "✓ Foto atual mantida", "Última edição", "Descartar" e "Salvar Alterações"; foco na quantidade quando vem de "Repor estoque" | R3–R6, R17, R18 |
 | `components/DeleteListingDialog/` | caixa do frame `675-2112`, com "Entendo que esta ação não pode ser desfeita" habilitando "Excluir definitivamente"; sem o motivo | R7–R9 |
