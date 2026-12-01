@@ -121,7 +121,7 @@
   na página do álbum (L9).
 - **O que falta no Figma** (implementar mesmo assim, no estilo da tela): R6 a aba de um grupo só (ex.: "Cartas") aberta
   (L10); R4 o aviso de termo inválido (L1); R14 o modal "Entre para continuar" sobre a página do álbum (o desenho do modal
-  está em `1160-2457` e `1112-5461`).
+  está em `1160-2457` e `1112-5461`); R18 o painel de filtros da aba "Cartas", que o Gabriel vai desenhar (CCD024, L1).
 
 ## Fora do escopo
 
