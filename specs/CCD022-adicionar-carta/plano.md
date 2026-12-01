@@ -116,7 +116,7 @@ Domínio `src/domains/collection/`, em arquivos próprios (`collection-card-addi
 | `collection-card-adding.controller.ts` · `.routes.ts` (+ `.spec.ts`) · `.swagger.ts` · `.module.ts` | `POST /` e `GET /:cardId` em `/collections/me/cards`; o módulo exporta a service para o catálogo | R1, R12 |
 | `src/routes.ts` | registra o `collectionCardAddingModule` | R1 |
 | `src/domains/catalog/cards/cards.service.ts` · `cards.view.ts` · `cards.controller.ts` · `cards.module.ts` · `cards.swagger.ts` | `inCollection` em cada resultado da busca, pela service exportada da coleção (os leitores do `CardsService` passam a ir num objeto, pelo limite de 3 parâmetros) | R5 |
-| `tests/integration/collection-card-adding.spec.ts` · `tests/integration/cards-search.spec.ts` | os CAs da API e o `inCollection` | CA1, CA3–CA6, CA10–CA12 |
+| `tests/integration/collection-card-adding.spec.ts` | os CAs da API e o `inCollection` da busca, com clientes de verdade (a busca da CCD021 usa tokens sem usuário no banco) | CA1, CA3–CA6, CA10–CA12 |
 
 ## Frontend — `apps/cromocard-frontend`
 

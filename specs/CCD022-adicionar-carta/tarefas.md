@@ -7,29 +7,34 @@
 
 ## Backend — `apps/cromocard-backend`, branch `feature/128-adicionar-carta`
 
-- [ ] **T1** · Criar validator, erro e repository de adicionar carta à coleção — R3, R5–R7, R10 · AB#1079
+- [x] **T1** · Criar validator, erro e repository de adicionar carta à coleção — R3, R5–R7, R10 · AB#1079
   - Pronto quando: `findableCardWhere` é a regra da busca e de adicionar, o `409 CARD_ALREADY_IN_COLLECTION` existe e o
     repository acha a carta válida, cria ou restaura o álbum na coleção e lê as cartas possuídas de uma lista.
-- [ ] **T2** · Criar service de adicionar carta à coleção — R3–R7, R9, R10, R12 · CA1, CA3, CA4, CA10, CA11 · AB#1080
+- [x] **T2** · Criar service de adicionar carta à coleção — R3–R7, R9, R10, R12 · CA1, CA3, CA4, CA10, CA11 · AB#1080
   - Pronto quando: `collection-card-adding.service.spec.ts` cobre a carta nova, a restaurada, a faltante, a já na
     coleção (`409`), a avulsa, a inválida (`404`), o álbum fora da coleção e o recálculo.
-- [ ] **T3** · Criar endpoint POST /collections/me/cards — R1, R7 · CA1, CA3–CA6, CA10, CA11 · AB#1081
+- [x] **T3** · Criar endpoint POST /collections/me/cards — R1, R7 · CA1, CA3–CA6, CA10, CA11 · AB#1081
   - Pronto quando: a rota aparece no `/docs`, `collection-card-adding.routes.spec.ts` cobre o `401` e o `403` e
     `tests/integration/collection-card-adding.spec.ts` cobre `201`, `400`, `401`, `403`, `404`, `409` e o álbum
     removido pela CCD011 que volta só com a carta adicionada.
-- [ ] **T4** · Acrescentar o estado na coleção à busca e ao perfil da carta — R5, R12 · CA3, CA12 · AB#1082
+- [x] **T4** · Acrescentar o estado na coleção à busca e ao perfil da carta — R5, R12 · CA3, CA12 · AB#1082
   - Pronto quando: `GET /cards/search` traz `inCollection` e `GET /collections/me/cards/:cardId` diz o estado da carta,
     cobertos em integração.
+  - Feito com um desvio: a rota `GET /collections/me/cards/:cardId` entrou no commit da T3, junto do controller do
+    `POST`; o `inCollection` da busca ficou em `tests/integration/collection-card-adding.spec.ts`, que tem clientes de
+    verdade.
 
 ## Frontend — `apps/cromocard-frontend`, branch `feature/128-adicionar-carta`
 
-- [ ] **T5** [P] · Criar tipos, api, mutação e textos de adicionar carta — R3–R5, R11, R12 · AB#1083
+- [x] **T5** [P] · Criar tipos, api, mutação e textos de adicionar carta — R3–R5, R11, R12 · AB#1083
   - Pronto quando: o typecheck passa e `collection-cards.queries.spec.tsx` mostra a mutação gravando a carta na busca,
     no perfil e no detalhe do álbum.
-- [ ] **T6** · Ligar o Adicionar dos resultados do modal à coleção — R2, R4, R5, R8, R11 · CA1, CA3, CA7, CA9 · AB#1084
+- [x] **T6** · Ligar o Adicionar dos resultados do modal à coleção — R2, R4, R5, R8, R11 · CA1, CA3, CA7, CA9 · AB#1084
   - Pronto quando: `AddCardAction.spec.tsx` e `AddCardToCollectionModal.spec.tsx` cobrem adicionar, o selo e o aviso;
     print em 1280 px igual aos frames `1160-28449` e `1160-23696` e sem quebra em 320/360/768/1024/1366/1920 px.
-- [ ] **T7** · Criar botão Adicionar à coleção do perfil da carta — R2, R8, R11, R12 · CA2, CA8, CA12 · AB#1085
+  - Feito com um desvio: o selo é um `span` com o verde escuro do frame (token `--color-positive-badge`), e não o
+    `Badge` de `src/components/`, que não tem esse tom.
+- [x] **T7** · Criar botão Adicionar à coleção do perfil da carta — R2, R8, R11, R12 · CA2, CA8, CA12 · AB#1085
   - Pronto quando: `AddToCollectionButton.spec.tsx` cobre o visitante, o cliente que adiciona, a carta já na coleção e
     o `ADMIN`; print em 1280 px igual ao frame `1112-4615` e sem quebra em 320/360/768/1024/1366/1920 px.
 

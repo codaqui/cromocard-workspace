@@ -1,6 +1,6 @@
 # CCD022 — Adicionar Carta
 
-- **Status:** Planejada
+- **Status:** Em implementação
 - **Fase:** MVP
 - **User story:** #128 `CCD022 -Adicionar Carta`
 - **Caso de uso:** [22-adicionar-carta.md](../../docs/Casos-De-Uso/22-adicionar-carta.md)
@@ -91,9 +91,9 @@
 
 | Tela | Frame | Requisitos | Veredito |
 |---|---|---|---|
-| Álbuns - adicionar carta | [1160-28449](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-28449) | R2, R5 | ⚠️ Bate com as decisões de 30/11/2026, mas o selo "JÁ ESTÁ NA COLEÇÃO" ainda não tem "Atualizar quantidade" (L2): o Gabriel ajusta o frame (o mesmo ajuste da CCD036, L5) |
-| Público - Perfil da carta | [1112-4615](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1112-4615) | R2, R12 | ⚠️ Só a versão do visitante tem frame; para o cliente logado, o botão vira "Na coleção", desabilitado, no estilo da tela (L7) |
-| Álbuns - detalhe do álbum | [1160-23696](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-23696) | R4 | ✅ Bate |
+| Álbuns - adicionar carta | [1160-28449](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-28449) | R2, R5 | ⚠️ Bate com as decisões de 30/11/2026, mas o selo "JÁ ESTÁ NA COLEÇÃO" ainda não tem "Atualizar quantidade" (L2): o Gabriel ajusta o frame (o mesmo ajuste da CCD036, L5). Implementado em 01/12/2026: o selo fica em cima e "Atualizar quantidade" embaixo, alinhados à direita, e o resto bate com o frame em 1280 px |
+| Público - Perfil da carta | [1112-4615](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1112-4615) | R2, R12 | ⚠️ Só a versão do visitante tem frame; para o cliente logado, o botão vira "Na coleção", desabilitado, no estilo da tela (L7). A versão do visitante bate em 1280 px |
+| Álbuns - detalhe do álbum | [1160-23696](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-23696) | R4 | ✅ Bate no que esta story muda (a carta e as contagens das abas); a barra de progresso e os indicadores do frame são da CCD019 (L10) |
 
 - **Diferenças com o Figma** (decisão em Lacunas e decisões): modal — carta já na coleção: o Figma mostra o selo "JÁ ESTÁ
   NA COLEÇÃO" sem botão; o FA 1–2 antigo pedia incrementar a quantidade. Decidido: o selo com "Atualizar quantidade" (L2).
