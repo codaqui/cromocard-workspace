@@ -122,6 +122,7 @@
 - **O que falta no Figma** (implementar mesmo assim, no estilo da tela): R6 a aba de um grupo só (ex.: "Cartas") aberta
   (L10); R4 o aviso de termo inválido (L1); R14 o modal "Entre para continuar" sobre a página do álbum (o desenho do modal
   está em `1160-2457` e `1112-5461`); R18 o painel de filtros da aba "Cartas", que o Gabriel vai desenhar (CCD024, L1).
+- **Diferenças aceitas na validação (01/12/2026):** os cartões de anúncio usam o `ListingCard` compartilhado (Home e Explorar), 3 px mais alto que o frame; as abas ganharam a variante `chips` do `Tabs`, igual ao frame; no celular, as abas rolam na própria faixa, os botões dos cartões e o "Ver todas →" crescem para 40 px de toque e o "✕" do "Entre para continuar" continua com 28 px, como no perfil da carta (componente compartilhado). A aba de um grupo só, a página sem termo e o carregando seguem o estilo da página (L10, L14, L15).
 
 ## Fora do escopo
 

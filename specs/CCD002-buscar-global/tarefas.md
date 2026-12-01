@@ -28,23 +28,23 @@
 
 ## Frontend — `apps/cromocard-frontend`, branch `feature/107-buscar-global`
 
-- [ ] **T8** [P] · Criar types, api, queries e parâmetros de URL da busca — R5, R6 · AB#955
+- [x] **T8** [P] · Criar types, api, queries e parâmetros de URL da busca — R5, R6 · AB#955
   - Pronto quando: o typecheck passa e `search.search-params.spec.ts` lê e grava `q` e `tipo`.
-- [ ] **T9** · Ajustar a barra de busca do topo com validação do termo — R2–R4 · CA1, CA9 · AB#956
+- [x] **T9** · Ajustar a barra de busca do topo com validação do termo — R2–R4 · CA1, CA9 · AB#956
   - Pronto quando: `SearchBar.spec.tsx` cobre sem escopos, o aviso com 1 caractere e a navegação para `/pesquisar?q=`.
-- [ ] **T10** · Criar cabeçalho, abas e cartões de usuário, grupo e álbum — R5, R6, R9–R11 · CA2, CA4, CA11 · AB#957
+- [x] **T10** · Criar cabeçalho, abas e cartões de usuário, grupo e álbum — R5, R6, R9–R11 · CA2, CA4, CA11 · AB#957
   - Pronto quando: os `.spec.tsx` de `SearchHeader`, `SearchTabs`, `UserResultCard`, `GroupResultCard` e `AlbumResultCard`
     cobrem os textos, os selos e os destinos.
-- [ ] **T11** · Criar página de resultados da busca com vazio e carregar mais — R1, R3, R5–R8, R15, R17 · CA1–CA3, CA7, CA8, CA12, CA13, CA17 · AB#958
+- [x] **T11** · Criar página de resultados da busca com vazio e carregar mais — R1, R3, R5–R8, R15, R17 · CA1–CA3, CA7, CA8, CA12, CA13, CA17 · AB#958
   - Pronto quando: `SearchPage.spec.tsx` cobre a aba "Tudo", uma aba de grupo, o vazio e a página sem termo; print em 1280 px igual
     a `1112-3970` e `1112-4356` e matriz de responsividade aprovada.
-- [ ] **T12** · Usar o Entre para continuar com o texto de cada ação — R14, R17 · CA6, CA14 · AB#959
+- [x] **T12** · Usar o Entre para continuar com o texto de cada ação — R14, R17 · CA6, CA14 · AB#959
   - Pronto quando: "Entrar no grupo", "Solicitar entrada", "Adicionar à minha coleção" e "Favoritar" do visitante abrem o
     `LoginRequiredDialog` com o texto da ação, sem gravar nada; print igual a `1160-2457`.
-- [ ] **T13** · Criar página pública do álbum do catálogo — R12–R14, R17 · CA5, CA6, CA15 · AB#960
+- [x] **T13** · Criar página pública do álbum do catálogo — R12–R14, R17 · CA5, CA6, CA15 · AB#960
   - Pronto quando: `CatalogAlbumPage.spec.tsx` cobre trilha, dados, busca no álbum, "Carregar mais cartas" e "Ver carta"; print
     igual a `1160-1845` e matriz aprovada.
-- [ ] **T14** · Registrar as rotas /pesquisar e /catalogo/albuns/:id — R1, R3 · CA8 · AB#961
+- [x] **T14** · Registrar as rotas /pesquisar e /catalogo/albuns/:id — R1, R3 · CA8 · AB#961
   - Pronto quando: as duas rotas abrem no `PublicLayout` sem login e o item "Pesquisar" fica destacado também para o cliente.
 
 ## Fechamento — workspace

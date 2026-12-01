@@ -20,13 +20,13 @@
 
 ## Frontend — `apps/cromocard-frontend`, branch `feature/107-buscar-global`
 
-- [ ] **T5** [P] · Criar api e queries da pesquisa de cartas e das opções dos filtros — R3–R8, R13 · AB#1101
+- [x] **T5** [P] · Criar api e queries da pesquisa de cartas e das opções dos filtros — R3–R8, R13 · AB#1101
   - Pronto quando: o typecheck passa e `catalog-cards.search-params.spec.ts` lê e grava os filtros na URL.
-- [ ] **T6** · Criar filtros de coleção, categoria, raridade e idioma — R2–R8, R14 · CA3–CA6 · AB#1102
+- [x] **T6** · Criar filtros de coleção, categoria, raridade e idioma — R2–R8, R14 · CA3–CA6 · AB#1102
   - Pronto quando: `CatalogCardFilters.spec.tsx` cobre o campo, as opções na ordem e a combinação.
-- [ ] **T7** · Criar resultado da carta do catálogo — R9, R10 · CA7 · AB#1103
+- [x] **T7** · Criar resultado da carta do catálogo — R9, R10 · CA7 · AB#1103
   - Pronto quando: `CatalogCardResult.spec.tsx` cobre imagem, nome, Nº, coleção, raridade e o link do perfil.
-- [ ] **T8** · Ligar a aba Cartas da Pesquisar aos filtros e ao vazio — R2, R3, R4, R9, R11, R14 · CA1, CA2, CA8, CA11–CA14 · AB#1104
+- [x] **T8** · Ligar a aba Cartas da Pesquisar aos filtros e ao vazio — R2, R3, R4, R9, R11, R14 · CA1, CA2, CA8, CA11–CA14 · AB#1104
   - Pronto quando: `CatalogCardsTab.spec.tsx` cobre lista, "Carregar mais", vazio com o link, carregando e erro; matriz de
     responsividade aprovada.
 

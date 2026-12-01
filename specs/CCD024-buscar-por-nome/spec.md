@@ -111,6 +111,7 @@
   pedem "Nenhuma carta encontrada com os termos informados" (L9).
 - **O que falta no Figma** (implementar mesmo assim, no estilo da tela): R4–R8 os filtros de número, coleção, categoria,
   raridade e idioma (L1).
+- **Sem frame, no estilo do Explorar (01/12/2026):** o painel de filtros da aba "Cartas" tem o campo "Buscar carta pelo nome ou número" e os filtros Coleção, Categoria, Raridade e Idioma no estilo dos filtros do Explorar (`1112-3281`); a lista mostra imagem, Nº, nome e "<coleção> • <raridade>", 4 por linha no desktop, 2 no tablet e 1 no celular. O Gabriel desenha o frame (L1).
 
 ## Fora do escopo
 
