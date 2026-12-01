@@ -16,11 +16,13 @@ O Figma (frames `1160-37708` e `1160-1396`) desenha os ícones como emojis (🏁
 
 ## Decisão
 
-1. **Job diário.** Um job do ADR-010 (`src/infra/jobs/`, `node-cron`, só na instância com `JOBS_ENABLED=true`) chama
+1. **Job diário.** Um job do ADR-010 (em `src/jobs/`, a pasta atual dos jobs, `node-cron`, só na instância com `JOBS_ENABLED=true`) chama
    `AchievementsService.grantEarned()` uma vez por dia. A regra fica na service do domínio `users/achievements`; o job só
    agenda e registra no log o início, o fim, a duração e as conquistas concedidas.
-2. **Critérios.** A service confere, para cada usuário ativo (`users.deleted_at` nulo), os critérios das conquistas que ele
-   ainda não tem:
+2. **Critérios.** A service confere, para cada usuário ativo (`users.status = ACTIVE` e `users.deleted_at` nulo), os
+   critérios das conquistas ativas que ele ainda não tem. Só contam registros ativos cujo pai também está ativo (ADR-015,
+   item 6): a coleção, o álbum do catálogo (`albums`), a carta do catálogo (`cards`) e o grupo (`groups`). "100 cartas"
+   conta linhas de `collection_cards`, não a soma de `quantity`:
 
    | Conquista | Critério |
    |---|---|

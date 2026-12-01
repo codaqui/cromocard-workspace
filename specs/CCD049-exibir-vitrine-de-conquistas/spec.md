@@ -1,12 +1,12 @@
 # CCD049 — Exibir Vitrine de Conquistas
 
-- **Status:** Rascunho
+- **Status:** Em implementação
 - **Fase:** MVP
 - **User story:** #1254 `CCD049 - Exibir Vitrine de Conquistas` (criada em 22/11/2026)
 - **Caso de uso:** [49-exibir-vitrine-de-conquistas.md](../../docs/Casos-De-Uso/49-exibir-vitrine-de-conquistas.md)
 - **Atores:** Cliente (dono do perfil); Visitante e Cliente veem a vitrine no perfil público · **Pré-condições:** autenticado e com perfil cadastrado (para o próprio perfil)
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade · **Decisões das lacunas:** 2026-12-01, Gabriel Nascimento
-- **Aprovação:** —
+- **Aprovação:** 2026-12-01, PR #139 aprovado por Lucas Oliveira Lima (confirmado pelo Gabriel); o ADR-091 segue Proposto
 
 ## Objetivo
 
@@ -41,11 +41,11 @@
 | R6 | Selecionar uma conquista abre uma janela com nome, descrição, critério e a data em que foi obtida, ou "Ainda não obtida" | Ação | `49`, FP 4–5 (L6) |
 | R7 | No próprio perfil, sem nenhuma conquista obtida, a seção mostra "Nenhuma conquista obtida" no lugar do contador, e as cinco continuam apagadas | Estado | `49`, FA 1 (L7) |
 | R8 | Conquista que deixou de existir (`achievements.deleted_at`): a janela mostra "Os detalhes desta conquista não podem ser exibidos." | Mensagem | `49`, FA 2 (L7); ADR-015 |
-| R9 | O perfil público de usuário inexistente, excluído, suspenso ou bloqueado responde "Perfil não encontrado" (`404`) e não mostra a vitrine | Regra | ADR-015, item 8; EA-080-01 (L10 da CCD080) |
-| R10 | Cada tela desta user story fica igual ao seu frame do Figma (seção **Telas (Figma)**): layout, medidas, espaçamentos, cores, tipografia, ícones, imagens, textos e estados | Fidelidade | Figma (`1160-37708`, `1160-1396`); ADR-060, itens 1 e 5; `CLAUDE.md`, Figma |
-| R11 | No próprio perfil, a vitrine mostra as cinco conquistas: as obtidas em destaque, as não obtidas apagadas, e o contador "<obtidas> de <total> • aparecem no seu perfil público" | Tela | `49`, FP 3 (L3); Figma `1160-37708` |
+| R9 | O perfil público de usuário inexistente, excluído, suspenso ou bloqueado responde "Perfil não encontrado" (`404`) e não mostra a vitrine; o perfil é achado pelo id do usuário, como na CCD080 | Regra | ADR-015, item 8; EA-080-01 (L10 da CCD080); L10 |
+| R10 | Cada tela desta user story fica igual ao seu frame do Figma (seção **Telas (Figma)**): layout, medidas, espaçamentos, cores, tipografia, ícones, imagens, textos e estados | Fidelidade | Figma (`1160-37708`, `1160-1396`); ADR-060, itens 1 e 5; ADR-070; `CLAUDE.md`, Figma |
+| R11 | No próprio perfil, a vitrine mostra as conquistas ativas da plataforma (as cinco, enquanto nenhuma for excluída): as obtidas em destaque, as não obtidas apagadas, e o contador "<obtidas> de <total> • aparecem no seu perfil público" | Tela | `49`, FP 3 (L3, L13); Figma `1160-37708` |
 | R12 | As conquistas da plataforma são cinco, nesta ordem: "Primeiro álbum" (Adicionou o primeiro álbum), "Álbum completo" (Completou um álbum), "100 cartas" (Marcou 100 cartas como possuo), "Primeiro grupo" (Entrou num grupo da comunidade) e "Veterano" (1 ano na CromoCard), com o critério em `achievements.criteria` | Regra | `49`, FP 2 e FP 3 (L2, L9); ADR-091 |
-| R13 | Uma vez por dia, o sistema concede a cada usuário ativo as conquistas cujo critério ele atingiu, sem duplicar e sem retirar as já concedidas | Regra | `49`, FA 3 (L1); ADR-091; ADR-010 |
+| R13 | Uma vez por dia, o sistema concede a cada usuário ativo (status `ACTIVE` e não excluído) as conquistas cujo critério ele atingiu, contando só coleção, álbuns, cartas e grupos ativos, sem duplicar e sem retirar as já concedidas | Regra | `49`, FA 3 (L1, L11, L12); ADR-091; ADR-010; ADR-015, item 6 |
 | R14 | No perfil público, sem nenhuma conquista obtida, a seção "Conquistas" não aparece | Estado | `49`, FA 4 (L4) |
 | R15 | A coleção privada (CCD051) não esconde as conquistas do perfil público | Regra | `49`, FA 4 (L8) |
 
@@ -65,6 +65,8 @@
 - **CA12** (R13) — **Dado** um usuário com um álbum na coleção e sem conquistas, **quando** o job diário roda duas vezes, **então** ele tem uma única linha de "Primeiro álbum" em `user_achievements`; **e** se depois ele remover o álbum, a conquista continua.
 - **CA13** (R13) — **Dado** um usuário com a conta criada há 366 dias, 100 cartas como possuo e membro de um grupo, **quando** o job roda, **então** ele ganha "Veterano", "100 cartas" e "Primeiro grupo"; **e** um usuário excluído não ganha nenhuma.
 - **CA14** (R14) — **Dado** um usuário sem conquistas, **quando** um visitante abre o perfil público dele, **então** a seção "Conquistas" não aparece.
+- **CA15** (R13) — **Dado** um usuário suspenso com um álbum na coleção e outro, ativo, cujo único álbum da coleção é de um álbum do catálogo excluído, **quando** o job roda, **então** nenhum dos dois ganha "Primeiro álbum".
+- **CA16** (R11) — **Dado** a conquista "Veterano" excluída do catálogo e Gabriel com 3 obtidas, **quando** ele abre "Perfil", **então** a vitrine mostra 4 conquistas e o contador "3 de 4 • aparecem no seu perfil público".
 
 ## Dados
 
@@ -109,3 +111,7 @@
 | L7 | O estado "Nenhuma conquista obtida" e o aviso de conquista indisponível não têm frame, e o aviso não tem texto exato | Ficam no estilo da própria tela, sem esperar frame; o aviso é "Os detalhes desta conquista não podem ser exibidos.". Decisão do Gabriel, 01/12/2026 | `49`, FA 1 e FA 2; R7, R8 |
 | L8 | Coleção privada (CCD051) esconde as conquistas do perfil público? | Não: a conquista é do perfil, não da coleção. Decisão do Gabriel, 01/12/2026 | `49`, FA 4; R15 |
 | L9 | Ordem das conquistas na vitrine | A ordem fixa do seed, a mesma do Figma, nos dois perfis. Decisão do Gabriel, 01/12/2026 | `49`, FP 3 e FA 4; R12 |
+| L10 | O plano previa o perfil público pelo @ (`/profiles/:username`), mas a CCD080 já implementou `GET /profiles/:userId` (PR backend #87). Qual identificador vale? | O id do usuário, como na CCD080: `GET /profiles/:userId/achievements`. Decisão do Gabriel, 01/12/2026 | R9; plano (contrato) |
+| L11 | O job considera conta suspensa ou bloqueada como ativa? | Não: só status `ACTIVE` e não excluída ganha conquista; voltando a `ACTIVE`, o próximo job concede. Decisão do Gabriel, 01/12/2026 | `49`, FA 3; ADR-091, item 2; R13, CA15 |
+| L12 | Álbum do catálogo, carta, coleção ou grupo excluídos contam para os critérios? | Não: só contam registros ativos com o pai ativo (ADR-015, item 6); "100 cartas" conta linhas, não `quantity`. Decisão do Gabriel, 01/12/2026 | `49`, FA 3; ADR-091, item 2; R13, CA15 |
+| L13 | Conquista excluída do catálogo antes de a página abrir aparece no próprio perfil? | Não: some, e o total do contador cai (R2). Decisão do Gabriel, 01/12/2026 | `49`, FP 3; R11, CA16 |
