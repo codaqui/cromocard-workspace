@@ -12,9 +12,9 @@
 - [x] **T1** · Registrar no DBML a coluna da opção de mostrar as faltantes — R8 · AB#1062
   - Feito antes deste plano (L8): `user_albums.show_missing_on_share` nos `.dbml` 01 e 03, no README do DER e no
     diagrama de classes (`AlbumUsuario.mostrarFaltantesNoLink`), com o ADR-088 `Proposto`.
-- [ ] **T12** · Registrar ADR da biblioteca de QR Code no frontend — R13
-  - Pronto quando: há um ADR `Proposto` com a lib escolhida (proposta: `qrcode`), o próximo número livre conferido nas
-    branches abertas, e o índice de `docs/ADR/README.md` atualizado. A T15 espera este ADR.
+- [x] **T12** · Registrar ADR da biblioteca de QR Code no frontend — R13
+  - Feito: [ADR-094](../../docs/ADR/ADR-094-qr-code-do-link-gerado-no-navegador.md) `Proposto` (biblioteca `qrcode`),
+    com o índice de `docs/ADR/README.md`. A T15 segue o ADR; se o PO recusar, o R13 volta para a spec como lacuna.
 
 ## Backend — `apps/cromocard-backend`, branch `feature/126-compartilhar-progresso` (de `feature/125-visualizar-progresso`)
 
@@ -54,7 +54,7 @@
     `useCopyFeedback.spec.ts` cobre os 2 s e a falha da área de transferência, e `album-share.image.spec.ts` gera um PNG
     com os campos do cartão.
 - [ ] **T15** · Criar o QR Code rápido com "Ampliar QR" — R13
-  - Pronto quando: o ADR da T12 está aberto e `ShareQrCode.spec.tsx` cobre o QR do link, "Ampliar QR" abrindo o código
+  - Pronto quando: a `qrcode` entrou como o ADR-094 diz e `ShareQrCode.spec.tsx` cobre o QR do link, "Ampliar QR" abrindo o código
     maior e o estado desabilitado da coleção privada.
 - [ ] **T7** · Criar botão Compartilhar progresso e o alerta de álbum vazio — R2, R7, R11 · CA4, CA5, CA10, CA12 · AB#1068
   - Pronto quando: o botão do `AlbumDetailHeader` deixa de estar desabilitado, `ShareProgressButton.spec.tsx` e

@@ -161,7 +161,7 @@ Pasta nova `src/features/collection/album-share/`, irmã da `album-detail/` (CCD
 | `album-share.image.ts` (+ `.spec.ts`) | PNG do cartão desenhado no `canvas` (sem lib), baixado como `progresso-<título>.png` | R12 |
 | `hooks/useCopyFeedback.ts` | copia na área de transferência e devolve "Link copiado" por 2 s | R5, R6 |
 | `components/ShareProgressCard/` | o cartão: título, "Colecionador: @…", percentual, barra, "(x de total cartas)", "Faltam y…", os três totais, "VALOR ESTIMADO", "DESTAQUES DA COLEÇÃO NO CARD" e "Atualizado …" — frame `1160-25301`; usado no modal e na página pública | R3, R11, R14, R15 |
-| `components/ShareQrCode/` | "QR Code Rápido", "Escaneamento em encontros e ligas.", "Ampliar QR" (abre o `Modal` com o código maior) | R13 |
+| `components/ShareQrCode/` | "QR Code Rápido", "Escaneamento em encontros e ligas.", "Ampliar QR" (abre o `Modal` com o código maior); única peça que importa a `qrcode` (ADR-094), por import dinâmico | R13 |
 | `components/EmptyAlbumShareDialog/` | "Compartilhar um álbum vazio?", com o título, "Cancelar", "✕" e "Compartilhar mesmo assim", sobre o `ConfirmDialog` — frame `1160-26693` | R7, R11 |
 | `components/ShareProgressModal/` | "COMPARTILHAR PROGRESSO DO ÁLBUM", subtítulos, cartão, link com "Copiar Link", aviso do link, redes, "Baixar imagem", "Compartilhar Link Público", QR, opção das faltantes (`Switch`/`Checkbox` do frame) com "Salvo automaticamente", estado da coleção privada e do nome de usuário, carregando e erro, "Fechar" e "✕" — frame `1160-25301` | R2–R6, R8, R10–R16 |
 | `components/ShareProgressButton/` | liga o botão do cabeçalho: com total e 0 possuídas abre o alerta, senão o modal — frame `1160-23696` | R2, R7, R11 |
@@ -223,9 +223,9 @@ lê `collections.is_public`. Ao juntar as duas (rebase da `feature/126` sobre o 
   (CCD019).
 - **Imagem no `canvas`, sem lib** (como o plano da CCD012): texto, barra e totais. As imagens dos destaques entram com
   `crossOrigin = 'anonymous'`; se o storage não responder com CORS, o PNG sai sem elas (registrar no PR se acontecer).
-- **QR Code precisa de uma lib** (nenhuma no `package.json`; gerar o QR à mão não é razoável). Proposta: `qrcode`
-  (gera SVG/canvas no navegador, sem rede). É dependência nova do frontend: **ADR `Proposto` antes do código** (T12),
-  com o próximo número livre na hora, conferindo as branches abertas.
+- **QR Code pela biblioteca `qrcode`** (nenhuma no `package.json`; gerar o QR à mão não é razoável), só no navegador e
+  embrulhada no `ShareQrCode`: dependência nova do frontend, registrada no
+  [ADR-094](../../docs/ADR/ADR-094-qr-code-do-link-gerado-no-navegador.md) (`Proposto`, T12).
 - **Rota pública registrada antes do `collectionModule`** em `src/routes.ts`, pelo `router.use(authenticate)` do router
   de `/collections`.
 - **Valor estimado numa função só:** a conta privada do `CollectionAlbumDetailService` (CCD019) vira
