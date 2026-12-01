@@ -4,7 +4,7 @@
 - **Fase:** MVP
 - **User story:** #118 `CCD012 -Compartilhar Coleção`
 - **Caso de uso:** [12-compartilhar-colecao.md](../../docs/Casos-De-Uso/12-compartilhar-colecao.md)
-- **Atores:** Cliente · **Pré-condições:** autenticado e com uma coleção cadastrada
+- **Atores:** Cliente · **Pré-condições:** autenticado, com nome de usuário e uma coleção cadastrada
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
 - **Aprovação:** —
 
@@ -40,7 +40,7 @@
 | R5 | O cliente copia o link | Ação | `12`, FP 3 |
 | R6 | O cliente escolhe WhatsApp, X ou Facebook, e o link de compartilhamento da rede abre numa nova aba com o link, sem SDK | Ação | `12`, FP 3 (L9) |
 | R7 | Depois de copiar, o botão troca para "Link copiado" por 2 segundos; nas redes, a janela da rede abrindo confirma | Mensagem | `12`, FP 4 (L8) |
-| R8 | O interruptor "Coleção pública" do modal liga e desliga `collections.is_public` (o mesmo de Configurações, CCD051); desligado, o link e as redes ficam desabilitados com "Ligue Coleção pública para compartilhar", e o link aberto por outra pessoa responde `404` | Regra | `12`, FA 1; DBML `collections.is_public` (default `false`) (L4, L5) |
+| R8 | O interruptor "Coleção pública" do modal liga e desliga `collections.is_public` (o mesmo de Configurações, CCD051); desligado, o link e as redes ficam desabilitados com "Ligue Coleção pública para compartilhar" (o que vê quem abre o link de uma coleção privada: L12) | Regra | `12`, FA 1; DBML `collections.is_public` (default `false`) (L4, L5) |
 | R9 | Quem abre o link de uma coleção pública, mesmo sem login, vê o perfil público e os álbuns da coleção, com capa, título, progresso e as cartas de cada um, no estilo do site | Tela | `12`, Finalidade e FP 5; `user-stories.md`, narrativa da CCD012 (L3) |
 | R10 | Se a API falha ao gerar o link, a tela mostra a mensagem de erro da API | Estado | ADR-041, Erros |
 | R11 | Cada tela desta user story fica igual ao seu frame do Figma (seção **Telas (Figma)**): layout, medidas, espaçamentos, cores, tipografia, ícones, imagens, textos e estados. A página pública aberta pelo link segue o frame quando ele existir (L3) | Fidelidade | Figma (frames da seção Telas: `1160-9616`, `1122-17812`, `1160-23080`); ADR-060, itens 1 e 5; `CLAUDE.md`, Figma |
@@ -70,8 +70,7 @@
 | Tabela | Colunas e enums usados | Observação |
 |---|---|---|
 | `collections` | `user_id`, `is_public`, `share_link` | `is_public` obrigatório, default `false`; `share_link` `varchar(120)`, único, opcional |
-| `users` | `username` | se o link usar o nome de usuário (L2, L10); `username` é único e opcional |
-| `profiles` | `portfolio_privacy` (`privacy`: `PUBLIC`, `PRIVATE`) | só se decidir que ela governa a coleção (L5) |
+| `users` | `username` | o link usa o nome de usuário (L2); sem ele, o modal pede para defini-lo (R14, L10); `username` é único e opcional |
 | `user_albums`, `albums`, `collection_cards`, `cards` | `album_id`, `title`, `progress_percentage`, `status`, `quantity`, `deleted_at` | o que a página pública mostra (R9) e o resumo do modal (L6) |
 
 ## Telas (Figma)
@@ -94,6 +93,7 @@
   - R8 estado da coleção privada (L4).
   - R9 página pública aberta pelo link (L3).
   - R10 mensagem de erro.
+  - R14 pedido de nome de usuário, com o link para o Perfil (L10).
 
 ## Fora do escopo
 
@@ -116,3 +116,4 @@
 | L9 | Quais redes e como abrem? (proposta: WhatsApp, X e Facebook, como no Figma, pelos links de compartilhamento de cada rede numa nova aba, sem SDK) | WhatsApp, X e Facebook, como no Figma, pelos links de compartilhamento de cada rede numa nova aba, sem SDK. Lucca Rocha, 30/11/2026 | `12`, FP 2 e FP 3; R6 |
 | L10 | O `users.username` é opcional no DBML. Sem nome de usuário, qual é o link? (proposta: o modal pede para definir o nome de usuário no Perfil antes de compartilhar) | O modal pede para definir o nome de usuário no Perfil antes de compartilhar, com o link para o Perfil (vale também para a CCD020). Lucca Rocha, 30/11/2026 | `12`, Pré-condições e FA 2; R14 |
 | L11 | O caso de uso chama a opção de "Compartilhar" na "página da sua coleção"; o Figma tem "Compartilhar coleção" no Início e em "Meus álbuns". (proposta: como no Figma, nos dois lugares) | Como no Figma: "Compartilhar coleção" no Início e em "Meus álbuns"; o botão do Início, que a CCD007 deixou em construção, passa a abrir o modal. Lucca Rocha, 30/11/2026 | `12`, FP 1; R2 |
+| L12 | Com a coleção privada, o que vê quem abre `/u/<nome de usuário>`? O R8 dizia que o link responde `404`, mas a L2 diz que o endereço mostra o perfil público e, só com a coleção pública, os álbuns, e o CA6 pede só que os álbuns não apareçam; o modal do Figma diz "Desligada, o link deixa de funcionar". (opções: o perfil público sem os álbuns, como na L2 e no CA6, com só a leitura da coleção respondendo `404`; ou `404` na página inteira, como sugere o texto do Figma) | pendente | — |
