@@ -1,59 +1,49 @@
 # Plano — CCD024 Buscar por Nome (agrupa CCD025–CCD029)
 
-> Plano feito com a spec em Rascunho, a pedido do Daniel (22/11/2026): revisar depois que o PO decidir as lacunas.
-
-- **Spec:** [spec.md](spec.md), em Rascunho (lacunas L1–L12 pendentes)
-- **Repositórios:** backend · frontend (lidos da branch `feature/336-remove-tipo-categoria` dos dois apps)
-- **Data:** 2026-11-22 · **Autor:** Daniel Andrade
+- **Spec:** [spec.md](spec.md), Aprovada em 30/11/2026 (L1–L12 decididas)
+- **Repositórios:** lidos do `origin/develop` de 30/11/2026: backend `48fa8bd`, frontend `6ec2bf3`
+- **Data:** 2026-11-22 · **Autor:** Daniel Andrade · **Revisão:** 2026-11-30, Felipe Consulim (refeito junto com o
+  [plano da CCD002](../CCD002-buscar-global/plano.md), que monta a página)
 
 ## Solução
 
-Pela proposta da L1, a "tela de pesquisa de cartas" é a aba "Cartas" da página Pesquisar (CCD002), com os filtros de
-coleção, categoria, raridade e idioma acima da lista. A aba chama `GET /api/v1/cards`, a pesquisa pública das cartas do
-catálogo (depende da L3), com `q` para nome ou número num campo só e os filtros combinados (depende da L6), 8 por vez com
-"Carregar mais" (depende da L8). As opções vêm de `GET /api/v1/albums` (coleção, depende da L4),
-`GET /api/v1/categories/default` (CCD078), `GET /api/v1/rarities` e `GET /api/v1/languages`. Selecionar uma carta abre o
-perfil da carta (CCD030). Pela proposta da L2, a pesquisa fica aberta, como a busca global.
+A aba "Cartas" da página Pesquisar (CCD002) lista as cartas do catálogo com um campo de nome ou número e os filtros de
+coleção, categoria, raridade e idioma, combinados (L1, L6). A aba chama `GET /api/v1/search/cards`, pública (L2), 8 por vez
+com "Carregar mais" (L8). As opções dos filtros vêm de `GET /api/v1/albums` (coleção = álbum do catálogo, L4),
+`GET /api/v1/categories/default` (já na develop, na ordem da CCD104), `GET /api/v1/rarities` e `GET /api/v1/languages`.
+Selecionar uma carta abre o perfil dela (CCD030).
 
 ## Dependências
 
-- **CCD002:** a página Pesquisar, as abas, o modelo de `search.search-params.ts` e o ADR da busca sem acentos (`unaccent`).
-- **CCD078:** o módulo `catalog/public/`, `GET /categories/default` e o filtro de categoria com subcategorias (mesma CTE).
-- **CCD106:** `cards.status`, para só mostrar cartas `ACTIVE` (R12).
-- **CCD030:** perfil da carta (`/cartas/:id`), destino do R10.
-- **Frame dos filtros:** não existe (L1); o Gabriel desenha antes da tarefa de fidelidade.
+- **CCD002:** a página Pesquisar, as abas, o domínio `search` e o módulo `catalog/public-albums` (planejados juntos).
+- **Já na develop:** `activeCardWhere`, `categoryRootsService.subtreeOf` (categoria com subcategorias), `GET /categories/default`,
+  o `catalog-references.repository.ts` (raridades e idiomas do admin) e o perfil da carta (`/cartas/:id`).
+- **CCD023:** o link "Solicitar cadastro da carta →" do vazio, que leva à rota em construção da CCD023 (criada na CCD021).
+- **Frame do painel de filtros:** não existe (L1); até o Gabriel desenhar, os filtros seguem o estilo do Explorar (`1112-3281`).
 
 ## Dados
 
-| Tabela | Já no `schema.prisma`? | Migration | Observação |
-|---|---|---|---|
-| `cards` | sim, sem `status` | `add_status_and_release_year_to_cards_table` (da CCD106) | `name`, `number`, `album_id`, `category_id`, `rarity_id`, `language_id`, `front_image_url` |
-| `albums`, `categories`, `rarities`, `languages` | sim | — | só leitura |
-
-Nenhuma coluna nova.
+Nenhuma tabela nova: `cards`, `albums`, `categories`, `rarities` e `languages` já estão no `schema.prisma`.
 
 ## Regras
 
-- **Termo** (R3, R4, depende das L6 e L7): `q` por trecho em `cards.name`, sem diferenciar maiúsculas e acentos; se `q` for
-  só dígitos, também `ltrim(number, '0') = ltrim(q, '0')` (o "10" acha o Nº 010).
-- **Coleção** (R5, depende da L4): `albumId` = `cards.album_id`.
-- **Categoria** (R6, depende da L5): a categoria padrão escolhida e as subcategorias, pela carta (`cards.category_id`) ou pelo
-  álbum (`albums.category_id`), com a CTE da CCD078.
-- **Raridade e idioma** (R7, R8): `rarityId`, `languageId`; opções por `sort_order` e por `name` (depende da L11).
-- **Filtros combinados** (depende da L6): todos com E.
-- **Só ativas** (R12): carta `ACTIVE`, sem `deleted_at`, de álbum não excluído.
-- **Ordem da lista:** álbum (`title`) e `number`, para a paginação ser estável.
+- **Termo** (R3, R4, L6, L7): opcional; com valor, 2 a 100 caracteres e `contains` com `mode: 'insensitive'` em `name` ou em
+  `number` (como a CCD021).
+- **Coleção** (R5, L4): `albumId` = `cards.album_id`, só álbum `ACTIVE`.
+- **Categoria** (R6, L5): `categoryId` com a subárvore (`categoryRootsService.subtreeOf`), por `cards.category_id`.
+- **Raridade e idioma** (R7, R8, L11): `rarityId`, `languageId`; opções por `rarities.sort_order` e por `languages.name`.
+- **Combinação** (L6): todos os filtros com E.
+- **Só ativas** (R12): `activeCardWhere` e, com álbum, `album.status = ACTIVE`.
+- **Ordem e página** (L8): por `name` e `id`, 8 por vez.
 
 ## Contrato da API
 
-Convenções do ADR-011: `/api/v1`, `{ data }` / `{ data, meta }`, JSON camelCase, erros `{ error, message, details? }`.
+Convenções do ADR-011. Todas as rotas são públicas (L2).
 
-### `GET /api/v1/cards` — R1, R3–R5, R7–R9, R12, R13
+### `GET /api/v1/search/cards` — R3–R9, R12, R13
 
-- **Acesso:** público pela proposta da L2 (o caso de uso pede login: se a L2 decidir assim, entra `authenticate` e sem
-  token a resposta é `401 UNAUTHENTICATED`, R1).
-- **Entrada:** `q` (1 a 100 caracteres), `albumId`, `categoryId`, `rarityId`, `languageId` (uuid), `page`, `pageSize`
-  (padrão 8, máximo 100).
+- **Entrada (query):** `q` (opcional, 2 a 100), `albumId`, `categoryId`, `rarityId`, `languageId` (uuid, opcionais), `page`,
+  `pageSize` (padrão 8, máximo 100).
 - **Sucesso:** `200`
 
   ```json
@@ -62,76 +52,59 @@ Convenções do ADR-011: `/api/v1`, `{ data }` / `{ data, meta }`, JSON camelCas
     "meta": { "page": 1, "pageSize": 8, "total": 2, "totalPages": 1 } }
   ```
 
-- **Erros:**
+  `number`, `frontImageUrl`, `album` e `rarity` podem vir `null`.
 
-  | Status | `error` | Quando | Requisito |
-  |---|---|---|---|
-  | 400 | `VALIDATION_ERROR` | filtro que não é uuid, `q` com mais de 100 caracteres, paginação inválida | R13 |
-  | 401 | `UNAUTHENTICATED` | sem token, só se a L2 decidir pelo login | R1 |
+- **Erros:** `400 VALIDATION_ERROR` — `q` com 1 caractere ou mais de 100, filtro que não é uuid, paginação inválida (R13).
 
 ### `GET /api/v1/albums` — R5
 
-- **Acesso:** público. **Entrada:** `q` (trecho do título, opcional), `page`, `pageSize` (padrão 20).
+- **Entrada:** `page`, `pageSize` (padrão 100).
 - **Sucesso:** `200` `{ "data": [{ "id", "title" }], "meta": {…} }`, só `ACTIVE` e não excluídos, por `title`.
 
 ### `GET /api/v1/rarities` · `GET /api/v1/languages` — R7, R8
 
-- **Acesso:** público.
-- **Sucesso:** `200` `{ "data": [{ "id", "name" }] }`, raridades por `sort_order` e idiomas por `name` (L11), só não
-  excluídos. Reaproveitam o `catalog-references.repository.ts` que já atende `/admin/catalog/rarities` e `/languages`.
+- **Sucesso:** `200` `{ "data": [{ "id", "name" }] }`, raridades por `sort_order` e idiomas por `name`, só não excluídos.
 
 ## Backend — `apps/cromocard-backend`
 
-Módulo público do catálogo `src/domains/catalog/public/` (da CCD078).
-
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `catalog-public.validator.ts` + `.spec.ts` | `searchCardsQuery` e `listAlbumsQuery` (Zod) | R13 |
-| `catalog-public.repository.ts` | `searchCards(filters)` com termo, número, filtros e CTE de categoria; `listAlbums(q)` | R3–R9, R12 |
-| `catalog-public.service.ts` + `.spec.ts` | monta os filtros e devolve `{ items, meta }`; raridades e idiomas pelo `catalog-references.repository.ts` | R3–R9, R12 |
-| `catalog-public.controller.ts` · `catalog-public.routes.ts` · `catalog-public.swagger.ts` | `GET /cards`, `GET /albums`, `GET /rarities`, `GET /languages` | R1, R13 |
-| `database/seeds/data/cards.json` | "Lionel Messi" e "Lionel Scaloni", a Nº 10 da "Copa do Mundo 2026", uma em rascunho e uma excluída | CA1, CA2, CA10 |
-| `tests/integration/catalog-public.spec.ts` | CA1–CA6, CA8–CA10 | R1, R3–R13 |
+| `src/domains/catalog/cards/cards.validator.ts` | `searchCatalogQuerySchema` (`q`, filtros, paginação) | R13 |
+| `src/domains/catalog/cards/cards.repository.ts` | `searchCatalog(filters)` e `countCatalog(filters)`, com a subárvore da categoria | R3–R9, R12 |
+| `src/domains/catalog/cards/cards.service.ts` + `cards.catalog-search.spec.ts` | `searchCatalog` com a subárvore e o mapeamento; exportada pelo `cards.module.ts` para o domínio `search` | R3–R9, R12 |
+| `src/domains/search/search.{controller,routes,swagger}.ts` (CCD002) | `GET /search/cards` | R13 |
+| `src/domains/catalog/public-albums/` (CCD002) | `GET /albums` (lista para o filtro) | R5 |
+| `src/domains/catalog/public-references/public-references.{repository,service,controller,routes,swagger,module}.ts` | `GET /rarities` e `GET /languages` públicos (`basePath` próprios, como o `card-options`) | R7, R8 |
+| `src/routes.ts` | registra os módulos de raridades e idiomas | R7, R8 |
+| `tests/integration/search-cards.spec.ts` | CA1–CA8, CA10 sem token | R3–R13 |
 
 ## Frontend — `apps/cromocard-frontend`
 
+Na feature `src/features/search/` da CCD002.
+
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `src/features/catalog/public/catalog-public.{types,api,queries}.ts` + `index.ts` | `useCatalogCardSearch` (infinita), `useCatalogAlbums`, `useRarities`, `useLanguages` | R3–R9 |
-| `src/features/search/search.search-params.ts` (CCD002) | `albumId`, `categoryId`, `rarityId`, `languageId` na URL da aba Cartas | R5–R8 |
-| `src/features/catalog/public/components/CardSearchFilters/` | "Coleção", "Categoria", "Raridade", "Idioma" com o `Select`, no estilo dos filtros do `1160-23696` até o frame da L1 | R2, R5–R8, R14 |
-| `src/features/catalog/public/components/CatalogCardResult/` | imagem, nome, Nº, coleção e raridade (depende da L8), link para `/cartas/:id` (CCD030) | R9, R10 |
-| `src/features/search/pages/SearchPage/` (CCD002) | na aba "Cartas", os filtros e a lista do catálogo; vazio "Nenhuma carta encontrada com os termos informados" (depende da L9), frames `1112-3970` e `1112-4356` | R2, R9, R11, R14 |
-
-- **Rotas:** nenhuma nova (`/pesquisar?tipo=cartas`).
-- **Estados:** `LoadingState` e `ErrorState` (depende da L12); vazio com `EmptyState`.
-- **Componentes reaproveitados:** `Select`, `EmptyState`, `LoadingState`, `ErrorState`, `ActiveFilters` (CCD078).
+| `catalog-cards/catalog-cards.{types,api,queries,labels,search-params}.ts` | `useCatalogCardSearch(filtros)` infinita, `useAlbumOptions`, `useCategoryOptions`, `useRarityOptions`, `useLanguageOptions`; filtros na URL (`colecao`, `categoria`, `raridade`, `idioma`) | R3–R8, R13 |
+| `catalog-cards/components/CatalogCardFilters/` | campo "Buscar carta pelo nome ou número" e os quatro `Select`, no estilo dos filtros do Explorar | R2–R8, R14 |
+| `catalog-cards/components/CatalogCardResult/` | imagem, nome, "Nº <número>", coleção e raridade, link para o perfil da carta | R9, R10 |
+| `catalog-cards/components/CatalogCardsTab/` | lista com "Carregar mais", vazio "Nenhuma carta encontrada com os termos informados" com "Solicitar cadastro da carta →", `LoadingState` e `ErrorState` | R9–R11 |
+| `pages/SearchPage/` (CCD002) | a aba "Cartas" mostra a `CatalogCardsTab` | R2 |
 
 ## Testes
 
 | Critério | O que o teste verifica | Onde |
 |---|---|---|
-| CA1 | "lionel" traz Messi e Scaloni | `catalog-public.service.spec.ts` · integração · `SearchPage.spec.tsx` |
-| CA2 | "10" traz a Nº 10 (também "010") | integração |
-| CA3 | coleção filtra só as cartas do álbum | integração · `CardSearchFilters.spec.tsx` |
-| CA4 | categorias na ordem da CCD104 e Futebol com subcategorias | integração · `CardSearchFilters.spec.tsx` |
+| CA1, CA2 | "lionel" acha as duas; "10" acha a Nº 10 | `cards.catalog-search.spec.ts` · `tests/integration/search-cards.spec.ts` · `CatalogCardsTab.spec.tsx` |
+| CA3 | coleção escolhida: só cartas do álbum | integração · `CatalogCardFilters.spec.tsx` |
+| CA4 | categorias na ordem da CCD104; a raiz traz as subcategorias | integração · `CatalogCardFilters.spec.tsx` |
 | CA5, CA6 | raridade e idioma filtram | integração |
-| CA7 | a carta abre `/cartas/:id` | `CatalogCardResult.spec.tsx` |
-| CA8 | sem correspondência, a mensagem do R11 | `SearchPage.spec.tsx` |
-| CA9 | conforme a L2: `200` sem token (proposta) ou `401` | integração |
+| CA7 | a carta abre o perfil | `CatalogCardResult.spec.tsx` |
+| CA8 | sem correspondência: a mensagem e o link de solicitar | `CatalogCardsTab.spec.tsx` |
 | CA10 | rascunho e excluída não aparecem | integração |
-| CA11–CA14 | print em 1280 px igual aos frames `1112-3970` e `1112-4356` e ao frame dos filtros (L1); sem quebra em 375/768/1024 px | validação no navegador do `/cromocard-desenvolver` (ADR-060, item 5) |
-
-## Dependências e riscos
-
-- **L1 e L3 mudam a aba "Cartas" da CCD002:** lá ela lista anúncios; aqui, cartas do catálogo. Pelas propostas, a aba
-  "Cartas" passa a ser do catálogo, e o grupo "Cartas" de "Tudo" continua com anúncios (depende da L1, da L3 e da L13 da
-  CCD002). O PO precisa confirmar antes do código.
-- O frame dos filtros não existe (L1): o R14 vale quando ele for desenhado.
-- A sobreposição com CCD021 e CCD037 (L10) pode juntar as três telas; o endpoint `GET /cards` serve às três.
+| CA11–CA14 | print da aba em 1280 px igual ao frame quando existir (até lá, no estilo do Explorar); matriz de responsividade | validação no navegador do `/cromocard-desenvolver` |
 
 ## Decisões técnicas
 
-- A pesquisa é pública e mora no módulo `catalog/public/`, ao lado de `/albums` e `/categories/default`, separada do
-  `/admin/catalog/cards` do BackOffice.
-- O número é comparado ignorando zeros à esquerda em SQL (`ltrim`), porque `cards.number` é `varchar(20)`.
+- A pesquisa pública do catálogo é `GET /search/cards` (domínio `search`), e não `GET /cards`, que é o picker autenticado do
+  anúncio (CCD084), nem `GET /cards/search`, que é a busca só de cliente do modal (CCD021).
+- A regra da consulta fica no módulo `catalog/cards`, dono das cartas; o domínio `search` só a expõe.
