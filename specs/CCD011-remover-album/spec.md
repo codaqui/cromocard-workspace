@@ -1,12 +1,12 @@
 # CCD011 — Remover Álbum
 
-- **Status:** Rascunho
+- **Status:** Em implementação
 - **Fase:** MVP
 - **User story:** #117 `CCD011-Remover Álbum`
 - **Caso de uso:** [11-remover-album.md](../../docs/Casos-De-Uso/11-remover-album.md)
 - **Atores:** Cliente · **Pré-condições:** autenticado, com o menu de opções de um álbum da coleção aberto, no detalhe do álbum ou no cartão em "Meus álbuns"
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** —
+- **Aprovação:** Daniel Andrade, em 01/12/2026, com as decisões de Lucca Rocha; sem a validação do PO, por falta de tempo
 
 ## Objetivo
 

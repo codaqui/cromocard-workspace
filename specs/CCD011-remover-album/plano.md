@@ -1,10 +1,8 @@
 # Plano — CCD011 Remover Álbum
 
-> Feito sobre a spec em Rascunho: as lacunas L1–L9 estão decididas por Lucca Rocha (30/11/2026), mas a aprovação da
-> spec ainda não foi registrada. O código segue estas decisões; se a aprovação mudar alguma, o plano é revisto antes do
-> merge.
+> Feito sobre a spec aprovada por Daniel Andrade em 01/12/2026, com as lacunas L1–L9 decididas por Lucca Rocha (30/11/2026).
 
-- **Spec:** [spec.md](spec.md), em Rascunho, com as lacunas L1–L9 decididas
+- **Spec:** [spec.md](spec.md), aprovada em 01/12/2026, com as lacunas L1–L9 decididas
 - **Repositórios:** backend na branch `feature/117-remover-album` empilhada sobre a `feature/114-listar-album` da CCD008
   (codaqui/cromocard-backend#89); frontend na `feature/117-remover-album` empilhada sobre a `feature/115-buscar-album`
   da CCD009, que sai da `feature/114-listar-album` (codaqui/cromocard-frontend#66), porque as duas mexem em
