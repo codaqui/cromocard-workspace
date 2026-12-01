@@ -108,7 +108,7 @@ do álbum e poder compartilhá-lo externamente"); o compartilhamento é da CCD02
 ## Fora do escopo
 
 - Escolher qual álbum aparece em destaque no Início e os demais indicadores do Início — CCD007.
-- "VALOR ESTIMADO" do álbum — CCD007 (EA-007-01).
+- A regra do "VALOR ESTIMADO" do álbum — CCD007 (EA-007-01); esta story só mostra o valor no cabeçalho do detalhe (L10).
 - Marcar cartas (possuo, faltante, repetida, quantidade) — CCD014–CCD018; a CCD019 só exibe o resultado.
 - Compartilhar o progresso — CCD020. Resetar o progresso — CCD035.
 - Listar, filtrar e ordenar os álbuns em "Meus álbuns" — CCD008 e CCD009.
