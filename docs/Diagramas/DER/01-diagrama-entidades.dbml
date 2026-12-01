@@ -168,6 +168,16 @@ Enum notification_dispatch_status {
   CANCELED
 }
 
+Enum notification_event {
+  ALL
+  ORDER_UPDATES
+  PAYOUT_RELEASED
+  GROUP_INVITES
+  DIRECT_MESSAGES
+  CATALOG_RELEASES
+  CATALOG_REQUESTS
+}
+
 Enum catalog_vote {
   FOR
   NEUTRAL
@@ -374,6 +384,11 @@ Table cards [headercolor: #2E7D5B] {
   indexes {
     (album_id, number) [unique]
     code [unique, note: 'So entre as nao excluidas (ADR-063)']
+    name [name: 'idx_cards_name_trgm', note: 'GIN gin_trgm_ops, so entre as nao excluidas: busca (ADR-082)']
+    number [name: 'idx_cards_number_trgm', note: 'GIN gin_trgm_ops, so entre as nao excluidas: busca (ADR-082)']
+    code [name: 'idx_cards_code_trgm', note: 'GIN gin_trgm_ops, so entre as nao excluidas: busca (ADR-082)']
+    category_id [name: 'idx_cards_category_id', note: 'So entre as nao excluidas: filtro e contagem por categoria (ADR-082)']
+    rarity_id [name: 'idx_cards_rarity_id', note: 'So entre as nao excluidas: filtro por raridade (ADR-082)']
   }
 }
 
@@ -613,6 +628,7 @@ Table listing_photos [headercolor: #A63D5F] {
 
 Table orders [headercolor: #A63D5F] {
   id                  uuid          [pk, default: `uuidv7()`]
+  code                integer       [not null, unique, increment]
   listing_id          uuid          [not null, note: 'FK -> listings.id']
   buyer_id            uuid          [not null, note: 'FK -> users.id']
   seller_id           uuid          [not null, note: 'FK -> users.id']
@@ -670,7 +686,12 @@ Table favorites [headercolor: #B08A2E] {
   created_at timestamptz   [not null]
   updated_at timestamptz   [not null]
   deleted_at timestamptz
-  Note: 'Exatamente um dos alvos (album_id / card_id / group_id) e preenchido, conforme o campo tipo.'
+  indexes {
+    (user_id, album_id) [unique, note: 'Indice parcial: WHERE deleted_at IS NULL (ADR-078)']
+    (user_id, card_id) [unique, note: 'Indice parcial: WHERE deleted_at IS NULL (ADR-078)']
+    (user_id, group_id) [unique, note: 'Indice parcial: WHERE deleted_at IS NULL (ADR-078)']
+  }
+  Note: 'Exatamente um dos alvos (album_id / card_id / group_id) e preenchido, conforme o campo tipo (CHECK, ADR-078). Um favorito ativo por alvo; favoritar de novo cria outra linha.'
 }
 
 Table price_alerts [headercolor: #B08A2E] {
@@ -713,6 +734,22 @@ Table notifications [headercolor: #B08A2E] {
   created_at             timestamptz  [not null]
   updated_at             timestamptz  [not null]
   deleted_at             timestamptz
+}
+
+Table notification_preferences [headercolor: #B08A2E] {
+  id         uuid               [pk, default: `uuidv7()`]
+  user_id    uuid               [not null, note: 'FK -> users.id']
+  event      notification_event [not null, note: 'ALL = chaves gerais dos canais']
+  in_app     boolean            [not null, default: true]
+  email      boolean            [not null, default: true]
+  created_at timestamptz        [not null]
+  updated_at timestamptz        [not null]
+  deleted_at timestamptz
+
+  indexes {
+    (user_id, event) [unique]
+  }
+  Note: 'Preferencia de aviso por evento (EA-053-01, CCD053; ADR-074). Sem linha = os dois canais ligados.'
 }
 
 // =====================================================================
@@ -933,6 +970,7 @@ TableGroup "7 - Notificacoes e Favoritos" {
   price_alerts
   notifications
   global_notifications
+  notification_preferences
 }
 
 TableGroup "8 - Moderacao e Administracao" {

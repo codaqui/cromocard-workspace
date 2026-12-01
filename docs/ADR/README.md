@@ -35,7 +35,7 @@ ou no texto): isso não muda a decisão e mantém os links funcionando.
 | [012](ADR-012-socket-io.md) | Backend | Biblioteca de tempo real: Socket.IO | Aceito |
 | [013](ADR-013-git-flow.md) | Processo | Git Flow: main · homolog · development · feature + Conventional Commits | Aceito |
 | [014](ADR-014-ids-uuid-v7.md) | Dados | Identificadores: UUID v7 (PostgreSQL 18) | Aceito |
-| [015](ADR-015-soft-delete.md) | Dados | Exclusão de dados: soft delete com `deleted_at` | Aceito (ampliado pelo 016; exceção ao item 7 no 062) |
+| [015](ADR-015-soft-delete.md) | Dados | Exclusão de dados: soft delete com `deleted_at` | Aceito (ampliado pelo 016; exceção ao item 7 no 062; ao item 4, para `notifications`, no 079) |
 | [016](ADR-016-colunas-de-tempo-timestamptz.md) | Dados | `created_at`/`updated_at`/`deleted_at` em todas as tabelas + `timestamptz` | Aceito |
 | [017](ADR-017-convencoes-de-codigo.md) | Processo | Convenções de código e contribuição (pt-BR nos comentários, npm, alias `@/`, template de PR) | Aceito |
 | [018](ADR-018-configuracao-e-ambientes.md) | Backend | Configuração e ambientes (local, test, homolog, produção; `.env`; segredos) | Proposto |
@@ -94,6 +94,14 @@ ou no texto): isso não muda a decisão e mantém os links funcionando.
 | [071](ADR-071-webhook-da-conta-conectada-reconsulta-a-stripe.md) | Backend | O `account.updated` da Stripe reconsulta a conta conectada e grava o estado atual, sem tabela de eventos (complementa o 066) | Proposto |
 | [072](ADR-072-token-fixo-do-melhor-envio-no-sandbox.md) | Backend | Token fixo do Melhor Envio no sandbox, renovado à mão antes de vencer (substitui parcialmente o item 2 do 067) | Proposto |
 | [073](ADR-073-prints-como-evidencia-da-denuncia.md) | Backend | A denúncia do chat pessoal leva de 1 a 3 prints obrigatórios, na tabela `report_evidences`, com as regras de upload do ADR-050, no storage privado do ADR-068 (complementa o 032, o 050 e o 068) | Aceito |
+| [074](ADR-074-preferencias-de-aviso-por-evento.md) | Backend | Preferências de aviso por evento na tabela `notification_preferences`; o `notify()` não grava nem emite com o site desligado (complementa o 051 e o 058) | Aceito |
+| [075](ADR-075-ponte-da-api-com-o-websocket-pelo-postgresql.md) | Backend | A `api` emite eventos do Socket.IO para o `ws` pelo adapter do PostgreSQL (`LISTEN/NOTIFY`), com a tabela técnica `socket_io_attachments` (complementa o 012 e o 055) | Aceito |
+| [076](ADR-076-numero-do-pedido-sequencial.md) | Dados | Número do pedido sequencial em `orders.code`, exibido como `#PED-00001` | Aceito |
+| [077](ADR-077-reserva-e-webhook-do-pedido-por-update-condicional.md) | Backend | A reserva da carta baixa `available_quantity` num update condicional, e o webhook do pedido é idempotente pela transição de status (substitui parcialmente o item 6 do 066) | Aceito |
+| [078](ADR-078-um-favorito-ativo-por-alvo.md) | Backend | Um favorito ativo por alvo: índices únicos parciais `(user_id, <alvo>)` com `deleted_at IS NULL`, `CHECK` de alvo único e favoritar idempotente; favoritar de novo cria outra linha; rotas em `/api/v1/me/favorites` com `PUT` para favoritar, exceção ao "`PUT` não é usado" do 011 (complementa o 011, o 015 e o 032) | Aceito |
+| [079](ADR-079-notificacao-removida-pelo-usuario.md) | Backend | O usuário remove notificações da própria central (limpar tudo ou excluir uma) com soft delete, só as dele (substitui parcialmente o item 4 do 015) | Aceito |
+| [082](ADR-082-indices-de-busca-do-catalogo-com-pg-trgm.md) | Dados | Índices GIN com `pg_trgm` em `cards.name`, `number` e `code` e B-tree em `category_id` e `rarity_id`, todos parciais com `deleted_at IS NULL`, para a busca e os filtros do catálogo (resultado do teste de carga, 065) | Proposto |
+| [083](ADR-083-contagem-de-cartas-por-categoria-em-cache.md) | Backend | Contagem de cartas por categoria em cache de 60 s na `api`, limpo a cada escrita do catálogo (resultado do teste de carga, 065) | Proposto |
 
 ## Modelo
 
