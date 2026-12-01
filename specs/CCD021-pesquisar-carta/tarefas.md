@@ -6,13 +6,13 @@
 
 ## Backend — `apps/cromocard-backend`, branch `feature/127-pesquisar-carta`
 
-- [ ] **T1** · Criar validator e repository da busca de cartas — R3, R4, R10 · AB#1072
+- [x] **T1** · Criar validator e repository da busca de cartas — R3, R4, R10 · AB#1072
   - Pronto quando: `searchActive` procura no nome e no número, filtra com `activeCardWhere` e álbum `ACTIVE`, aceita a
     avulsa e põe o álbum aberto primeiro, até o limite.
-- [ ] **T2** · Criar service da busca de cartas — R3–R5, R10 · CA1, CA2, CA10 · AB#1073
+- [x] **T2** · Criar service da busca de cartas — R3–R5, R10 · CA1, CA2, CA10 · AB#1073
   - Pronto quando: `cards.service.spec.ts` cobre nome, número, lista vazia, o limite de 20 e o mapeamento da linha
     (variante e avulsa).
-- [ ] **T3** · Criar endpoint GET /cards/search — R1 · CA1–CA3, CA7, CA9, CA10 · AB#1074
+- [x] **T3** · Criar endpoint GET /cards/search — R1 · CA1–CA3, CA7, CA9, CA10 · AB#1074
   - Pronto quando: a rota aparece no `/docs`, fica antes de `/:id` e `tests/integration/catalog/cards-search.spec.ts`
     cobre `200`, rascunho, excluída e álbum `INACTIVE` de fora, a avulsa, a ordem, `400`, `401` e `403` (ADMIN).
 
