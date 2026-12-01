@@ -5,7 +5,7 @@
 - **User story:** #120 `CCD014 -Marcar Carta como Possuo`
 - **Agrupa:** CCD015 Marcar Carta como Faltante (#121 `CCD015 -Marcar Carta como Faltante`), CCD016 Marcar Carta Repetida (#122 `CCD016 -Marcar Carta Repetida`)
 - **Caso de uso:** [14-marcar-carta-como-possuo.md](../../docs/Casos-De-Uso/14-marcar-carta-como-possuo.md) · [15-marcar-carta-como-faltante.md](../../docs/Casos-De-Uso/15-marcar-carta-como-faltante.md) · [16-marcar-carta-repetida.md](../../docs/Casos-De-Uso/16-marcar-carta-repetida.md)
-- **Atores:** Cliente · **Pré-condições:** autenticado e na tela de cartas do álbum (CCD014, CCD015); para Repetida, possuir pelo menos uma unidade da carta (CCD016)
+- **Atores:** Cliente · **Pré-condições:** autenticado e na tela de cartas de um álbum da sua coleção (CCD014, CCD015); para Repetida, possuir pelo menos uma unidade da carta (CCD016)
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
 - **Aprovação:** —
 
@@ -53,17 +53,17 @@
 | R13 | Cada tela desta user story fica igual ao seu frame do Figma (seção **Telas (Figma)**): layout, medidas, espaçamentos, cores, tipografia, ícones, imagens, textos e estados | Fidelidade | Figma (frames da seção Telas: `1160-23696`); ADR-060, itens 1 e 5; `CLAUDE.md`, Figma |
 | R14 | O marcador "Possuo" fica desabilitado quando a carta já está como possuída | Estado | `14`, FA 2 (L6) |
 | R15 | O marcador "Repetida" fica selecionado e desabilitado quando a carta já está repetida; mais unidades entram pelo controle de quantidade da CCD017 | Estado | `16`, FA 3 (L5) |
-| R16 | A marcação acontece só no detalhe do álbum; o Início (CCD007) só mostra o status | Tela | `14`, `15` e `16`, Pré-condições (L10) |
+| R16 | A marcação acontece só no detalhe do álbum; o Início (CCD007) só mostra o status | Tela | `14` e `15`, Pré-condições (L10) |
 
 ## Critérios de aceite
 
 - **CA1** (R2, R3, R9, R10) — **Dado** um álbum de 54 cartas com 43 possuídas e a carta #09 faltante, **quando** o cliente marca "Possuo" na #09, **então** a API grava `OWNED` para a carta, `progress_percentage` passa a 81,48 e a carta e a barra de progresso mudam na tela.
 - **CA2** (R3) — **Dado** uma carta cuja marcação foi excluída (álbum removido e adicionado de novo), **quando** o cliente marca "Possuo", **então** a linha antiga de `collection_cards` é restaurada com `OWNED`, sem criar outra.
-- **CA3** (R4, R9, R10) — **Dado** uma carta possuída com quantidade 1, **quando** o cliente marca "Faltante", **então** a API grava `MISSING` com quantidade 0, o progresso do álbum cai e a carta muda na tela.
-- **CA4** (R5) — **Dado** uma carta faltante, **quando** o cliente olha as opções dela, **então** "Faltante" está desabilitada.
-- **CA5** (R6, R7, R10) — **Dado** uma carta possuída, **quando** o cliente marca "Repetida", **então** o contador de repetidas da carta sobe e a indicação visual muda para repetida.
+- **CA3** (R4, R9, R10) — **Dado** uma carta possuída com quantidade 1, **quando** o cliente marca "Falta", **então** a API grava `MISSING` com quantidade 0, o progresso do álbum cai e a carta muda na tela.
+- **CA4** (R5) — **Dado** uma carta faltante, **quando** o cliente olha as opções dela, **então** o marcador "Falta" está desabilitado.
+- **CA5** (R6, R7, R10) — **Dado** uma carta possuída, **quando** o cliente marca "Repetida", **então** a carta passa a `DUPLICATE` com 2 unidades e o selo muda para "1 REPETIDAS".
 - **CA6** (R8, R9) — **Dado** uma carta faltante, **quando** o cliente marca "Repetida", **então** a carta passa a possuída antes de contar a repetição, fica como repetida e o progresso do álbum sobe.
-- **CA7** (R11) — **Dado** a conexão com a API caída, **quando** o cliente marca "Possuo", **então** a tela informa que houve erro ao salvar, orienta tentar novamente e a carta volta ao status anterior.
+- **CA7** (R11) — **Dado** a conexão com a API caída, **quando** o cliente marca "Possuo", **então** a carta volta ao status anterior e o aviso mostra "Não foi possível salvar. Verifique a conexão e tente novamente.".
 - **CA8** (R1) — **Dado** um visitante sem login, **quando** chama a API de marcação, **então** recebe `401`; **dado** dois clientes, **quando** o primeiro marca uma carta, **então** a coleção do segundo não muda.
 - **CA9** (R12) — **Dado** uma carta marcada como possuo por um cliente, **quando** o admin tenta excluí-la na Gestão de Catálogo, **então** a exclusão é bloqueada com o modal "Não é possível excluir esta carta" da CCD061.
 - **CA10** (R13) — **Dado** a tela implementada aberta em 1280 px com os mesmos dados do frame, **quando** o print dela é comparado lado a lado com o print do frame `1160-23696`, **então** não há diferença de layout, medida, espaçamento, cor, fonte, texto, ícone ou imagem nos marcadores "Possuo", "Falta" e "Repetida" (normal e selecionado) e nos selos das cartas; e em 375, 768 e 1024 px o mesmo design se adapta sem quebra, corte nem rolagem horizontal.
@@ -94,6 +94,7 @@
 - **Só no Figma**: o texto "atualizar instantaneamente" sugere atualização otimista (L9).
 - **O que falta no Figma** (implementar mesmo assim, no estilo da tela):
   - R5 marcador "Falta" desabilitado (no frame, a carta faltante mostra "Falta" selecionado, sem estado desabilitado).
+  - R14 marcador "Possuo" desabilitado e R15 marcador "Repetida" selecionado e desabilitado (L5, L6).
   - R11 aviso de erro ao salvar (L9).
 
 ## Fora do escopo
