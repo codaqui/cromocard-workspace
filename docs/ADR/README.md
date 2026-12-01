@@ -107,8 +107,8 @@ ou no texto): isso não muda a decisão e mantém os links funcionando.
 | [088](ADR-088-mostrar-faltantes-no-link-do-album.md) | Dados | A opção "Mostrar as cartas faltantes na página do link" fica em `user_albums.show_missing_on_share` (`boolean`, default `true`), por álbum da coleção (CCD020) | Proposto |
 | [089](ADR-089-publicacao-condicional-do-rascunho-e-verso-padrao-pelo-settings-store.md) | Backend | Publicar rascunho de carta é um update condicional (`status = DRAFT`, não excluída) com o `CARD_PUBLISHED` na mesma transação, e o verso padrão é lido pela porta `findValue` do `SettingsStore`, montado no `settings-store.module` (complementa o 004, o 034 e o 083) | Proposto |
 | [090](ADR-090-cache-da-contagem-por-categoria-sem-limpeza-por-escrita.md) | Backend | Escrita do catálogo encurta para 5 s a validade do cache da contagem por categoria em vez de apagá-lo, e leituras simultâneas compartilham a consulta (resultado do teste de carga, 065; substitui parcialmente o 083) | Aceito |
+| [091](ADR-091-concessao-de-conquistas-por-job-diario.md) | Backend | As conquistas são concedidas por um job diário (ADR-010) que confere os critérios das cinco conquistas e grava `user_achievements` sem retirar as já concedidas; o emoji do ícone vai em `achievements.icon_url` (CCD049) | Proposto |
 | [092](ADR-092-indice-das-contagens-do-dashboard.md) | Dados | Índice `idx_cards_status_created_at` em `cards (status, created_at)`, parcial com `deleted_at IS NULL`, para as contagens de cartas ativas do dashboard, com o `status` como coluna para servir ao plano genérico (resultado do teste de carga, 065; complementa o 082) | Aceito |
-
 ## Modelo
 
 ```markdown
