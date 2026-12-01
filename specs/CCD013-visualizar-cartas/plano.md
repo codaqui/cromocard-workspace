@@ -1,81 +1,99 @@
 # Plano — CCD013 Visualizar Cartas
 
-> Plano feito com a spec em Rascunho, a pedido do Daniel (22/11/2026): revisar depois que o PO decidir as lacunas.
-
-- **Spec:** [spec.md](spec.md), em Rascunho (lacunas L1–L10 pendentes)
-- **Repositórios:** backend · frontend (lidos da branch `feature/336-remove-tipo-categoria` dos dois apps)
-- **Data:** 2026-11-22 · **Autor:** Daniel Andrade
+- **Spec:** [spec.md](spec.md), aprovada em 2026-12-01 (Daniel Andrade, com as decisões de Lucca Rocha)
+- **Repositórios:** backend · frontend (lidos da `origin/develop` dos dois apps em 01/12/2026: backend `c804e4a`,
+  frontend `073b2e3`)
+- **Data:** 2026-12-01 · **Autor:** Daniel Andrade (refeito sobre o código atual; o plano de 22/11 foi feito com a spec
+  em Rascunho)
 
 ## Solução
 
-"Abrir álbum" (CCD008) leva a `/albuns/:albumId`. A página chama `GET /api/v1/collections/me/albums/:albumId` (cabeçalho,
-contagens por status e os outros álbuns da coleção para o seletor "COLEÇÃO:") e
+"Abrir álbum" (CCD008) leva a `/albuns/:id`. A página chama `GET /api/v1/collections/me/albums/:albumId` (cabeçalho,
+contagens das abas e os álbuns da coleção para o seletor "COLEÇÃO:") e
 `GET /api/v1/collections/me/albums/:albumId/cards` (as cartas publicadas do álbum com o status na coleção do cliente,
-filtradas pela aba, ordenadas por número, 24 por vez). As cartas aparecem em grade (padrão) ou em lista. Esta página é a
-base da marcação (CCD014), da quantidade (CCD017, CCD018) e do menu do álbum (CCD011).
+filtradas pela aba, pelo número, 24 por vez). As cartas aparecem em grade (padrão) ou em lista. "+ Adicionar carta" abre
+o `AddCardModal` da CCD021 com o `albumId`. Os controles de outras stories aparecem como no frame, sem ação (L12): o
+cartão e a página ficam prontos para a CCD014 (marcadores), a CCD017 e a CCD018 (quantidade e lixeira), a CCD019
+(progresso), a CCD020 (compartilhar) e a CCD035/CCD011 (menu "⋯") ligarem as ações.
 
 ## Dependências
 
-- **CCD007**: domínio `collection`, tabelas `user_albums`, `collection_cards` e `price_history` e o repository dos preços.
-- **CCD008**: a rota `albumDetailPathFor(id)` e o botão "Abrir álbum".
-- **CCD106 (Salvar Rascunho de Carta)**: a coluna `cards.status` (`add_status_and_release_year_to_cards_table`), que
-  ainda não está no `schema.prisma`. O filtro `status = ACTIVE` (R3, CA2) depende dela; se esta story entrar antes, a
-  migration da CCD106 vem antes, num PR próprio.
-- **CCD105 (Duplicar Carta)**: a coluna `cards.variants` (`add_code_and_variants_to_cards_table`), usada no selo de
-  variante (depende da L7), também fora do `schema.prisma` hoje.
-- **CCD078**: "Comprar Faltantes" leva ao marketplace filtrado (depende da L10); até a CCD078, o link abre a página
-  "em construção" do marketplace.
+- **CCD007** (no `develop`): domínio `collection` com `activeAlbumsOf`, o `OWNED_STATUSES` e a regra "sem marcação =
+  faltante" do `collection-cards.repository.ts`.
+- **CCD106** (no `develop`): `cards.status` e o `visibleCardSql`/`visibleCardWhere` de
+  `catalog/card-options/card-options.module.ts`, que filtram rascunhos e excluídas (R3).
+- **CCD021** (no `develop`): o `AddCardModal` e o `GET /cards/search?albumId=` (R13).
+- **CCD030** (no `develop`): o perfil da carta `/cartas/:id` e o `cardProfilePathFor`, destino do "Ver Detalhes" (L12).
+- **CCD008** (`feature/114-listar-album`, ainda fora do `develop`): o botão "Abrir álbum" e a mesma rota
+  `paths.albumDetail = '/albuns/:id'` com o `albumDetailPathFor(id)`. Esta story cria a rota com os mesmos nomes; quem
+  entrar por último resolve o conflito em `paths.ts`, `collection.routes.ts` e `router.tsx` (o trecho do `router.tsx` é
+  igual ao da CCD007).
+- **CCD078**: "Comprar Faltantes" abre a rota em construção do marketplace até a CCD078 (L10).
 
 ## Dados
 
 | Tabela | Já no `schema.prisma`? | Migration | Observação |
 |---|---|---|---|
-| `cards` | sim, sem `status` e `variants` | da CCD106 e da CCD105 | lê `album_id`, `number`, `name`, `description`, `variants`, `front_image_url`, `status`, `deleted_at` (R3) |
-| `albums`, `categories` | sim | — | cabeçalho: `title`, `publisher`, `cover_url`, `total_cards`, `category.name` (depende da L9) |
-| `user_albums`, `collection_cards`, `price_history` | da CCD007 | — | só leitura |
+| `user_albums`, `collections` | sim | — | o álbum está na coleção ativa do cliente (R1, L2) |
+| `albums`, `categories` | sim | — | cabeçalho: `title`, `publisher`, `cover_url`, `total_cards` e o nome da categoria do álbum (L9) |
+| `cards` | sim (`status` e `variants` já entraram com a CCD105 e a CCD106) | — | `album_id`, `number`, `name`, `description`, `variants`, `front_image_url`, `status`, `deleted_at` (R3, R9) |
+| `collection_cards` | sim | — | `status` e `quantity` do cliente; sem linha, `MISSING` com 0 (R5, L4) |
+| `price_history` | sim | — | média de `price` com `source = SALE` nos últimos 30 dias (R9, L7) |
 
-Nenhuma coluna fora do DBML. Os selos do cabeçalho ("PANINI PRIZM 2026", "LICENCIADO FIFA", "OFICIAL") não têm coluna e
-saem do Figma (depende da L9).
+Nenhuma migration e nenhuma coluna fora do DBML. Os selos do cabeçalho não têm coluna e saem do Figma (L9).
 
 ## Regras
 
-- **Álbum da coleção** (R1, depende da L2): `user_albums` ativo do cliente; fora da coleção, `404`.
-- **Cartas** (R3): `cards.album_id` = o álbum, `deleted_at` nulo e `status = ACTIVE`.
-- **Status** (R5, depende da L4): o da `collection_cards` ativa do cliente; sem linha, `MISSING` com quantidade 0, sem
-  gravar nada.
-- **Campos do cartão** (depende da L7): `number` ("#01"), primeira variante de `variants` (separadas por vírgula),
-  `description` como subtítulo e preço médio dos últimos 30 dias (regra da CCD007, L5).
-- **Abas e ordem** (depende da L8): `status` = `OWNED` · `MISSING` · `DUPLICATE` (sem = todas); a aba "Possuo" traz
-  `OWNED` e `DUPLICATE`; ordem por número natural (`#2` antes de `#10`); 24 por página com "Carregar mais"; "Exibindo <n>
-  de <total> itens".
-- **Seletor "COLEÇÃO:"** (depende da L9): os álbuns ativos da coleção, por título.
-- **Rótulos** (depende da L3): "NO ÁLBUM", "<n> REPETIDAS" (`quantity − 1`) e "FALTANDO".
+- **Álbum da coleção** (R1, L2): `user_albums` sem `deleted_at`, do álbum sem `deleted_at`, na coleção sem
+  `deleted_at` do cliente (`collections.user_id`). Fora disso, `404 COLLECTION_ALBUM_NOT_FOUND`. A leitura não cria a
+  coleção.
+- **Cartas** (R3): `cards.album_id` = o álbum e `visibleCardSql('c')` (`deleted_at IS NULL` e `status = ACTIVE`).
+- **Status** (R5, L4): o da `collection_cards` sem `deleted_at` do cliente; sem linha ou `MISSING`, `MISSING` com
+  quantidade 0, sem gravar nada.
+- **Campos do cartão** (R9, L7): `number`; `variant` = o primeiro item de `variants` separado por vírgula, sem espaços
+  (`NULLIF(btrim(split_part(variants, ',', 1)), '')`); `description` como subtítulo; `averagePrice` = média de
+  `price_history` com `source = SALE`, sem `deleted_at`, de `reference_date` nos últimos 30 dias, como string decimal;
+  sem preço, `null` (a tela mostra "—").
+- **Abas** (R10, L8): `status` = `OWNED` traz `OWNED` e `DUPLICATE` (no Figma, Todas 54 = Possuo 44 + Faltantes 10);
+  `DUPLICATE` só `DUPLICATE`; `MISSING` a carta sem marcação ou marcada `MISSING`. Contagens: `all`, `owned`,
+  `missing = all − owned` e `duplicateCards` (cartas, não cópias), como o `CardStatusCounts` da CCD007.
+- **Ordem** (R10, L8): pela parte numérica do número (`NULLIF(regexp_replace(number, '\D', '', 'g'), '')::numeric`,
+  sem estourar com números longos), `NULLS LAST`, depois o texto do número e o `id`, para o "Carregar mais" não repetir
+  nem pular cartas. "#2" vem antes de "#10".
+- **Paginação** (R10, L8): `page` (padrão 1) e `pageSize` (padrão 24, máximo 96).
+- **Seletor "COLEÇÃO:"** (R11, L9): os álbuns ativos da coleção (`activeAlbumsOf`), pelo título.
+- **Aba sem cartas** (R10): a grade fica vazia, com "Exibindo 0 de 0 itens"; o vazio do FA 1 (R6) vale só para o
+  álbum sem cartas publicadas (`counts.all = 0`).
+- **Rótulos** (R5, L3, L14): "NO ÁLBUM"; "<n> REPETIDAS" com `n = quantity − 1` e "1 REPETIDA" no singular; "FALTANDO".
 
 ## Contrato da API
 
-Convenções do ADR-011. Acesso: `authenticate` + `authorize('CUSTOMER', 'SELLER')` (depende da L1).
+Convenções do ADR-011. Acesso: `authenticate` + `authorize('CUSTOMER', 'SELLER')` (R1, L1).
 
-### `GET /api/v1/collections/me/albums/:albumId` — R1, R2
+### `GET /api/v1/collections/me/albums/:albumId` — R1, R2, R10, R11
 
 - **Sucesso:** `200`
 
   ```json
-  { "data": { "albumId": "uuid", "title": "Copa do Mundo 2026", "coverUrl": "https://…", "publisher": "Panini",
-      "category": { "id": "uuid", "name": "Futebol" }, "totalCards": 54, "progressPercentage": 79.63,
-      "counts": { "all": 54, "owned": 43, "missing": 11, "duplicates": 6 },
-      "otherAlbums": [ { "albumId": "uuid", "title": "Destinos Brilhantes" } ] } }
+  { "data": { "albumId": "uuid", "title": "Copa do Mundo 2026", "publisher": "Panini", "coverUrl": "https://…",
+      "category": { "id": "uuid", "name": "Copa do Mundo" }, "totalCards": 54,
+      "counts": { "all": 54, "owned": 44, "missing": 10, "duplicateCards": 7 },
+      "collectionAlbums": [ { "albumId": "uuid", "title": "Copa do Mundo 2026" },
+                            { "albumId": "uuid", "title": "Destinos Brilhantes" } ] } }
   ```
+
+  `category` é `null` sem categoria ou com a categoria excluída. `collectionAlbums` inclui o próprio álbum.
 
 - **Erros:**
 
   | Status | `error` | Quando | Requisito |
   |---|---|---|---|
   | 400 | `VALIDATION_ERROR` | `albumId` não é uuid | R1 |
-  | 401 | `UNAUTHORIZED` | sem token | R1 |
-  | 403 | `FORBIDDEN` | papel `ADMIN` (depende da L1) | R1 |
-  | 404 | `COLLECTION_ALBUM_NOT_FOUND` | álbum fora da coleção ou excluído (depende da L2) | R1 |
+  | 401 | `UNAUTHORIZED` | sem token | R1, CA6 |
+  | 403 | `FORBIDDEN` | papel `ADMIN` (L1) | R1 |
+  | 404 | `COLLECTION_ALBUM_NOT_FOUND` | álbum fora da coleção, removido dela, excluído ou inexistente (L2) | R1, CA9 |
 
-### `GET /api/v1/collections/me/albums/:albumId/cards` — R1, R3–R5
+### `GET /api/v1/collections/me/albums/:albumId/cards` — R1, R3–R5, R9, R10
 
 - **Entrada (query):** `status` (`OWNED` · `MISSING` · `DUPLICATE`, opcional), `page` (padrão 1), `pageSize` (padrão 24,
   máximo 96)
@@ -84,61 +102,86 @@ Convenções do ADR-011. Acesso: `authenticate` + `authorize('CUSTOMER', 'SELLER
   ```json
   { "data": [ { "cardId": "uuid", "number": "01", "name": "Thibaut Courtois", "description": "Bélgica • Goleiro (GK)",
       "variant": "BASE FOIL", "frontImageUrl": "https://…", "status": "DUPLICATE", "quantity": 3,
-      "averagePrice": "12.50" } ],
-    "meta": { "page": 1, "pageSize": 24, "total": 54 } }
+      "averagePrice": "380.00" } ],
+    "meta": { "page": 1, "pageSize": 24, "total": 54, "totalPages": 3 } }
   ```
 
   Álbum sem cartas publicadas: `data: []` e `meta.total = 0` (R6).
 
-- **Erros:** os mesmos do endpoint anterior (R1).
+- **Erros:** os quatro do endpoint anterior, e `400 VALIDATION_ERROR` para `status`, `page` ou `pageSize` inválidos.
 
 ## Backend — `apps/cromocard-backend`
 
-Domínio `src/domains/collection/`.
+Submódulo `src/domains/collection/album-detail/`, no molde de `catalog/public-albums/` e de `src/domains/users/`
+(ADR-004), com módulo próprio no `basePath` `/collections/me/albums`, registrado em `sharedModules` (`src/routes.ts`).
+Fica fora do `CollectionController` e dos arquivos `collection-albums.*` que a CCD008 cria.
 
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `collection-album-cards.repository.ts` | cartas `ACTIVE` do álbum com `LEFT JOIN` na `collection_cards` do cliente, filtro por status, ordem natural por número, contagens | R3–R5 |
-| `collection-albums.repository.ts` (CCD008) | cabeçalho do álbum da coleção e os outros álbuns | R1, R2 |
-| `collection-album-detail.service.ts` + `.spec.ts` | `404` fora da coleção, cabeçalho, lista paginada com preço médio | R1–R6 |
-| `collection.validator.ts` · `.controller.ts` · `.routes.ts` · `.swagger.ts` | params e query; as 2 rotas | R1 |
-| `database/seeds/data/collection.json` (CCD007) | o álbum "Copa do Mundo 2026" com 54 cartas, uma `DRAFT`, uma excluída e marcações | CA1, CA2, CA8 |
-| `tests/integration/collection-album-detail.spec.ts` | rotas de ponta a ponta | CA1, CA2, CA4–CA6 |
+| `album-detail.validator.ts` + `.spec.ts` | `albumIdParamSchema`, `listAlbumCardsQuerySchema` (`status`, `page`, `pageSize` 24/96) | R1, R10 |
+| `album-detail.errors.ts` | `CollectionAlbumNotFoundError` (`404 COLLECTION_ALBUM_NOT_FOUND`) | R1 |
+| `album-detail.repository.ts` | `findAlbum` (álbum ativo na coleção do cliente, com a categoria), `countByStatus`, `findCollectionAlbums` e `findCardsPage` (SQL com `LEFT JOIN` na `collection_cards`, `visibleCardSql`, preço médio de venda em `LATERAL`, ordem natural, `LIMIT/OFFSET`) | R1, R3–R5, R9–R11 |
+| `album-detail.service.ts` + `.spec.ts` | `404` fora da coleção; cabeçalho com contagens e o seletor; página de cartas com o preço em reais e a janela de 30 dias | R1–R6, R9–R11 |
+| `album-detail.controller.ts` · `.routes.ts` · `.swagger.ts` · `.module.ts` | as 2 rotas com `authenticate` + `authorize('CUSTOMER', 'SELLER')` e a documentação no `/docs` | R1 |
+| `src/routes.ts` | registra `collectionAlbumDetailModule` em `sharedModules` | R1 |
+| `database/seeds/catalog.seed.ts` · `data/cards.json` | `description` e `variants` nas cartas do "Copa do Mundo 2026", para a tela do seed mostrar subtítulo e variante (sem mudar os totais da coleção) | R9, CA8 |
+| `tests/integration/collection-album-detail.spec.ts` | as rotas de ponta a ponta com PostgreSQL | CA1, CA2, CA4–CA6, CA9–CA12 |
 
 ## Frontend — `apps/cromocard-frontend`
 
-Feature `src/features/collection/`.
+Subpasta `src/features/collection/album-detail/`, no molde de `card-search/` e de `src/features/users/` (ADR-040), para
+não tocar os `collection.*` que a CCD007 e a CCD008 criam.
 
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `collection-album.types.ts` · `.api.ts` · `.queries.ts` · `.labels.ts` | contrato, `useInfiniteQuery` das cartas, rótulos "NO ÁLBUM", "<n> REPETIDAS", "FALTANDO" | R3–R5 |
-| `components/AlbumDetailHeader/` | caminho "Início / Álbuns / <álbum>", seletor "COLEÇÃO:", capa, título, "Panini • Futebol • 54 cartas catalogadas" (depende da L9); frame `1160-23696` | R2 |
-| `components/AlbumCardsToolbar/` | abas com contagem (`Tabs`), "Ordenar por: Número (#01 a #54)", ícones de grade e lista, "Exibindo <n> de <total> itens" (depende da L8); frame `1160-23696` | R4 |
-| `components/AlbumCardTile/` | cartão da grade: número, selo de variante, imagem, nome, subtítulo, "Preço médio:" e o selo de status (depende da L7); frame `1160-23696` | R4, R5 |
-| `components/AlbumCardRow/` | a mesma carta em lista (sem frame: L5, no estilo do cartão) | R4 |
-| `components/AlbumTipBanner/` | "Dica: marque cada carta do álbum" e "Comprar Faltantes" (depende da L10); frame `1160-23696` | R2 |
-| `pages/AlbumDetailPage/` | os blocos acima, "Carregar mais", vazio "Nenhuma carta cadastrada para este álbum ainda" (L6), `LoadingState`, `ErrorState` e o `404`; frame `1160-23696` | R2, R4, R6–R8 |
-| `collection.routes.ts` | rota `/albuns/:albumId` (lazy) | R2 |
+| `album-detail.types.ts` · `album-detail.api.ts` + `.spec.ts` | contrato das 2 rotas | R3–R5, R9–R11 |
+| `album-detail.queries.ts` + `.spec.tsx` | `albumDetailKeys`, `useCollectionAlbum(albumId)` e `useAlbumCards(albumId, status)` com `useInfiniteQuery` (24 por página) | R10 |
+| `album-detail.labels.ts` + `.spec.ts` | textos da tela, abas, "Exibindo <n> de <total> itens", rótulos "NO ÁLBUM", "<n> REPETIDAS"/"1 REPETIDA" e "FALTANDO", vazio, não encontrado | R5, R6, R10, R12 |
+| `album-detail.format.ts` + `.spec.ts` | número "#01" (número só com 1 dígito ganha o zero do frame), preço médio em reais ou "—", faixa "#01 a #54" pelo total do álbum | R9, R10 |
+| `hooks/useCardsLayout.ts` + `.spec.ts` | grade (padrão) ou lista, lembrada no `localStorage` do navegador | R4 |
+| `components/AlbumDetailHeader/` | caminho "Início / Álbuns / <álbum>", seletor "COLEÇÃO:", capa, título, "<editora> • <categoria> • <n> cartas catalogadas", "Compartilhar progresso" e "⋯" sem ação (L12) e "+ Adicionar carta"; frame `1160-23696` | R2, R11, R13 |
+| `components/AlbumCardsToolbar/` | busca e filtros sem ação (L12, L16), abas com contagem (`Tabs`), "Ordenar por: Número (#01 a #54)", grade e lista; frame `1160-23696` | R4, R10 |
+| `components/AlbumCardTile/` | cartão da grade: "#01", variante (L15), lixeira sem ação, imagem com o selo de status e o "Preço médio:", nome, subtítulo, marcadores, "Qtd:" e "Ver Detalhes"; frame `1160-23696` | R4, R5, R9 |
+| `components/AlbumCardRow/` | a mesma carta em lista (sem frame: L5, no estilo do cartão) | R4, R5, R9 |
+| `components/CardStatusMarkers/` · `CardQuantityControl/` | "Possuo", "Falta" e "Repetida" com o status da carta e "Qtd:" com "−" e "+", sem ação até a CCD014, a CCD017 e a CCD018 (L12) | R5 |
+| `components/AlbumCardsSection/` | "Catálogo de Cartas", "Exibindo <n> de <total> itens", o texto dos marcadores (L12), grade ou lista, "Carregar mais" e o vazio no estilo de `1160-29088` | R4, R6, R10 |
+| `components/AlbumTipBanner/` | "Dica: marque cada carta do álbum" e "Comprar Faltantes" (rota em construção do marketplace); frame `1160-23696` | R12 |
+| `pages/AlbumDetailPage/` + `.spec.tsx` | junta os blocos, o `AddCardModal` com o `albumId`, carregando, erro e o `404` ("Álbum não encontrado") | R1, R2, R4, R6–R8, R13 |
+| `collection.routes.ts` · `src/routes/paths.ts` · `app/router.tsx` | `paths.albumDetail = '/albuns/:id'` e `albumDetailPathFor(id)` (os nomes da CCD008); rota `lazy`; as rotas da coleção vão para o grupo `RequireRole role={['CUSTOMER', 'SELLER']}`, como na CCD007, e o `ADMIN` volta ao BackOffice | R1, R2 |
 
-- **Componentes reaproveitados:** `Tabs`, `Select`, `Badge`, `Button`, `EmptyState`, `LoadingState`, `ErrorState`, `Icon`.
+- **Rotas:** `/albuns/:id` no `CustomerLayout`, com `RequireRole role={['CUSTOMER', 'SELLER']}`.
+- **Estados:** carregando, erro e vazio com `LoadingState`, `ErrorState` e `EmptyState`; `404` com o `EmptyState`.
+- **Componentes reaproveitados de `src/components/`:** `Tabs`, `Select`, `Button`, `ButtonLink`, `Badge`, `Icon`,
+  `CardThumb`, `EmptyState`, `LoadingState`, `ErrorState`; e o `AddCardModal` da feature (`card-search/`).
 
 ## Testes
 
 | Critério | O que o teste verifica | Onde |
 |---|---|---|
-| CA1 | 54 cartas em grade com o status do cliente | `collection-album-detail.service.spec.ts` · integração · `AlbumDetailPage.spec.tsx` |
-| CA2 | carta `DRAFT` e carta excluída fora | `collection-album-detail.service.spec.ts` · integração |
-| CA3 | ícone de lista mostra as mesmas cartas em lista | `AlbumDetailPage.spec.tsx` |
-| CA4 | repetida para um cliente, sem marcação para outro | integração |
-| CA5 | álbum sem cartas mostra a mensagem do FA 1 | `collection-album-detail.service.spec.ts` · `AlbumDetailPage.spec.tsx` |
-| CA6 | `401` sem token | integração |
-| CA7 | carregando e erro | `AlbumDetailPage.spec.tsx` |
-| CA8 | print em 1280 px igual a `1160-23696`; 375, 768 e 1024 px sem quebra | revisão visual com o seed |
+| CA1 | as cartas do álbum em grade, com o status do cliente | `album-detail.service.spec.ts` · integração · `AlbumDetailPage.spec.tsx` |
+| CA2 | carta `DRAFT` e carta excluída fora da lista e das contagens | `album-detail.service.spec.ts` · integração |
+| CA3 | o ícone de lista mostra as mesmas cartas em lista | `AlbumDetailPage.spec.tsx` |
+| CA4 | repetida para um cliente, sem marcação ("FALTANDO", 0) para outro | integração |
+| CA5 | álbum sem cartas: `data: []` e a mensagem do FA 1 | `album-detail.service.spec.ts` · integração · `AlbumDetailPage.spec.tsx` |
+| CA6 | `401` sem token nas 2 rotas; `403` para o `ADMIN` | integração |
+| CA7 | carregando e erro com a mensagem da API | `AlbumDetailPage.spec.tsx` |
+| CA8 | print em 1280 px igual a `1160-23696` (com as diferenças decididas); 320/360/768/1024/1366/1920 px sem quebra | revisão visual com o seed (Playwright) |
+| CA9 | álbum do catálogo fora da coleção: `404 COLLECTION_ALBUM_NOT_FOUND` e "Álbum não encontrado" na tela | `album-detail.service.spec.ts` · integração · `AlbumDetailPage.spec.tsx` |
+| CA10 | aba "Faltantes" com as cartas sem marcação, "FALTANDO", "Qtd: 0" e a contagem | integração · `AlbumDetailPage.spec.tsx` |
+| CA11 | 24 primeiras pelo número natural, "Exibindo 24 de 54 itens" e "Carregar mais" leva a 48 | integração · `AlbumDetailPage.spec.tsx` |
+| CA12 | o seletor lista os álbuns da coleção e a troca leva às cartas do outro álbum | integração · `AlbumDetailPage.spec.tsx` |
+| CA13 | "+ Adicionar carta" abre o modal e a busca vai com o `albumId` | `AlbumDetailPage.spec.tsx` |
 
 ## Decisões técnicas
 
+- **Reaproveitar `GET /albums/:id` e `/albums/:id/cards` (CCD024)?** Não servem: são públicos, não trazem o status da
+  coleção, o preço, a descrição nem a variante, e ordenam o número como texto ("10" antes de "2"). Reaproveitam-se o
+  `visibleCardSql` da CCD106, o `activeAlbumsOf` e o `OWNED_STATUSES` da CCD007.
+- **Submódulo próprio** (`collection/album-detail/`, com `basePath` `/collections/me/albums`): várias rotas já dividem
+  o mesmo prefixo (`/listings`, `/me`, `/cards`), e o submódulo evita conflito com a CCD008, que muda o
+  `CollectionController`. A CCD019 (`/progress`) e a CCD035 (`/reset`) entram nele.
 - Uma consulta com `LEFT JOIN` entre `cards` e a `collection_cards` do cliente dá o status de toda carta, inclusive a
-  nunca marcada (L4), sem gravar linhas vazias.
-- A ordem natural do número (`varchar(20)`) usa a parte numérica no `ORDER BY` (`NULLIF(regexp_replace(number, '\D', '',
-  'g'), '')::int`, depois o texto), para "#2" vir antes de "#10".
+  nunca marcada (L4), sem gravar linhas vazias; o preço médio sai num `LATERAL` só para as cartas da página.
+- A janela de 30 dias do preço médio usa o `now` injetado na service (testável), como a CCD007.
 - A preferência grade/lista fica no `localStorage` do navegador; não vai para a API.
+- O "Ordenar por:" mostra a única ordem decidida (L8) e não é um seletor.
