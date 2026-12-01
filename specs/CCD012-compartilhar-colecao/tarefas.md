@@ -6,29 +6,32 @@
 
 ## Backend — `apps/cromocard-backend`, branch `feature/118-compartilhar-colecao` (sobre `feature/114-listar-album`)
 
-- [ ] **T1** · Criar repository, validações e erros do compartilhamento da coleção — R3, R8, R9, R15 · AB#1014
+- [x] **T1** · Criar repository, validações e erros do compartilhamento da coleção — R3, R8, R9, R15 · AB#1014
   - Pronto quando: o repository grava `is_public` e `share_link` (liberando o valor velho de outra coleção), acha o dono
     público pelo nome de usuário, o `findPage` aceita `albumId` e o `collection.validator.spec.ts` cobre os schemas novos.
-- [ ] **T2** · Criar services do link, da coleção pública e da página compartilhada — R3, R8, R9, R14, R15 · CA1, CA2, CA5, CA6, CA13, CA15 · AB#1015
+- [x] **T2** · Criar services do link, da coleção pública e da página compartilhada — R3, R8, R9, R14, R15 · CA1, CA2, CA5, CA6, CA13, CA15 · AB#1015
   - Pronto quando: `collection-sharing.service.spec.ts` e `shared-collection.service.spec.ts` cobrem CA1, CA2, CA5, CA6,
     CA13 e CA15.
-- [ ] **T3** · Criar endpoints de compartilhamento e da coleção compartilhada — R1, R3, R8, R9, R15 · CA1, CA2, CA5–CA7, CA12–CA15 · AB#1016
+- [x] **T3** · Criar endpoints de compartilhamento e da coleção compartilhada — R1, R3, R8, R9, R15 · CA1, CA2, CA5–CA7, CA12–CA15 · AB#1016
   - Pronto quando: as 5 rotas aparecem no `/docs`, `/shared/*` responde sem token e
     `tests/integration/collection-sharing.spec.ts` cobre CA1, CA2, CA5–CA7 e CA12–CA15.
 
 ## Frontend — `apps/cromocard-frontend`, branch `feature/118-compartilhar-colecao` (sobre `feature/114-listar-album`)
 
-- [ ] **T4** [P] · Criar types, api, queries e links das redes do compartilhamento — R3–R6, R9 · CA4 · AB#1017
+- [x] **T4** [P] · Criar types, api, queries e links das redes do compartilhamento — R3–R6, R9 · CA4 · AB#1017
   - Pronto quando: o typecheck passa e `sharing.links.spec.ts` cobre o link exibido e os links de WhatsApp, X e Facebook.
-- [ ] **T5** · Criar modal Compartilhar coleção com cópia, redes, imagem e coleção pública — R3–R8, R10–R14 · CA1, CA3–CA5, CA8, CA9, CA12, CA13 · AB#1018
+- [x] **T5** · Criar modal Compartilhar coleção com cópia, redes, imagem e coleção pública — R3–R8, R10–R14 · CA1, CA3–CA5, CA8, CA9, CA12, CA13 · AB#1018
   - Pronto quando: `ShareCollectionDialog.spec.tsx` e `sharing.image.spec.ts` cobrem CA1, CA3, CA4, CA5, CA8, CA12, CA13 e
     o PNG, e o print em 1280 px fica igual ao frame `1160-9616`, sem quebra de 320 a 1920 px.
-- [ ] **T6** · Acrescentar o botão Compartilhar coleção no Início e em Meus álbuns — R2, R11 · CA10, CA11 · AB#1019
+- [x] **T6** · Acrescentar o botão Compartilhar coleção no Início e em Meus álbuns — R2, R11 · CA10, CA11 · AB#1019
   - Pronto quando: o botão abre o modal nas duas páginas, o "Em construção" de `/colecao/compartilhar` saiu, e o print em
     1280 px fica igual aos frames `1122-17812` e `1160-23080`, sem quebra de 320 a 1920 px.
-- [ ] **T7** · Criar página pública da coleção compartilhada — R9, R15 · CA6, CA14, CA15 · AB#1020
+- [x] **T7** · Criar página pública da coleção compartilhada — R9, R15 · CA6, CA14, CA15 · AB#1020
   - Pronto quando: `/u/:username` abre sem login no `PublicLayout`, `SharedCollectionPage.spec.tsx` cobre CA6, CA14 e
     CA15, e a tela segue o estilo do perfil público (sem frame, L3), sem quebra de 320 a 1920 px.
+
+Desvios do plano, registrados no `plano.md`: os arquivos `sharing.snapshot.ts` e os hooks `useCopyFeedback` e
+`useShareCollection` (T5), o `size="sm"` do `Switch` (T5) e o ícone `shareOutline` (T6).
 
 ## Fechamento — workspace
 

@@ -1,6 +1,6 @@
 # CCD012 — Compartilhar Coleção
 
-- **Status:** Planejada
+- **Status:** Em implementação
 - **Fase:** MVP
 - **User story:** #118 `CCD012 -Compartilhar Coleção`
 - **Caso de uso:** [12-compartilhar-colecao.md](../../docs/Casos-De-Uso/12-compartilhar-colecao.md)

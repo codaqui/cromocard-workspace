@@ -167,6 +167,9 @@ Feature `src/features/collection/`, na subpasta `sharing/` (como a `card-search/
 | `sharing/sharing.links.ts` (+ `.spec.ts`) | link completo, link exibido e os links de WhatsApp, X e Facebook | R3, R5, R6 |
 | `sharing/sharing.image.ts` (+ `.spec.ts`) | PNG do resumo com o `canvas` | R13 |
 | `sharing/sharing.labels.ts` | textos do modal e da página pública | R4, R7, R8, R14, R15 |
+| `sharing/sharing.snapshot.ts` (+ `.spec.ts`) | resumo do modal e da imagem: iniciais, "Coleção de @…", totais e o progresso de cada álbum | R12, R13 |
+| `sharing/hooks/useCopyFeedback.ts` · `useShareCollection.ts` | "Copiar link" com o "Link copiado" por 2 s; junta o estado, o resumo, os álbuns e a mutation, e grava o link quando a coleção está pública | R3, R5, R7, R8 |
+| `src/components/Switch/` · `src/components/Icon/icon-paths.ts` · `src/styles/tokens.css` | `Switch` com `size="sm"` (40 × 22 px, bolinha branca, do frame `1160-9616`); ícone `shareOutline` (contorno em ciano do botão de `1160-23080`); tokens de medida do modal e das grades | R11 |
 | `sharing/components/ShareCollectionDialog/` | o modal do frame `1160-9616` com o `Modal` (`variant="search"`, 600 px, borda azul, 28 px): resumo com as iniciais, "LINK PÚBLICO", "Copiar link" / "Link copiado", "COMPARTILHAR EM" (WhatsApp, X, Facebook, "Baixar imagem"), o `Switch` "Coleção pública", o estado privado, o pedido de nome de usuário, o carregando, o erro da API e "Fechar" | R3–R8, R10–R14 |
 | `sharing/components/ShareCollectionButton/` | botão "Compartilhar coleção" (mesma classe do `ButtonLink` de hoje) que abre o modal | R2, R11 |
 | `pages/CollectionHomePage/` · `pages/MyAlbumsPage/` | trocam o `ButtonLink` para `paths.collectionShare` pelo `ShareCollectionButton` | R2 |
@@ -211,3 +214,14 @@ Feature `src/features/collection/`, na subpasta `sharing/` (como a `card-search/
   marcação e mesma regra de carta visível), e a resposta pública tira os preços.
 - Sem SDK de rede social nem biblioteca de imagem: links de compartilhamento e `canvas` do navegador.
 - Nenhuma decisão de arquitetura nova: não há ADR.
+
+## Desvios na implementação (01/12/2026)
+
+- O frontend ganhou o `sharing.snapshot.ts` e os hooks `useCopyFeedback` e `useShareCollection`, separados do modal
+  para os limites de tamanho de função do lint.
+- A comparação com o Figma pediu duas mudanças em componentes comuns: o `Switch` com `size="sm"` (o `md` continua o
+  padrão das outras telas) e o ícone `shareOutline`. O botão de "Meus álbuns" tem estilo próprio (fundo
+  `--color-surface-raised`, peso 500, ícone em `--color-highlight-soft`), como no frame `1160-23080`; o do Início
+  continua o `secondary`, como no `1122-17812`.
+- No celular (até 48rem) as cartas da página pública ficam em 2 colunas e os botões das redes em 2 × 2; até 64rem o
+  campo do link e "Fechar" têm 40 px de altura.
