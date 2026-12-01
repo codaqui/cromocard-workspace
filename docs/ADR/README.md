@@ -105,6 +105,7 @@ ou no texto): isso não muda a decisão e mantém os links funcionando.
 | [086](ADR-086-remover-carta-da-colecao-sem-exclusao-logica.md) | Dados | Remover carta da coleção (CCD018) grava `MISSING` com quantidade 0, sem `deleted_at`; o `deleted_at` de `collection_cards` fica para a remoção do álbum (CCD011) e o reset do progresso (CCD035) (complementa o 015) | Proposto |
 | [087](ADR-087-upload-de-imagem-pelo-cliente.md) | Backend | O `POST /uploads` aceita também o `CUSTOMER`, com os limites do ADR-050 (4 MB), para as imagens das solicitações de carta e de álbum | Proposto |
 | [088](ADR-088-mostrar-faltantes-no-link-do-album.md) | Dados | A opção "Mostrar as cartas faltantes na página do link" fica em `user_albums.show_missing_on_share` (`boolean`, default `true`), por álbum da coleção (CCD020) | Proposto |
+| [089](ADR-089-publicacao-condicional-do-rascunho-e-verso-padrao-pelo-settings-store.md) | Backend | Publicar rascunho de carta é um update condicional (`status = DRAFT`, não excluída) com o `CARD_PUBLISHED` na mesma transação, e o verso padrão é lido pela porta `findValue` do `SettingsStore`, montado no `settings-store.module` (complementa o 004, o 034 e o 083) | Proposto |
 
 ## Modelo
 
