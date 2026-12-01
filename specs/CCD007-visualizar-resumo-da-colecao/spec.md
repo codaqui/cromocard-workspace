@@ -80,7 +80,7 @@
 
 | Tela | Frame | Requisitos | Veredito |
 |---|---|---|---|
-| Cliente - Início (minha coleção) | [1122-17812](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1122-17812) | R2–R14 | ✅ Bate, com duas inclusões decididas que o frame não desenha: o percentual médio no subtítulo (R5) e o Início vazio (R9), no estilo da tela (L4, L8, 23/11/2026) |
+| Cliente - Início (minha coleção) | [1122-17812](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1122-17812) | R2–R15 | ✅ Bate, com duas inclusões decididas que o frame não desenha: o percentual médio no subtítulo (R5) e o Início vazio (R9), no estilo da tela (L4, L8, 23/11/2026) |
 
 - **Diferenças com o Figma** (decisão em Lacunas e decisões):
   - Início — os cards são "Valor estimado", "Total de cartas", "Possuo", "Faltantes" e "Repetidas"; o caso de uso pede álbuns ativos, cartas registradas e percentual médio de completude (L3, L4). O total de álbuns aparece só no subtítulo "Colecionador desde out. de 2026 • 4 álbuns ativos".
@@ -94,8 +94,9 @@
   - Início — botões "Compartilhar coleção" e "Editar perfil" no topo (L15).
   - Início — saudação "Olá, <nome>" e "Colecionador desde <mês> de <ano>" (L9).
 - **O que falta no Figma** (implementar mesmo assim, no estilo da tela):
-  - R5 percentual médio de completude (L4).
-  - R9 Início vazio, com os contadores zerados e o botão "Adicionar Primeiro Álbum" (L8).
+  - R5 percentual médio de completude, "<n>% de completude média" (L4, L18).
+  - R9 Início vazio, com os contadores zerados, "Sua coleção ainda está vazia", "Adicione o primeiro álbum para acompanhar suas cartas por aqui." e o botão "Adicionar Primeiro Álbum" (L8, L18).
+  - R8 grade sem resultado na busca ou no filtro, com "Nenhuma carta encontrada" (L20).
   - R10 estados de carregando e de erro.
 - O sobretítulo "Minha coleção", o menu lateral, o sino e o avatar do topo são o layout comum da Área do Cliente.
 
