@@ -31,6 +31,10 @@ partindo do que o PR #4 (cancelado) tinha documentado, conferido tela por tela n
 | CCD106 | [Salvar Rascunho de Carta](106-salvar-rascunho-de-carta.md) | Administrador | Cadastrar carta `278-3246` | CCD061 | `cards.status`, `release_year` (ADR-053) |
 | CCD107 | [Consultar Histórico de Relatórios](107-consultar-historico-de-relatorios.md) | Administrador | Relatórios `228-1236` | CCD063; storage (ADR-009) e job de limpeza (ADR-010) | `report_exports` (ADR-053) |
 
+**A especificar:** a tela "Financeiro e extrato" do vendedor (`675-8493`: "Liberado no mês", "Em custódia", "Vendas no mês",
+"Taxas da plataforma" e o "Extrato de movimentações" com Tudo, Vendas, Repasses e Taxas) vira um caso de uso novo; até lá, o
+item "Financeiro" do menu fica "Em construção" (decisão de 01/12/2026, L6 da CCD092).
+
 A recusa de solicitação (botão "Recusar" do frame `228-1804`) entrou no MVP pela CCD064 (lacuna L1 aprovada) e não é
 escopo adicional.
 
@@ -115,6 +119,8 @@ aprovadas.
 | EA-056-01 | Página "Meus Favoritos" com as abas "Cartas", "Álbuns" e "Grupos", a contagem de cada aba, o total "Itens Salvos" no topo da central e a busca "Buscar nos favoritos..." pelo nome, sem diferenciar maiúsculas e acentos, com "Nenhuma carta favoritada encontrada." quando nada corresponde | `675-10296`, `675-10770` | CCD056 (aba Cartas); CCD055 (aba Álbuns); CCD057 (aba Grupos) | Ordem fixa, mais recentes primeiro: "Recentes" aparece sem menu de ordenação (decisão de 28/11/2026, L6 da CCD056). As abas Cartas e Álbuns trazem 20 itens por vez, com "Carregar mais" (decisão de 29/11/2026, L12 da CCD055). A aba Álbuns é da CCD055, com a busca pelo título (decisão de 29/11/2026, L6 da CCD055); a aba Grupos leva ao "Em construção" até a CCD057. |
 | EA-056-02 | Cartão da carta favoritada: imagem, nome, coleção • número, menor preço entre os anúncios ativos (com estoque e de vendedor ativo) e "Comprar" | `675-10296` | CCD056 | Sem anúncio, "Sem anúncios" e sem "Comprar". "Comprar" abre os anúncios no perfil da carta. Ficam fora a graduação PSA/BGS (fora do escopo), a variação do preço e o "🔔 Avisar abaixo de R$ …" (fase Futuro) (decisão de 28/11/2026, L4 da CCD056). O menor preço só considera anúncios com estoque e de vendedor ativo (decisão do PO, 30/11/2026). |
 | EA-056-03 | "Favoritar" no detalhe do anúncio, que favorita a carta do anúncio | `1112-5772`, `1112-6152` | CCD056 | `favorites` não guarda o anúncio, só a carta (decisão de 28/11/2026, L3 da CCD056). |
+| EA-092-01 | Cartão "Liberado no mês" com "A liberar: R$ …" na Visão geral do vendedor | `492-2007` | CCD092 | Liberado = pedidos `COMPLETED` com `released_at` no período; a liberar = pedidos pagos ainda não liberados. O cartão "Visualizações" sai, por não haver dado no DER (decisão de 01/12/2026, L3 da CCD092). |
+| EA-092-02 | Variação do total contra o período anterior, "Melhor Dia do Mês" com o balão no gráfico e "Vendas Realizadas Hoje" | `492-2007` | CCD092 | A "Taxa de Liquidez" sai, sem definição nem dado (decisão de 01/12/2026, L4 da CCD092). |
 
 ## 3. O que não vira requisito
 
