@@ -9,7 +9,7 @@
 | Ações do Ator | Ações do Sistema |
 |---|---|
 | 1. O cliente seleciona a opção de 'Adicionar' na carta desejada. |  |
-|  | 2. O sistema inclui a carta na coleção do cliente com o status 'Possuo' e quantidade inicial de 1; se o álbum da carta ainda não estiver na coleção, o sistema o inclui também. |
+|  | 2. O sistema inclui a carta na coleção do cliente com o status 'Possuo' e quantidade inicial de 1; se o álbum da carta ainda não estiver na coleção, o sistema o inclui também; a carta avulsa, sem álbum, entra sem progresso. |
 |  | 3. O sistema atualiza o status visual da carta na interface, recalcula o progresso do álbum e mostra o aviso 'Carta adicionada à sua coleção'. |
 
 ### Fluxo Alternativo
