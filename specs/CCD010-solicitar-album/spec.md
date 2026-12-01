@@ -1,12 +1,12 @@
 # CCD010 — Solicitar Álbum
 
-- **Status:** Rascunho
+- **Status:** Aprovada
 - **Fase:** MVP
 - **User story:** #116 `CCD010-Solicitar Álbum`
 - **Caso de uso:** [10-solicitar-album.md](../../docs/Casos-De-Uso/10-solicitar-album.md) (renomeado de `10-buscar-album.md`: L2)
 - **Atores:** Cliente · **Pré-condições:** autenticado, preenchendo o formulário de solicitações na área de biblioteca (Álbuns)
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** —
+- **Aprovação:** Daniel Andrade, em 01/12/2026, com as decisões de Lucca Rocha; sem a validação do PO, por falta de tempo
 
 ## Objetivo
 
@@ -65,7 +65,7 @@
 
 | Tabela | Colunas e enums usados | Observação |
 |---|---|---|
-| `catalog_requests` | `requester_id`, `type` (`catalog_request_type`: `ALBUM`), `data`, `status` (`request_status`: `PENDING`), `created_at` | `type` e `data` (`jsonb`) obrigatórios; `status` default `PENDING`; sem `deleted_at` (ADR-015, item 4); o que vai em `data`: ADR-051, item 3 (L4) |
+| `catalog_requests` | `requester_id`, `type` (`catalog_request_type`: `ALBUM`), `data`, `status` (`request_status`: `PENDING`), `created_at`, `deleted_at` | `type` e `data` (`jsonb`) obrigatórios; `status` default `PENDING`; as consultas filtram `deleted_at` (ADR-015); o que vai em `data`: ADR-051, item 3 (L4), nas chaves que a aprovação da CCD064 lê (`createAlbumSchema`) |
 | `categories` | `name`, `is_default`, `display_order` | só se a franquia entrar no formulário (L4, L5) |
 | `languages` | `name`, `code` | só se o idioma entrar no formulário (L4) |
 
