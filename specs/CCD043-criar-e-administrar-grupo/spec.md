@@ -1,6 +1,6 @@
 # CCD043 — Criar e Administrar Grupo
 
-- **Status:** Rascunho (lacunas decididas pelo PO em 01/12/2026; aguardando a aprovação da spec)
+- **Status:** Aprovada (Felipe Consulim, PO, em 01/12/2026, repassado pelo Gabriel)
 - **Fase:** MVP
 - **User story:** #146 `CCD043 - Criar e Administrar Grupo`
 - **Caso de uso:** [43-criar-e-administrar-grupo.md](../../docs/Casos-De-Uso/43-criar-e-administrar-grupo.md)

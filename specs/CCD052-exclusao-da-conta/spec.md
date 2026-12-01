@@ -1,6 +1,6 @@
 # CCD052 — Exclusão da Conta
 
-- **Status:** Rascunho (lacunas decididas pelo PO em 01/12/2026; aguardando a aprovação da spec)
+- **Status:** Aprovada (Felipe Consulim, PO, em 01/12/2026, repassado pelo Gabriel)
 - **Fase:** MVP
 - **User story:** #1284 `CCD052 - Exclusão da Conta` (criada em 22/11/2026)
 - **Caso de uso:** [52-exclusao-da-conta.md](../../docs/Casos-De-Uso/52-exclusao-da-conta.md)

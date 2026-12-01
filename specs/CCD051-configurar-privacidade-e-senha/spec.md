@@ -1,6 +1,6 @@
 # CCD051 — Configurar Privacidade e Senha
 
-- **Status:** Rascunho (lacunas decididas pelo PO em 01/12/2026; aguardando a aprovação da spec)
+- **Status:** Aprovada (Felipe Consulim, PO, em 01/12/2026, repassado pelo Gabriel)
 - **Fase:** MVP
 - **User story:** #1273 `CCD051 - Configurar Privacidade e Senha` (criada em 22/11/2026)
 - **Caso de uso:** [51-configurar-privacidade-e-senha.md](../../docs/Casos-De-Uso/51-configurar-privacidade-e-senha.md)
