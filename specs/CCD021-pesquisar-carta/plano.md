@@ -73,7 +73,7 @@ O módulo `src/domains/catalog/cards/` já existe (CCD030, `basePath: '/cards'`)
 | `cards.validator.ts` | `searchCardsQuerySchema` (`q`, `albumId`) | R3 |
 | `cards.repository.ts` | `searchActive({ q, albumId, limit })`, com o filtro e as duas consultas das Regras | R3, R4, R10 |
 | `cards.view.ts` | `toCardSearchResult` (primeira variante, álbum ou `null`) | R5 |
-| `cards.service.ts` + `.spec.ts` | `search(query)` com o limite de 20 e o mapeamento | R3–R5, R10 |
+| `cards.service.ts` + `cards.search.spec.ts` | `search(query)` com o limite de 20 e o mapeamento | R3–R5, R10 |
 | `cards.controller.ts` · `cards.routes.ts` · `cards.swagger.ts` | rota `GET /search` com `authenticate` e `authorize('CUSTOMER', 'SELLER')`, antes de `/:id` | R1 |
 
 ## Frontend — `apps/cromocard-frontend`
@@ -95,8 +95,8 @@ Feature `src/features/collection/` (o modal pertence à coleção do cliente).
 
 | Critério | O que o teste verifica | Onde |
 |---|---|---|
-| CA1 | "mbappé" traz as três, com imagem, nome e a linha | `cards.service.spec.ts` · `tests/integration/catalog/cards-search.spec.ts` · `AddCardModal.spec.tsx` |
-| CA2 | "09" acha pelo número | `cards.service.spec.ts` · integração |
+| CA1 | "mbappé" traz as três, com imagem, nome e a linha | `cards.search.spec.ts` · `tests/integration/cards-search.spec.ts` · `AddCardModal.spec.tsx` |
+| CA2 | "09" acha pelo número | `cards.search.spec.ts` · integração |
 | CA3 | rascunho e excluída não aparecem | integração |
 | CA4 | termo sem carta: "Nenhuma carta encontrada com os termos informados" | `AddCardModal.spec.tsx` |
 | CA5 | a ação do resultado recebe a carta escolhida | `CardSearchResult.spec.tsx` |
@@ -104,7 +104,7 @@ Feature `src/features/collection/` (o modal pertence à coleção do cliente).
 | CA7 | sem token `401`; `ADMIN` `403` | integração |
 | CA8 | print em 1280 px igual ao frame `1160-28449`; sem quebra em 375/768/1024 px | validação no navegador do `/cromocard-desenvolver` (ADR-060, item 5) |
 | CA9 | avulsa entra com "Carta avulsa"; álbum `INACTIVE` fica de fora | integração · `CardSearchResult.spec.tsx` |
-| CA10 | álbum aberto primeiro, no máximo 20; com 1 caractere a busca não roda | `cards.service.spec.ts` · integração · `card-search.queries.spec.ts` |
+| CA10 | álbum aberto primeiro, no máximo 20; com 1 caractere a busca não roda | `cards.search.spec.ts` · integração · `card-search.queries.spec.ts` |
 
 ## Decisões técnicas
 

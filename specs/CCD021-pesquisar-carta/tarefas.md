@@ -10,10 +10,10 @@
   - Pronto quando: `searchActive` procura no nome e no número, filtra com `activeCardWhere` e álbum `ACTIVE`, aceita a
     avulsa e põe o álbum aberto primeiro, até o limite.
 - [x] **T2** · Criar service da busca de cartas — R3–R5, R10 · CA1, CA2, CA10 · AB#1073
-  - Pronto quando: `cards.service.spec.ts` cobre nome, número, lista vazia, o limite de 20 e o mapeamento da linha
+  - Pronto quando: `cards.search.spec.ts` cobre nome, número, lista vazia, o limite de 20 e o mapeamento da linha
     (variante e avulsa).
 - [x] **T3** · Criar endpoint GET /cards/search — R1 · CA1–CA3, CA7, CA9, CA10 · AB#1074
-  - Pronto quando: a rota aparece no `/docs`, fica antes de `/:id` e `tests/integration/catalog/cards-search.spec.ts`
+  - Pronto quando: a rota aparece no `/docs`, fica antes de `/:id` e `tests/integration/cards-search.spec.ts`
     cobre `200`, rascunho, excluída e álbum `INACTIVE` de fora, a avulsa, a ordem, `400`, `401` e `403` (ADMIN).
 
 ## Frontend — `apps/cromocard-frontend`, branch `feature/127-pesquisar-carta`
