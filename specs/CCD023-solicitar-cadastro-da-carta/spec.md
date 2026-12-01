@@ -1,12 +1,12 @@
 # CCD023 — Solicitar Cadastro da Carta
 
-- **Status:** Rascunho
+- **Status:** Aprovada
 - **Fase:** MVP
 - **User story:** #156 `CCD023 - Solicitar Cadastro da Carta`
 - **Caso de uso:** [23-solicitar-cadastro-da-carta.md](../../docs/Casos-De-Uso/23-solicitar-cadastro-da-carta.md)
 - **Atores:** Cliente · **Pré-condições:** cliente autenticado, que pesquisou a carta sem encontrá-la
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** —
+- **Aprovação:** Daniel Andrade, em 01/12/2026, com as decisões de Lucca Rocha; sem a validação do PO, por falta de tempo
 
 ## Objetivo
 
@@ -89,7 +89,7 @@ A seção 3 de `user-stories.md` repete a story como "Solicitar Cadastro de Cart
 
 | Tabela | Colunas e enums usados | Observação |
 |---|---|---|
-| `catalog_requests` | `requester_id`, `type` (`catalog_request_type`: `CARD`), `data`, `status` (`request_status`: `PENDING`, `APPROVED`, `REJECTED`), `created_at` | `data` `jsonb` obrigatório; `status` default `PENDING`; sem `deleted_at` (ADR-015, item 4); as 3 últimas do cliente em "Minhas solicitações" (L6) |
+| `catalog_requests` | `requester_id`, `type` (`catalog_request_type`: `CARD`), `data`, `status` (`request_status`: `PENDING`, `APPROVED`, `REJECTED`), `created_at`, `deleted_at` | `data` `jsonb` obrigatório, com as chaves que a aprovação da CCD064 lê (`createCardSchema`); `status` default `PENDING`; as consultas filtram `deleted_at` (ADR-015); as 3 últimas do cliente em "Minhas solicitações" (L6) |
 | `albums` | `id`, `title`, `category_id`, `status` (`album_status`: `ACTIVE`) | lista de álbuns; a franquia do álbum preenche e trava a da carta (L3, ADR-064) |
 | `categories` | `id`, `name`, `display_order`, `deleted_at` | franquias da carta avulsa, na ordem da CCD104 (L3) |
 | `rarities` | `id`, `name`, `sort_order` | opções de raridade |
