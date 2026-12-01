@@ -58,7 +58,7 @@
     maior e o estado desabilitado da coleção privada.
 - [ ] **T7** · Criar botão Compartilhar progresso e o alerta de álbum vazio — R2, R7, R11 · CA4, CA5, CA10, CA12 · AB#1068
   - Pronto quando: o botão do `AlbumDetailHeader` deixa de estar desabilitado, `ShareProgressButton.spec.tsx` e
-    `EmptyAlbumShareDialog.spec.tsx` cobrem 0 possuídas e > 0; print em 1280 px igual aos frames `1160-23696` e
+    `EmptyAlbumShareDialog.spec.tsx` cobrem 0 possuídas, 1 de 200 (0% arredondado, sem alerta), total 0 (L13) e > 0; print em 1280 px igual aos frames `1160-23696` e
     `1160-26693`, sem quebra em 320, 360, 768, 1024, 1366 e 1920 px, com o GIF Figma × sistema de cada frame.
 - [ ] **T8** · Criar modal de compartilhar progresso — R2–R6, R8, R10–R16 · CA1–CA3, CA7, CA8, CA11, CA13, CA15 · AB#1069
   - Pronto quando: `ShareProgressCard.spec.tsx` e `ShareProgressModal.spec.tsx` cobrem o cartão de 44/54 com valor,

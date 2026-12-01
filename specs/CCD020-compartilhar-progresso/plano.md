@@ -4,7 +4,8 @@
 > de 22/11/2026, feito com a spec em Rascunho, que não tinha as redes, a imagem, o QR, os destaques nem a coluna da
 > opção das faltantes.
 
-- **Spec:** [spec.md](spec.md), Aprovada e agora Planejada (L1–L11 decididas; L12–L14 abertas neste plano, com proposta)
+- **Spec:** [spec.md](spec.md), Aprovada e agora Planejada (L1–L11 decididas; L12–L14 abertas neste plano, com a proposta
+  que vale até a revisão do PR)
 - **Repositórios:** backend e frontend lidos da branch `feature/125-visualizar-progresso` (CCD019, empilhada sobre a
   `feature/120-marcar-carta-como-possuo` da CCD014 e a `feature/119-visualizar-cartas` da CCD013); a CCD012 ainda não
   tem branch no remoto (lida a spec e o plano de 22/11 na `development`)
@@ -29,7 +30,8 @@ pública, que lê `GET /collections/shared/:username/albums/:albumId`.
 
 ## Dependências
 
-- **CCD019** (branch `feature/125-visualizar-progresso` nos dois apps, PRs ainda não abertos ao escrever este plano):
+- **CCD019** (branch `feature/125-visualizar-progresso` nos dois apps; backend #104 e frontend #80, abertos sobre a
+  `feature/120-marcar-carta-como-possuo`):
   `counts.extraCopies` e `estimatedValue` no detalhe, `findOwnedCardIds`, `albumProgressOf` e os textos do progresso.
   É a base dos números do cartão.
 - **CCD013** (backend #92, frontend #68, `feature/119-visualizar-cartas`): `GET /collections/me/albums/:albumId`,
@@ -77,7 +79,8 @@ Uma migration. O seed não liga nenhuma coleção (`isPublic` fica `false`): vej
 - **Coleção privada** (R16, L7): `collections.is_public = false` desabilita o link, o QR, as redes, a imagem e o
   compartilhamento nativo, com "Ligue Coleção pública para compartilhar"; a rota pública responde `404` (L12).
 - **Álbum vazio** (R7): o alerta abre quando o álbum tem total e nenhuma possuída (`counts.owned = 0`), com os dados do
-  detalhe que a página já tem, antes de chamar a rota do compartilhar. Total 0: L13.
+  detalhe que a página já tem, antes de chamar a rota do compartilhar. A condição é `counts.owned = 0`, não o
+  percentual: 1 de 200 aparece como 0% (arredondado para baixo) e não abre o alerta. Total 0: L13.
 - **Faltantes na página pública** (R8, R9): com a opção ligada, as cartas cadastradas do álbum sem `OWNED`/`DUPLICATE`,
   ordenadas por número (a mesma consulta da aba "Faltantes" da CCD013); desligada, `missingCards = null`.
 - **Quem compartilha** (R1, L11): `CUSTOMER` e `SELLER`; o `ADMIN` recebe `403`; álbum fora da coleção, `404`.
