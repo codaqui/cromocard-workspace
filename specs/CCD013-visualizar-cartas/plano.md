@@ -23,7 +23,7 @@ cartão e a página ficam prontos para a CCD014 (marcadores), a CCD017 e a CCD01
 - **CCD106** (no `develop`): `cards.status` e o `visibleCardSql`/`visibleCardWhere` de
   `catalog/card-options/card-options.module.ts`, que filtram rascunhos e excluídas (R3).
 - **CCD021** (no `develop`): o `AddCardModal` e o `GET /cards/search?albumId=` (R13).
-- **CCD030** (no `develop`): o perfil da carta `/cartas/:id` e o `cardProfilePathFor`, destino do "Ver Detalhes" (L12).
+- **CCD030** (no `develop`): o perfil da carta `/cartas/:id` e o `cardProfilePathFor`, destino do "Ver Detalhes" (L17).
 - **CCD008** (`feature/114-listar-album`, ainda fora do `develop`): o botão "Abrir álbum" e a mesma rota
   `paths.albumDetail = '/albuns/:id'` com o `albumDetailPathFor(id)`. Esta story cria a rota com os mesmos nomes; quem
   entrar por último resolve o conflito em `paths.ts`, `collection.routes.ts` e `router.tsx` (o trecho do `router.tsx` é
@@ -143,7 +143,7 @@ não tocar os `collection.*` que a CCD007 e a CCD008 criam.
 | `album-detail.labels.ts` + `.spec.ts` | textos da tela, abas, "Exibindo <n> de <total> itens", rótulos "NO ÁLBUM", "<n> REPETIDAS"/"1 REPETIDA" e "FALTANDO", vazio, não encontrado | R5, R6, R10, R12 |
 | `album-detail.format.ts` + `.spec.ts` | número "#01" (número só com 1 dígito ganha o zero do frame), preço médio em reais ou "—", faixa "#01 a #54" pelo total do álbum | R9, R10 |
 | `components/AlbumDetailHeader/` | caminho "Início / Álbuns / <álbum>", seletor "COLEÇÃO:", capa, título, "<editora> • <categoria> • <n> cartas catalogadas", "Compartilhar progresso" e "⋯" sem ação (L12) e "+ Adicionar carta"; frame `1160-23696` | R2, R11, R13 |
-| `components/AlbumCardsToolbar/` | busca e filtros sem ação (L12, L16), abas com contagem (`Tabs`), "Ordenar por: Número (#01 a #54)", grade e lista; frame `1160-23696` | R4, R10 |
+| `components/AlbumCardsToolbar/` | busca e filtros sem ação (L12, L16), abas com contagem (botões com `aria-pressed`), "Ordenar por: Número (#01 a #54)", grade e lista; frame `1160-23696` | R4, R10 |
 | `components/AlbumCardTile/` | cartão da grade: "#01", variante (L15), lixeira sem ação, imagem com o selo de status e o "Preço médio:", nome, subtítulo, marcadores, "Qtd:" e "Ver Detalhes"; frame `1160-23696` | R4, R5, R9 |
 | `components/AlbumCardRow/` | a mesma carta em lista (sem frame: L5, no estilo do cartão) | R4, R5, R9 |
 | `components/CardStatusMarkers/` · `CardQuantityControl/` | "Possuo", "Falta" e "Repetida" com o status da carta e "Qtd:" com "−" e "+", sem ação até a CCD014, a CCD017 e a CCD018 (L12) | R5 |
