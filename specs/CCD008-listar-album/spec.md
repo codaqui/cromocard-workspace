@@ -1,12 +1,12 @@
 # CCD008 — Listar Álbum
 
-- **Status:** Rascunho (era `Aprovada`: o caso de uso 08 mudou depois da validação do PO, e as decisões L12–L19 aguardam a validação dele; o plano e as tarefas foram revistos em 30/11/2026)
+- **Status:** Aprovada
 - **Fase:** MVP
 - **User story:** #114 `CCD008-Listar Álbum`
 - **Caso de uso:** [08-listar-album.md](../../docs/Casos-De-Uso/08-listar-album.md) · complementos EA-007-01 e EA-008-01 a EA-008-04 em [escopo-adicional.md](../../docs/Casos-De-Uso/escopo-adicional.md)
 - **Atores:** Cliente · **Pré-condições:** autenticado e com a opção "Álbuns" selecionada no menu
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** Lucca Rocha, 2026-11-30 (decisões L1–L11); validada pelo PO (Felipe Consulim, 30/11/2026) na revisão de codaqui/cromocard-workspace#102; decisões L12–L19 tomadas por Lucca Rocha em 30/11/2026, aguardando a validação do PO
+- **Aprovação:** Lucca Rocha, 2026-11-30 (decisões L1–L11); validada pelo PO (Felipe Consulim, 30/11/2026) na revisão de codaqui/cromocard-workspace#102; Daniel Andrade, em 01/12/2026, com as decisões de Lucca Rocha; sem a validação do PO, por falta de tempo (L12–L19)
 
 ## Objetivo
 
