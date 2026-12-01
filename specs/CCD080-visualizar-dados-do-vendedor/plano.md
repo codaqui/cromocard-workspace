@@ -1,147 +1,126 @@
 # Plano — CCD080 Visualizar Dados do Vendedor
 
-> Plano feito com a spec em Rascunho, a pedido do Daniel (22/11/2026): revisar depois que o PO decidir as lacunas.
-
-- **Spec:** [spec.md](spec.md), em Rascunho (lacunas L1–L12 pendentes)
-- **Repositórios:** backend · frontend (lidos da branch `feature/336-remove-tipo-categoria` dos dois apps)
-- **Data:** 2026-11-22 · **Autor:** Daniel Andrade
+- **Spec:** [spec.md](spec.md) (Aprovada em 01/12/2026) · **User story:** AB#1421
+- **Refeito em:** 01/12/2026, depois das decisões L1–L12, para reaproveitar o código que já existe e diminuir o
+  retrabalho. Lido em `develop` nos dois apps (backend `1ec3de8`, frontend `59e6b01`).
 
 ## Solução
 
-O detalhe do anúncio (`GET /api/v1/listings/:id`, CCD079) e a lista de anúncios da carta
-(`GET /api/v1/cards/:cardId/listings`, CCD079/CCD030) passam a trazer `seller: { id, username, city, state }`, e a tela
-mostra o cartão do vendedor e as colunas do vendedor nas tabelas. O nome do vendedor leva ao perfil público
-(`/usuarios/:id`), que chama `GET /api/v1/profiles/:userId` (nome de usuário, cidade, totais) e
-`GET /api/v1/profiles/:userId/listings` (anúncios ativos). As duas rotas são públicas e nunca devolvem nome completo,
-e-mail, CPF nem endereço (R9).
+O detalhe do anúncio e as listas de anúncios da carta já mostram o vendedor como a spec pede (R2, R3 e R5): o backend
+lê a cidade e a UF do endereço principal (`seller-location.ts`, L3) e o frontend usa o `UserIdentity` (iniciais, nome de
+usuário ou "—", e "cidade - UF", L7 e L12). Isso foi feito na CCD072 e na CCD030 e não muda.
+
+O que falta é o **perfil público** (`/usuarios/:id`, hoje "Em construção") e o **link** do nome do vendedor para ele:
+
+1. **Backend:** um endpoint público `GET /profiles/:userId` com os dados públicos e os totais, e o filtro `sellerId` na
+   listagem pública que já existe (`GET /listings`), para listar os anúncios ativos do vendedor com o mesmo formato do
+   Explorar.
+2. **Frontend:** o `UserIdentity` ganha um link opcional, ligado no cartão do vendedor e nas listas de anúncios da carta;
+   a página do perfil público substitui o "Em construção" e reaproveita o `ListingCard` do Explorar.
 
 ## Dependências
 
-- **CCD079**: cria `GET /listings/:id`, `GET /cards/:cardId/listings`, a página `/anuncios/:id` e a tabela "Outros
-  anúncios"; esta story só acrescenta o vendedor.
-- **CCD030 (Visualizar Detalhes)**: dona do Perfil da carta (`1112-4615`) e da lista "Anúncios disponíveis".
-- **CCD084/CCD097**: criam `listings`, `card_conditions`, `orders` e o seed do marketplace.
-- **CCD110**: define o pedido `COMPLETED` (base de "Vendas concluídas", depende da L4).
-- **CCD002**: a busca com "Ver perfil" (só o link muda para o perfil público, R6).
-- `profiles` não está no `schema.prisma` e nenhuma spec planejada a cria: esta story cria `create_profiles_table`, copiada
-  do DBML.
+- `profiles`, `addresses`, `listings`, `orders` e `users.stripe_account_status` já estão no `schema.prisma`: **nenhuma
+  migration**.
+- "Ver perfil" na busca (R6) é da tela de busca da CCD002, que ainda não existe. A CCD002 usa `publicProfilePathFor`
+  quando for feita; esta story entrega a rota.
+- "⚑ Denunciar perfil" leva ao "Em construção" até a CCD050 (L9).
+- O filtro `sellerId` também serve à CCD067 (Buscar por Vendedor), que fica com a tela.
 
 ## Dados
 
-| Tabela | Já no `schema.prisma`? | Migration | Observação |
-|---|---|---|---|
-| `profiles` | não | `create_profiles_table` (copiada do DBML: `id`, `user_id` único, `bio`, `avatar_url`, `city`, `portfolio_privacy`, tempos, `deleted_at`) | lê `city` e `avatar_url` (R2, R3, R7) |
-| `profiles.state` | não | `add_state_to_profiles` (depende da L3 e de um PR de docs no DBML antes do código) | "cidade - UF" (R2, R3) |
-| `users` | sim | — | só `id`, `username`, `role`, `status`, `created_at`, `deleted_at` (R7, R9) |
-| `listings`, `orders`, `cards`, `albums`, `categories`, `card_conditions` | não (CCD084/CCD097) | — | só leitura (R7, R8) |
+| Tabela | No `schema.prisma` | Uso |
+|---|---|---|
+| `users` | ✅ `username`, `role`, `status`, `stripeAccountStatus`, `createdAt`, `deletedAt` | Nome de usuário, selos (L5), "desde" (L6), perfil indisponível (L10) |
+| `addresses` | ✅ `city`, `state`, `isPrimary` | "cidade - UF" (L3), pelo `primaryAddressSelect` já existente |
+| `listings` | ✅ | Anúncios ativos (R7, R8) |
+| `orders` | ✅ `status`, `releasedAt` | Vendas concluídas: `COMPLETED` (L4) |
 
-## Regras
-
-- **Cidade:** `profiles.city`; a UF só entra com a L3. Sem cidade, o campo não vem na resposta e a tela não mostra a
-  linha (R5).
-- **Vendas concluídas** (R7): pedidos do vendedor com `status = COMPLETED` (depende da L4).
-- **Anúncios ativos** (R7, R8): `status = ACTIVE` e `deleted_at` nulo; pausados e encerrados não entram (CA5).
-- **Usuário indisponível**: inexistente, excluído, suspenso ou bloqueado responde `404 PROFILE_NOT_FOUND` (depende da L10).
-- **Selos, "desde", avatar e conquistas** (L5–L8): fora do plano até a decisão; a resposta não traz esses campos.
-- **Nota média** (~~R4~~): removida em 22/11/2026 (ADR-069); a resposta não traz `averageRating`.
-- **Privacidade** (R9): o `select` do repository lista só os campos públicos; nenhum `include` de `users` inteiro.
+Nenhuma coluna nova. Nunca entram na resposta: `name`, `email`, `cpf`, `phone` e o resto do endereço (R9).
 
 ## Contrato da API
 
-Convenções do ADR-011: `/api/v1`, `{ data }` / `{ data, meta }`, JSON camelCase, dinheiro como string decimal, erros
+Convenções do ADR-011: `/api/v1`, `{ data }` / `{ data, meta }`, JSON camelCase, datas ISO UTC, erros
 `{ error, message, details? }`.
 
-### `GET /api/v1/listings/:id` e `GET /api/v1/cards/:cardId/listings` (CCD079) — R2, R3, R5
+### `GET /api/v1/listings/:id` e listas de anúncios da carta — R2, R3, R5 (sem mudança)
 
-- Acrescenta, em cada anúncio: `"seller": { "id": "uuid", "username": "tiago_trocas", "city": "Campinas", "state": "SP" }`.
-  `city` e `state` só vêm quando cadastrados (R5); `state` depende da L3.
+Já devolvem `seller: { id, username, location: { city, state } | null }` (detalhe) e `seller: { id, username }` com a
+localização nas listas. O `id` é o que o link do R6 usa.
 
-### `GET /api/v1/profiles/:userId` — R1, R7, R9
+### `GET /api/v1/profiles/:userId` — R1, R7, R9, R10
 
-- **Acesso:** público.
+- **Acesso:** público, sem `authenticate`.
 - **Entrada:** `userId` (uuid) no caminho.
 - **Sucesso:** `200`
 
   ```json
-  { "data": { "id": "uuid", "username": "tiago_trocas", "city": "Campinas", "state": "SP",
-    "completedSales": 312, "activeListings": 1 } }
+  { "data": {
+      "id": "uuid", "username": "tiago_trocas",
+      "location": { "city": "São Paulo", "state": "SP" },
+      "memberSince": "2026-03-04T12:00:00.000Z",
+      "isSeller": true, "payoutVerified": true,
+      "completedSales": 312, "activeListings": 1 } }
   ```
 
+  `location` é `null` sem endereço principal (R5). `isSeller` = papel `SELLER` (L5); `payoutVerified` =
+  `stripeAccountStatus = READY` (L5); `completedSales` = pedidos do vendedor `COMPLETED` (L4); `activeListings` = anúncios
+  `ACTIVE` com estoque, não excluídos, como a listagem pública.
 - **Erros:**
 
   | Status | `error` | Quando | Requisito |
   |---|---|---|---|
   | 400 | `VALIDATION_ERROR` | `userId` não é uuid | R1 |
-  | 404 | `PROFILE_NOT_FOUND` | inexistente, excluído, suspenso ou bloqueado (depende da L10) | R7 |
+  | 404 | `PROFILE_NOT_FOUND` | Inexistente, excluído, suspenso ou bloqueado (L10) | R7 |
 
-### `GET /api/v1/profiles/:userId/listings` — R1, R8
+### `GET /api/v1/listings?sellerId=<uuid>` — R8
 
-- **Acesso:** público.
-- **Entrada:** `page`, `pageSize` (padrão 12).
-- **Sucesso:** `200` `{ data: PublicListing[], meta: { page, pageSize, total } }`, com
-  `PublicListing = { id, price, condition: { name }, card: { id, name, imageUrl }, album: { name }, category: { name } }`.
-- **Erros:** `400 VALIDATION_ERROR`, `404 PROFILE_NOT_FOUND` — R8.
+- Acrescenta o filtro opcional `sellerId` (uuid) à listagem pública que já existe. Resposta, paginação, ordem e regras
+  de visibilidade iguais às do Explorar (CCD078). Um `sellerId` inexistente devolve a lista vazia.
+- **Erros:** `400 VALIDATION_ERROR` com `sellerId` que não é uuid.
 
 ## Backend — `apps/cromocard-backend`
 
-Domínio novo `src/domains/profiles/` (componente "Perfil" do C4), no modelo de `src/domains/users/` (ADR-004),
-registrado em `src/routes.ts`. Rotas públicas, sem `router.use(authenticate)`.
-
-| Arquivo | O que muda | Requisitos |
+| Arquivo | Muda | Requisitos |
 |---|---|---|
-| `database/schema.prisma` + migration `create_profiles_table` | model `Profile` copiado do DBML, relação 1:1 com `User` | R2, R3, R7 |
-| `database/seed` (marketplace) | perfis com cidade para os vendedores do seed, um sem cidade | R5 |
-| `profiles.validator.ts` | `userIdParams`, `publicListingsQuery` (Zod) | R1, R8 |
-| `profiles.errors.ts` | `ProfileNotFoundError` (`404 PROFILE_NOT_FOUND`) | R7 |
-| `profiles.repository.ts` | `findPublicProfile` (só campos públicos, totais com `count`), `findActiveListings` | R7–R9 |
-| `profiles.service.ts` + `profiles.service.spec.ts` | perfil público, regra de usuário indisponível, omissão de campos vazios | R5, R7–R9 |
-| `profiles.controller.ts` · `profiles.routes.ts` · `profiles.swagger.ts` · `profiles.module.ts` | as duas rotas, no `/docs` | R1 |
-| `src/domains/marketplace/listings/listings.repository.ts` (CCD079) | `select` do vendedor (`username`, `profile.city`) no detalhe e na lista da carta | R2, R3 |
-| `src/domains/marketplace/listings/listings.service.ts` | monta `seller` sem campos vazios | R5 |
-| `src/routes.ts` | registra o `profilesModule` | R1 |
+| `src/domains/users/public-profile/public-profile.validator.ts` | Novo: parâmetro `userId` (uuid) | R1 |
+| `.../public-profile.errors.ts` | Novo: `ProfileNotFoundError` (`404 PROFILE_NOT_FOUND`) | R7 (L10) |
+| `.../public-profile.repository.ts` | Novo: seleciona só campos públicos, o endereço principal pelo `primaryAddressSelect`, a contagem de pedidos `COMPLETED` e de anúncios ativos | R7, R9 |
+| `.../public-profile.service.ts` (+ `.spec.ts`) | Novo: monta a resposta, `PROFILE_NOT_FOUND` para usuário indisponível | R7, R9 (L4–L6, L10) |
+| `.../public-profile.controller.ts`, `.routes.ts`, `.swagger.ts`, `.module.ts` | Novo: `GET /profiles/:userId` público, registrado em `src/routes.ts` | R1 |
+| `src/domains/marketplace/listings/public-listings.validator.ts` e `.repository.ts` | Filtro `sellerId` | R8 |
+| `tests/integration/users/public-profile.spec.ts` | Novo | R1, R7–R9 |
+
+O cálculo de "anúncio ativo" reaproveita a mesma condição da listagem pública (`publicListingWhere`), para o total e a
+lista nunca divergirem.
 
 ## Frontend — `apps/cromocard-frontend`
 
-Feature nova `src/features/profiles/`, no modelo de `src/features/users/` (ADR-040); rota no `PublicLayout` do
-`app/router.tsx` (o layout já troca o topo para o cliente logado).
-
-| Arquivo | O que muda | Requisitos |
+| Arquivo | Muda | Requisitos |
 |---|---|---|
-| `src/features/marketplace/listings/listings.types.ts` | `ListingSeller` no contrato | R2, R3 |
-| `src/features/marketplace/listings/components/SellerCard/` | cartão do vendedor (nome de usuário com link e "cidade - UF"), frames `1112-5772` e `1112-6152` | R2, R5, R6, R11 |
-| `src/features/marketplace/listings/components/OtherListingsTable/` (CCD079) | coluna do vendedor com link, frame `1112-5772` | R3, R6, R11 |
-| tabela "Anúncios disponíveis" do Perfil da carta (CCD030) | coluna do vendedor com link, frame `1112-4615` | R3, R6, R11 |
-| `profiles.types.ts` · `profiles.api.ts` · `profiles.queries.ts` · `profiles.labels.ts` | contrato, chamadas (TanStack Query, ADR-041) e textos ("Vendas concluídas", "Anúncios ativos", aviso de privacidade) | R7–R9 |
-| `components/PublicProfileHeader/` | nome de usuário, cidade e os dois totais, frame `1160-1396` | R7, R11 |
-| `components/PublicListingsGrid/` | "Anúncios ativos de <nome de usuário> (<n>)" com os cartões, frame `1160-1396` | R8, R11 |
-| `components/PrivacyNotice/` | aviso no fim da página, frame `1160-1396` | R9, R11 |
-| `pages/PublicProfilePage/` | página com `LoadingState`, `ErrorState` e `NotFoundPage` | R1, R10 |
-| `profiles.routes.ts` · `index.ts` · `src/routes/paths.ts` | `publicProfile: '/usuarios/:id'` e `publicProfilePathFor(id)` | R1, R6 |
-| `src/app/router.tsx` | rota pública no `PublicLayout` | R1 |
-| resultado de usuários da busca (CCD002) | "Ver perfil" aponta para `publicProfilePathFor` | R6 |
+| `src/components/UserIdentity/UserIdentity.tsx` | Prop opcional `href`: o nome vira link | R6 |
+| `features/marketplace/listings/components/ListingSellerCard` e `CardListingsList` | Passam `publicProfilePathFor(seller.id)` | R6 |
+| `features/users/public-profile.types.ts`, `.api.ts`, `.queries.ts`, `.labels.ts` | Novos: perfil público e anúncios do vendedor (`GET /listings?sellerId=`) | R7, R8 |
+| `features/users/pages/PublicProfilePage` | Nova: cabeçalho (iniciais, nome, "cidade - UF • desde <mês> de <ano>", selos), "Vendas concluídas" e "Anúncios ativos", "⚑ Denunciar perfil", lista "Anúncios ativos de <nome> (<n>)" com o `ListingCard`, aviso de privacidade, carregando, erro e 404 | R1, R5, R7–R10 |
+| `features/users/users.routes.ts` | `/usuarios/:id` deixa de ser "Em construção"; nova rota `/usuarios/:id/denunciar` em "Em construção" (CCD050) | R6, R7 |
+| `routes/paths.ts` | `profileReport: '/usuarios/:id/denunciar'` | R7 (L9) |
 
-- **Componentes reaproveitados de `src/components/`:** `Badge`, `Pagination`, `LoadingState`, `ErrorState`, `EmptyState`,
-  `NotFoundPage`.
+Sem anúncios ativos, a lista não aparece; um cliente aparece sem selos e sem vendas (L10).
 
 ## Testes
 
-| Critério | O que o teste verifica | Onde |
+| CA | Teste | Onde |
 |---|---|---|
-| CA1 | visitante sem token: `200` com `seller.username` e `city`; cartão mostra "cidade - UF" | `tests/integration/listings.spec.ts` · `SellerCard.spec.tsx` |
-| CA2 | cada linha das duas tabelas mostra o vendedor dela | `OtherListingsTable.spec.tsx` · teste da tabela do Perfil da carta |
-| CA3 | vendedor sem cidade: sem `city` na resposta e sem linha vazia ou "—" | `listings.service.spec.ts` · `SellerCard.spec.tsx` |
-| CA4 | clicar no nome abre `/usuarios/:id` com os totais | `SellerCard.spec.tsx` · `PublicProfilePage.spec.tsx` · `profiles.service.spec.ts` |
-| CA5 | 1 ativo e 1 pausado: "(1)" e só o ativo | `profiles.service.spec.ts` · `tests/integration/profiles.spec.ts` |
-| CA6 | resposta sem `name`, `email`, `cpf` e endereço; aviso de privacidade na tela | `tests/integration/profiles.spec.ts` · `PublicProfilePage.spec.tsx` |
-| CA7 | carregando e erro sem quebrar o layout | `PublicProfilePage.spec.tsx` |
-| CA8–CA11 | print em 1280 px igual aos frames `1112-5772`, `1112-6152`, `1112-4615` e `1160-1396`; sem quebra em 375/768/1024 px | validação no navegador do `/cromocard-desenvolver` (ADR-060, item 5) |
-
-Cobertura mínima de 90% nos arquivos alterados (ADR-060).
+| CA1, CA2, CA3 | Já cobertos pelos testes do detalhe e das listas (CCD072, CCD030); acrescentar o link | `ListingSellerCard.spec.tsx`, `CardListingsList.spec.tsx`, `UserIdentity.spec.tsx` |
+| CA4 | Clicar no nome abre `/usuarios/:id`; a página mostra nome, cidade e os totais | `UserIdentity.spec.tsx`, `PublicProfilePage.spec.tsx`; integração |
+| CA5 | 1 ativo e 1 pausado: a lista tem "(1)" e só o ativo | `public-profile.service.spec.ts`, `public-listings.spec.ts` (filtro `sellerId`), `PublicProfilePage.spec.tsx` |
+| CA6 | A resposta não traz `name`, `email`, `cpf` nem endereço; o aviso aparece | `tests/integration/users/public-profile.spec.ts`, `PublicProfilePage.spec.tsx` |
+| CA7 | Carregando e erro da API | `PublicProfilePage.spec.tsx` |
+| CA8–CA11 | Fidelidade e responsividade | Navegador, na validação da `/cromocard-desenvolver` |
 
 ## Decisões técnicas
 
-- O perfil público fica num domínio próprio (`profiles`), e não em `users`, porque o router de `users` exige token e
-  papel `ADMIN` depois de `/me`; o perfil é público e só lê campos públicos.
-- A rota usa o `id` do usuário, não o nome de usuário, porque `username` pode ser nulo (L12).
-- O vendedor entra na resposta do anúncio que já existe (CCD079), sem endpoint paralelo.
-- Nenhuma decisão nova de arquitetura: segue ADR-004, ADR-011 e ADR-041.
+- Os anúncios do perfil saem da listagem pública existente com `sellerId`, em vez de um endpoint novo: mesmo formato,
+  mesmo componente (`ListingCard`) e mesma regra de visibilidade do Explorar.
+- O perfil público fica em `src/domains/users/public-profile/`, na mesma organização de `users/addresses/`.
+- Nenhuma decisão de arquitetura nova: não há ADR.
