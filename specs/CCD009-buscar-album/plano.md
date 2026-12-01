@@ -66,6 +66,7 @@ Feature `src/features/collection/`.
 | `collection.albums.ts` + `.spec.ts` | `albumsMatching(albums, text)`: normalização, trecho do título, ano exato de 4 dígitos, texto vazio | R3, R4 |
 | `collection.labels.ts` | "Buscar álbum pelo nome ou ano" e "Nenhum álbum encontrado para "<texto>"" | R2, R8 |
 | `pages/MyAlbumsPage/` (CCD008) | estado do texto, campo com a lupa (`TextField`, no estilo de "Buscar carta na coleção" do Início) entre as abas e "Ordenar por", busca depois da aba, `EmptyState` do resultado vazio no lugar da grade; frames `1160-23080` e `1160-29088` | R2, R4–R8 |
+| `styles/tokens.css` | `--size-albums-search` (18,5rem), a largura em que "Buscar álbum pelo nome ou ano" cabe sem corte | R2, R7 |
 
 - **Componentes reaproveitados:** `TextField` (com `icon="search"`), `EmptyState`, `FilterPills`, `Select`.
 
@@ -89,5 +90,8 @@ Feature `src/features/collection/`.
 - A busca é no navegador: a CCD008 já carrega a lista inteira (L7 de lá), e filtrar na memória atende o "tempo real"
   (R4) sem uma chamada por caractere. Se a lista passar a paginar, a busca vira o parâmetro `q` do mesmo endpoint e o
   plano muda.
+- Na linha das abas (L2): as abas ocupam o espaço que sobra e quebram dentro dele, e a busca e "Ordenar por" ficam
+  juntas à direita, para "Ordenar por" nunca descer sozinho. Até 1024 px, os dois controles descem juntos para a linha
+  de baixo; no celular, cada um ocupa a largura da tela.
 - Sem componentes próprios para o campo e o resultado vazio: o `TextField` com a lupa e o `EmptyState` já são os do
   Início ("Buscar carta na coleção" e "Nenhuma carta encontrada").

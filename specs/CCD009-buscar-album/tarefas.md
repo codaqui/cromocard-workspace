@@ -9,16 +9,16 @@
 
 ## Backend — `apps/cromocard-backend`, branch `feature/115-buscar-album`
 
-- [ ] **T1** · Cobrir o isolamento da lista de álbuns entre clientes — R1 · CA6 · AB#992
+- [x] **T1** · Cobrir o isolamento da lista de álbuns entre clientes — R1 · CA6 · AB#992
   - Pronto quando: `tests/integration/collection-albums.spec.ts` mostra, num bloco `(CCD009)`, que o álbum só da
     coleção de outro cliente não volta e que sem token a resposta é `401`.
 
 ## Frontend — `apps/cromocard-frontend`, branch `feature/115-buscar-album`
 
-- [ ] **T2** [P] · Criar filtro de álbuns por nome e ano — R3, R4 · CA1–CA3, CA9 · AB#993
+- [x] **T2** [P] · Criar filtro de álbuns por nome e ano — R3, R4 · CA1–CA3, CA9 · AB#993
   - Pronto quando: `collection.albums.spec.ts` cobre trecho sem acento e maiúscula, ano exato de 4 dígitos, espaços nas
     pontas e texto vazio.
-- [ ] **T3** · Criar campo de busca e resultado vazio em Meus álbuns — R2, R4–R8 · CA1–CA5, CA7–CA10 · AB#994
+- [x] **T3** · Criar campo de busca e resultado vazio em Meus álbuns — R2, R4–R8 · CA1–CA5, CA7–CA10 · AB#994
   - Pronto quando: `MyAlbumsPage.spec.tsx` cobre CA1–CA5, CA9, CA10 e a busca com a aba (L4); print em 1280 px lado a
     lado com o frame `1160-23080` (com o campo no estilo da tela, L2) e com o `1160-29088`, e sem quebra em
     320/360/768/1024/1366/1920 px.
