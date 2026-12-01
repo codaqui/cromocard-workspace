@@ -6,22 +6,23 @@ L1 a L9 (Gabriel). Continua sobre a spec em Rascunho até a aprovação do PO.
 - **Spec:** [spec.md](spec.md), em `Rascunho`
 - **Repositórios:** backend · frontend
 - **Data:** 2026-11-22 · **Autor:** Daniel Andrade · **Revisão:** 2026-12-01, Gabriel Nascimento
-- **Código lido:** branch `feature/336-remove-tipo-categoria` dos dois apps (`achievements` e `user_achievements` não estão
-  no `schema.prisma`; não há rota pública de perfil nem página `/u/<usuário>` no frontend)
+- **Código lido:** branch `feature/1421-visualizar-dados-do-vendedor` dos dois apps (CCD080): `achievements` e
+  `user_achievements` não estão no `schema.prisma`; o perfil público já existe em `GET /profiles/:userId`
+  (`src/domains/users/public-profile/`) e na página `/usuarios/:id`
 
 ## Solução
 
 O catálogo tem as cinco conquistas do seed (R12). Um job diário concede as que cada usuário atingiu (R13, ADR-091). A página
 "Perfil" (CCD048) mostra a seção "🏅 Conquistas" com `GET /users/me/achievements`: as cinco, com as não obtidas apagadas e
-o contador (R11). O perfil público mostra a seção "Conquistas" com `GET /profiles/:username/achievements`, sem login, só
+o contador (R11). O perfil público mostra a seção "Conquistas" com `GET /profiles/:userId/achievements`, sem login, só
 com as obtidas e escondida quando não há nenhuma (R5, R14). Selecionar uma conquista abre a janela de detalhes por
-`GET /users/me/achievements/:achievementId` (próprio perfil) ou `GET /profiles/:username/achievements/:achievementId`
+`GET /users/me/achievements/:achievementId` (próprio perfil) ou `GET /profiles/:userId/achievements/:achievementId`
 (público), que respondem `404` quando a conquista deixou de existir (R8).
 
 ## Dependências
 
 - **CCD048:** a página "Perfil" refeita, onde entra a seção.
-- **CCD080 (EA-080-01):** a página pública `/u/<usuário>` (frame `1160-1396`), onde entra a seção pública, e a regra de
+- **CCD080 (EA-080-01):** a página pública `/usuarios/:id` (frame `1160-1396`), onde entra a seção pública, e a regra de
   perfil não encontrado (L10 da CCD080). Sem ela, a seção pública fica pronta como componente e entra quando a página existir.
 - **ADR-091 (Proposto):** o job diário e o emoji em `icon_url`.
 
@@ -43,7 +44,7 @@ A coleção de tiago_trocas fica privada (CA2).
 - **Ordem:** a do seed, por `achievements.created_at` (R12). O seed grava as cinco em sequência.
 - **Próprio perfil:** as cinco ativas, cada uma com `obtainedAt` (data ou `null`) (R11); o contador e o "Nenhuma conquista
   obtida" são calculados na tela a partir da lista (R7, R11).
-- **Perfil público:** `users.username` existente, `users.deleted_at` nulo e `users.status = ACTIVE`; senão
+- **Perfil público:** `users.id` existente, `users.deleted_at` nulo e `users.status = ACTIVE`; senão
   `404 PROFILE_NOT_FOUND` (R9). Só as obtidas (R5). Não olha `collections.is_public` (R15).
 - **Detalhe:** nome, descrição, critério e `obtainedAt` (R6). Conquista excluída: `404 ACHIEVEMENT_NOT_FOUND` (R8). No
   público, conquista não obtida pelo usuário também responde `404 ACHIEVEMENT_NOT_FOUND`.
@@ -74,13 +75,13 @@ AchievementDetail = Achievement & { criteria }
 - **Erros:** `400 VALIDATION_ERROR` (`achievementId` não é UUID) · `401 UNAUTHORIZED` · `404 ACHIEVEMENT_NOT_FOUND`
   (conquista excluída) — R8.
 
-### `GET /api/v1/profiles/:username/achievements` — R1, R2, R4, R5, R9, R14, R15
+### `GET /api/v1/profiles/:userId/achievements` — R1, R2, R4, R5, R9, R14, R15
 
 - **Acesso:** público
 - **Sucesso:** `200` `{ "data": Achievement[] }` (só as obtidas; lista vazia quando não há nenhuma, e a tela esconde a seção)
 - **Erros:** `404 PROFILE_NOT_FOUND` (nome de usuário inexistente, conta excluída, suspensa ou bloqueada) — R9.
 
-### `GET /api/v1/profiles/:username/achievements/:achievementId` — R6, R8, R9
+### `GET /api/v1/profiles/:userId/achievements/:achievementId` — R6, R8, R9
 
 - **Acesso:** público
 - **Sucesso:** `200` `{ "data": AchievementDetail }`
@@ -94,7 +95,7 @@ AchievementDetail = Achievement & { criteria }
 
 ## Backend — `apps/cromocard-backend`
 
-Subpasta `src/domains/users/achievements/` e o módulo público `src/domains/users/profiles/` (`/profiles`), no modelo de
+Subpasta `src/domains/users/achievements/` e o módulo público `src/domains/users/public-profile/` (`/profiles`, da CCD080), no modelo de
 `src/domains/users/`.
 
 | Arquivo | O que muda | Requisitos |
@@ -105,8 +106,8 @@ Subpasta `src/domains/users/achievements/` e o módulo público `src/domains/use
 | `achievements/achievements.criteria.ts` + `achievements.grant.spec.ts` | as cinco regras (nome → consulta) e `grantEarned()` | R13 |
 | `src/infra/jobs/grant-achievements.job.ts` + registro dos jobs | agenda `grantEarned()` uma vez por dia, com o log do ADR-010 | R13 |
 | `users.routes.ts` · `users.controller.ts` · `users.swagger.ts` | `GET /users/me/achievements` e `/:achievementId` | R1, R3, R6 |
-| `profiles/profiles.{errors,repository,service,controller,routes,swagger}.ts` + `profiles.module.ts` | usuário ativo pelo @ (`ProfileNotFoundError`) e as 2 rotas públicas de conquistas | R5, R6, R9, R14, R15 |
-| `src/routes.ts` | registra o `profilesModule` | R5 |
+| `public-profile/` (controller, routes, swagger, service e repository da CCD080) | as 2 rotas públicas de conquistas entram no módulo existente; o usuário ativo e o `ProfileNotFoundError` já vêm da CCD080 | R5, R6, R9, R14, R15 |
+| `src/routes.ts` | sem mudança: o `public-profile` já está registrado | R5 |
 | `tests/integration/achievements.spec.ts` | as 4 rotas e o job com Supertest e o banco de teste | R1, R2, R5, R8, R9, R13, R15 |
 
 ## Frontend — `apps/cromocard-frontend`
@@ -120,7 +121,7 @@ Subpasta `src/features/users/achievements/`, no modelo de `src/features/users/`.
 | `components/AchievementShowcase/` | grade de cartões e, no próprio perfil, o contador ou "Nenhuma conquista obtida"; no público, não renderiza com a lista vazia | R3, R5, R7, R11, R14 |
 | `components/AchievementDetailDialog/` | janela com nome, descrição, critério e "Obtida em"/"Ainda não obtida"; o aviso de indisponível no `404` | R6, R8 |
 | `features/users/pages/ProfilePage/` (CCD048) | monta a seção com o próprio usuário | R3 |
-| página pública da CCD080 | monta a seção com o `:username` da rota | R5, R9 |
+| página pública da CCD080 | monta a seção com o `:id` da rota | R5, R9 |
 
 ## Testes
 
@@ -149,8 +150,8 @@ Subpasta `src/features/users/achievements/`, no modelo de `src/features/users/`.
 
 ## Decisões técnicas
 
-- O módulo público `/profiles/:username` nasce aqui (o primeiro que precisa dele); a CCD050 e a CCD080 acrescentam rotas
-  nele em vez de criar outro.
+- O módulo público `/profiles/:userId` é o `public-profile` da CCD080; as rotas de conquistas entram nele em vez de criar
+  outro módulo.
 - O detalhe é uma rota própria, e não só os dados da lista, para responder `404` quando a conquista foi excluída depois
   que a página abriu (R8, CA5).
 - Concessão por job diário e emoji em `icon_url`: ADR-091.

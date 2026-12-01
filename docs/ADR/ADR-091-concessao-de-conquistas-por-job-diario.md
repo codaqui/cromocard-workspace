@@ -27,7 +27,7 @@ O Figma (frames `1160-37708` e `1160-1396`) desenha os ícones como emojis (🏁
    | Primeiro álbum | ao menos 1 `user_albums` ativo na coleção |
    | Álbum completo | ao menos 1 `user_albums` ativo com `progress_percentage = 100` |
    | 100 cartas | ao menos 100 `collection_cards` ativos com `status` `OWNED` ou `DUPLICATE` |
-   | Primeiro grupo | ao menos 1 `group_members` ativo |
+   | Primeiro grupo | ao menos 1 `group_members` ativo, com qualquer `role` (`MEMBER` ou `ADMIN`), então quem administra o grupo também ganha |
    | Veterano | `users.created_at` há 1 ano ou mais |
 
    O texto do critério vai em `achievements.criteria`, e cada conquista é ligada à regra pelo `name` (único), com as
@@ -56,6 +56,8 @@ O Figma (frames `1160-37708` e `1160-1396`) desenha os ícones como emojis (🏁
 - O job percorre todos os usuários ativos uma vez por dia: com o volume do projeto é barato, e o repository usa uma
   consulta por critério para os usuários que ainda não têm a conquista, em vez de uma por usuário.
 - O job entra na lista de jobs previstos do ADR-010 quando ele for revisto (o ADR-010 é aceito e não é editado).
+- O "Veterano" pede 1 ano de conta, e a plataforma é nova: por enquanto só aparece nos dados do seed, e os testes do job
+  (CA13) usam uma data de criação de conta forjada.
 - `icon_url` guarda um texto que não é URL; o frontend mostra o valor como texto.
 
 ## Referências

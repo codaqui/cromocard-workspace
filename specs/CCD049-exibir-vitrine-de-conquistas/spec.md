@@ -72,7 +72,7 @@
 |---|---|---|
 | `achievements` | `id`, `name`, `description`, `icon_url`, `criteria`, `created_at`, `deleted_at` | `name` único (90); `description` (255) e `criteria` (255) obrigatórias; `icon_url` guarda o emoji (ADR-091) |
 | `user_achievements` | `user_id`, `achievement_id`, `created_at`, `deleted_at` | PK composta; `created_at` = quando a conquista foi obtida |
-| `users` | `username`, `status`, `created_at`, `deleted_at` | perfil público por nome de usuário; conta excluída, suspensa ou bloqueada não aparece; `created_at` para o "Veterano" |
+| `users` | `username`, `status`, `created_at`, `deleted_at` | perfil público pelo id (`/profiles/:userId`, CCD080); conta excluída, suspensa ou bloqueada não aparece; `created_at` para o "Veterano" |
 | `user_albums` | `collection_id`, `progress_percentage`, `deleted_at` | critérios "Primeiro álbum" e "Álbum completo" (só leitura) |
 | `collection_cards` | `collection_id`, `status` (`OWNED`, `DUPLICATE`), `deleted_at` | critério "100 cartas" (só leitura) |
 | `group_members` | `user_id`, `deleted_at` | critério "Primeiro grupo" (só leitura) |
