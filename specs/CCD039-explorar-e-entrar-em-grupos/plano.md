@@ -147,7 +147,7 @@ Feature `src/features/community/groups/`, no modelo de `src/features/users/` (AD
 | CA4 | grupo fechado grava `PENDING`, avisa os `ADMIN` e o cartão mostra "Aguardando aprovação" | `groups.service.spec.ts` · integração · `GroupCard.spec.tsx` |
 | CA5 | sem resultado mostra "Criar grupo" | `CommunitiesPage.spec.tsx` |
 | CA6 | suspenso e excluído não aparecem; entrar responde `404` | integração |
-| CA7 | `401` sem token, `403` para `ADMIN`; menu do `ADMIN` sem "Comunidades" | integração · `siteMenu.spec.ts` |
+| CA7 | `401` sem token, `403` para `ADMIN`; menu do `ADMIN` sem "Comunidades" | integração · `SiteShell.spec.tsx` |
 | CA8 | "Copiar link" grava o link na área de transferência | `ShareGroupDialog.spec.tsx` |
 | CA9, CA10 | print em 1280 px igual aos frames `417-2915` e `675-17336`; 375/768/1024 px sem quebra | revisão visual (`/cromocard-revisor`) |
 
