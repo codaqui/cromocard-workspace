@@ -39,7 +39,7 @@
 
 ## Fechamento — workspace
 
-- [ ] **T5** · Atualizar os ponteiros `apps/*` e marcar a spec como `Implementada` · AB#1389
+- [x] **T5** · Atualizar os ponteiros `apps/*` e marcar a spec como `Implementada` · AB#1389
   - Pronto quando: os PRs dos apps estão mergeados em `develop` e o índice de `specs/README.md` foi atualizado.
 
 ## Cobertura
