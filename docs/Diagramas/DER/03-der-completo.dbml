@@ -662,6 +662,7 @@ Table orders [headercolor: #A63D5F] {
   shipped_at          timestamptz
   delivered_at        timestamptz
   released_at         timestamptz   [note: 'Liberacao do pagamento ao vendedor (CCD110)']
+  release_failed_at   timestamptz   [note: 'Ultima falha do repasse ao vendedor; nula depois da liberacao (ADR-081)']
   created_at          timestamptz   [not null, default: `now()`]
   updated_at          timestamptz   [not null, default: `now()`]
   deleted_at          timestamptz
