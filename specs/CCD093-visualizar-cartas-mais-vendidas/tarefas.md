@@ -7,20 +7,20 @@
 
 ## Backend — `apps/cromocard-backend`, branch `feature/352-visualizar-cartas-mais-vendidas`
 
-- [ ] **T1** · Acrescentar ao seed as vendas por carta do vendedor — R3, R5 · AB#1499
+- [x] **T1** · Acrescentar ao seed as vendas por carta do vendedor — R3, R5 · AB#1499
   - Pronto quando: o pedido do seed tem `quantity`, e a Elisa tem vendas pagas no mês de 3 cartas, com faturamento e
     unidades em ordens diferentes, e uma venda só no mês passado.
-- [ ] **T2** · Criar service do ranking de cartas mais vendidas — R3–R6, R8 · CA1, CA3, CA9, CA10 · AB#1500
+- [x] **T2** · Criar service do ranking de cartas mais vendidas — R3–R6, R8 · CA1, CA3, CA9, CA10 · AB#1500
   - Pronto quando: `seller-metrics.service.spec.ts` e `seller-metrics.period.spec.ts` cobrem a ordem pelas duas opções, o
     limite de 5, o preço médio, a condição do selo, o `hasSalesEver` e o período.
-- [ ] **T3** · Criar endpoint GET /me/top-cards e os testes de integração — R1, R3, R5 · CA1–CA5, CA9, CA10 · AB#1501
+- [x] **T3** · Criar endpoint GET /me/top-cards e os testes de integração — R1, R3, R5 · CA1–CA5, CA9, CA10 · AB#1501
   - Pronto quando: a rota aparece no `/docs` e a integração passa, com 90% de cobertura nos arquivos alterados.
 
 ## Frontend — `apps/cromocard-frontend`, branch `feature/352-visualizar-cartas-mais-vendidas`
 
-- [ ] **T4** [P] · Criar api e queries do ranking — R3–R6, R8 · AB#1502
+- [x] **T4** [P] · Criar api e queries do ranking — R3–R6, R8 · AB#1502
   - Pronto quando: o typecheck passa e o `.api.spec.ts` cobre o período e a ordenação.
-- [ ] **T5** · Criar bloco Cartas mais vendidas na Visão geral — R2, R4–R8 · CA1, CA4, CA6–CA9 · AB#1503
+- [x] **T5** · Criar bloco Cartas mais vendidas na Visão geral — R2, R4–R8 · CA1, CA4, CA6–CA9 · AB#1503
   - Pronto quando: `TopCardsTable.spec.tsx` cobre CA1, CA4, CA6 e CA9; print em 1280 px igual aos frames `492-2007` e
     `1112-9866` e sem quebra em 375/768/1024 px.
 

@@ -1,6 +1,6 @@
 # CCD093 — Visualizar Cartas Mais Vendidas
 
-- **Status:** Planejada
+- **Status:** Em implementação
 - **Fase:** MVP (sem marca nas user stories do Painel Vendedor)
 - **User story:** #352 `CCD093-Visualizar Cartas Mais Vendidas`
 - **Caso de uso:** [93-visualizar-cartas-mais-vendidas.md](../../docs/Casos-De-Uso/93-visualizar-cartas-mais-vendidas.md)
