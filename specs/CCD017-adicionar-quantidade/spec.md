@@ -1,6 +1,6 @@
 # CCD017 — Adicionar Quantidade
 
-- **Status:** Aprovada
+- **Status:** Planejada
 - **Fase:** MVP
 - **User story:** #123 `CCD017 -Adicionar Quantidade`
 - **Caso de uso:** [17-adicionar-quantidade.md](../../docs/Casos-De-Uso/17-adicionar-quantidade.md)
