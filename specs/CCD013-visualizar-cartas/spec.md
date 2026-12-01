@@ -4,7 +4,7 @@
 - **Fase:** MVP
 - **User story:** #119 `CCD013 -Visualizar Cartas`
 - **Caso de uso:** [13-visualizar-cartas.md](../../docs/Casos-De-Uso/13-visualizar-cartas.md)
-- **Atores:** Cliente · **Pré-condições:** autenticado e acessando os detalhes de um álbum
+- **Atores:** Cliente · **Pré-condições:** autenticado e acessando os detalhes de um álbum da sua coleção
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
 - **Aprovação:** —
 
@@ -33,14 +33,18 @@
 
 | ID | Requisito | Tipo | Origem |
 |---|---|---|---|
-| R1 | Ver as cartas do álbum exige login: sem token, a API responde `401`. O status de cada carta é o da coleção do próprio cliente (álbum fora da coleção: L2) | Permissão | `13`, Pré-condições; ADR-005, item 4; ADR-011 (papel `ADMIN`: L1) |
-| R2 | O cliente seleciona um álbum e abre o detalhe dele | Ação | `13`, FP 1 |
+| R1 | Ver as cartas do álbum exige login: sem token, a API responde `401`; o `ADMIN` recebe `403` e vai ao BackOffice. O status de cada carta é o da coleção do próprio cliente, e álbum fora da coleção responde `404` | Permissão | `13`, Pré-condições e FA 6; ADR-005, item 4; ADR-011; ADR-043 (L1, L2) |
+| R2 | O cliente seleciona um álbum da sua coleção e abre o detalhe dele | Ação | `13`, FP 1 (L2) |
 | R3 | O detalhe busca as cartas do álbum selecionado: `cards` com o `album_id` do álbum, sem `deleted_at` e com `status = ACTIVE` (rascunhos, `DRAFT`, ficam fora) | Regra | `13`, FP 2; DBML `cards.status` |
-| R4 | As cartas aparecem em formato de lista ou de grade (desenho da lista: L5) | Tela | `13`, FP 3 |
-| R5 | Cada carta mostra o seu status na coleção do cliente: Possuo, Faltante ou Repetida (`collection_cards.status`) (rótulos: L3; carta sem marcação: L4) | Tela | `13`, FP 3; DBML `collection_card_status` |
-| R6 | Álbum sem cartas mapeadas mostra a mensagem "Nenhuma carta cadastrada para este álbum ainda" | Estado | `13`, FA 1 |
+| R4 | As cartas aparecem em grade, o padrão, ou em lista, com as mesmas informações; a lista segue o estilo da tela até ter frame | Tela | `13`, FP 3, FA 2 e FA 3 (L5) |
+| R5 | Cada carta mostra o seu status na coleção do cliente com os rótulos do frame: "NO ÁLBUM" (`OWNED`), "<n> REPETIDAS" (`DUPLICATE`) e "FALTANDO" (`MISSING`); carta nunca marcada aparece "FALTANDO" com "Qtd: 0", sem gravar nada | Tela | `13`, FP 2 e FP 4; DBML `collection_card_status` (L3, L4) |
+| R6 | Álbum sem cartas mapeadas mostra, no lugar da grade, o estado vazio no estilo de `1160-29088` com a mensagem "Nenhuma carta cadastrada para este álbum ainda" | Estado | `13`, FA 1 (L6) |
 | R7 | Enquanto as cartas carregam, a tela mostra o estado de carregando; se a API falha, mostra o estado de erro com a mensagem da API | Estado | ADR-041, Erros e Consequências (`LoadingState`, `ErrorState`) |
 | R8 | Cada tela desta user story fica igual ao seu frame do Figma (seção **Telas (Figma)**): layout, medidas, espaçamentos, cores, tipografia, ícones, imagens, textos e estados | Fidelidade | Figma (frames da seção Telas: `1160-23696`); ADR-060, itens 1 e 5; `CLAUDE.md`, Figma |
+| R9 | Cada carta mostra a imagem, o número (`cards.number`), o nome, o subtítulo (`cards.description`), a variante (a primeira de `cards.variants`) e o "Preço médio" (média de `price_history` com `source = SALE` nos últimos 30 dias; sem preço, "—") | Tela | `13`, FP 4; EA-061-05 (L7) |
+| R10 | As abas "Todas", "Possuo", "Faltantes" e "Repetidas" filtram pelo status e mostram a contagem; as cartas vêm pelo número, 24 por vez, com "Carregar mais" e "Exibindo <n> de <total> itens" | Ação | `13`, FP 3, FA 4 e FA 5 (L8) |
+| R11 | O cabeçalho mostra a capa, o título, a editora, a categoria e o total de cartas do álbum, e o seletor "COLEÇÃO:" troca entre os álbuns da coleção do cliente; os selos do Figma não entram | Tela | `13`, FP 3 (L9) |
+| R12 | O bloco "Dica: marque cada carta do álbum" aparece como no frame, e "Comprar Faltantes" usa `underConstructionRoute` até existir a busca do marketplace (CCD078) | Tela | `13`, FP 5; Figma `1160-23696` (L10) |
 
 ## Critérios de aceite
 
@@ -52,22 +56,26 @@
 - **CA6** (R1) — **Dado** um visitante sem login, **quando** chama a API das cartas do álbum com status da coleção, **então** recebe `401`.
 - **CA7** (R7) — **Dado** a API fora do ar, **quando** o cliente abre o álbum, **então** vê o estado de erro com a mensagem da API, e enquanto a resposta não chega vê o estado de carregando.
 - **CA8** (R8) — **Dado** a tela implementada aberta em 1280 px com os mesmos dados do frame, **quando** o print dela é comparado lado a lado com o print do frame `1160-23696`, **então** não há diferença de layout, medida, espaçamento, cor, fonte, texto, ícone ou imagem; e em 375, 768 e 1024 px o mesmo design se adapta sem quebra, corte nem rolagem horizontal.
+- **CA9** (R1) — **Dado** um álbum do catálogo que não está na coleção do cliente, **quando** ele abre `/albuns/<id>`, **então** a API responde `404` e a tela informa que o álbum não foi encontrado.
+- **CA10** (R5, R10) — **Dado** um álbum de 54 cartas em que o cliente marcou 44, **quando** ele abre a aba "Faltantes", **então** vê as 10 cartas restantes com "FALTANDO" e "Qtd: 0", e a aba mostra "Faltantes (10)".
+- **CA11** (R10) — **Dado** um álbum com 54 cartas, **quando** o cliente abre o detalhe, **então** vê as 24 primeiras pelo número e "Exibindo 24 de 54 itens"; **quando** seleciona "Carregar mais", **então** passa a ver 48.
+- **CA12** (R11) — **Dado** um cliente com dois álbuns na coleção, **quando** troca o álbum no seletor "COLEÇÃO:", **então** a tela passa a mostrar as cartas do outro álbum.
 
 ## Dados
 
 | Tabela | Colunas e enums usados | Observação |
 |---|---|---|
 | `user_albums` | `collection_id`, `album_id`, `deleted_at` | o álbum está na coleção (L2) |
-| `albums` | `title`, `publisher`, `cover_url`, `total_cards`, `category_id`, `deleted_at` | cabeçalho, se entrar (L9) |
+| `albums` | `title`, `publisher`, `cover_url`, `total_cards`, `category_id`, `deleted_at` | cabeçalho (L9) |
 | `cards` | `album_id`, `number`, `name`, `description`, `variants`, `front_image_url`, `status` (`card_status`: `ACTIVE`), `deleted_at` | único por (`album_id`, `number`); `status` default `ACTIVE` |
 | `collection_cards` | `collection_id`, `card_id`, `status` (`OWNED`, `MISSING`, `DUPLICATE`), `quantity`, `deleted_at` | único por (`collection_id`, `card_id`) |
-| `price_history` | `card_id`, `price`, `reference_date` | só se o preço médio entrar (L7) |
+| `price_history` | `card_id`, `price`, `reference_date`, `source` (`SALE`) | preço médio dos últimos 30 dias (L7; EA-061-05) |
 
 ## Telas (Figma)
 
 | Tela | Frame | Requisitos | Veredito |
 |---|---|---|---|
-| Álbuns - detalhe do álbum | [1160-23696](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-23696) | R2–R5, R8 | ❌ Não bate: selos de status com outros nomes (L3) e campos e controles só no Figma (L7–L10) |
+| Álbuns - detalhe do álbum | [1160-23696](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-23696) | R2–R5, R8–R12 | ✅ Bate, com as decisões de 30/11/2026: sem os selos do cabeçalho (L9), com a lista e o vazio no estilo da tela até terem frame (L5, L6) e "Comprar Faltantes" em construção (L10) |
 
 - **Diferenças com o Figma** (decisão em Lacunas e decisões):
   - Detalhe do álbum — os selos de status são "NO ÁLBUM", "<n> REPETIDAS" e "FALTANDO"; o caso de uso chama os status de Possuo, Faltante e Repetida, e o Início (`1122-17812`) usa "Possuo", "Repetida (x2)" e "Faltante" (L3).
@@ -95,13 +103,13 @@
 
 | ID | Pergunta | Decisão | Onde foi registrada |
 |---|---|---|---|
-| L1 | O `ADMIN` acessa o detalhe do álbum do Painel Cliente? (proposta: não, como na CCD007, L1) | pendente | — |
-| L2 | O detalhe vale só para álbum da coleção do cliente ou para qualquer álbum do catálogo? (proposta: só da coleção; álbum fora dela responde `404` e o catálogo usa a página pública do álbum, EA-002-01) | pendente | — |
-| L3 | Rótulos dos status: o caso de uso diz Possuo, Faltante e Repetida; o detalhe mostra "NO ÁLBUM", "<n> REPETIDAS" e "FALTANDO"; o Início mostra "Possuo", "Repetida (x2)" e "Faltante". Qual vale? (proposta: os do Figma em cada tela) | pendente | — |
-| L4 | Carta do álbum que o cliente nunca marcou (sem linha em `collection_cards`): aparece como faltante? (proposta: sim, "FALTANDO" com "Qtd: 0", sem gravar nada até o cliente marcar) | pendente | — |
-| L5 | Falta o desenho da exibição em lista (o caso de uso pede lista ou grade; o Figma tem os dois ícones e só desenha a grade). (proposta: o Gabriel desenha a lista; a grade é o padrão) | pendente | — |
-| L6 | Falta o desenho do álbum sem cartas. (proposta: o estado vazio no lugar da grade, no estilo de "Álbuns - sem álbuns", com o texto do FA 1) | pendente | — |
-| L7 | Os campos do cartão do Figma não estão no caso de uso. Fazem sentido? De onde vêm? (proposta: sim; número = `cards.number`, variante = primeira de `cards.variants`, subtítulo = `cards.description`, preço médio = média de `price_history` nos últimos 30 dias, como no EA-061-05) | pendente | — |
-| L8 | Abas por status com contagem, ordenação e "Exibindo <n> de <total> itens" só existem no Figma. Fazem sentido? Há paginação? (proposta: sim; abas filtram pelo status; ordem por número; 24 cartas por página com "Carregar mais") | pendente | — |
-| L9 | O cabeçalho do Figma (seletor "COLEÇÃO:" para trocar de álbum, selos e "Panini • Futebol • 54 cartas catalogadas") não está no caso de uso, e o DBML não tem coluna para os selos. O que entra? (proposta: capa, título, editora, categoria e total de cartas; o seletor lista os álbuns da coleção; os selos saem do Figma) | pendente | — |
-| L10 | O bloco "Dica: marque cada carta do álbum" com "Comprar Faltantes" só existe no Figma. Faz sentido? O que "Comprar Faltantes" abre? (proposta: sim; abre o marketplace filtrado pelas cartas faltantes do álbum, CCD078) | pendente | — |
+| L1 | O `ADMIN` acessa o detalhe do álbum do Painel Cliente? (proposta: não, como na CCD007, L1) | Não: `CUSTOMER` e `SELLER` acessam; o `ADMIN` recebe `403` e o frontend o leva ao BackOffice, como na CCD007 (L1) e no ADR-043. Lucca Rocha, 30/11/2026 | R1 |
+| L2 | O detalhe vale só para álbum da coleção do cliente ou para qualquer álbum do catálogo? (proposta: só da coleção; álbum fora dela responde `404` e o catálogo usa a página pública do álbum, EA-002-01) | Só álbum da coleção do cliente; fora dela, a API responde `404` e o catálogo usa a página pública do álbum (EA-002-01). Lucca Rocha, 30/11/2026 | `13`, Pré-condições, FP 1 e FA 6; R1, R2 |
+| L3 | Rótulos dos status: o caso de uso diz Possuo, Faltante e Repetida; o detalhe mostra "NO ÁLBUM", "<n> REPETIDAS" e "FALTANDO"; o Início mostra "Possuo", "Repetida (x2)" e "Faltante". Qual vale? (proposta: os do Figma em cada tela) | Os do Figma em cada tela: no detalhe, "NO ÁLBUM", "<n> REPETIDAS" e "FALTANDO"; no Início (CCD007), "Possuo", "Repetida (xN)" e "Faltante". Lucca Rocha, 30/11/2026 | `13`, FP 4; R5 |
+| L4 | Carta do álbum que o cliente nunca marcou (sem linha em `collection_cards`): aparece como faltante? (proposta: sim, "FALTANDO" com "Qtd: 0", sem gravar nada até o cliente marcar) | Sim: aparece "FALTANDO" com "Qtd: 0", sem gravar nada até o cliente marcar. Lucca Rocha, 30/11/2026 | `13`, FP 2; R5 |
+| L5 | Falta o desenho da exibição em lista (o caso de uso pede lista ou grade; o Figma tem os dois ícones e só desenha a grade). (proposta: o Gabriel desenha a lista; a grade é o padrão) | A grade é o padrão; a lista é feita no estilo da tela até o Gabriel desenhar o frame. Lucca Rocha, 30/11/2026 | `13`, FA 2 e FA 3; R4 |
+| L6 | Falta o desenho do álbum sem cartas. (proposta: o estado vazio no lugar da grade, no estilo de "Álbuns - sem álbuns", com o texto do FA 1) | O estado vazio no lugar da grade, no estilo de "Álbuns - sem álbuns" (`1160-29088`), com o texto do FA 1. Lucca Rocha, 30/11/2026 | `13`, FA 1; R6 |
+| L7 | Os campos do cartão do Figma não estão no caso de uso. Fazem sentido? De onde vêm? (proposta: sim; número = `cards.number`, variante = primeira de `cards.variants`, subtítulo = `cards.description`, preço médio = média de `price_history` nos últimos 30 dias, como no EA-061-05) | Sim: número = `cards.number`, variante = primeira de `cards.variants`, subtítulo = `cards.description`, preço médio = média de `price_history` nos últimos 30 dias (EA-061-05). Lucca Rocha, 30/11/2026 | `13`, FP 4; R9 |
+| L8 | Abas por status com contagem, ordenação e "Exibindo <n> de <total> itens" só existem no Figma. Fazem sentido? Há paginação? (proposta: sim; abas filtram pelo status; ordem por número; 24 cartas por página com "Carregar mais") | Sim: as abas filtram pelo status, com contagem; a ordem é pelo número; 24 cartas por vez com "Carregar mais" e "Exibindo <n> de <total> itens". Lucca Rocha, 30/11/2026 | `13`, FP 3, FA 4 e FA 5; R10 |
+| L9 | O cabeçalho do Figma (seletor "COLEÇÃO:" para trocar de álbum, selos e "Panini • Futebol • 54 cartas catalogadas") não está no caso de uso, e o DBML não tem coluna para os selos. O que entra? (proposta: capa, título, editora, categoria e total de cartas; o seletor lista os álbuns da coleção; os selos saem do Figma) | Capa, título, editora, categoria e total de cartas; o seletor "COLEÇÃO:" lista os álbuns da coleção; os selos saem do Figma. Lucca Rocha, 30/11/2026 | `13`, FP 3; R11; Telas |
+| L10 | O bloco "Dica: marque cada carta do álbum" com "Comprar Faltantes" só existe no Figma. Faz sentido? O que "Comprar Faltantes" abre? (proposta: sim; abre o marketplace filtrado pelas cartas faltantes do álbum, CCD078) | A dica aparece como no frame; "Comprar Faltantes" usa `underConstructionRoute` até existir a busca do marketplace (CCD078). Lucca Rocha, 30/11/2026 | `13`, FP 5; R12; Telas |

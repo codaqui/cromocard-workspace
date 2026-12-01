@@ -8,9 +8,9 @@
 
 | Ações do Ator | Ações do Sistema |
 |---|---|
-| 1. O cliente seleciona uma carta e aciona o botão de diminuir quantidade (-) ou 'Remover'. |  |
-|  | 2. O sistema subtrai a quantidade informada. |
-|  | 3. O sistema avalia se a quantidade chegou a zero e, em caso afirmativo, altera o status para 'Faltante'. |
+| 1. O cliente seleciona uma carta e aciona o botão de diminuir quantidade (-) ou a lixeira 'Remover da coleção'. |  |
+|  | 2. O sistema subtrai a quantidade: o botão (-) tira uma unidade; a lixeira pede confirmação ('Remover <carta> da sua coleção?', com 'Cancelar' e 'Remover carta') e tira todas. |
+|  | 3. O sistema avalia a quantidade: com 1 unidade, a carta volta a 'Possuo'; com zero, o status passa a 'Faltante', sem excluir o registro. |
 |  | 4. O sistema atualiza a interface e o progresso da coleção. |
 
 ### Fluxo Alternativo
@@ -18,4 +18,4 @@
 | Ações do Ator | Ações do Sistema |
 |---|---|
 | 1. O cliente tenta remover uma carta cuja quantidade já é zero. |  |
-|  | 2. O sistema mantém a ação desabilitada ou emite aviso de que a ação não é possível. |
+|  | 2. O sistema mantém o botão (-) e a lixeira desabilitados. |

@@ -170,3 +170,13 @@ Feature `src/features/marketplace/`, no modelo de `src/features/users/` (ADR-040
   webhook achava um pedido antigo com a mesma sessão.
 - O checkout manda um aviso no `state` da navegação quando a carta esgota (`LISTING_UNAVAILABLE`). O detalhe do anúncio
   mostra esse aviso num Toast (R17, CA9).
+- Revisão do frontend (codaqui/cromocard-frontend#43):
+  - o `409 CPF_TAKEN` traz a mensagem do cadastro; o checkout mostra "Este CPF já está em uso em outra conta." pelo código
+    (L9);
+  - a consulta do pedido para aos 30 s, e, na volta pelo `cancel_url`, se a Stripe não expirou a sessão (o
+    `cancel-checkout` devolve o pedido ainda `AWAITING_PAYMENT`), a tela acompanha o pedido até o webhook decidir (R19, R27);
+  - o checkout trata `404`, `LISTING_UNAVAILABLE` e `OWN_LISTING` como "Esta carta não está mais disponível." e os outros
+    erros como erro de carga;
+  - o modal de endereço recebe a mutação por props (`onSubmit`, `isSubmitting`, `apiError`), como manda o ADR-042, e o
+    bloco do vendedor (avatar, nome e cidade) virou o componente `UserIdentity`; os tipos e a cidade do vendedor ficam em
+    `marketplace/seller.*`, sem ciclo entre `listings` e `orders`.

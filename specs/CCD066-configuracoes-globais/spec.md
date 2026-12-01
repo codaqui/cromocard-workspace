@@ -1,6 +1,6 @@
 # CCD066 — Configurações Globais
 
-- **Status:** Em implementação
+- **Status:** Implementada
 - **Fase:** MVP
 - **User story:** #341 `CCD066-Configurações Globais` · responsável Gabriel Nascimento · Sprint 07
 - **Caso de uso:** [66-configuracoes-globais.md](../../docs/Casos-De-Uso/66-configuracoes-globais.md) (passos 6–7 e o FA com colunas e números trocados)

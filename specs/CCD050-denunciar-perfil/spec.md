@@ -79,7 +79,7 @@
 ## Fora do escopo
 
 - O perfil público em si (dados, vendas, anúncios) — CCD080 (EA-080-01). A vitrine de conquistas — CCD049.
-- Bloquear ou denunciar pelo chat — CCD047. Denunciar anúncio — CCD082. Denunciar vendedor — CCD083. Denunciar usuário pelo painel do vendedor — CCD090.
+- Bloquear ou denunciar pelo chat — CCD047. Denunciar anúncio — CCD082. Denunciar vendedor — CCD083. A CCD090 (Denunciar Usuário) fechou sem código: o caminho pelo perfil público dela é este, também para o vendedor (L10).
 - Analisar a denúncia no BackOffice (L7).
 
 ## Lacunas e decisões
@@ -95,3 +95,4 @@
 | L7 | Quem analisa a denúncia de perfil? A fila do BackOffice (CCD062) só trata `GROUP_MESSAGE` | pendente | — |
 | L8 | O perfil do frame é de um vendedor: a denúncia usa `PROFILE` ou `SELLER` (CCD083)? (proposta: `PROFILE` sempre que vier desta página) | pendente | — |
 | L9 | O ator é Cliente: `SELLER` e `ADMIN` também denunciam por aqui? (proposta: `CUSTOMER` e `SELLER`) | pendente | — |
+| L10 | A CCD090 (Denunciar Usuário) pede "Denunciar" no perfil do comprador para o vendedor, com o mesmo modal desta spec. Onde fica? | Nesta spec: o "⚑ Denunciar perfil" vale para cliente e vendedor, e a CCD090 fechou sem código. Decisão do Gabriel na CCD090 (30/11/2026) | CCD090, L2; **Fora do escopo** |
