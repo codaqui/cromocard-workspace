@@ -24,7 +24,7 @@
 
 ## Fechamento — workspace
 
-- [ ] **T8** · Atualizar o ponteiro `apps/cromocard-frontend` e marcar a spec como `Implementada` · AB#970
+- [x] **T8** · Atualizar o ponteiro `apps/cromocard-frontend` e marcar a spec como `Implementada` · AB#970
   - Pronto quando: o PR do frontend está mergeado em `develop` e o índice de `specs/README.md` foi atualizado.
 
 ## Cobertura
