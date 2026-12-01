@@ -6,13 +6,13 @@
 
 ## Backend — `apps/cromocard-backend`, branch `feature/137-buscar-categoria-do-album`
 
-- [ ] **T0** · Aceitar subcategoria da franquia do álbum na carta do catálogo — ADR-093
+- [x] **T0** · Aceitar subcategoria da franquia do álbum na carta do catálogo — ADR-093
   - Pronto quando: `catalog.service.spec.ts` e `catalog-import.service.spec.ts` cobrem a subcategoria aceita, a categoria fora da árvore com `422` e a troca de franquia do álbum levando a árvore antiga.
-- [ ] **T1** · Criar repository da hierarquia de categorias da coleção — R2–R4, R7 · AB#1126
+- [x] **T1** · Criar repository da hierarquia de categorias da coleção — R2–R4, R7 · AB#1126
   - Pronto quando: traz os descendentes de uma categoria e as opções de um álbum com `ownedCount`, coberto em integração.
-- [ ] **T2** · Filtrar a lista de cartas da coleção pela categoria da carta e subcategorias — R3, R4 · CA1, CA2 · AB#1127
+- [x] **T2** · Filtrar a lista de cartas da coleção pela categoria da carta e subcategorias — R3, R4 · CA1, CA2 · AB#1127
   - Pronto quando: o service e a integração cobrem seleção, franquia com subcategorias e carta sem categoria (usa a do álbum).
-- [ ] **T3** · Criar endpoint GET /collections/me/categories — R1, R2, R7 · CA4 · AB#1128
+- [x] **T3** · Criar endpoint GET /collections/me/categories — R1, R2, R7 · CA4 · AB#1128
   - Pronto quando: a rota aparece no `/docs` e `tests/integration/collection-categories.spec.ts` cobre `200`, `400`, `401`, `403` e `404`; o seed tem seleções com cartas.
 
 ## Frontend — `apps/cromocard-frontend`, branch `feature/137-buscar-categoria-do-album`

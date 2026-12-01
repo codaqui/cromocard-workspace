@@ -59,7 +59,7 @@ Convenções do ADR-011: `/api/v1`, `{ data }` / `{ data, meta }`, erros `{ erro
 ### `GET /api/v1/collections/me/cards` (existente) — R1, R3, R4, R7
 
 - **Mudança:** `categoryId` passa a valer pela categoria da carta e inclui as subcategorias.
-- **Entrada (query):** `albumId`, `status`, `q`, `categoryId` (uuid), `page`, `pageSize`, como hoje.
+- **Entrada (query):** `status`, `q`, `categoryId` (uuid), `page`, `pageSize`, como hoje, e o novo `albumId` (uuid, opcional), que restringe a lista a um álbum da coleção (decisão do PO em 01/12/2026: a CCD034 acrescenta, a CCD013 reaproveita).
 - **Sucesso:** `200` `{ data, meta }`; lista vazia quando a categoria não tem cartas (R5).
 - **Erros:** `400 VALIDATION_ERROR` (uuid inválido), `401`, `403` para `ADMIN` — R1.
 
@@ -85,7 +85,7 @@ Convenções do ADR-011: `/api/v1`, `{ data }` / `{ data, meta }`, erros `{ erro
 |---|---|---|
 | `src/domains/catalog/catalog.service.ts` · `catalog.repository.ts` + `.spec.ts` | `ensureSameCategoryAsAlbum` aceita descendente; troca de franquia do álbum leva a árvore antiga | ADR-093 |
 | `src/domains/catalog/catalog-import.rows.ts` + `.spec.ts` | mesma regra na importação | ADR-093 |
-| `src/domains/collection/collection-cards.repository.ts` | `categoryId` com CTE recursiva e `COALESCE(c.category_id, a.category_id)` | R3, R4 |
+| `src/domains/collection/collection-cards.repository.ts` | `categoryId` com CTE recursiva e `COALESCE(c.category_id, a.category_id)`; filtro `albumId` | R3, R4, R7 |
 | `src/domains/collection/collection-categories.repository.ts` | opções do álbum com `ownedCount` | R2, R7 |
 | `src/domains/collection/collection.service.ts` + `.spec.ts` · `collection.validator.ts` | `listCategories(userId, albumId)`, schema de `albumId` | R2, R7 |
 | `collection.controller.ts` · `collection.routes.ts` · `collection.swagger.ts` | rota nova, `authorize('CUSTOMER', 'SELLER')` nas duas rotas | R1 |
