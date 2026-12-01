@@ -2,7 +2,7 @@
 |---|---|
 | Finalidade/Objetivo | Como Vendedor preciso criar um anúncio para disponibilizar minhas cartas para venda no marketplace. |
 | Atores | Vendedor |
-| Pré Condições | O usuário deve estar autenticado com perfil de Vendedor, com a conta de recebimento pronta (Conectar Conta de Recebimento) e um endereço principal cadastrado, que é a origem do frete. |
+| Pré Condições | O usuário deve estar autenticado com perfil de Vendedor, com a conta de recebimento pronta (Conectar Conta de Recebimento), um endereço principal cadastrado, que é a origem do frete, e um nome de usuário (@), que identifica o vendedor no anúncio e no perfil público (CCD080, L12). |
 
 ### Fluxo Principal
 

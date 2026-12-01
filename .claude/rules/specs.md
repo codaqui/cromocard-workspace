@@ -9,7 +9,7 @@ paths:
   modelos em `specs/template/`. Fluxo e índice em `specs/README.md`.
 - As specs nunca vão para `docs/`: lá fica só a documentação, que é a fonte da verdade de onde a spec deriva.
 - Nome da pasta: `CCDnnn-` + o nome do arquivo do caso de uso sem o número. Nas inconsistências conhecidas do
-  `CLAUDE.md` (ex.: `80-visualizar-quantidade-disponivel.md` é Visualizar Dados do Vendedor), use o nome do conteúdo e confirme com o usuário.
+  `CLAUDE.md` (ex.: `80-visualizar-dados-do-vendedor.md` é Visualizar Dados do Vendedor), use o nome do conteúdo e confirme com o usuário.
 - User stories quase iguais (mesmo endpoint, como CCD014/015/016) só dividem uma spec se o usuário decidir: a pasta
   leva o primeiro código e o cabeçalho lista os outros.
 
