@@ -1,6 +1,6 @@
 # CCD018 — Remover Carta
 
-- **Status:** Aprovada
+- **Status:** Planejada
 - **Fase:** MVP
 - **User story:** #124 `CCD018 -Remover Carta`
 - **Caso de uso:** [18-remover-carta.md](../../docs/Casos-De-Uso/18-remover-carta.md)
