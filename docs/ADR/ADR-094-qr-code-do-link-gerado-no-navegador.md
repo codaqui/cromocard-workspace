@@ -17,8 +17,10 @@ mão (Reed-Solomon, máscaras, níveis de correção) é trabalho grande e fáci
 
 ## Decisão
 
-1. **Usar a biblioteca `qrcode`** (npm; licença e versão a confirmar na instalação) no frontend, só no navegador, para
-   desenhar o QR do link público num `<canvas>` ou como SVG. O link nunca sai do navegador para um serviço de terceiros.
+1. **Usar a biblioteca `qrcode`** (npm, versão `^1.5.4`, licença MIT; os tipos vêm do `@types/qrcode` `^1.5.6`, MIT, em
+   `devDependencies`) no frontend, só no navegador. A `create()` da biblioteca devolve a matriz do código, que o
+   `ShareQrCode` desenha como SVG no React, com as cores dos tokens (sem `<canvas>` e sem `innerHTML`). O link nunca sai
+   do navegador para um serviço de terceiros.
 2. **Um componente só** (`ShareQrCode`, em `src/features/collection/album-share/`) encapsula a biblioteca: o resto do app
    não importa `qrcode` direto. Se outra tela precisar de QR (a CCD012, por exemplo), o componente sobe para
    `src/components/` e passa a ser compartilhado.
@@ -39,8 +41,8 @@ mão (Reed-Solomon, máscaras, níveis de correção) é trabalho grande e fáci
 
 ## Consequências
 
-- Uma dependência nova no `package.json` do frontend (e o pacote de tipos, se a versão escolhida não trouxer os seus:
-  a confirmar na instalação), carregada só na tela do modal (import dinâmico, para não pesar o bundle inicial).
+- Uma dependência nova no `package.json` do frontend (`qrcode`) e o pacote de tipos (`@types/qrcode`, a versão 1.5 não
+  traz os seus), carregada só quando o modal abre (import dinâmico, para não pesar o bundle inicial).
 - O QR funciona offline e sem expor o link a terceiros.
 - A CCD020 (T12) registra a decisão antes do código; a T15 cria o `ShareQrCode`.
 - Se o PO recusar, o bloco "QR Code Rápido" sai do modal até outra decisão, e o R13 volta para a spec como lacuna.
