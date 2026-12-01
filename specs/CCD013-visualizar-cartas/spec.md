@@ -4,7 +4,7 @@
 - **Fase:** MVP
 - **User story:** #119 `CCD013 -Visualizar Cartas`
 - **Caso de uso:** [13-visualizar-cartas.md](../../docs/Casos-De-Uso/13-visualizar-cartas.md)
-- **Atores:** Cliente · **Pré-condições:** autenticado e acessando os detalhes de um álbum
+- **Atores:** Cliente · **Pré-condições:** autenticado e acessando os detalhes de um álbum da sua coleção
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
 - **Aprovação:** —
 
@@ -41,10 +41,10 @@
 | R6 | Álbum sem cartas mapeadas mostra, no lugar da grade, o estado vazio no estilo de `1160-29088` com a mensagem "Nenhuma carta cadastrada para este álbum ainda" | Estado | `13`, FA 1 (L6) |
 | R7 | Enquanto as cartas carregam, a tela mostra o estado de carregando; se a API falha, mostra o estado de erro com a mensagem da API | Estado | ADR-041, Erros e Consequências (`LoadingState`, `ErrorState`) |
 | R8 | Cada tela desta user story fica igual ao seu frame do Figma (seção **Telas (Figma)**): layout, medidas, espaçamentos, cores, tipografia, ícones, imagens, textos e estados | Fidelidade | Figma (frames da seção Telas: `1160-23696`); ADR-060, itens 1 e 5; `CLAUDE.md`, Figma |
-| R9 | Cada carta mostra a imagem, o número (`cards.number`), o nome, o subtítulo (`cards.description`), a variante (a primeira de `cards.variants`) e o "Preço médio" (média de `price_history` nos últimos 30 dias; sem preço, "—") | Tela | `13`, FP 4; EA-061-05 (L7) |
+| R9 | Cada carta mostra a imagem, o número (`cards.number`), o nome, o subtítulo (`cards.description`), a variante (a primeira de `cards.variants`) e o "Preço médio" (média de `price_history` com `source = SALE` nos últimos 30 dias; sem preço, "—") | Tela | `13`, FP 4; EA-061-05 (L7) |
 | R10 | As abas "Todas", "Possuo", "Faltantes" e "Repetidas" filtram pelo status e mostram a contagem; as cartas vêm pelo número, 24 por vez, com "Carregar mais" e "Exibindo <n> de <total> itens" | Ação | `13`, FP 3, FA 4 e FA 5 (L8) |
 | R11 | O cabeçalho mostra a capa, o título, a editora, a categoria e o total de cartas do álbum, e o seletor "COLEÇÃO:" troca entre os álbuns da coleção do cliente; os selos do Figma não entram | Tela | `13`, FP 3 (L9) |
-| R12 | O bloco "Dica: marque cada carta do álbum" aparece como no frame, e "Comprar Faltantes" usa `underConstructionRoute` até existir a busca do marketplace (CCD078) | Tela | Figma `1160-23696` (L10) |
+| R12 | O bloco "Dica: marque cada carta do álbum" aparece como no frame, e "Comprar Faltantes" usa `underConstructionRoute` até existir a busca do marketplace (CCD078) | Tela | `13`, FP 5; Figma `1160-23696` (L10) |
 
 ## Critérios de aceite
 
@@ -66,10 +66,10 @@
 | Tabela | Colunas e enums usados | Observação |
 |---|---|---|
 | `user_albums` | `collection_id`, `album_id`, `deleted_at` | o álbum está na coleção (L2) |
-| `albums` | `title`, `publisher`, `cover_url`, `total_cards`, `category_id`, `deleted_at` | cabeçalho, se entrar (L9) |
+| `albums` | `title`, `publisher`, `cover_url`, `total_cards`, `category_id`, `deleted_at` | cabeçalho (L9) |
 | `cards` | `album_id`, `number`, `name`, `description`, `variants`, `front_image_url`, `status` (`card_status`: `ACTIVE`), `deleted_at` | único por (`album_id`, `number`); `status` default `ACTIVE` |
 | `collection_cards` | `collection_id`, `card_id`, `status` (`OWNED`, `MISSING`, `DUPLICATE`), `quantity`, `deleted_at` | único por (`collection_id`, `card_id`) |
-| `price_history` | `card_id`, `price`, `reference_date` | só se o preço médio entrar (L7) |
+| `price_history` | `card_id`, `price`, `reference_date`, `source` (`SALE`) | preço médio dos últimos 30 dias (L7; EA-061-05) |
 
 ## Telas (Figma)
 
@@ -112,4 +112,4 @@
 | L7 | Os campos do cartão do Figma não estão no caso de uso. Fazem sentido? De onde vêm? (proposta: sim; número = `cards.number`, variante = primeira de `cards.variants`, subtítulo = `cards.description`, preço médio = média de `price_history` nos últimos 30 dias, como no EA-061-05) | Sim: número = `cards.number`, variante = primeira de `cards.variants`, subtítulo = `cards.description`, preço médio = média de `price_history` nos últimos 30 dias (EA-061-05). Lucca Rocha, 30/11/2026 | `13`, FP 4; R9 |
 | L8 | Abas por status com contagem, ordenação e "Exibindo <n> de <total> itens" só existem no Figma. Fazem sentido? Há paginação? (proposta: sim; abas filtram pelo status; ordem por número; 24 cartas por página com "Carregar mais") | Sim: as abas filtram pelo status, com contagem; a ordem é pelo número; 24 cartas por vez com "Carregar mais" e "Exibindo <n> de <total> itens". Lucca Rocha, 30/11/2026 | `13`, FP 3, FA 4 e FA 5; R10 |
 | L9 | O cabeçalho do Figma (seletor "COLEÇÃO:" para trocar de álbum, selos e "Panini • Futebol • 54 cartas catalogadas") não está no caso de uso, e o DBML não tem coluna para os selos. O que entra? (proposta: capa, título, editora, categoria e total de cartas; o seletor lista os álbuns da coleção; os selos saem do Figma) | Capa, título, editora, categoria e total de cartas; o seletor "COLEÇÃO:" lista os álbuns da coleção; os selos saem do Figma. Lucca Rocha, 30/11/2026 | `13`, FP 3; R11; Telas |
-| L10 | O bloco "Dica: marque cada carta do álbum" com "Comprar Faltantes" só existe no Figma. Faz sentido? O que "Comprar Faltantes" abre? (proposta: sim; abre o marketplace filtrado pelas cartas faltantes do álbum, CCD078) | A dica aparece como no frame; "Comprar Faltantes" usa `underConstructionRoute` até existir a busca do marketplace (CCD078). Lucca Rocha, 30/11/2026 | R12; Telas |
+| L10 | O bloco "Dica: marque cada carta do álbum" com "Comprar Faltantes" só existe no Figma. Faz sentido? O que "Comprar Faltantes" abre? (proposta: sim; abre o marketplace filtrado pelas cartas faltantes do álbum, CCD078) | A dica aparece como no frame; "Comprar Faltantes" usa `underConstructionRoute` até existir a busca do marketplace (CCD078). Lucca Rocha, 30/11/2026 | `13`, FP 5; R12; Telas |
