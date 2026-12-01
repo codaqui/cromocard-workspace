@@ -1,6 +1,6 @@
 # CCD036 — Adicionar Carta ao Portfólio
 
-- **Status:** Planejada
+- **Status:** Em implementação
 - **Fase:** MVP
 - **User story:** #139 `CCD036 - Adicionar Carta ao Portfólio`
 - **Caso de uso:** [36-adicionar-carta-ao-portfolio.md](../../docs/Casos-De-Uso/36-adicionar-carta-ao-portfolio.md)
@@ -86,8 +86,8 @@
 
 | Tela | Frame | Requisitos | Veredito |
 |---|---|---|---|
-| Álbuns - detalhe do álbum ("+ Adicionar carta") | [1160-23696](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-23696) | R2, R7 | ✅ Bate |
-| Álbuns - adicionar carta | [1160-28449](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-28449) | R3, R4, R5, R8, R9 | ⚠️ Bate com as decisões de 30/11/2026, mas o frame ainda não tem o campo de quantidade ao lado de "Adicionar" nem o "Atualizar quantidade" no selo (L4, L5): o Gabriel ajusta o frame; até lá, seguem o estilo da tela |
+| Álbuns - detalhe do álbum ("+ Adicionar carta") | [1160-23696](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-23696) | R2, R7 | ✅ Bate no que esta story muda (a carta entra com a quantidade e as contagens das abas mudam); a barra de progresso é da CCD019 (CCD022, L10) |
+| Álbuns - adicionar carta | [1160-28449](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-28449) | R3, R4, R5, R8, R9 | ⚠️ Bate com as decisões de 30/11/2026, mas o frame ainda não tem o campo de quantidade ao lado de "Adicionar" nem o "Atualizar quantidade" no selo (L4, L5): o Gabriel ajusta o frame; até lá, seguem o estilo da tela. Implementado em 01/12/2026: o campo de quantidade tem a cor e a borda do campo de busca do modal, e "Salvar" e "Cancelar" ficam ao lado dele; o resto bate com o frame em 1280 px |
 
 - **Diferenças com o Figma** (decisão em Lacunas e decisões): modal — o FP 4 antigo pedia "Adicionar ao
   Portfólio" e a quantidade; o Figma tem só "Adicionar" (L3, L4). O FA 1 pede oferecer atualizar a quantidade; o Figma
