@@ -1,12 +1,12 @@
 # CCD036 — Adicionar Carta ao Portfólio
 
-- **Status:** Rascunho
+- **Status:** Aprovada
 - **Fase:** MVP
 - **User story:** #139 `CCD036 - Adicionar Carta ao Portfólio`
 - **Caso de uso:** [36-adicionar-carta-ao-portfolio.md](../../docs/Casos-De-Uso/36-adicionar-carta-ao-portfolio.md)
 - **Atores:** Cliente · **Pré-condições:** cliente autenticado (a exigência de ter um álbum saiu: L1)
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** —
+- **Aprovação:** Daniel Andrade, em 01/12/2026, com as decisões de Lucca Rocha; sem a validação do PO, por falta de tempo
 
 ## Objetivo
 
