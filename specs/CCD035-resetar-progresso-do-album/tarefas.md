@@ -2,23 +2,32 @@
 
 - **Plano:** [plano.md](plano.md) · **User story:** AB#138
 - Ordem de execução de cima para baixo. `[P]` = pode ser feita em paralelo com a anterior.
-- Depende da CCD007, CCD019 e CCD013; o menu "⋯" pode vir da CCD011.
+- Refeitas em 01/12/2026 sobre o código atual; os IDs e os `AB#` das Tasks de 22/11/2026 continuam.
+- Os PRs dos apps ficam empilhados sobre a `feature/125-visualizar-progresso` (CCD019).
 
 ## Backend — `apps/cromocard-backend`, branch `feature/138-resetar-progresso-do-album`
 
-- [ ] **T1** · Criar service de resetar o progresso do álbum — R1, R4–R6 · CA1, CA2 · AB#1133
-  - Pronto quando: `collection-reset.service.spec.ts` cobre o reset, outro álbum intacto, álbum sem marcação e o `404`, com 90% de cobertura.
-- [ ] **T2** · Criar endpoint POST /collections/me/albums/:albumId/reset — R1, R5 · CA1, CA2, CA4, CA5 · AB#1134
-  - Pronto quando: a rota aparece no `/docs` e `tests/integration/collection-reset.spec.ts` cobre `200`, `401`, `403`, `404` e a restauração ao re-marcar.
+- [ ] **T1** · Criar service de resetar o progresso do álbum — R1, R4–R6, R10 · CA1, CA2, CA8 · AB#1133
+  - Pronto quando: `collection-album-reset.service.spec.ts` cobre o reset, outro álbum intacto, o `422` sem carta
+    possuída e o `404`, com o erro, o repository (trava, exclusão lógica e progresso) e 90% de cobertura.
+- [ ] **T2** · Criar endpoint POST /collections/me/albums/:albumId/reset — R1, R5, R11 · CA1, CA2, CA4, CA5, CA8, CA9 · AB#1134
+  - Pronto quando: a rota aparece no `/docs` e `tests/integration/collection-album-reset.spec.ts` cobre `200`, `401`,
+    `403`, `404`, `422` e a restauração ao marcar de novo pelo `PATCH` da CCD014.
 
 ## Frontend — `apps/cromocard-frontend`, branch `feature/138-resetar-progresso-do-album`
 
 - [ ] **T3** [P] · Criar mutação e textos do reset do álbum — R3, R4, R7 · AB#1135
-  - Pronto quando: o typecheck passa e a mutação invalida grade, progresso e lista de álbuns.
-- [ ] **T4** · Criar item Resetar progresso no menu do álbum — R2, R9 · CA6 · AB#1136
-  - Pronto quando: `AlbumActionsMenu.spec.tsx` cobre o item e o desabilitado (depende da L1); print em 1280 px igual ao frame `1160-26090` e sem quebra em 375/768/1024 px.
+  - Pronto quando: o typecheck passa e a mutação recarrega o cabeçalho e as listas do álbum.
+- [ ] **T4** · Criar item Resetar progresso no menu do álbum — R2, R9, R10 · CA6, CA8 · AB#1136
+  - Pronto quando: `AlbumActionsMenu.spec.tsx` cobre o item, o desabilitado (L1) e "Remover da minha coleção" levando à
+    página em construção (L5); print em 1280 px igual ao frame `1160-26090` e sem quebra em 320, 360, 768, 1024, 1366 e
+    1920 px.
 - [ ] **T5** · Criar confirmação de resetar o progresso — R3, R7, R8, R9 · CA1, CA3, CA7 · AB#1137
-  - Pronto quando: `ResetProgressDialog.spec.tsx` e `AlbumDetailPage.spec.tsx` cobrem confirmar, cancelar e "✕"; print em 1280 px igual ao frame `1160-27304` e sem quebra em 375/768/1024 px.
+  - Pronto quando: `ResetProgressDialog.spec.tsx` e `AlbumDetailPage.spec.tsx` cobrem confirmar, cancelar, "✕" e o erro;
+    print em 1280 px igual ao frame `1160-27304` e sem quebra em 320, 360, 768, 1024, 1366 e 1920 px.
+- [ ] **T7** · Abrir a confirmação pelo "⋮" do cartão de Meus álbuns — R2
+  - Pendente (L6): o `AlbumOptionsMenu` está na pilha da CCD008; esta story só exporta o `ResetProgressDialog`.
+  - Pronto quando: "Resetar progresso" do "⋮" abre a mesma confirmação, no lugar do link para `/albuns/:id/resetar`.
 
 ## Fechamento — workspace
 
@@ -30,7 +39,7 @@
 | Requisito | Tarefas |
 |---|---|
 | R1 | T1, T2 |
-| R2 | T4 |
+| R2 | T4, T7 |
 | R3 | T3, T5 |
 | R4 | T1, T3 |
 | R5 | T1, T2 |
@@ -38,3 +47,5 @@
 | R7 | T3, T5 |
 | R8 | T5 |
 | R9 | T4, T5 |
+| R10 | T1, T4 |
+| R11 | T2 |
