@@ -11,18 +11,18 @@
 - ~~**T1**~~ · Registrar o ADR da busca textual sem acentos · AB#948 — cancelada: a busca não ignora acento (L2).
 - ~~**T2**~~ · Criar migration da extensão unaccent e o seed da busca · AB#949 — cancelada pela L2; os dados de teste ficam nos
   testes de integração.
-- [ ] **T3** · Criar validator da busca global — R4 · CA9 · AB#950
+- [x] **T3** · Criar validator da busca global — R4 · CA9 · AB#950
   - Pronto quando: `search.validator.spec.ts` cobre `q` com `trim`, 1, 2, 100 e 101 caracteres e a paginação padrão 8.
-- [ ] **T4** · Criar buscas públicas de usuários, grupos e álbuns nos domínios — R9–R11, R16 · CA10, CA11 · AB#951
+- [x] **T4** · Criar buscas públicas de usuários, grupos e álbuns nos domínios — R9–R11, R16 · CA10, CA11 · AB#951
   - Pronto quando: `users`, `community/groups-search` e `catalog/public-albums` têm `searchPublic` e `countPublic` com os
     filtros das Regras (papéis, status, `salesCount`, `membersCount`, categoria raiz), exportados pelos módulos.
-- [ ] **T5** · Criar service da busca global com abas e contagens — R5–R11, R15, R16 · CA1, CA7 · AB#952
+- [x] **T5** · Criar service da busca global com abas e contagens — R5–R11, R15, R16 · CA1, CA7 · AB#952
   - Pronto quando: `search.service.spec.ts` cobre a aba "Tudo" (4, 2, 2 e 2, com os anúncios do `GET /listings`), as contagens
     (cartas do catálogo) e o vazio.
-- [ ] **T6** · Criar rotas GET /search e /search/<grupo>, swagger e module — R1, R6 · CA1, CA2, CA7–CA10 · AB#953
+- [x] **T6** · Criar rotas GET /search e /search/<grupo>, swagger e module — R1, R6 · CA1, CA2, CA7–CA10 · AB#953
   - Pronto quando: as rotas aparecem no `/docs`, estão em `src/routes.ts` e `tests/integration/search.spec.ts` cobre `200` sem
     token, `400`, os limites, "Carregar mais" e o que fica de fora (CA10).
-- [ ] **T7** · Criar endpoints públicos do álbum e das cartas do álbum — R12, R13 · CA5 · AB#954
+- [x] **T7** · Criar endpoints públicos do álbum e das cartas do álbum — R12, R13 · CA5 · AB#954
   - Pronto quando: `GET /albums/:id` e `/albums/:id/cards` (busca e 8 por vez) passam em `tests/integration/public-albums.spec.ts`,
     com `404 ALBUM_NOT_FOUND` para o `INACTIVE`.
 

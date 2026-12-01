@@ -8,14 +8,14 @@
 
 ## Backend — `apps/cromocard-backend`, branch `feature/107-buscar-global`
 
-- [ ] **T1** · Criar validator da pesquisa de cartas do catálogo — R13 · AB#1097
+- [x] **T1** · Criar validator da pesquisa de cartas do catálogo — R13 · AB#1097
   - Pronto quando: o `.spec.ts` cobre `q` opcional (1, 2 e 101 caracteres), filtros uuid e a paginação padrão 8.
-- [ ] **T2** · Criar repository e service da pesquisa de cartas do catálogo — R3–R9, R12 · CA1–CA6, CA10 · AB#1098
+- [x] **T2** · Criar repository e service da pesquisa de cartas do catálogo — R3–R9, R12 · CA1–CA6, CA10 · AB#1098
   - Pronto quando: `cards.catalog-search.spec.ts` cobre nome, número, cada filtro, a subárvore da categoria, a combinação e o
     mapeamento.
-- [ ] **T3** · Criar endpoints públicos GET /search/cards, /albums, /rarities e /languages — R5, R7, R8, R13 · AB#1099
+- [x] **T3** · Criar endpoints públicos GET /search/cards, /albums, /rarities e /languages — R5, R7, R8, R13 · AB#1099
   - Pronto quando: as rotas aparecem no `/docs`, sem token, e as opções vêm na ordem da L11.
-- [ ] **T4** · Cobrir a pesquisa de cartas nos testes de integração — R3–R13 · CA1–CA8, CA10 · AB#1100
+- [x] **T4** · Cobrir a pesquisa de cartas nos testes de integração — R3–R13 · CA1–CA8, CA10 · AB#1100
   - Pronto quando: `tests/integration/search-cards.spec.ts` passa com o PostgreSQL de teste, sem token.
 
 ## Frontend — `apps/cromocard-frontend`, branch `feature/107-buscar-global`
