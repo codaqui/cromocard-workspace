@@ -61,13 +61,14 @@
 - **CA8** (R7) — **Dado** a tela implementada aberta em 1280 px com os mesmos dados do frame, **quando** o print dela é comparado lado a lado com o print do frame `1112-9866` (métricas zeradas, sem conta de recebimento), **então** não há diferença de layout, medida, espaçamento, cor, fonte, texto, ícone ou imagem; e em 375, 768 e 1024 px o mesmo design se adapta sem quebra, corte nem rolagem horizontal.
 - **CA9** (R7) — **Dado** a tela implementada aberta em 1280 px com os mesmos dados do frame, **quando** o print dela é comparado lado a lado com o print do frame `1112-10347` (métricas zeradas, conta em verificação), **então** não há diferença de layout, medida, espaçamento, cor, fonte, texto, ícone ou imagem; e em 375, 768 e 1024 px o mesmo design se adapta sem quebra, corte nem rolagem horizontal.
 
-- **CA10** (R7) — **Dado** cada tela implementada aberta em 1280 px com os mesmos dados do frame, **quando** o print dela é comparado lado a lado com o print do frame correspondente (`675-8493`), **então** não há diferença de layout, medida, espaçamento, cor, fonte, texto, ícone ou imagem; e em 375, 768 e 1024 px o mesmo design se adapta sem quebra, corte nem rolagem horizontal.
+- ~~**CA10**~~ removido: a tela "Financeiro e extrato" (`675-8493`) ficou fora desta user story e vira caso de uso novo (L6).
+
 ## Dados
 
 | Tabela | Colunas e enums usados | Observação |
 |---|---|---|
 | `orders` | `seller_id`, `status` (`order_status`), `items_amount`, `quantity`, `platform_fee`, `paid_at`, `delivered_at`, `released_at`, `created_at` | só leitura; status concluído conforme a L1; a data de referência do período conforme a L2 |
-| `listings` | `seller_id`, `status`, `available_quantity` | só para o cartão "Anúncios Ativos", se a L3 decidir implementar |
+| `listings` | `seller_id`, `status`, `available_quantity` | só para o cartão "Anúncios Ativos" (R10, L3), pelos totais da CCD076 |
 
 ## Telas (Figma)
 

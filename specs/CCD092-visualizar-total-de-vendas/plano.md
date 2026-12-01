@@ -102,7 +102,7 @@ Convenções do ADR-011: `/api/v1`, `{ data }`, JSON camelCase, dinheiro como st
 | CA11 | trocar o período muda cartões, gráfico e ranking; "Este Mês" é o padrão | `SellerDashboard.spec.tsx` · integração |
 | CA12 | liberado R$ 300 e a liberar R$ 200 | `seller-sales.service.spec.ts` · integração |
 | CA13 | variação +20%, melhor dia e vendas de hoje | `seller-sales.service.spec.ts` · `SalesChart.spec.tsx` |
-| CA7–CA10 | print em 1280 px igual aos frames `492-2007`, `1112-9866` e `1112-10347`, sem quebra em 375/768/1024 px | validação no navegador (`/cromocard-desenvolver`, fases 6 e 7) |
+| CA7–CA9 | print em 1280 px igual aos frames `492-2007`, `1112-9866` e `1112-10347`, sem quebra em 375/768/1024 px | validação no navegador (`/cromocard-desenvolver`, fases 6 e 7) |
 
 ## Decisões técnicas
 
