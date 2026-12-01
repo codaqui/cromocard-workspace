@@ -1,6 +1,6 @@
 # CCD023 — Solicitar Cadastro da Carta
 
-- **Status:** Aprovada
+- **Status:** Planejada
 - **Fase:** MVP
 - **User story:** #156 `CCD023 - Solicitar Cadastro da Carta`
 - **Caso de uso:** [23-solicitar-cadastro-da-carta.md](../../docs/Casos-De-Uso/23-solicitar-cadastro-da-carta.md)
