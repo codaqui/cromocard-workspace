@@ -132,3 +132,28 @@ Na subpasta `src/features/collection/album-detail/`.
   salvo antes de a API aceitar (R5, R6).
 - A ação de quantidade usa a mesma fila (`scope`) das marcações do álbum, para um "+" logo depois de um "Possuo" chegar
   à API na ordem dos cliques.
+
+## Desvios na implementação
+
+- O campo da quantidade ganhou um hook próprio, `hooks/useQuantityEditor.ts`, que não estava na tabela: ele guarda o
+  rascunho, confirma com Enter ou ao sair do campo, desiste com Esc e valida com o `cardQuantitySchema`. O
+  `CardQuantityControl` fica só com a apresentação.
+- `album-detail.queries.ts` ganhou o `useSavingCards(albumId)`, que lê as ações pendentes da fila do álbum
+  (`useMutationState`), para o controle da carta esperar a resposta também quando um "Possuo" ainda está na fila. A
+  configuração da fila (`mutationKey`, `scope`, gravar a última resposta e recarregar as listas) foi para uma função
+  comum, usada pela marcação e pela quantidade.
+- Três tokens novos em `styles/tokens.css`: a largura do campo e do alerta (`--size-album-detail-quantity-input` e
+  `--size-album-detail-quantity-alert`) e a opacidade do controle da carta faltante (`--opacity-album-detail-missing`,
+  0,5, medida no frame).
+- Na comparação com o frame `1160-23696`, o `CardQuantityControl.module.css` (da CCD013) estava com as cores da caixa e dos
+  botões trocadas, e a carta faltante apagava só o rótulo e o número: agora a caixa usa `--color-neutral-soft`, os botões
+  `--color-surface-raised`, o controle inteiro da faltante fica apagado, como no frame, e o "−" e o "+" usam ícones de
+  traço grosso (`addBold` e `removeBold`, novos no `Icon`), como os do frame. Na lista, as ações quebram a
+  linha até 64rem, para o campo aberto não empurrar o "Ver Detalhes" para fora da carta em 320 px.
+- Na API, o `quantity` fora do intervalo (-1, 0, 1000) responde a mensagem "Informe um número inteiro de 1 a 999."; um
+  decimal, um texto, o corpo vazio ou `status` e `quantity` juntos respondem a mensagem da união ("Informe o status
+  (possuo, faltante ou repetida) ou a quantidade, de 1 a 999."). Os dois são `400 VALIDATION_ERROR`. O corpo do `status`
+  (CCD014) também passou a ser estrito: uma chave a mais responde `400`.
+- O progresso do álbum segue a CCD014: a transação ainda grava `user_albums.progress_percentage`, e a L12 da CCD014
+  (decisão do PO de 01/12/2026, progresso calculado na hora, sem gravar a coluna) chega a esta story por merge quando a
+  CCD014 for ajustada.
