@@ -6,23 +6,23 @@
 
 ## Backend — `apps/cromocard-backend`, branch `feature/350-editar-perfil-vendedor`
 
-- [ ] **T1** · Criar o perfil da loja do vendedor no seed — R2 · AB#1484
+- [x] **T1** · Criar o perfil da loja do vendedor no seed — R2 · AB#1484
   - Pronto quando: um vendedor credenciado do seed tem bio e logo (`profiles` já existe, sem migration).
-- [ ] **T2** · Criar service do perfil da loja — R2, R3, R5, R7 · CA1, CA4 · AB#1485
+- [x] **T2** · Criar service do perfil da loja — R2, R3, R5, R7 · CA1, CA4 · AB#1485
   - Pronto quando: `seller-profile.service.spec.ts` cobre gravar numa transação, vendedor sem credenciamento (`422`) e os limites da L7.
-- [ ] **T3** · Criar endpoints GET e PATCH /me/seller-profile e a pasta avatars do upload — R1, R5 · CA3, CA6 · AB#1486
+- [x] **T3** · Criar endpoints GET e PATCH /me/seller-profile e a pasta avatars do upload — R1, R5 · CA3, CA6 · AB#1486
   - Pronto quando: as rotas aparecem no `/docs`, estão em `src/routes.ts` e o upload aceita `avatars`.
-- [ ] **T4** · Criar testes de integração do perfil da loja — R1–R7 · CA1, CA3, CA4, CA6 · AB#1487
+- [x] **T4** · Criar testes de integração do perfil da loja — R1–R7 · CA1, CA3, CA4, CA6 · AB#1487
   - Pronto quando: `tests/integration/users/seller-profile.spec.ts` passa, com 90% de cobertura nos arquivos alterados.
 
 ## Frontend — `apps/cromocard-frontend`, branch `feature/350-editar-perfil-vendedor`
 
-- [ ] **T5** [P] · Criar tipos, schema, api e queries do perfil da loja — R3, R7 · CA4 · AB#1488
+- [x] **T5** [P] · Criar tipos, schema, api e queries do perfil da loja — R3, R7 · CA4 · AB#1488
   - Pronto quando: `seller-profile.schemas.spec.ts` passa e o typecheck passa.
-- [ ] **T6** · Criar modal Editar Perfil do Vendedor — R2, R3, R5–R7 · CA1, CA3–CA5, CA7, CA8 · AB#1489
+- [x] **T6** · Criar modal Editar Perfil do Vendedor — R2, R3, R5–R7 · CA1, CA3–CA5, CA7, CA8 · AB#1489
   - Pronto quando: `EditSellerProfileModal.spec.tsx` cobre CA1, CA3–CA5 e CA7; print em 1280 px igual ao frame `675-4627` e sem
     quebra em 375/768/1024 px.
-- [ ] **T7** · Ligar Editar perfil da loja na Visão geral do vendedor — R2 · CA1 · AB#1490
+- [x] **T7** · Ligar Editar perfil da loja na Visão geral do vendedor — R2 · CA1 · AB#1490
   - Pronto quando: o botão abre o modal e, salvo, aparece "Perfil da loja atualizado".
 
 ## Fechamento — workspace
