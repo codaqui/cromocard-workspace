@@ -389,6 +389,7 @@ Table cards [headercolor: #2E7D5B] {
     code [name: 'idx_cards_code_trgm', note: 'GIN gin_trgm_ops, so entre as nao excluidas: busca (ADR-082)']
     category_id [name: 'idx_cards_category_id', note: 'So entre as nao excluidas: filtro e contagem por categoria (ADR-082)']
     rarity_id [name: 'idx_cards_rarity_id', note: 'So entre as nao excluidas: filtro por raridade (ADR-082)']
+    (status, created_at) [name: 'idx_cards_status_created_at', note: 'So entre as nao excluidas: contagens do dashboard (ADR-092)']
   }
 }
 
