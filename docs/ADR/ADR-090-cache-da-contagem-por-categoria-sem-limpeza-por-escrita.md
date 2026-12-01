@@ -1,6 +1,6 @@
 # ADR-090 — Cache da contagem por categoria sem limpeza a cada escrita
 
-- **Status:** Proposto (aguardando validação do PO)
+- **Status:** Aceito (validado pelo PO, Felipe Consulim, em 2026-12-01)
 - **Data:** 2026-12-01
 - **Decisores:** Lucas Lima (infraestrutura); validação: Felipe Consulim (PO)
 - **Substitui parcialmente:** ADR-083 (itens 1 e 2: a limpeza do cache a cada escrita)

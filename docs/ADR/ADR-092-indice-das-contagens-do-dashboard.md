@@ -1,6 +1,6 @@
 # ADR-092 — Índice das contagens de cartas ativas do dashboard
 
-- **Status:** Proposto (aguardando validação do PO)
+- **Status:** Aceito (validado pelo PO, Felipe Consulim, em 2026-12-01)
 - **Data:** 2026-12-01
 - **Decisores:** Lucas Lima (infraestrutura); validação: Felipe Consulim (PO)
 - **Complementa:** ADR-082 (índices do catálogo)

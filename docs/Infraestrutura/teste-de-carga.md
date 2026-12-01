@@ -341,7 +341,7 @@ teste. Três versões do código:
 | 2 | Carga média | + ADRs 090 e 092 | 34,7 → **34,8 req/s** | < 500 ms; p99 < 1 s | 0% | 83 | ⚠️ Todas as metas de latência e de erro passam; só a fila (meta 0) reprova |
 | 3 | Carga de pico | + ADRs 090 e 092 | 105 → **63 req/s** | 2,1 s (listagem) / 10,6 s (criar carta) | 0,37% | 36.711 | ❌ PostgreSQL a 189% de CPU em média; a `api` a 38% |
 
-**O que piorou na `develop` e foi corrigido** ([ADR-090](../ADR/ADR-090-cache-da-contagem-por-categoria-sem-limpeza-por-escrita.md) e [ADR-092](../ADR/ADR-092-indice-das-contagens-do-dashboard.md), Propostos):
+**O que piorou na `develop` e foi corrigido** ([ADR-090](../ADR/ADR-090-cache-da-contagem-por-categoria-sem-limpeza-por-escrita.md) e [ADR-092](../ADR/ADR-092-indice-das-contagens-do-dashboard.md), aceitos pelo PO em 01/12):
 
 1. O cache do ADR-083 era apagado a cada escrita (~12 por segundo na mistura) e descartava a leitura que começou
    antes de uma escrita. Com a consulta levando ~300 ms, quase nada era guardado: a consulta recursiva rodou 1.984
@@ -367,7 +367,7 @@ de todas as metas de latência e sem erros; a fila ainda descarta 83 iterações
 
 **Próximos passos:**
 
-1. Validar os ADRs 090 e 092 com o PO e levar a branch `feature/ajustes-do-teste-de-carga` do backend para a `develop`.
+1. Levar a branch `feature/ajustes-do-teste-de-carga` do backend para a `develop`.
 2. Atacar a listagem de cartas (recomendação 3 de 30/11): a ordenação da listagem sem busca e o `COUNT` dela.
 3. Repetir os testes 2 e 3; com o pico perto da meta, rodar os testes 4 a 7 e só então as fases 2 e 2b.
 
