@@ -6,7 +6,7 @@
 - **Caso de uso:** [90-denunciar-usuario.md](../../docs/Casos-De-Uso/90-denunciar-usuario.md)
 - **Atores:** Vendedor · **Pré-condições:** o vendedor acessa o perfil ou o chat do usuário comprador
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** Gabriel Nascimento, 2026-11-30 (decisões L1–L10)
+- **Aprovação:** Felipe Consulim (PO), em 01/12/2026 (decisões L1–L10, propostas pelo Gabriel Nascimento em 30/11/2026)
 
 ## Objetivo
 
