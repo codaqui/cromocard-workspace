@@ -109,7 +109,7 @@ SellerListingDetail = SellerListing /* da CCD076 */ & {
 
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `src/features/marketplace/listings/listings.{types,api,queries,labels}.ts` | `SellerListingDetail`, `getMine`, `update`, `remove`, `pause`, `reactivate`, as mutações (que invalidam `listingsKeys.mine()`) e os 8 textos da L11 | R3–R14 |
+| `src/features/marketplace/listings/listings.{types,api,queries,labels}.ts` | `SellerListingDetail`, `getMine`, `update`, `remove`, `pause`, `reactivate`, as mutações (que invalidam `listingsKeys.mine()`) os 4 avisos de sucesso da L11 (os textos de erro chegam no `message` da API) e o formato "hoje às"/"ontem às" da última edição | R3–R14 |
 | `listings.schemas.ts` | `updateListingSchema`, espelho do validator (a descrição apagada vai vazia) | R4, R5 |
 | `hooks/useEditListingForm.ts` · `hooks/useConditionOptions.ts` | formulário do editar (valores atuais, erros da API, foco na quantidade) e as opções de condição, compartilhadas com a criação | R3, R5, R17 |
 | `components/SellerListingActions/` | coluna "Ações" da `SellerListingsTable`: Editar, Pausar ou Reativar, Repor estoque no esgotado, Excluir | R2, R10, R13, R17 |
