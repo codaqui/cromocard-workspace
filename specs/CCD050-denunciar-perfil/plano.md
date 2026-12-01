@@ -76,17 +76,22 @@ No módulo `src/domains/users/profile-reports/`, ao lado do `public-profile/` da
 
 ## Frontend — `apps/cromocard-frontend`
 
-Subpasta `src/features/users/profiles/` (a mesma da página pública da CCD080).
+Direto em `src/features/users/`, com o prefixo do recurso (`profile-report.*`), como o `public-profile.*` da CCD080.
 
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `profile-reports.types.ts` · `profile-reports.schemas.ts` · `profile-reports.labels.ts` | categorias, schema (motivo obrigatório, 500), textos do aviso e da confirmação (L6) | R3–R5, R7 |
-| `profile-reports.api.ts` · `profile-reports.queries.ts` | `reportProfile` | R6 |
-| `components/ReportProfileDialog/` | "Denunciar @<usuário>", categorias de escolha única, "DETALHES (OPCIONAL)", "Cancelar", "✕", "Enviar denúncia", aviso de motivo e a confirmação — frame `1160-17495` (texto de sigilo só com a L4) | R3–R5, R7, R8 |
-| `components/ReportProfileLink/` | "⚑ Denunciar perfil"; visitante recebe o "Entre para continuar" (L1); escondido para o dono (L2) — frame `1160-1396` | R1, R2 |
-| página pública da CCD080 | monta o link | R2 |
+| `profile-report.schemas.ts` · `profile-report.labels.ts` | motivos, schema (motivo obrigatório, 500) e textos do aviso, da confirmação e do 409 (L6) | R3–R5, R7, R11 |
+| `profile-report.api.ts` · `profile-report.queries.ts` | `POST /profiles/:userId/reports` (`profileReportApi.create`, `useReportProfile`) | R6 |
+| `hooks/useProfileReportForm.ts` | formulário, envio e a mensagem do `REPORT_ALREADY_PENDING` | R5, R11 |
+| `hooks/useReportProfileAction.ts` | abre o diálogo ou o "Entre para continuar", esconde o link do dono e controla o aviso de enviado | R1, R2, R12 |
+| `components/ReportProfileDialog/` | "Denunciar @<usuário>" (variante `outlined` do `Modal`), motivos de escolha única, "DETALHES (OPCIONAL)" (`TextField`), "Cancelar", "✕" e "Enviar denúncia" (botão de envio do `<form>`) — frame `1160-17495`; só o sigilo, sem o prazo (L4) | R3–R5, R8 |
+| `components/ReportProfileAction/` | "⚑ Denunciar perfil", o diálogo, o "Entre para continuar" (L1), escondido para o dono (L2) e o `Toast` "Denúncia enviada" (L6) — frame `1160-1396` | R1, R2, R7, R12 |
+| `pages/PublicProfilePage/` | monta o `ReportProfileAction` no lugar do link para a tela em construção | R2 |
+| `routes/paths.ts` · `users.routes.ts` | removem `paths.profileReport`, `profileReportPathFor` e a rota "em construção" | R2 |
+| `components/OverlayDialog/` · `components/FormField/` · `styles/tokens.css` | variante `outlined` do modal (largura, painel, borda e título do frame), variáveis `--field-label-*` e `--field-gap` do campo e os tokens do frame (`--color-dialog-surface`, `--color-dialog-border`, `--color-danger-solid`, `--color-field-border-blue`, `--size-dialog-outlined`, `--size-choice-row`, `--space-7`) | R10 |
 
-- **Reaproveitados:** `Modal`, `Textarea`, `Button`, `Toast`, `FormError` e o diálogo "Entre para continuar" já usado na busca.
+- **Reaproveitados:** `Modal`, `TextField`, `Button`, `Toast`, `FormError`, `VisuallyHidden` e o diálogo "Entre para continuar" (`LoginRequiredDialog`).
+- **Responsividade (L12):** campo de detalhes e botões com 38 px e 13 px, como o frame; até `48rem`, 40 px e 16 px.
 
 ## Testes
 
@@ -96,7 +101,7 @@ Subpasta `src/features/users/profiles/` (a mesma da página pública da CCD080).
 | CA2 | sem motivo: nada enviado, a tela pede o motivo; a API responde `400` | `profile-reports.spec.ts` · `ReportProfileDialog.spec.tsx` |
 | CA3 | detalhe > 500: `400`, nada gravado | `profile-reports.spec.ts` |
 | CA4 | "Cancelar" e "✕" não chamam a API | `ReportProfileDialog.spec.tsx` |
-| CA5 | `401` sem login | `profile-reports.spec.ts` · `ReportProfileLink.spec.tsx` |
+| CA5 | `401` sem login | `profile-reports.spec.ts` · `PublicProfilePage.spec.tsx` |
 | CA6 | conta excluída: `404`; suspenso e bloqueado: `201` | `profile-reports.service.spec.ts` · `profile-reports.spec.ts` |
 | CA9 | denúncia repetida com outra `PENDING`: `409`, uma só gravada | `profile-reports.service.spec.ts` · `pending-report.spec.ts` · `profile-reports.spec.ts` |
 | CA10 | o próprio id: `400 CANNOT_REPORT_SELF`, nada gravado | `profile-reports.service.spec.ts` · `profile-reports.spec.ts` |

@@ -21,7 +21,7 @@
 - [ ] **T5** · Criar modal Denunciar perfil — R3–R5, R7, R8 · CA1, CA2, CA4, CA8 · AB#1270
   - Pronto quando: `ReportProfileDialog.spec.tsx` cobre o envio, o motivo obrigatório e o cancelar; print em 1280 px igual ao frame `1160-17495` e sem quebra em 375/768/1024 px.
 - [ ] **T6** · Acrescentar Denunciar perfil no perfil público — R1, R2 · CA5, CA7 · AB#1271
-  - Pronto quando: `ReportProfileLink.spec.tsx` cobre o visitante (Entre para continuar) e o dono (sem link); print em 1280 px igual ao frame `1160-1396` e sem quebra em 375/768/1024 px.
+  - Pronto quando: `PublicProfilePage.spec.tsx` cobre o visitante (Entre para continuar) e o dono (sem link); print em 1280 px igual ao frame `1160-1396` e sem quebra em 375/768/1024 px.
 
 ## Fechamento — workspace
 

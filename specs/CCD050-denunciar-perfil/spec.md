@@ -6,7 +6,7 @@
 - **Caso de uso:** [50-denunciar-perfil.md](../../docs/Casos-De-Uso/50-denunciar-perfil.md)
 - **Atores:** Cliente · **Pré-condições:** autenticado e com acesso ao perfil que deseja denunciar
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** — (L2, L3, L5, L8, L9 e L11 validadas pelo PO na revisão de codaqui/cromocard-backend#101 em 01/12/2026; L1, L4, L6 e L7 seguem pendentes)
+- **Aprovação:** — (L1–L6, L8, L9, L11 e L12 validadas pelo PO nas revisões de codaqui/cromocard-backend#101 e codaqui/cromocard-frontend#77 em 01/12/2026; a L7, da análise no BackOffice, segue pendente e fora do escopo)
 
 ## Objetivo
 
@@ -72,13 +72,13 @@
 
 | Tela | Frame | Requisitos | Veredito |
 |---|---|---|---|
-| Público - Perfil público do usuário | [1160-1396](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-1396) | R2 | ❌ Não bate: desenhado para o visitante, que vê "Denunciar perfil" sem login (L1) |
-| Público - Perfil público - denunciar perfil | [1160-17495](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-17495) | R3–R5, R8 | ❌ Não bate: promessa de sigilo e prazo de 24 horas só no Figma (L4) |
+| Público - Perfil público do usuário | [1160-1396](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-1396) | R2 | ✅ Bate: o visitante vê "Denunciar perfil", e o link abre o "Entre para continuar" (L1) |
+| Público - Perfil público - denunciar perfil | [1160-17495](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-17495) | R3–R5, R8 | ⚠️ Bate, menos a frase do prazo de 24 horas, que o PO tirou (L4) |
 
-- **Diferenças com o Figma** (decisão em Lacunas e decisões): perfil público — o frame é da visão do visitante ("Entrar",
-  "Criar conta grátis") e mostra "Denunciar perfil"; o `50` exige login (L1).
-- **Só no Figma** (faz sentido implementar? decisão em Lacunas e decisões): "A denúncia é sigilosa: a pessoa não sabe
-  quem denunciou. A moderação analisa em até 24 horas." (L4).
+- **Diferenças com o Figma** (decididas em Lacunas e decisões): perfil público — o frame é da visão do visitante ("Entrar",
+  "Criar conta grátis") e mostra "Denunciar perfil"; o `50` exige login, então o link abre o "Entre para continuar" (L1). No
+  celular e no tablet (até `48rem`), o campo de detalhes e os botões têm 16 px de texto e 40 px de altura (L12).
+- **Só no Figma** (decidido em Lacunas e decisões): "A moderação analisa em até 24 horas." não entra (L4).
 - **O que falta no Figma** (implementar mesmo assim, no estilo da tela): R5 aviso de motivo obrigatório; R7 confirmação de
   denúncia enviada.
 
@@ -92,14 +92,15 @@
 
 | ID | Pergunta | Decisão | Onde foi registrada |
 |---|---|---|---|
-| L1 | O visitante vê "Denunciar perfil" no frame `1160-1396`. Ao selecionar, o que acontece? (proposta: o "Entre para continuar" da busca, `1160-2457`) Ou o link só aparece para quem está logado? | pendente | — |
+| L1 | O visitante vê "Denunciar perfil" no frame `1160-1396`. Ao selecionar, o que acontece? (proposta: o "Entre para continuar" da busca, `1160-2457`) Ou o link só aparece para quem está logado? | O link "⚑ Denunciar perfil" aparece para o visitante, como no frame; ao selecioná-lo, abre o "Entre para continuar" (o diálogo da busca, `1160-2457`) e nada é enviado, porque a API exige login (R1); validada pelo PO (Felipe Consulim, 01/12/2026) na revisão de codaqui/cromocard-frontend#77 | R1, R2; plano (Frontend) |
 | L2 | O dono do perfil vê "Denunciar perfil" na própria página? (proposta: não; a API recusa denunciar a si mesmo com `400`) | Não: o link fica escondido para o dono e a API recusa com `400 CANNOT_REPORT_SELF`; validada pelo PO (Felipe Consulim, 01/12/2026) na revisão de codaqui/cromocard-backend#101 | R12; CA10; plano (Regras) |
 | L3 | Denunciar o mesmo perfil de novo, com uma denúncia ainda `PENDING`, cria outra ou é recusado? | Recusada com `409 REPORT_ALREADY_PENDING`, igual à denúncia pelo chat (CCD047); quando a denúncia deixa de ser `PENDING`, o usuário pode denunciar de novo; validada pelo PO (Felipe Consulim, 01/12/2026) na revisão de codaqui/cromocard-backend#101 | R11; CA9; plano (Regras) |
-| L4 | Só no Figma: "A denúncia é sigilosa: a pessoa não sabe quem denunciou. A moderação analisa em até 24 horas.". Faz sentido prometer sigilo e prazo? (sigilo: a API nunca mostra o denunciante ao denunciado) | pendente | — |
+| L4 | Só no Figma: "A denúncia é sigilosa: a pessoa não sabe quem denunciou. A moderação analisa em até 24 horas.". Faz sentido prometer sigilo e prazo? (sigilo: a API nunca mostra o denunciante ao denunciado) | Só o sigilo: "A denúncia é sigilosa: a pessoa não sabe quem denunciou."; o prazo de 24 horas do frame não entra, porque nenhuma fila do BackOffice analisa denúncia de perfil (L7). O Gabriel é avisado de que o frame promete mais do que o sistema cumpre; validada pelo PO (Felipe Consulim, 01/12/2026) na revisão de codaqui/cromocard-frontend#77 | R3; frame `1160-17495`; plano (Frontend) |
 | L5 | Os motivos são fixos? Como ficam gravados em `reports.reason` (texto da tela ou código)? "Outro motivo" exige detalhes? A lista difere da do chat (CCD047) | Os quatro motivos são fixos e o texto da tela é gravado como está em `reports.reason`; "Outro motivo" não exige detalhe; validada pelo PO (Felipe Consulim, 01/12/2026) na revisão de codaqui/cromocard-backend#101 | R3, R4; plano (Regras) |
-| L6 | Texto exato da confirmação de envio e do aviso de motivo obrigatório; pedir o frame ao Gabriel | pendente | — |
+| L6 | Texto exato da confirmação de envio e do aviso de motivo obrigatório; pedir o frame ao Gabriel | Aviso de motivo obrigatório: "Escolha um motivo para enviar a denúncia."; confirmação: toast "Denúncia enviada" com o detalhe "Obrigado por avisar. Nossa equipe vai analisar o perfil, e a pessoa não sabe quem denunciou."; denúncia repetida: "Você já denunciou este perfil. A moderação está analisando."; falha: "Não foi possível enviar a denúncia. Tente de novo."; validada pelo PO (Felipe Consulim, 01/12/2026) na revisão de codaqui/cromocard-frontend#77 | R5, R7, R11; plano (Frontend) |
 | L7 | Quem analisa a denúncia de perfil? A fila do BackOffice (CCD062) só trata `GROUP_MESSAGE` | pendente | — |
 | L8 | O perfil do frame é de um vendedor: a denúncia usa `PROFILE` ou `SELLER` (CCD083)? (proposta: `PROFILE` sempre que vier desta página) | `PROFILE` sempre que a denúncia vier desta página, também para o vendedor; validada pelo PO (Felipe Consulim, 01/12/2026) na revisão de codaqui/cromocard-backend#101 | R6; plano (Regras) |
 | L9 | O ator é Cliente: `SELLER` e `ADMIN` também denunciam por aqui? (proposta: `CUSTOMER` e `SELLER`) | `CUSTOMER` e `SELLER` denunciam; `ADMIN` recebe `403`; validada pelo PO (Felipe Consulim, 01/12/2026) na revisão de codaqui/cromocard-backend#101 | R13; CA11; plano (Regras) |
 | L10 | A CCD090 (Denunciar Usuário) pede "Denunciar" no perfil do comprador para o vendedor, com o mesmo modal desta spec. Onde fica? | Nesta spec: o "⚑ Denunciar perfil" vale para cliente e vendedor, e a CCD090 fechou sem código. Decisão do Gabriel na CCD090 (30/11/2026) | CCD090, L2; **Fora do escopo** |
 | L11 | O perfil de um usuário suspenso ou bloqueado pode ser denunciado? | Pode: só conta excluída ou inexistente responde `404` (R9). A página pública não abre perfil suspenso ou bloqueado (CCD080, L10), então esse caso só chega pela API; validada pelo PO (Felipe Consulim, 01/12/2026) na revisão de codaqui/cromocard-backend#101 | R9; CA6 |
+| L12 | O campo "DETALHES (OPCIONAL)" e os botões do modal têm 38 px de altura e texto de 13 px no frame; a regra de responsividade do projeto pede 16 px de texto e 40 px de alvo de toque no celular. Qual vale? | Desktop como o frame; até `48rem` (celular e tablet), 16 px de texto e 40 px de altura, no mesmo estilo; validada pelo PO (Felipe Consulim, 01/12/2026) na revisão de codaqui/cromocard-frontend#77 | R10; CA7, CA8; plano (Frontend) |
