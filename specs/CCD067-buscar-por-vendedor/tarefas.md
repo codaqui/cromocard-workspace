@@ -8,7 +8,7 @@
 ## Backend — `apps/cromocard-backend`, branch `feature/1335-buscar-por-vendedor`
 
 - [x] **T1** · Criar endpoint GET /sellers — R3, R5, R7, R9 · CA1, CA2, CA4, CA11–CA13 · AB#1336
-  - Pronto quando: `sellers.service.spec.ts` e `tests/integration/sellers.spec.ts` cobrem CA1, CA2, CA4, CA11 e CA13 sem token (CA12), e a rota aparece no `/docs`.
+  - Pronto quando: `public-sellers.service.spec.ts` e `tests/integration/marketplace/seller-search.spec.ts` cobrem CA1, CA2, CA4, CA11 e CA13 sem token (CA12), e a rota aparece no `/docs`.
 - [x] **T2** · Acrescentar o filtro sellerId em GET /listings — R4, R6 · CA1, CA3 · AB#1337
   - Pronto quando: a integração devolve só os ativos do vendedor e `total: 0` para quem só tem pausados.
 

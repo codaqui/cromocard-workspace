@@ -73,17 +73,17 @@ Convenções do ADR-011: `/api/v1`, `{ data }` / `{ data, meta }`, JSON camelCas
 | `src/domains/marketplace/listings/public-sellers.{validator,repository,service,controller,routes,swagger,module}.ts` + `.service.spec.ts` | busca pública de vendedores, com a cidade do endereço principal (`seller-location.ts`) e a contagem dos anúncios que a listagem pública mostra | R3, R5, R7 |
 | `src/domains/marketplace/listings/public-listings.validator.ts` · `public-listings.repository.ts` · `public-listings.swagger.ts` | filtro `sellerId` | R4, R6 |
 | `src/routes.ts` | registra `publicSellersModule` | R3 |
-| `tests/integration/sellers.spec.ts` · `listings-public.spec.ts` | CA1–CA4 | R3–R7 |
+| `tests/integration/marketplace/seller-search.spec.ts` | CA1–CA4, CA11–CA13 | R3–R7, R9 |
 
 ## Frontend — `apps/cromocard-frontend`
 
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `src/features/users/sellers.{types,api,queries}.ts` + `index.ts` | busca de vendedores | R3, R7 |
-| `src/features/marketplace/listings/listings.api.ts` · `listings.queries.ts` | `sellerId` na listagem | R4 |
-| `src/features/marketplace/listings/components/SellerFilter/` | seletor "Vendedor: Todos" na linha de filtros do Explorar (`1112-3281`, `1112-3674`); ao abrir, o campo do nome e a lista de vendedores com avatar, @usuário, cidade e "<n> anúncios ativos" (`1226-1280`) ou "Nenhum vendedor encontrado." (`1226-1576`) | R1–R3, R5, R7, R8 |
-| `src/features/marketplace/listings/components/ActiveFilters/` | chip "Vendedor: <nome> ✕" que desfaz o filtro (`1226-1862`) | R4, R8 |
-| `src/features/marketplace/listings/pages/ExploreMarketplacePage/` | `sellerId` na URL e na consulta; vazio "Este vendedor não possui anúncios ativos." (`1226-2142`) | R4, R6, R8 |
+| `src/features/public/explore/explore.{types,api,queries}.ts` | busca de vendedores (`exploreApi.sellers`, `useSellerSearch`) e `sellerId` na listagem, sem mandar o nome à API | R3, R4, R7 |
+| `src/features/public/explore/explore.{search-params,chips,labels}.ts` | `vendedorId` e `vendedor` na URL e o chip "Vendedor: <nome> ✕" que desfaz o filtro (`1226-1862`) | R4, R8 |
+| `src/features/public/explore/components/SellerFilter/` | seletor "Vendedor: Todos" na linha de filtros do Explorar (`1112-3281`, `1112-3674`); ao abrir, o campo do nome e a lista de vendedores com avatar, nome de usuário (sem "@", como no frame), cidade e "<n> anúncios ativos" (`1226-1280`) ou "Nenhum vendedor encontrado." (`1226-1576`) | R1–R3, R5, R7, R8 |
+| `src/features/public/explore/components/ExploreFilters/` | quinta coluna da linha de filtros | R1, R2, R8 |
+| `src/features/public/explore/components/ListingResults/` · `pages/ExploreMarketplacePage/` | vazio "Este vendedor não possui anúncios ativos." com a dica do frame (`1226-2142`) | R4, R6, R8 |
 
 - **Rotas:** nenhuma nova; o vendedor escolhido vai na query do Explorar (`/marketplace?vendedorId=<uuid>&vendedor=<username>`): o id para a API e o nome para o botão e o chip.
 - **Estados:** `LoadingState` e `ErrorState`, como no Explorar.
@@ -92,16 +92,15 @@ Convenções do ADR-011: `/api/v1`, `{ data }` / `{ data, meta }`, JSON camelCas
 
 | Critério | O que o teste verifica | Onde |
 |---|---|---|
-| CA1 | "tiago" acha "tiago_trocas"; o Explorar mostra só o anúncio ativo dele | `sellers.service.spec.ts` · integração · `SellerFilter.spec.tsx` · `ExploreMarketplacePage.spec.tsx` |
+| CA1 | "tiago" acha "tiago_trocas"; o Explorar mostra só o anúncio ativo dele | `public-sellers.service.spec.ts` · integração · `SellerFilter.spec.tsx` · `ExploreMarketplacePage.spec.tsx` |
 | CA2 | "zzz" mostra “Nenhum vendedor encontrado.” | integração · `SellerFilter.spec.tsx` |
 | CA3 | vendedor só com pausados mostra “Este vendedor não possui anúncios ativos.” | integração · `ExploreMarketplacePage.spec.tsx` |
-| CA4 | `CUSTOMER` "tiago" não aparece | `sellers.service.spec.ts` · integração |
+| CA4 | `CUSTOMER` "tiago" não aparece | integração |
 | CA5, CA6, CA9 | print em 1280 px igual aos frames `1112-3281`, `1112-3674`, `1226-1280`, `1226-1576`, `1226-1862` e `1226-2142`; sem quebra em 375/768/1024 px | validação no navegador do `/cromocard-desenvolver` (ADR-060, item 5) |
 
 ## Dependências e riscos
 
-- Vendedor suspenso fora da lista segue a proposta da L6 (pendente).
-- A user story não existe no board (L2): as Tasks só podem ser criadas depois dela.
+- Nenhum: a L6 (vendedor `ACTIVE` com anúncio ativo) e a L2 (user story #1335) estão decididas.
 
 ## Decisões técnicas
 
