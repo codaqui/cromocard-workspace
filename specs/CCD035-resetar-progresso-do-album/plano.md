@@ -108,7 +108,7 @@ Feature `src/features/collection/album-detail/`, no modelo de `src/features/user
 | `components/AlbumActionsMenu/` | o "⋯" do cabeçalho abre o menu do frame `1160-26090`; "Resetar progresso" desabilitado sem carta possuída (L1); "Remover da minha coleção" leva à página em construção da CCD011 (L5); abre a confirmação e mostra o aviso de sucesso com o `Toast` | R2, R7, R9, R10 |
 | `components/ResetProgressDialog/` | a confirmação do frame `1160-27304` sobre o `Modal`, com "Cancelar", "Resetar progresso" e "✕"; erro da API dentro da confirmação | R3, R8, R9 |
 | `components/AlbumDetailHeader/` | troca o "⋯" desabilitado pelo `AlbumActionsMenu`; o estilo de desabilitado sem esmaecer fica só no "Compartilhar progresso" | R2 |
-| `src/components/OverlayDialog/` · `src/styles/tokens.css` | a variante `confirm` (500 px, borda azul) e os tokens do menu (`--size-album-menu`, `--color-warning-action`, `--color-danger-link`, `--size-dialog-confirm`), iguais aos da `feature/117-remover-album`, para as duas pilhas se juntarem sem conflito | R9 |
+| `src/components/OverlayDialog/` · `src/styles/tokens.css` | a variante `confirm` (500 px, borda azul) e os tokens do menu (`--size-album-menu`, `--color-warning-action`, `--color-danger-link`, `--size-dialog-confirm`), iguais aos da `feature/117-remover-album`, para as duas pilhas se juntarem sem conflito; e `--color-reset-action` (`#ef4444`), o vermelho do botão do frame `1160-27304`, mais vivo que o do Remover álbum | R9 |
 | `routes/paths.ts` · `collection.routes.ts` | `albumRemove` (`/albuns/:id/remover`) como `underConstructionRoute` da CCD011 (L5) | R2 |
 
 - **Estados:** "Resetar progresso" da confirmação mostra "Resetando…" e trava os botões durante a chamada; erro da API

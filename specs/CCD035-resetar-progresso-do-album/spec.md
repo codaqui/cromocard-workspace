@@ -1,6 +1,6 @@
 # CCD035 — Resetar Progresso do Álbum
 
-- **Status:** Planejada
+- **Status:** Em implementação
 - **Fase:** MVP
 - **User story:** #138 `CCD035 - Resetar Progresso do Álbum`
 - **Caso de uso:** [35-resetar-progresso-do-album.md](../../docs/Casos-De-Uso/35-resetar-progresso-do-album.md)
