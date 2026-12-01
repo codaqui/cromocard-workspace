@@ -1,6 +1,6 @@
 # CCD092 — Visualizar Total de Vendas
 
-- **Status:** Aprovada
+- **Status:** Planejada
 - **Fase:** MVP (sem marca nas user stories do Painel Vendedor)
 - **User story:** #351 `CCD092-Visualizar Total de Vendas`
 - **Caso de uso:** [92-visualizar-total-de-vendas.md](../../docs/Casos-De-Uso/92-visualizar-total-de-vendas.md)
