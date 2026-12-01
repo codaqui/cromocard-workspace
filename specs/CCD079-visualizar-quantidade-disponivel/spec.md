@@ -1,6 +1,6 @@
 # CCD079 — Visualizar Quantidade Disponível
 
-- **Status:** Aprovada
+- **Status:** Em implementação
 - **Fase:** MVP (fatia mínima do marketplace, ADR-027; a user story perdeu a marca `***` em 18/11/2026)
 - **User story:** #1411 `CCD079 - Visualizar Quantidade Disponível` (criada em 22/11/2026)
 - **Caso de uso:** [79-visualizar-quantidade-disponivel.md](../../docs/Casos-De-Uso/79-visualizar-quantidade-disponivel.md)
@@ -39,7 +39,7 @@
 | R4 | Com quantidade zero ou anúncio pausado (`listing_status = PAUSED`), a tela mostra o botão "Indisponível" (desabilitado) no lugar de "Comprar" | Regra | `79`, FA 1; `72-comprar.md`, FA 3; Figma `1112-6152` |
 | R5 | No estado indisponível, a tela mostra o aviso "Este anúncio está esgotado ou pausado pelo vendedor. Veja os outros anúncios desta carta abaixo." no lugar do texto sobre o pagamento retido | Mensagem | `79`, FA 1; Figma `1112-6152` |
 | R6 | No estado indisponível, a tela mostra os outros anúncios da mesma carta ("Outros anúncios desta carta (<n>)"), cada um com vendedor, condição, preço e "Ver anúncio" | Tela | `79`, FA 1; Figma `1112-6152` |
-| R7 | Enquanto carrega, a tela mostra o estado de carregamento; se a API falha, mostra a mensagem de erro que a API devolve | Estado | ADR-041 (erros e estado do servidor) |
+| R7 | Enquanto carrega, a tela mostra o estado de carregamento; se a API falha, mostra "Não foi possível carregar o anúncio.", e o anúncio inexistente mostra "Anúncio não encontrado", como o código atual (L6) | Estado | ADR-041 (L6) |
 | R8 | Cada tela desta user story fica igual ao seu frame do Figma (seção **Telas (Figma)**): layout, medidas, espaçamentos, cores, tipografia, ícones, imagens, textos e estados | Fidelidade | Figma (frames da seção Telas: `1112-5772`, `1112-6152`); ADR-060, itens 1 e 5; `CLAUDE.md`, Figma |
 
 ## Critérios de aceite
@@ -107,3 +107,4 @@
 | L3 | Quais anúncios entram em "Outros anúncios desta carta" e o que a tela mostra se não houver nenhum? Não há frame para a lista vazia (proposta: só anúncios `ACTIVE` com quantidade maior que zero, de outros vendedores ou não, sem o atual, por menor preço; sem nenhum, a seção some) | Como o código atual: só anúncios `ACTIVE` com estoque, sem o atual, do menor preço para o maior; sem nenhum, a lista mostra "Não há outros anúncios desta carta." (decisão de 01/12/2026, seguir o código) | `79`, FP 3; R6 |
 | L4 | O Figma mostra "Outros anúncios desta carta" também no anúncio disponível (`1112-5772`), com "Ordenar: Menor preço"; o caso de uso só pede a lista no estado indisponível. Faz sentido implementar no anúncio disponível? E a ordenação, é desta story? | Como o Figma: a lista aparece nos dois estados, com "Ordenar" e "Ver anúncio" (decisão de 01/12/2026) | `79`, FP 3; R6 |
 | L5 | O dono do anúncio vê o próprio anúncio com "Disponível"? A CCD072 (FA 3) diz que, no próprio anúncio, o botão "Comprar" não aparece, mas não há frame dessa versão (proposta: vê a quantidade e não vê "Comprar") | O dono vê a quantidade, sem o botão "Comprar" (decisão de 01/12/2026) | `79`, FP 3; R3 |
+| L6 | O R7 pede a mensagem de erro da API, e o código mostra o texto fixo "Não foi possível carregar o anúncio." (404: "Anúncio não encontrado"). Qual vale? | Seguir o código: o texto fixo e o 404 como estão (decisão de 01/12/2026) | R7 |
