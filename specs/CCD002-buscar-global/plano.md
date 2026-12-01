@@ -139,7 +139,7 @@ Feature nova `src/features/search/` (ADR-040); a página do álbum fica em `src/
 |---|---|---|
 | CA1 | "charizard" traz as contagens e os quatro grupos com os limites da aba "Tudo" | `search.service.spec.ts` · `tests/integration/search.spec.ts` · `SearchPage.spec.tsx` |
 | CA2 | aba "Usuários" e "Ver todos →" mostram só usuários, 8 por vez | `SearchPage.spec.tsx` · integração |
-| CA3, CA4 | a carta abre o perfil da carta (o destino do anúncio da aba "Tudo" depende da pergunta em Decisões técnicas); "Ver perfil" abre `/usuarios/:id` | `SearchPage.spec.tsx` · `UserResultCard.spec.tsx` |
+| CA3, CA4 | o anúncio da aba "Tudo" abre o detalhe do anúncio e a carta da aba "Cartas" abre o perfil (L21); "Ver perfil" abre `/usuarios/:id` | `SearchPage.spec.tsx` · `UserResultCard.spec.tsx` |
 | CA5 | "Ver álbum" abre a página com capa, dados e cartas; "Ver carta" abre a carta; busca no álbum e "Carregar mais cartas" | `public-albums.spec.ts` · `CatalogAlbumPage.spec.tsx` |
 | CA6 | visitante em "Favoritar" e "Adicionar à minha coleção" vê o modal com o texto da ação, e nada é gravado | `CatalogAlbumPage.spec.tsx` |
 | CA7 | termo sem resultado: "0 resultados", a mensagem e o texto de apoio | integração · `SearchPage.spec.tsx` |
@@ -154,10 +154,8 @@ Feature nova `src/features/search/` (ADR-040); a página do álbum fica em `src/
 
 - A busca fica no domínio próprio `src/domains/search/`, que só lê pelas services dos outros domínios (ADR-001, ADR-004),
   com rotas em `/search/<grupo>`. Assim a pesquisa pública de cartas não colide com o `GET /cards` do anúncio (autenticado) nem
-  com o `GET /cards/search` da CCD021 (só cliente). Escopo de commit: `search` (entra na lista da `.claude/rules/git.md`).
+  com o `GET /cards/search` da CCD021 (só cliente). Escopo de commit: `search`, acrescentado à `.claude/rules/git.md`.
 - Sem `unaccent` (L2): as antigas T1 e T2 (ADR e migration da extensão) foram canceladas.
 - Um pedido só devolve as contagens e a aba "Tudo", para as abas mostrarem os números sem quatro chamadas.
 - A página do álbum fica em `/catalogo/albuns/:id`, porque `/albuns` é a Minha Coleção, atrás do login.
-- **Pergunta ao PO antes da T11:** o R8 diz que a carta do resultado abre o perfil da carta, mas a aba "Tudo" mostra anúncios
-  (L16), e o `ListingCard` da develop leva ao detalhe do anúncio (`/anuncios/:id`), como na Home e no Explorar. A spec volta
-  para Rascunho se a resposta mudar o R8.
+- O anúncio da aba "Tudo" abre o detalhe do anúncio, pelo próprio `ListingCard` (L21).

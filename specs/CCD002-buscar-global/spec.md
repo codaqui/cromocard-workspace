@@ -6,7 +6,7 @@
 - **Caso de uso:** [02-buscar-global.md](../../docs/Casos-De-Uso/02-buscar-global.md) · complemento: [escopo-adicional.md](../../docs/Casos-De-Uso/escopo-adicional.md) (EA-002-01)
 - **Atores:** Visitante (o cliente logado usa a mesma busca) · **Pré-condições:** estar na Home ou com a barra de busca visível
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade · **Revisão:** 2026-11-30, Felipe Consulim (decisões L1–L3 da CCD024: a pesquisa de cartas com filtros entra na aba "Cartas" desta página, e as duas stories são feitas juntas)
-- **Aprovação:** Felipe Consulim (PO), 30/11/2026
+- **Aprovação:** Felipe Consulim (PO), 30/11/2026 (de novo em 30/11/2026, com a L21)
 
 ## Objetivo
 
@@ -40,7 +40,7 @@
 | R5 | Página de resultados com o rótulo "BUSCA", o título "Resultados para “<termo>”" e o resumo "<n> cartas, <n> usuários, <n> grupos e <n> álbuns" | Tela | `02`, FP 5 |
 | R6 | Abas "Tudo (<n>)", "Cartas (<n>)", "Usuários (<n>)", "Grupos (<n>)" e "Álbuns (<n>)": "Tudo" mostra todos os grupos; cada uma das outras mostra só o seu | Tela | `02`, FP 5 |
 | R7 | Grupo "Cartas" com os anúncios ativos cuja carta corresponde ao termo: imagem, "<categoria> • <coleção>", nome da carta, condição, "Preço", preço e @vendedor; "Ver todas →" abre a aba Cartas | Tela | `02`, FP 5 |
-| R8 | Selecionar uma carta do resultado abre o perfil da carta (CCD030) | Ação | `02`, FP 5 |
+| R8 | Selecionar um anúncio da aba "Tudo" abre o detalhe do anúncio (`/anuncios/:id`), como na Home e no Explorar; selecionar uma carta da aba "Cartas" abre o perfil da carta (CCD030) | Ação | `02`, FP 5 (L21) |
 | R9 | Grupo "Usuários" com iniciais (ou avatar), nome de usuário, "<n> vendas" e "Ver perfil", que abre o perfil público do usuário (CCD080); "Ver todos →" abre a aba Usuários | Tela | `02`, FP 5; EA-080-01 |
 | R10 | Grupos com nome, "<n> membros", o selo "PÚBLICO" (`access_type = OPEN`) ou "REQUER APROVAÇÃO" (`CLOSED`) e o botão "Entrar no grupo" ou "Solicitar entrada" | Tela | `02`, FP 5; DBML `groups.access_type` |
 | R11 | Álbuns com "Álbum <título>", "<categoria> • <n> cartas", o selo "ÁLBUM OFICIAL" e "Ver álbum", que abre a página pública do álbum | Tela | `02`, FP 5; EA-002-01 |
@@ -59,7 +59,7 @@
   resumo, as abas com as contagens e os grupos de cartas, usuários, grupos e álbuns.
 - **CA2** (R6) — **Dado** os resultados abertos em "Tudo", **quando** o visitante seleciona "Usuários (<n>)", **então** só os
   usuários aparecem; "Ver todos →" do grupo Usuários leva à mesma aba.
-- **CA3** (R8) — **Dado** os resultados, **quando** o visitante seleciona uma carta, **então** abre o perfil daquela carta.
+- **CA3** (R8) — **Dado** os resultados, **quando** o visitante seleciona um anúncio da aba "Tudo", **então** abre o detalhe do anúncio; **quando** seleciona uma carta da aba "Cartas", **então** abre o perfil daquela carta.
 - **CA4** (R9) — **Dado** os resultados, **quando** o visitante seleciona "Ver perfil" de um usuário, **então** abre o perfil
   público dele.
 - **CA5** (R11–R13) — **Dado** um álbum no resultado, **quando** o visitante seleciona "Ver álbum", **então** abre a página do
@@ -158,3 +158,4 @@
 | L18 | O único frame do "Entre para continuar" (`1160-2457`) é o do grupo ("Faça login para entrar no grupo. É rápido e grátis."). Que texto aparece para "Adicionar à minha coleção" e "Favoritar" na página do álbum? | O mesmo modal, com o texto da ação: "Faça login para adicionar o álbum à sua coleção." ou "Faça login para favoritar o álbum.", seguido de "É rápido e grátis.", como o modal da CCD030. Felipe Consulim (PO), 30/11/2026 | R14 |
 | L19 | O modal do Figma tem o separador "ou", o "✕" e "Ao continuar, você aceita os Termos de Uso e a Política de Privacidade.", que o R14 não listava. Faz sentido implementar? | Sim, como no Figma, reaproveitando o modal da CCD030. Felipe Consulim (PO), 30/11/2026 | R14 |
 | L20 | A trilha da página do álbum é "Início / Busca / <álbum>" (EA-002-01) ou "Início / Busca / Álbum <título>" (Figma `1160-1845`)? | Seguir o Figma: "Álbum <título>". Felipe Consulim (PO), 30/11/2026 | R12 |
+| L21 | O R8 dizia que a carta do resultado abre o perfil da carta, mas a aba "Tudo" mostra anúncios (L16), e o `ListingCard` leva ao detalhe do anúncio. Para onde vai o anúncio? | Para o detalhe do anúncio, como na Home e no Explorar; a carta da aba "Cartas" abre o perfil da carta. Felipe Consulim (PO), 30/11/2026 | `02`, FP 5; R8; CA3 |
