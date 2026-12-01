@@ -8,12 +8,15 @@
 
 | Ações do Ator | Ações do Sistema |
 |---|---|
-| 1. O vendedor acessa o relatório de 'Cartas Mais Vendidas' |  |
-|  | 2. O sistema filtra e ordena o histórico de vendas agrupando pelas cartas de maior saída |
-|  | 3. O sistema exibe o ranking em formato de lista informando o volume de cada carta |
+| 1. O vendedor acessa a Visão geral do seu painel, onde fica o bloco "Cartas mais vendidas" |  |
+|  | 2. O sistema agrupa por carta as vendas do período selecionado (pedidos pagos e não cancelados) e ordena pelo faturamento total, de maior para menor |
+|  | 3. O sistema exibe as 5 primeiras em formato de lista, com a posição, a carta (nome, número e coleção), a condição mais vendida, as vendas realizadas, o preço médio e o faturamento total |
 
 ### Fluxo Alternativo
 
 | Ações do Ator | Ações do Sistema |
 |---|---|
-|  | 1. Se não houver dados suficientes no período selecionado (ex: último mês sem vendas), o sistema indica 'Não há dados suficientes para formar o ranking no período escolhido' |
+| 1. O vendedor muda "Ordenar por:" de "Volume Total (R$)" para "Unidades vendidas" |  |
+|  | 2. O sistema ordena o ranking pelas unidades vendidas, de maior para menor |
+|  | 3. Se o vendedor nunca vendeu, o sistema indica "Nenhuma carta vendida ainda." |
+|  | 4. Se houver vendas, mas nenhuma no período selecionado (ex: último mês sem vendas), o sistema indica 'Não há dados suficientes para formar o ranking no período escolhido' |
