@@ -26,7 +26,7 @@
   - Pronto quando: `ResetProgressDialog.spec.tsx` e `AlbumDetailPage.spec.tsx` cobrem confirmar, cancelar, "✕" e o erro;
     print em 1280 px igual ao frame `1160-27304` e sem quebra em 320, 360, 768, 1024, 1366 e 1920 px.
 - [ ] **T7** · Abrir a confirmação pelo "⋮" do cartão de Meus álbuns — R2
-  - Pendente (L6): o `AlbumOptionsMenu` está na pilha da CCD008; esta story só exporta o `ResetProgressDialog`.
+  - Pendente (L6): o `AlbumOptionsMenu` está na pilha da CCD008; o `ResetProgressDialog` desta story fica na mesma feature, pronto para ele importar.
   - Pronto quando: "Resetar progresso" do "⋮" abre a mesma confirmação, no lugar do link para `/albuns/:id/resetar`.
 
 ## Fechamento — workspace
