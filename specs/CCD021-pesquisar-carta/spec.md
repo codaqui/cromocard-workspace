@@ -5,7 +5,7 @@
 - **User story:** #127 `CCD021 -Pesquisar Carta`
 - **Caso de uso:** [21-pesquisar-carta.md](../../docs/Casos-De-Uso/21-pesquisar-carta.md)
 - **Atores:** Cliente (`CUSTOMER` e `SELLER`) · **Pré-condições:** cliente autenticado, com o modal "Adicionar carta" aberto
-- **Data:** 2026-11-21 · **Autor:** Daniel Andrade · **Revisão:** 2026-11-30, decisões do PO (L1–L10)
+- **Data:** 2026-11-21 · **Autor:** Daniel Andrade · **Revisão:** 2026-11-30, decisões do PO (L1–L11)
 - **Aprovação:** Felipe Consulim (PO), 30/11/2026
 
 ## Objetivo
@@ -44,6 +44,7 @@
 | R9 | Cada tela desta user story fica igual ao seu frame do Figma (seção **Telas (Figma)**): layout, medidas, espaçamentos, cores, tipografia, ícones, imagens, textos e estados | Fidelidade | Figma (frame `1160-28449`); ADR-060, itens 1 e 5; ADR-070; `CLAUDE.md`, Figma |
 | R10 | Até 20 resultados, com as cartas do álbum aberto primeiro e depois por nome | Regra | `21`, FP 3 (L3, L5) |
 | R11 | Enquanto a busca roda, o modal mostra o carregando; o vazio e o carregando seguem o estilo do modal | Tela | `21`, FA 1 (L6) |
+| R12 | O rodapé do modal e o vazio mostram "Não encontrou a carta? Solicitar cadastro da carta →", que leva à CCD023 (rota em construção até a tela existir) | Ação | Figma `1160-28449`; `36`, FA 2; CCD036, L7 (L11) |
 
 ## Critérios de aceite
 
@@ -91,6 +92,7 @@
   CCD022, CCD023 e CCD036 (selo "JÁ ESTÁ NA COLEÇÃO", "Adicionar" e "Solicitar cadastro da carta →").
 - **O que falta no Figma** (implementar mesmo assim, no estilo da tela): R7 a mensagem "Nenhuma carta encontrada com os
   termos informados" e R11 o carregando, com `EmptyState` e `LoadingState` dentro do modal (L6).
+- **Diferenças aceitas na validação (30/11/2026):** o botão "Fechar" tem 40 px de altura (o `Button` do projeto), e o frame tem 38; o "Adicionar" e o selo "JÁ ESTÁ NA COLEÇÃO" de cada resultado são da CCD022 e da CCD036, e o modal só reserva o espaço deles. Até 768 px, a ação do resultado desce para uma linha própria, e o "✕" ganha a área de toque de 40 px.
 
 ## Fora do escopo
 
@@ -116,3 +118,4 @@
 | L8 | A carta avulsa (`album_id` nulo) e a carta de álbum `INACTIVE` entram no resultado? | A avulsa entra, com "Carta avulsa" no lugar do álbum; a de álbum `INACTIVE` fica de fora. Felipe Consulim (PO), 30/11/2026 | `21`, FP 2–3; R4, R5; CA9 |
 | L9 | O backend já tem `GET /cards?q=` (CCD084, picker do anúncio: só nome, qualquer logado). A busca do modal usa essa rota ou uma nova? | Rota nova `GET /cards/search`, restrita a `CUSTOMER` e `SELLER`, onde a CCD022 acrescenta `inCollection`; o `GET /cards` do vendedor não muda. Felipe Consulim (PO), 30/11/2026 | `plano.md`, Decisões técnicas |
 | L10 | A T6 liga o "+ Adicionar carta" do detalhe do álbum (CCD013), que ainda não existe no frontend. O que fazer? | Esta story entrega a API e o `AddCardModal` (recebe `albumId` e a ação de adicionar); a CCD013 liga o botão ao modal. Felipe Consulim (PO), 30/11/2026 | `tarefas.md`, T6; Fora do escopo |
+| L11 | O rodapé do modal (`1160-28449`) tem "Não encontrou a carta? Solicitar cadastro da carta →", ação da CCD023, ainda sem tela. O que fazer nesta story? | Mostrar como no Figma, no rodapé e junto do vazio (CCD036, L7), levando a uma rota em construção até a CCD023 existir. Felipe Consulim (PO), 30/11/2026 | R12; Telas |

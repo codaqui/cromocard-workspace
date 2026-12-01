@@ -18,9 +18,9 @@
 
 ## Frontend — `apps/cromocard-frontend`, branch `feature/127-pesquisar-carta`
 
-- [ ] **T4** [P] · Criar tipos, api, queries e textos da busca de cartas — R2, R3, R7 · CA10 · AB#1075
+- [x] **T4** [P] · Criar tipos, api, queries e textos da busca de cartas — R2, R3, R7 · CA10 · AB#1075
   - Pronto quando: o typecheck passa e `card-search.queries.spec.ts` mostra que a query só dispara com 2 caracteres ou mais.
-- [ ] **T5** · Criar modal Adicionar carta com a busca e os resultados — R2, R5–R9, R11 · CA1, CA4–CA6, CA8, CA9 · AB#1076
+- [x] **T5** · Criar modal Adicionar carta com a busca e os resultados — R2, R5–R9, R11, R12 · CA1, CA4–CA6, CA8, CA9 · AB#1076
   - Pronto quando: `AddCardModal.spec.tsx` e `CardSearchResult.spec.tsx` cobrem resultados, avulsa, sem resultado,
     carregando e fechar; print em 1280 px igual ao frame `1160-28449` e sem quebra em 375/768/1024 px.
 - ~~**T6**~~ · Abrir o modal pelo + Adicionar carta do detalhe do álbum · AB#1077 — passou para a CCD013, que cria o
@@ -40,6 +40,6 @@
 | R3 | T1, T2, T4 |
 | R4 | T1 |
 | R5 | T2, T5 |
-| R6, R8, R9, R11 | T5 |
+| R6, R8, R9, R11, R12 | T5 |
 | R7 | T4, T5 |
 | R10 | T1, T2 |
