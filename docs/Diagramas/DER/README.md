@@ -3,7 +3,7 @@
 Modelo de dados derivado dos **Casos de Uso / User Stories** em `../../Casos-De-Uso/`
 e alinhado aos diagramas C4 em `../Diagramas-C4/` (API Node.js + Prisma + PostgreSQL).
 
-**50 entidades organizadas em 8 modulos, 87 chaves estrangeiras e 27 enums.** Em 30/11/2026 entrou a coluna `user_albums.show_missing_on_share` (CCD020, L8; ADR-088). Em 29/11/2026 entrou a coluna `orders.release_failed_at`, a falha do repasse ao vendedor (ADR-081). Em 28/11/2026 entrou `notification_preferences`, com o enum `notification_event` (ADR-074). Em 22/11/2026 sairam `offers`, `reviews` e o enum `offer_status`, junto com as CCD070, CCD081 e CCD089 (ADR-069). Nomes de tabelas, colunas e
+**50 entidades organizadas em 8 modulos, 87 chaves estrangeiras e 26 enums.** Em 01/12/2026 sairam a coluna `profiles.portfolio_privacy` e o enum `privacy`: a privacidade da colecao fica so em `collections.is_public` (CCD051, L1; ADR-094). Em 30/11/2026 entrou a coluna `user_albums.show_missing_on_share` (CCD020, L8; ADR-088). Em 29/11/2026 entrou a coluna `orders.release_failed_at`, a falha do repasse ao vendedor (ADR-081). Em 28/11/2026 entrou `notification_preferences`, com o enum `notification_event` (ADR-074). Em 22/11/2026 sairam `offers`, `reviews` e o enum `offer_status`, junto com as CCD070, CCD081 e CCD089 (ADR-069). Nomes de tabelas, colunas e
 enums em **ingles** (glossario PT → EN no fim deste arquivo). O DER e escrito em DBML para o
 [dbdiagram.io](https://dbdiagram.io/d); cada diagrama tem o `.dbml` e o print tirado do site.
 
@@ -147,7 +147,7 @@ O `03-der-completo.dbml` e a fonte da verdade; o 01 e o 02 sao recortes dele e m
 |---|---|
 | `tipo_usuario` | `user_role` |
 | `status_usuario` | `user_status` |
-| `privacidade` | `privacy` |
+| `privacidade` | `privacy` (removido, ADR-094) |
 | `status_album` | `album_status` |
 | `origem_preco` | `price_source` |
 | `status_plano` | `subscription_status` |
@@ -323,7 +323,7 @@ O `03-der-completo.dbml` e a fonte da verdade; o 01 e o 02 sao recortes dele e m
 | `preco` | `price` |
 | `preco_alvo` | `target_price` |
 | `principal` | `is_primary` |
-| `privacidade_portfolio` | `portfolio_privacy` |
+| `privacidade_portfolio` | `portfolio_privacy` (removida, ADR-094) |
 | `progresso_percentual` | `progress_percentage` |
 | `publica` | `is_public` |
 | `quantidade` | `quantity` |
