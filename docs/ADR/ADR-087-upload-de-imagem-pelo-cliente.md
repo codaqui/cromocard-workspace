@@ -1,6 +1,6 @@
 # ADR-087 — Upload de imagem pelo cliente, na mesma rota e com os mesmos limites
 
-- **Status:** Proposto
+- **Status:** Proposto (aguardando validação do PO)
 - **Data:** 2026-11-30
 - **Decisores:** Lucca Rocha (proposta, na CCD010, L6, e na CCD023, L4); validação do PO pendente
 
