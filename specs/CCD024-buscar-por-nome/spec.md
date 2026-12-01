@@ -1,11 +1,11 @@
-# CCD024 — Buscar por Nome
+ Cartas do catálogo (`cards`), uma linha por carta; os anúncios da busca global continuam com a CCD002, que decide como a aba "Cartas" junta as duas listas. Felipe Consulim (PO), 30/11/2026 | `24`–`29`, FP 2; CCD002 | Não: a pesquisa é pública, como a busca global; visitante também pesquisa. Felipe Consulim (PO), 30/11/2026 | `24`–`29`, Atores e Pré-condições; R1 | Os filtros ficam na aba "Cartas" da página Pesquisar, e a CCD024 é feita junto com a CCD002, que monta a página; o Gabriel desenha o painel de filtros e, até o frame existir, ele segue o estilo dos filtros do Explorar (`1112-3281`). Felipe Consulim (PO), 30/11/2026 | `24`–`29`, Pré-condições; R2 |# CCD024 — Buscar por Nome
 
 - **Status:** Rascunho
 - **Fase:** MVP
 - **User story:** #157 `CCD024 - Buscar por Nome`
 - **Agrupa:** CCD025 Buscar por Número (#158), CCD026 Buscar por Coleção (#159), CCD027 Buscar por Categoria (#160), CCD028 Buscar por Raridade (#161), CCD029 Buscar por Idioma (#162)
 - **Caso de uso:** [24-buscar-por-nome.md](../../docs/Casos-De-Uso/24-buscar-por-nome.md), [25-buscar-por-numero.md](../../docs/Casos-De-Uso/25-buscar-por-numero.md), [26-buscar-por-colecao.md](../../docs/Casos-De-Uso/26-buscar-por-colecao.md), [27-buscar-por-categoria.md](../../docs/Casos-De-Uso/27-buscar-por-categoria.md), [28-buscar-por-raridade.md](../../docs/Casos-De-Uso/28-buscar-por-raridade.md), [29-buscar-por-idioma.md](../../docs/Casos-De-Uso/29-buscar-por-idioma.md)
-- **Atores:** Cliente · **Pré-condições:** autenticado e na tela de pesquisa de cartas (L1, L2)
+- **Atores:** Visitante e Cliente · **Pré-condições:** na aba "Cartas" da página Pesquisar (L1, L2)
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
 - **Aprovação:** —
 
@@ -39,7 +39,7 @@
 
 | ID | Requisito | Tipo | Origem |
 |---|---|---|---|
-| R1 | A pesquisa de cartas exige login: sem token, a API responde `401` | Permissão | `24`–`29`, Pré-condições (L2) |
+| ~~R1~~ | removido: a pesquisa é pública (L2) | — | `24`–`29`, Pré-condições (L2) |
 | R2 | Tela de pesquisa de cartas com o campo de busca e os filtros de coleção, categoria, raridade e idioma (qual tela: L1) | Tela | `24`–`29`, Pré-condições e FP 1 (L1) |
 | R3 | O cliente digita o nome da carta no campo de busca, e o sistema pesquisa as cartas cujo nome corresponde ao termo | Ação | `24`, FP 1–2 (L7) |
 | R4 | O cliente informa o número da carta no campo de busca, e o sistema pesquisa as cartas cujo número corresponde ao valor | Ação | `25`, FP 1–2 (L6, L7) |
@@ -73,7 +73,7 @@
   (destino da L8).
 - **CA8** (R11) — **Dado** um nome, número ou filtro sem correspondência, **quando** a pesquisa termina, **então** a tela
   mostra "Nenhuma carta encontrada com os termos informados".
-- **CA9** (R1) — **Dado** uma requisição sem token, **quando** chama a pesquisa de cartas, **então** a API responde `401`.
+- ~~**CA9**~~ removido: a pesquisa é pública (L2).
 - **CA10** (R12) — **Dado** uma carta em rascunho (`DRAFT`) e uma excluída com o termo no nome, **quando** o cliente pesquisa,
   **então** nenhuma das duas aparece.
 - **CA11** (R14 de Fidelidade) — **Dado** a tela implementada aberta em 1280 px com os mesmos dados do frame, **quando** o
@@ -124,9 +124,9 @@
 
 | ID | Pergunta | Decisão | Onde foi registrada |
 |---|---|---|---|
-| L1 | Qual é a "tela de pesquisa de cartas" dos casos de uso 24–29? O Figma não tem uma tela com os seis filtros: a página "Pesquisar" (`1112-3970`) só tem o termo; nome, número, idioma e raridade aparecem no detalhe do álbum (`1160-23696`, CCD013); coleção e categoria, no Explorar (`1112-3281`, CCD078). Falta o desenho da tela no Figma. (proposta: filtros na aba "Cartas" da página Pesquisar; o Gabriel desenha) | pendente | — |
-| L2 | Os casos de uso exigem cliente autenticado, mas a página Pesquisar é pública (CCD002) e o Explorar também (CCD078). A pesquisa de cartas exige login? (proposta: não, aberta como a busca global) | pendente | — |
-| L3 | A pesquisa é sobre as cartas do catálogo (`cards`, como diz o FP 2) ou sobre anúncios (como o grupo "Cartas" da busca global)? (proposta: catálogo) | pendente | — |
+| L1 | Qual é a "tela de pesquisa de cartas" dos casos de uso 24–29? O Figma não tem uma tela com os seis filtros: a página "Pesquisar" (`1112-3970`) só tem o termo; nome, número, idioma e raridade aparecem no detalhe do álbum (`1160-23696`, CCD013); coleção e categoria, no Explorar (`1112-3281`, CCD078). Falta o desenho da tela no Figma. (proposta: filtros na aba "Cartas" da página Pesquisar; o Gabriel desenha) | Os filtros ficam na aba "Cartas" da página Pesquisar, e a CCD024 é feita junto com a CCD002, que monta a página; o Gabriel desenha o painel de filtros e, até o frame existir, ele segue o estilo dos filtros do Explorar (`1112-3281`). Felipe Consulim (PO), 30/11/2026 | `24`–`29`, Pré-condições; R2 |
+| L2 | Os casos de uso exigem cliente autenticado, mas a página Pesquisar é pública (CCD002) e o Explorar também (CCD078). A pesquisa de cartas exige login? (proposta: não, aberta como a busca global) | Não: a pesquisa é pública, como a busca global, e o visitante também pesquisa. Felipe Consulim (PO), 30/11/2026 | `24`–`29`, Atores e Pré-condições; R1 |
+| L3 | A pesquisa é sobre as cartas do catálogo (`cards`, como diz o FP 2) ou sobre anúncios (como o grupo "Cartas" da busca global)? (proposta: catálogo) | Cartas do catálogo (`cards`), uma linha por carta; os anúncios da busca global continuam com a CCD002, que decide como a aba "Cartas" junta as duas listas. Felipe Consulim (PO), 30/11/2026 | `24`–`29`, FP 2; CCD002 |
 | L4 | "Coleção" é o álbum do catálogo (`albums`, como no perfil da carta: "Coleção: Copa do Mundo 2026") ou a coleção do cliente (`collections`)? (proposta: o álbum do catálogo) | pendente | — |
 | L5 | Qual categoria conta: a da carta (`cards.category_id`) ou a do álbum (`albums.category_id`)? Escolher uma categoria padrão (raiz) traz as cartas das subcategorias? (proposta: sim, pela carta ou pelo álbum; decidir junto com CCD001 L7 e CCD078) | pendente | — |
 | L6 | Nome e número usam o mesmo campo (como "Buscar carta pelo nome ou número" no `1160-23696`) ou campos separados? Os filtros se combinam (todos ao mesmo tempo)? (proposta: um campo para nome ou número; filtros combinados) | pendente | — |

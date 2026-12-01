@@ -1,8 +1,8 @@
 | Nome do Caso de Uso | Buscar por Raridade |
 |---|---|
 | Finalidade/Objetivo | Permitir que o cliente filtre cartas por raridade para encontrar itens com características específicas. |
-| Atores | Cliente |
-| Pré Condições | O cliente deve estar autenticado e estar na tela de pesquisa de cartas. |
+| Atores | Visitante, Cliente |
+| Pré Condições | O usuário, com ou sem login, deve estar na aba "Cartas" da página Pesquisar, que lista as cartas do catálogo. |
 
 ### Fluxo Principal
 

@@ -1,8 +1,8 @@
 | Nome do Caso de Uso | Buscar por Número |
 |---|---|
 | Finalidade/Objetivo | Permitir que o cliente busque cartas pelo número para encontrar uma carta específica dentro de uma coleção. |
-| Atores | Cliente |
-| Pré Condições | O cliente deve estar autenticado e estar na tela de pesquisa de cartas. |
+| Atores | Visitante, Cliente |
+| Pré Condições | O usuário, com ou sem login, deve estar na aba "Cartas" da página Pesquisar, que lista as cartas do catálogo. |
 
 ### Fluxo Principal
 
