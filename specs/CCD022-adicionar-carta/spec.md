@@ -44,17 +44,19 @@
 | R9 | Carta que está na coleção como `MISSING` é tratada como nova: passa a `OWNED` com 1 unidade | Regra | `22`, FA 3 (L4) |
 | R10 | Se o álbum da carta não está na coleção, ele entra (ou é restaurado, ADR-015 item 7) em `user_albums`; a carta avulsa (`album_id` nulo) entra sem progresso | Regra | `22`, FP 2 (L5) |
 | R11 | Depois de adicionar, a tela mostra o aviso "Carta adicionada à sua coleção" | Mensagem | `22`, FP 3 (L6) |
-| R12 | No perfil da carta, para o cliente logado, o botão "Adicionar à coleção" vira "Na coleção", desabilitado, depois de adicionar ou quando a carta já está na coleção | Tela | `22`, FA 2 (L7) |
+| R12 | No perfil da carta, para o cliente logado, o botão "Adicionar à coleção" vira "Na coleção", desabilitado, depois de adicionar ou quando a carta já está na coleção | Tela | `22`, FP 3 e FA 2 (L7) |
 
 ## Critérios de aceite
 
 - **CA1** (R2, R3, R4) — **Dado** uma carta da Copa do Mundo 2026 que não está na coleção, **quando** o cliente seleciona
   "Adicionar" no modal, **então** a carta é gravada na coleção com quantidade 1, o estado dela muda na tela e o progresso
   do álbum sobe.
-- **CA2** (R2, R3) — **Dado** o perfil de uma carta que não está na coleção, com o cliente logado, **quando** ele seleciona
-  "Adicionar à coleção", **então** a carta é gravada com quantidade 1 e o botão reflete que ela está na coleção (L7).
-- **CA3** (R5) — **Dado** uma carta já na coleção com quantidade 1, **quando** o cliente a adiciona de novo pelo perfil da
-  carta, **então** a quantidade passa a 2, não surge outro registro e a tela mostra o aviso de atualização.
+- **CA2** (R2, R3, R12) — **Dado** o perfil de uma carta que não está na coleção, com o cliente logado, **quando** ele
+  seleciona "Adicionar à coleção", **então** a carta é gravada com quantidade 1 e o botão passa a "Na coleção",
+  desabilitado.
+- **CA3** (R5) — **Dado** uma carta já na coleção com quantidade 1, **quando** o cliente a encontra no modal "Adicionar
+  carta", **então** ela aparece com o selo "JÁ ESTÁ NA COLEÇÃO" e "Atualizar quantidade", sem "Adicionar", não surge outro
+  registro e a quantidade continua 1.
 - **CA4** (R6) — **Dado** uma carta removida antes da coleção, **quando** o cliente a adiciona, **então** o registro antigo
   é restaurado com quantidade 1.
 - **CA5** (R7) — **Dado** uma carta em rascunho, **quando** a rota de adicionar é chamada com o id dela, **então** a API
@@ -80,29 +82,29 @@
 
 | Tabela | Colunas e enums usados | Observação |
 |---|---|---|
-| `collection_cards` | `collection_id`, `card_id`, `status` (`OWNED`, `MISSING`, `DUPLICATE`), `quantity`, `deleted_at` | `status` obrigatório (valor na L1); `quantity` default 1; único por (`collection_id`, `card_id`), restaura ao re-adicionar (ADR-015) |
+| `collection_cards` | `collection_id`, `card_id`, `status` (`OWNED`, `MISSING`, `DUPLICATE`), `quantity`, `deleted_at` | `status` obrigatório: `OWNED` ao adicionar (L1), e `MISSING` vira `OWNED` (L4); `quantity` default 1; único por (`collection_id`, `card_id`), restaura ao re-adicionar (ADR-015) |
 | `collections` | `id`, `user_id` | coleção 1:1 com o usuário |
 | `cards` | `id`, `album_id`, `status`, `deleted_at` | `album_id` nulo = carta avulsa (L5) |
-| `user_albums` | `collection_id`, `album_id`, `progress_percentage` | progresso recalculado (R4); álbum fora da coleção na L5 |
+| `user_albums` | `collection_id`, `album_id`, `progress_percentage`, `deleted_at` | progresso recalculado (R4); o álbum que falta entra ou é restaurado (L5) |
 
 ## Telas (Figma)
 
 | Tela | Frame | Requisitos | Veredito |
 |---|---|---|---|
-| Álbuns - adicionar carta | [1160-28449](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-28449) | R2, R5 | ✅ Bate, com as decisões de 30/11/2026: o selo "JÁ ESTÁ NA COLEÇÃO" ganha "Atualizar quantidade" (L2) |
-| Público - Perfil da carta | [1112-4615](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1112-4615) | R2, R12 | ✅ Bate para o visitante; para o cliente logado, o botão vira "Na coleção" no estilo da tela (L7) |
+| Álbuns - adicionar carta | [1160-28449](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-28449) | R2, R5 | ⚠️ Bate com as decisões de 30/11/2026, mas o selo "JÁ ESTÁ NA COLEÇÃO" ainda não tem "Atualizar quantidade" (L2): o Gabriel ajusta o frame (o mesmo ajuste da CCD036, L5) |
+| Público - Perfil da carta | [1112-4615](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1112-4615) | R2, R12 | ⚠️ Só a versão do visitante tem frame; para o cliente logado, o botão vira "Na coleção", desabilitado, no estilo da tela (L7) |
 | Álbuns - detalhe do álbum | [1160-23696](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-23696) | R4 | ✅ Bate |
 
 - **Diferenças com o Figma** (decisão em Lacunas e decisões): modal — carta já na coleção: o Figma mostra o selo "JÁ ESTÁ
-  NA COLEÇÃO" sem botão; o FA 1–2 pede incrementar a quantidade (L2).
+  NA COLEÇÃO" sem botão; o FA 1–2 antigo pedia incrementar a quantidade. Decidido: o selo com "Atualizar quantidade" (L2).
 - **Só no Figma** (faz sentido implementar? decisão em Lacunas e decisões): nenhum.
-- **O que falta no Figma** (implementar mesmo assim, no estilo da tela): R5 o aviso de quantidade atualizada e a mensagem de
-  sucesso (L6); o perfil da carta para o cliente logado (L7).
+- **O que falta no Figma** (implementar mesmo assim, no estilo da tela): R5 o "Atualizar quantidade" no selo (L2); R11 o
+  aviso "Carta adicionada à sua coleção" (L6); R12 o botão "Na coleção" do perfil da carta para o cliente logado (L7).
 
 ## Fora do escopo
 
 - Pesquisar a carta — CCD021. Solicitar o cadastro de carta que não existe — CCD023.
-- Informar a quantidade ao adicionar — CCD036 (L3).
+- Informar a quantidade ao adicionar e o "Atualizar quantidade" — CCD036 (L3).
 - Marcar possuo, faltante e repetida e mudar a quantidade na grade do álbum — CCD014–CCD017.
 - "Adicionar à coleção" do visitante, que abre "Entre para continuar" — CCD030 (FA 1–2).
 - "Adicionar à minha coleção" do álbum do catálogo (`1160-1845`) — CCD002 (EA-002-01).
@@ -114,7 +116,7 @@
 | L1 | Com que status a carta entra? O `22` não diz e `collection_cards.status` é obrigatório. (proposta: `OWNED`, como no `36`, FP 5) | `OWNED`, como no `36`, FP 5. Lucca Rocha, 30/11/2026 | `22`, FP 2; R3 |
 | L2 | Carta já na coleção: o Figma mostra "JÁ ESTÁ NA COLEÇÃO" sem botão; o FA 1–2 pede incrementar a quantidade e avisar. Qual vale? | O selo "JÁ ESTÁ NA COLEÇÃO" do Figma, com a ação "Atualizar quantidade" da CCD036; o incremento automático sai do caso de uso. Lucca Rocha, 30/11/2026 | `22`, FA 1 e FA 2; R5 |
 | L3 | A CCD036 descreve a mesma ação com outras regras: o cliente informa a quantidade e, se a carta já existe, a tela informa e oferece atualizar a quantidade. Qual regra vale? Juntar CCD022 e CCD036 numa spec só (decisão do usuário)? | Duas specs com o mesmo endpoint: a CCD022 é o "Adicionar" com 1 unidade (modal e perfil da carta); a CCD036 acrescenta o campo de quantidade e o "Atualizar quantidade". Lucca Rocha, 30/11/2026 | R3, R5; CCD036 |
-| L4 | Se a carta está na coleção como `MISSING`, ela "já consta"? Adicionar soma 1 à quantidade ou passa a `OWNED` com quantidade 1? E ao chegar a 2 ou mais, o status passa a `DUPLICATE` (o Figma mostra "2 REPETIDAS" com Qtd 3)? | Carta `MISSING` não "já consta": é tratada como nova e passa a `OWNED` com a quantidade informada; com 2 ou mais, `DUPLICATE` (CCD014, L4). Lucca Rocha, 30/11/2026 | `22`, FA 3; R9 |
+| L4 | Se a carta está na coleção como `MISSING`, ela "já consta"? Adicionar soma 1 à quantidade ou passa a `OWNED` com quantidade 1? E ao chegar a 2 ou mais, o status passa a `DUPLICATE` (o Figma mostra "2 REPETIDAS" com Qtd 3)? | Carta `MISSING` não "já consta": é tratada como nova e passa a `OWNED` com 1 unidade (na CCD036, com a quantidade informada; com 2 ou mais, `DUPLICATE`, CCD014, L4). Lucca Rocha, 30/11/2026 | `22`, FA 3; R9 |
 | L5 | O modal da Copa do Mundo 2026 oferece cartas de outros álbuns (ex.: "Copa do Mundo 2022 • Nº 21"). Adicionar uma delas põe o álbum dela na coleção (`user_albums`)? E a carta avulsa (`album_id` nulo), que não tem progresso? | Sim: o álbum da carta entra (ou é restaurado) na coleção (`user_albums`); a carta avulsa entra na coleção sem progresso. Lucca Rocha, 30/11/2026 | `22`, FP 2; R10 |
 | L6 | Textos da mensagem de sucesso e do aviso de quantidade atualizada (FA 2), que o Figma não desenha | Avisos padrão (`Toast`): "Carta adicionada à sua coleção" e, na CCD036, "Quantidade atualizada para <n>". Lucca Rocha, 30/11/2026 | `22`, FP 3; R11 |
 | L7 | O perfil da carta só tem frame para o visitante. Para o cliente logado, o que o botão mostra depois de adicionar (ex.: "Na coleção") e a tela usa o menu do cliente? | Para o cliente logado, o botão vira "Na coleção", desabilitado, depois de adicionar ou quando a carta já está na coleção; a tela usa o menu do cliente. Lucca Rocha, 30/11/2026 | `22`, FA 2; R12 |
