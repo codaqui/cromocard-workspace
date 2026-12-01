@@ -1,12 +1,12 @@
 # CCD008 — Listar Álbum
 
-- **Status:** Em implementação (Planejada em 01/12/2026, com o plano e as tarefas revistos)
+- **Status:** Rascunho (era `Aprovada`: o caso de uso 08 mudou depois da validação do PO, e as decisões L12–L19 aguardam a validação dele; o plano e as tarefas foram revistos em 30/11/2026)
 - **Fase:** MVP
 - **User story:** #114 `CCD008-Listar Álbum`
-- **Caso de uso:** [08-listar-album.md](../../docs/Casos-De-Uso/08-listar-album.md) · complementos EA-007-01 e EA-008-01 a EA-008-03 em [escopo-adicional.md](../../docs/Casos-De-Uso/escopo-adicional.md)
+- **Caso de uso:** [08-listar-album.md](../../docs/Casos-De-Uso/08-listar-album.md) · complementos EA-007-01 e EA-008-01 a EA-008-04 em [escopo-adicional.md](../../docs/Casos-De-Uso/escopo-adicional.md)
 - **Atores:** Cliente · **Pré-condições:** autenticado e com a opção "Álbuns" selecionada no menu
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** Lucca Rocha, 2026-11-30 (decisões L1–L11); validada pelo PO (Felipe Consulim, 30/11/2026) na revisão de codaqui/cromocard-workspace#102; decisões L12–L19 aprovadas por Lucca Rocha em 01/12/2026, com a validação do PO pendente no #102
+- **Aprovação:** Lucca Rocha, 2026-11-30 (decisões L1–L11); validada pelo PO (Felipe Consulim, 30/11/2026) na revisão de codaqui/cromocard-workspace#102; decisões L12–L19 tomadas por Lucca Rocha em 30/11/2026, aguardando a validação do PO
 
 ## Objetivo
 
@@ -43,12 +43,12 @@
 | R8 | Enquanto a lista carrega, a tela mostra o estado de carregando; se a API falha, mostra o estado de erro com a mensagem da API | Estado | ADR-041, Erros e Consequências (`LoadingState`, `ErrorState`) |
 | R9 | Cada tela desta user story fica igual ao seu frame do Figma (seção **Telas (Figma)**): layout, medidas, espaçamentos, cores, tipografia, ícones, imagens, textos e estados | Fidelidade | Figma (frames da seção Telas: `1160-23080`, `1160-29088`); ADR-060, itens 1 e 5; `CLAUDE.md`, Figma |
 | R10 | O topo de "Meus álbuns" mostra os indicadores "Álbuns" (<n> na sua coleção), "Cartas que possuo" (<n> de <total>, com "+<n> esta semana" = cartas marcadas como possuo nos últimos 7 dias, por `collection_cards.updated_at`), "Cartas faltantes" e "Repetidas", com as regras de contagem da CCD007 (L3) | Tela | `08`, FP 3; EA-008-01 (L5) |
-| R11 | Cada cartão de álbum mostra, além do R4, a categoria, o subtítulo "<editora> • <descrição>" (`albums.publisher` e `albums.description`; sem descrição, só a editora), o rodapé da capa com "Ano <ano>" e o valor estimado, "<n> de <total> cartas", "<n>% concluído", as faltantes e as repetidas ("a mais"); os selos e a série do rodapé do Figma não entram | Tela | `08`, FP 3 (L6, L16) |
+| R11 | Cada cartão de álbum mostra, além do R4, a categoria, o subtítulo "<editora> • <descrição>" (`albums.publisher` e `albums.description`; sem descrição, só a editora), o rodapé da capa com "Ano <ano>" e o valor estimado, "<n> de <total> cartas", "<n>% concluído", as faltantes e as repetidas ("a mais"); os outros selos e a série do rodapé do Figma não entram (o "QUASE COMPLETO!" fica, R16) | Tela | `08`, FP 3 (L6, L16) |
 | R12 | A lista abre do mais recente para o mais antigo (`user_albums.created_at`) e pode ser reordenada por "Mais recentes", "Maior progresso" (empate pelo nome) ou "Nome" (sem diferenciar maiúsculas e acentos) | Ação | `08`, FP 2, FA 2 e FA 3; EA-008-02 (L8, L10, L19) |
 | R13 | O menu "⋮" de cada cartão abre as ações "Resetar progresso" (CCD035) e "Remover da minha coleção" (CCD011), que levam a `underConstructionRoute` até essas stories entrarem; a lupa ao lado de "Abrir álbum" não entra | Ação | `08`, FA 4 e FA 5; EA-008-03 (L9, L14) |
 | R14 | O topo de "Meus álbuns" tem "Compartilhar coleção" (CCD012) e "Solicitar álbum" (CCD010), e a lista termina com o bloco "Não encontrou a coleção que você coleciona?", com "Solicitar álbum"; como no Figma, os botões levam a `underConstructionRoute` até essas stories entrarem | Ação | Figma `1160-23080` e `1160-29088` (L12) |
 | R15 | As abas por categoria ("Todos (<n>)" e uma aba por categoria dos álbuns da coleção, com a contagem) filtram a lista já carregada, no navegador | Ação | `08`, FA 6 e FA 7; EA-008-04 (L13) |
-| R16 | O cartão mostra o selo "QUASE COMPLETO!" na capa com o álbum de 90% a 99%, e as faltantes trocam para "Apenas <n> cartas!" quando faltam 5 ou menos (regras da CCD019, L6) | Tela | `19`, FA 2 (L15) |
+| R16 | O cartão mostra o selo "QUASE COMPLETO!" na capa com o álbum de 90% a 99%, e as faltantes trocam para "Apenas <n> cartas!" quando faltam 5 ou menos (regras da CCD019, L6) | Tela | Figma `1160-23080` (L15); `19`, FA 2, que entra com o codaqui/cromocard-workspace#111 |
 
 ## Critérios de aceite
 
@@ -56,7 +56,7 @@
 - **CA2** (R3) — **Dado** um cliente que removeu um álbum (CCD011), **quando** abre a lista, **então** o álbum removido não aparece.
 - **CA3** (R5) — **Dado** um álbum com 2 cartas marcadas como possuo, com preço médio de R$ 100,00 e R$ 50,00 nos últimos 30 dias, **quando** o cliente abre a lista, **então** o álbum mostra o valor estimado de R$ 150,00.
 - **CA4** (R6) — **Dado** a lista aberta, **quando** o cliente seleciona a ação de abrir um álbum, **então** vai para o detalhe desse álbum.
-- **CA5** (R7) — **Dado** um cliente sem álbuns, **quando** abre a lista, **então** vê a mensagem informativa e o botão que leva ao Catálogo Global.
+- **CA5** (R7) — **Dado** um cliente sem álbuns, **quando** abre a lista, **então** vê a mensagem do frame `1160-29088` e os botões "Ver catálogo" (Pesquisar) e "Solicitar álbum".
 - **CA6** (R1) — **Dado** um visitante sem login, **quando** chama a API da lista, **então** recebe `401`; **dado** dois clientes, **quando** o primeiro abre a lista, **então** não vê os álbuns do segundo.
 - **CA7** (R8) — **Dado** a API da lista fora do ar, **quando** o cliente abre a tela, **então** vê o estado de erro com a mensagem da API, e enquanto a resposta não chega vê o estado de carregando.
 - **CA8** (R9) — **Dado** a tela implementada aberta em 1280 px com os mesmos dados do frame, **quando** o print dela é comparado lado a lado com o print do frame `1160-23080`, **então** não há diferença de layout, medida, espaçamento, cor, fonte, texto, ícone ou imagem; e em 375, 768 e 1024 px o mesmo design se adapta sem quebra, corte nem rolagem horizontal.
@@ -78,13 +78,13 @@
 | `albums` | `title`, `cover_url`, `publisher`, `year`, `description`, `total_cards`, `category_id`, `status` (`album_status`: `ACTIVE`, `INACTIVE`), `deleted_at` | `title` obrigatório; `total_cards` default 0 |
 | `categories` | `name` | categoria do álbum, se o card a mostrar (L6) |
 | `collection_cards` | `card_id`, `status` (`OWNED`, `MISSING`, `DUPLICATE`), `quantity`, `deleted_at` | cartas possuídas para o valor (R5) |
-| `price_history` | `card_id`, `price`, `reference_date` | só leitura (R5) |
+| `price_history` | `card_id`, `price`, `reference_date`, `source` (`price_source`: só `SALE`) | só leitura (R5, L17) |
 
 ## Telas (Figma)
 
 | Tela | Frame | Requisitos | Veredito |
 |---|---|---|---|
-| Álbuns - Meus álbuns | [1160-23080](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-23080) | R2–R6, R9–R16 | ✅ Bate, com as decisões de 30/11 e 01/12/2026: sem os selos e a série do rodapé, "prontas p/ troca" vira "a mais", a lupa sai (L6, L9) e o percentual de exemplo vira 81% pela regra da CCD019 (L3) |
+| Álbuns - Meus álbuns | [1160-23080](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-23080) | R2–R6, R9–R16 | ✅ Bate, com as decisões de 30/11/2026: sem os selos (menos o "QUASE COMPLETO!", L15) e a série do rodapé, "prontas p/ troca" vira "a mais", a lupa sai (L6, L9) e o percentual de exemplo vira 81% pela regra da CCD019 (L3) |
 | Álbuns - sem álbuns | [1160-29088](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-29088) | R7, R9 | ✅ Bate, com o botão "Ver catálogo" ao lado de "Solicitar álbum" (L4); o Gabriel ajusta o frame |
 
 - **Diferenças com o Figma** (decisão em Lacunas e decisões):
@@ -94,6 +94,8 @@
   - Meus álbuns e sem álbuns — indicadores "Álbuns" (<n> coleções na sua coleção), "Cartas que possuo" (<n> de <total>, "+<n> esta semana"), "Cartas faltantes" (<n> para fechar) e "Repetidas" (<n> unidades) (L5).
   - Meus álbuns — no cartão: selo sobre a capa ("OFICIAL FIFA", "EXPANSÃO", "BANDAI OFICIAL", "KONAMI 1ST ED."), selo na capa ("Prizm", "Shining Fates", "QUASE COMPLETO!", "Vintage 2002"), categoria, subtítulo, "<n> de <total> cartas", "<n>% concluído", "Faltantes" ("<n> cartas restantes", "Apenas <n> cartas!"), "Repetidas" ("<n> prontas p/ troca") e o rodapé da capa ("Ano 2026", "SWSH Series", "OP-01", "Série LOB") (L6).
   - Meus álbuns — "Ordenar por: Mais recentes" (L8).
+  - Meus álbuns — abas por categoria ("Todos (4)", "Futebol / Esportes (1)"…) (L13).
+  - Meus álbuns — "Compartilhar coleção" e "Solicitar álbum" no topo e o bloco "Não encontrou a coleção que você coleciona?" no fim da lista (L12).
   - Meus álbuns — botão com lupa ao lado de "Abrir álbum" e o menu "⋮" do cartão (L9).
 - **O que falta no Figma** (implementar mesmo assim, no estilo da tela):
   - R7 botão que leva ao Catálogo Global (L4).
@@ -124,11 +126,11 @@
 | L9 | O botão com lupa ao lado de "Abrir álbum" e o menu "⋮" do cartão não têm função descrita nem frame aberto. O que fazem? (proposta: a lupa sai; o "⋮" abre o mesmo menu do detalhe, com "Resetar progresso" e "Remover da minha coleção") | A lupa sai; o "⋮" abre o menu do detalhe, com "Resetar progresso" (CCD035) e "Remover da minha coleção" (CCD011). Lucca Rocha, 30/11/2026; validada pelo PO (Felipe Consulim, 30/11/2026) na revisão de codaqui/cromocard-workspace#102 | `08`, FA 4 e 5; Telas |
 | L10 | Ordem padrão da lista sem a ordenação do Figma. (proposta: mais recentes primeiro) | Mais recentes primeiro (`user_albums.created_at` decrescente). Lucca Rocha, 30/11/2026; validada pelo PO (Felipe Consulim, 30/11/2026) na revisão de codaqui/cromocard-workspace#102 | `08`, FP 2 |
 | L11 | O caso de uso chama a opção de "Meus Álbuns"; no Figma, o item do menu é "Álbuns" e a página, "Meus álbuns". (proposta: como no Figma) | Como no Figma: o item do menu é "Álbuns" e a página, "Meus álbuns". Lucca Rocha, 30/11/2026; validada pelo PO (Felipe Consulim, 30/11/2026) na revisão de codaqui/cromocard-workspace#102 | `08`, Pré-condições, FP 1 e FP 3 |
-| L12 | O frame tem "Solicitar álbum" (topo, vazio e bloco do fim da lista, CCD010) e "Compartilhar coleção" (topo, CCD012); a spec deixava as ações fora do escopo sem dizer se os botões aparecem. | Aparecem como no Figma e levam a `underConstructionRoute` até a CCD010 e a CCD012 entrarem, como o Início da CCD007. Lucca Rocha, 01/12/2026, no início do desenvolvimento | R7, R14; Fora do escopo |
-| L13 | As abas por categoria do frame estavam com a CCD034, que não as implementa (ela filtra cartas). Fazer agora? | Sim: as abas filtram a lista já carregada, no navegador, com a contagem de cada categoria; saem do Fora do escopo. Lucca Rocha, 01/12/2026, no início do desenvolvimento | `08`, FA 6 e FA 7; EA-008-04; R15 |
-| L14 | O que fazem os itens do menu "⋮" enquanto a CCD035 e a CCD011 não existem? | Levam a `underConstructionRoute` da story de cada um. Lucca Rocha, 01/12/2026, no início do desenvolvimento | R13, CA12 |
-| L15 | O selo "QUASE COMPLETO!" e o aviso "Apenas <n> cartas!" do frame (regras da CCD019, L6): agora ou na CCD019? | Agora: é exibição com os dados que o cartão já tem; a CCD019 só confere. Lucca Rocha, 01/12/2026, no início do desenvolvimento | R16 |
-| L16 | O cartão mostra um subtítulo ("The Pokémon Company • Edição Especial de Expansão") e, no rodapé da capa, "Ano 2026" e o valor; a R11 dizia "categoria, editora e ano". | Subtítulo "<editora> • <descrição>" (`albums.publisher` e `albums.description`; sem descrição, só a editora), e o rodapé com "Ano <ano>" e o valor estimado. Lucca Rocha, 01/12/2026, no início do desenvolvimento | R11 |
-| L17 | O EA-061-05 define o preço médio só com `source = SALE`, e o backend da CCD007 não filtrava a fonte. | Só `SALE`; a consulta de preços compartilhada passa a filtrar a fonte, em commit próprio de correção, o que vale também para a CCD007. Lucca Rocha, 01/12/2026, no início do desenvolvimento | R5, CA15 |
-| L18 | O caso de uso 08 (FP 3) listava os indicadores como "total, possuo, faltantes e marcadas nos últimos 7 dias", diferente da R10 e do frame. | O FP 3 passa a citar os quatro indicadores do frame ("Álbuns", "Cartas que possuo" com o total e o "+<n> esta semana", "Cartas faltantes" e "Repetidas"). Lucca Rocha, 01/12/2026, no início do desenvolvimento | `08`, FP 3 |
-| L19 | Como desempatar "Maior progresso", como comparar "Nome", e o "+<n> esta semana" conta qualquer mudança da carta possuída? | "Maior progresso" empata pelo nome; "Nome" sem diferenciar maiúsculas e acentos; "+<n>" = cartas possuídas com `updated_at` nos últimos 7 dias corridos, como a L5. Lucca Rocha, 01/12/2026, no início do desenvolvimento | R12 |
+| L12 | O frame tem "Solicitar álbum" (topo, vazio e bloco do fim da lista, CCD010) e "Compartilhar coleção" (topo, CCD012); a spec deixava as ações fora do escopo sem dizer se os botões aparecem. | Aparecem como no Figma e levam a `underConstructionRoute` até a CCD010 e a CCD012 entrarem, como o Início da CCD007. Lucca Rocha, 30/11/2026, no início do desenvolvimento | R7, R14; Fora do escopo |
+| L13 | As abas por categoria do frame estavam com a CCD034, que não as implementa (ela filtra cartas). Fazer agora? | Sim: as abas filtram a lista já carregada, no navegador, com a contagem de cada categoria; saem do Fora do escopo. Lucca Rocha, 30/11/2026, no início do desenvolvimento | `08`, FA 6 e FA 7; EA-008-04; R15 |
+| L14 | O que fazem os itens do menu "⋮" enquanto a CCD035 e a CCD011 não existem? | Levam a `underConstructionRoute` da story de cada um. Lucca Rocha, 30/11/2026, no início do desenvolvimento | R13, CA12 |
+| L15 | O selo "QUASE COMPLETO!" e o aviso "Apenas <n> cartas!" do frame (regras da CCD019, L6): agora ou na CCD019? | Agora: é exibição com os dados que o cartão já tem; a CCD019 só confere. Lucca Rocha, 30/11/2026, no início do desenvolvimento | R16 |
+| L16 | O cartão mostra um subtítulo ("The Pokémon Company • Edição Especial de Expansão") e, no rodapé da capa, "Ano 2026" e o valor; a R11 dizia "categoria, editora e ano". | Subtítulo "<editora> • <descrição>" (`albums.publisher` e `albums.description`; sem descrição, só a editora), e o rodapé com "Ano <ano>" e o valor estimado. Lucca Rocha, 30/11/2026, no início do desenvolvimento | R11 |
+| L17 | O EA-061-05 define o preço médio só com `source = SALE`, e o backend da CCD007 não filtrava a fonte. | Só `SALE`; a consulta de preços compartilhada passa a filtrar a fonte, em commit próprio de correção, o que vale também para a CCD007. Lucca Rocha, 30/11/2026, no início do desenvolvimento | R5, CA15 |
+| L18 | O caso de uso 08 (FP 3) listava os indicadores como "total, possuo, faltantes e marcadas nos últimos 7 dias", diferente da R10 e do frame. | O FP 3 passa a citar os quatro indicadores do frame ("Álbuns", "Cartas que possuo" com o total e o "+<n> esta semana", "Cartas faltantes" e "Repetidas"). Lucca Rocha, 30/11/2026, no início do desenvolvimento | `08`, FP 3 |
+| L19 | Como desempatar "Maior progresso", como comparar "Nome", e o "+<n> esta semana" conta qualquer mudança da carta possuída? | "Maior progresso" empata pelo nome; "Nome" sem diferenciar maiúsculas e acentos; "+<n>" = cartas possuídas com `updated_at` nos últimos 7 dias corridos, como a L5. Lucca Rocha, 30/11/2026, no início do desenvolvimento | R12 |

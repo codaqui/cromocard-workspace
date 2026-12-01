@@ -1,9 +1,9 @@
 # Plano — CCD008 Listar Álbum
 
-- **Spec:** [spec.md](spec.md), Aprovada (L1–L11 validadas pelo PO no #102; L12–L19 do início do desenvolvimento)
+- **Spec:** [spec.md](spec.md), Rascunho (L1–L11 validadas pelo PO no #102; L12–L19 do início do desenvolvimento, aguardando a validação do PO)
 - **Repositórios:** backend (`origin/develop`, com o domínio `collection` da CCD007) · frontend (branch
   `feature/113-visualizar-resumo-da-colecao` da CCD007, ainda não mergeada)
-- **Data:** 2026-12-01 · **Autor:** Lucca Rocha (revisão do plano de 22/11/2026 de Daniel Andrade)
+- **Data:** 2026-11-30 · **Autor:** Lucca Rocha (revisão do plano de 22/11/2026 de Daniel Andrade)
 
 ## Solução
 

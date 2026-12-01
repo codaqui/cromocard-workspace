@@ -2,7 +2,7 @@
 
 - **Plano:** [plano.md](plano.md) · **User story:** AB#114
 - Ordem de execução de cima para baixo. `[P]` = pode ser feita em paralelo com a anterior.
-- Tasks no Azure criadas em 22/11/2026 (Sprint 08) para T1–T9. As T10–T13 nasceram na revisão do plano de 01/12/2026
+- Tasks no Azure criadas em 22/11/2026 (Sprint 08) para T1–T9. As T10–T12 nasceram na revisão do plano de 30/11/2026
   e ainda não têm Task; os commits delas usam o `AB#114`.
 
 ## Backend — `apps/cromocard-backend`, branch `feature/114-listar-album`
