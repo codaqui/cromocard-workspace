@@ -1,6 +1,6 @@
 # CCD065 — Log de Auditoria Admin
 
-- **Status:** Planejada
+- **Status:** Implementada
 - **Fase:** MVP
 - **User story:** #340 `CCD065-Log de Auditoria Admin` · responsável Gabriel Nascimento · Sprint 07
 - **Caso de uso:** [65-log-de-auditoria-admin.md](../../docs/Casos-De-Uso/65-log-de-auditoria-admin.md)
