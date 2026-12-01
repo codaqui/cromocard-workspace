@@ -1,12 +1,12 @@
 # CCD035 — Resetar Progresso do Álbum
 
-- **Status:** Rascunho
+- **Status:** Aprovada
 - **Fase:** MVP
 - **User story:** #138 `CCD035 - Resetar Progresso do Álbum`
 - **Caso de uso:** [35-resetar-progresso-do-album.md](../../docs/Casos-De-Uso/35-resetar-progresso-do-album.md)
 - **Atores:** Cliente · **Pré-condições:** cliente autenticado, com um álbum com pelo menos uma carta marcada
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** —
+- **Aprovação:** Daniel Andrade, em 01/12/2026, com as decisões de Lucca Rocha; sem a validação do PO, por falta de tempo
 
 ## Objetivo
 
@@ -105,3 +105,5 @@
 | L2 | Texto e forma da mensagem de sucesso (FP 6), que o Figma não desenha | Aviso padrão (`Toast`) "Progresso do álbum resetado", e o detalhe aparece em 0% com todas as cartas "FALTANDO". Lucca Rocha, 30/11/2026 | `35`, FP 6; R7 |
 | L3 | O texto da confirmação diz "Isso não pode ser desfeito", mas a remoção é lógica (ADR-015). Confirmar que nenhuma tela oferece desfazer, e que re-marcar restaura o registro com quantidade 1 | Confirmado: nenhuma tela oferece desfazer, e o texto "Isso não pode ser desfeito" do Figma fica; re-marcar uma carta restaura a linha com o status e a quantidade novos (Possuo = 1, CCD014), como na CCD011 (L5). Lucca Rocha, 30/11/2026 | `35`, FP 3 e FP 5; R5, R11 |
 | L4 | "Cliente" são os papéis `CUSTOMER` e `SELLER`? E o `ADMIN`? (proposta: `CUSTOMER` e `SELLER`; `ADMIN` recebe `403`, como na CCD103, L8) | `CUSTOMER` e `SELLER`; o `ADMIN` recebe `403`, como na CCD103 (L8). Lucca Rocha, 30/11/2026 | R1 |
+| L5 | (Aberta no plano de 01/12/2026.) O menu "⋯" do frame `1160-26090` também tem "Remover da minha coleção" (CCD011), mas a remoção está na pilha de branches da CCD008/CCD011 (frontend #72), separada da pilha do detalhe do álbum. O que o item faz aqui? | Aparece como no frame e leva à página em construção da CCD011 (`underConstructionRoute`), como o "⋮" do cartão fez com as duas ações na CCD008 (R13); ao juntar as pilhas, passa a abrir a confirmação da CCD011. Daniel Andrade, 01/12/2026 | R2; `plano.md` |
+| L6 | (Aberta no plano de 01/12/2026.) O "⋮" do cartão em "Meus álbuns" (R2) está na pilha da CCD008 e hoje leva "Resetar progresso" à página em construção `/albuns/:id/resetar`. Onde entra a confirmação ali? | Proposta, pendente de quem juntar as pilhas: o `ResetProgressDialog` desta story sai pelo `index.ts` da feature, e o `AlbumOptionsMenu` da CCD008 passa a abri-lo no lugar do link, como já abre o `RemoveAlbumDialog`. Daniel Andrade, 01/12/2026 | R2; `tarefas.md` (T7) |
