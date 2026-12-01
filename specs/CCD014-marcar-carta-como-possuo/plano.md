@@ -137,10 +137,11 @@ Na subpasta `src/features/collection/album-detail/` da CCD013.
 | `album-detail.types.ts` | `CardMarking` (a resposta do `PATCH`) e `AlbumCardActions` (o que a carta faz, passado da seção ao cartão e à linha; a CCD017 e a CCD018 acrescentam as ações delas) | R2, R10 |
 | `album-detail.api.ts` + `.spec.ts` | `markCard(cardId, status)` | R3 |
 | `album-detail.marking.ts` + `.spec.ts` | a mesma tabela do backend para prever a carta (`markedCard`) e as contagens das abas (`countsAfterMarking`), só para a atualização otimista: a resposta da API sempre prevalece | R5, R7, R10 |
+| `album-detail.keys.ts` | a fábrica de query keys (`albumDetailKeys`) sai das queries para o cache usá-la sem import circular, com `cardLists` (as listas de todas as abas) e `marking` (a fila); as queries a reexportam | R10 |
 | `album-detail.cache.ts` + `.spec.ts` | troca a carta em todas as listas de abas do álbum em cache e as contagens do cabeçalho, guarda e devolve o que estava (desfazer) | R10, R11 |
-| `album-detail.queries.ts` + `.spec.tsx` | `useMarkCard(albumId)`: `onMutate` otimista, `onError` desfaz, `onSuccess` grava a resposta e recarrega as listas das abas (L14), com `scope` por álbum (uma marcação de cada vez, na ordem dos cliques) | R10, R11 |
+| `album-detail.queries.ts` | `useMarkCard(albumId)`: `onMutate` otimista, `onError` desfaz, `onSuccess` grava a resposta e recarrega as listas das abas (L14), com `scope` por álbum (uma marcação de cada vez, na ordem dos cliques); testada pela página | R10, R11 |
 | `album-detail.labels.ts` | o aviso "Não foi possível salvar. Verifique a conexão e tente novamente." | R11 |
-| `hooks/useCardMarking.ts` + `.spec.tsx` | junta a mutation ao aviso da tela | R10, R11 |
+| `hooks/useCardMarking.ts` | junta a mutation ao aviso da tela; testado pela página (`AlbumDetailPage.spec.tsx`) | R10, R11 |
 | `components/CardStatusMarkers/` | os botões ganham ação; o do status atual fica selecionado e desabilitado; frame `1160-23696` | R2, R5, R13–R15 |
 | `components/AlbumCardTile/` · `AlbumCardRow/` · `AlbumCardsSection/` (CCD013) | recebem as `AlbumCardActions` e passam aos marcadores; a seção mostra o aviso com o `Toast` | R2, R10, R11 |
 
@@ -156,7 +157,7 @@ Na subpasta `src/features/collection/album-detail/` da CCD013.
 | CA4 | "Falta" desabilitado na carta faltante | `CardStatusMarkers.spec.tsx` |
 | CA5 | "Repetida" na possuída: `DUPLICATE` com 2 e o selo de repetida (L13) | `collection-card-state.spec.ts` · integração · `AlbumDetailPage.spec.tsx` |
 | CA6 | "Repetida" na faltante: `DUPLICATE` com 2 e o progresso sobe | `collection-card-state.spec.ts` · integração |
-| CA7 | erro de rede: o aviso e a carta de volta ao status anterior | `AlbumDetailPage.spec.tsx` · `album-detail.queries.spec.tsx` |
+| CA7 | erro de rede: o aviso e a carta de volta ao status anterior | `AlbumDetailPage.spec.tsx` · `album-detail.cache.spec.ts` |
 | CA8 | `401` sem token; marcar não muda a coleção de outro cliente | integração · `collection-card-marking.routes.spec.ts` |
 | CA9 | a carta marcada pelo `PATCH` bloqueia o `DELETE` do catálogo com `422 CARD_IN_USE` | integração |
 | CA10 | print em 1280 px igual a `1160-23696` nos marcadores e selos; 320/360/768/1024/1366/1920 px sem quebra | revisão visual com o seed (Playwright) |

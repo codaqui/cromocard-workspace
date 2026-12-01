@@ -7,19 +7,19 @@
 
 ## Backend — `apps/cromocard-backend`, branch `feature/120-marcar-carta-como-possuo`
 
-- [ ] **T1** · Criar regra de estado da carta na coleção — R3–R8, R14, R15 · CA3, CA5, CA6, CA11, CA12 · AB#1029
+- [x] **T1** · Criar regra de estado da carta na coleção — R3–R8, R14, R15 · CA3, CA5, CA6, CA11, CA12 · AB#1029
   - Pronto quando: `collection-card-state.spec.ts` cobre as 9 células da tabela de marcação do plano e o estado atual
     (sem linha, linha excluída e `MISSING` com quantidade gravada contam como `MISSING` com 0).
-- [ ] **T2** · Criar recálculo do progresso do álbum — R9 · CA1, CA3, CA6 · AB#1030
+- [x] **T2** · Criar recálculo do progresso do álbum — R9 · CA1, CA3, CA6 · AB#1030
   - Pronto quando: `collection-progress.spec.ts` cobre 44 de 54 = 81,48, 43 de 54 = 79,63, `total_cards = 0` e o teto
     de 100.
-- [ ] **T3** · Criar service da marcação com restauração da linha — R1–R9 · CA1–CA3, CA5, CA6, CA13 · AB#1031
+- [x] **T3** · Criar service da marcação com restauração da linha — R1–R9 · CA1–CA3, CA5, CA6, CA13 · AB#1031
   - Pronto quando: os erros, o validator com o `.spec.ts`, o repository com a trava do `user_albums` e o
     `collection-card-marking.service.spec.ts` cobrem CA1, CA2, CA13 (o `404`) e o `422 CARD_STATUS_UNCHANGED`.
-- [ ] **T4** · Criar endpoint PATCH /collections/me/cards/:cardId — R1 · CA1–CA3, CA5, CA6, CA8, CA11–CA13 · AB#1032
+- [x] **T4** · Criar endpoint PATCH /collections/me/cards/:cardId — R1 · CA1–CA3, CA5, CA6, CA8, CA11–CA13 · AB#1032
   - Pronto quando: a rota aparece no `/docs`, `collection-card-marking.routes.spec.ts` cobre o `401` e o `403`, e
     `tests/integration/collection-card-marking.spec.ts` cobre CA1–CA3, CA5, CA6, CA8, CA11 e CA13.
-- [ ] **T5** · Ligar a carta usada em coleções na exclusão do catálogo — R12 · CA9 · AB#1033
+- [x] **T5** · Ligar a carta usada em coleções na exclusão do catálogo — R12 · CA9 · AB#1033
   - A trava já chega ligada pela CCD007 (backend #48): o `catalog.module.ts` recebe o `collectionService` como
     `CardUsage`. Fica só a verificação de ponta a ponta com a rota de marcação.
   - Pronto quando: `tests/integration/collection-card-marking.spec.ts` marca a carta pelo `PATCH` e o `DELETE` da CCD061
@@ -27,13 +27,14 @@
 
 ## Frontend — `apps/cromocard-frontend`, branch `feature/120-marcar-carta-como-possuo`
 
-- [ ] **T6** [P] · Criar api, mutation otimista e previsão de estado da marcação — R10, R11 · CA7 · AB#1034
-  - Pronto quando: os `.spec` de `album-detail.marking`, `album-detail.cache` e `album-detail.queries` cobrem a tabela de
-    marcação, as contagens das abas, a troca da carta em todas as listas e o desfazer no erro.
-- [ ] **T7** · Criar marcadores Possuo, Falta e Repetida nas cartas do álbum — R2, R5, R7, R10, R13–R15 · CA1, CA3–CA6, CA10–CA12 · AB#1035
+- [x] **T6** [P] · Criar api, mutation otimista e previsão de estado da marcação — R10, R11 · CA7 · AB#1034
+  - Pronto quando: os `.spec` de `album-detail.marking` e `album-detail.cache` cobrem a tabela de marcação, as contagens
+    das abas, a troca da carta em todas as listas e o desfazer no erro, e o `AlbumDetailPage.spec.tsx` cobre a
+    mutation (otimista, desfazer, fila na ordem dos cliques e a lista da aba recarregada, L14).
+- [x] **T7** · Criar marcadores Possuo, Falta e Repetida nas cartas do álbum — R2, R5, R7, R10, R13–R15 · CA1, CA3–CA6, CA10–CA12 · AB#1035
   - Pronto quando: `CardStatusMarkers.spec.tsx` cobre CA4, CA11 e CA12, `AlbumDetailPage.spec.tsx` cobre CA1, CA3 e CA5,
     e o print em 1280 px bate com o frame `1160-23696`, sem quebra em 320/360/768/1024/1366/1920 px.
-- [ ] **T8** · Mostrar o aviso de erro ao salvar a marcação — R11 · CA7 · AB#1036
+- [x] **T8** · Mostrar o aviso de erro ao salvar a marcação — R11 · CA7 · AB#1036
   - Pronto quando: `AlbumDetailPage.spec.tsx` cobre CA7 (o aviso e a carta de volta ao status anterior), no estilo do
     aviso padrão (`Toast`).
 

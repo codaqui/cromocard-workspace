@@ -1,6 +1,6 @@
 # CCD014 — Marcar Carta como Possuo
 
-- **Status:** Planejada
+- **Status:** Em implementação
 - **Fase:** MVP
 - **User story:** #120 `CCD014 -Marcar Carta como Possuo`
 - **Agrupa:** CCD015 Marcar Carta como Faltante (#121 `CCD015 -Marcar Carta como Faltante`), CCD016 Marcar Carta Repetida (#122 `CCD016 -Marcar Carta Repetida`)
