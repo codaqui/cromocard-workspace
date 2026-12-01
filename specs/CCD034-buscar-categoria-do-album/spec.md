@@ -1,12 +1,12 @@
 # CCD034 — Buscar Categoria do Álbum
 
-- **Status:** Rascunho
+- **Status:** Planejada
 - **Fase:** MVP (era Futuro; o filtro por seleção foi desenhado no Figma em 22/11/2026, ADR-069)
 - **User story:** #137 `CCD034 - Buscar Categoria do Álbum`
 - **Caso de uso:** [34-buscar-categoria-do-album.md](../../docs/Casos-De-Uso/34-buscar-categoria-do-album.md)
 - **Atores:** Cliente · **Pré-condições:** cliente autenticado, no detalhe de um álbum da sua coleção (filtro "Seleção") ou no Início (categoria raiz)
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** —
+- **Aprovação:** Felipe Consulim (PO), em 01/12/2026, com as decisões L2–L5
 
 ## Objetivo
 
@@ -34,14 +34,12 @@ das Observações de `user-stories.md` ("Categoria do album, seleção, times").
 
 ## Requisitos
 
-> **Fase Futuro** (`**` nas Observações de `user-stories.md`): esta spec existe para deixar a story pronta, mas não entra no
-> MVP sem o PO puxá-la para uma sprint.
-
 | ID | Requisito | Tipo | Origem |
 |---|---|---|---|
-| R1 | Filtrar exige login: sem token, `401`; o filtro só vê a coleção do próprio cliente | Permissão | `34`, Pré-condições; ADR-005, item 4; ADR-011 |
+| R1 | Filtrar exige login: sem token, `401`; só `CUSTOMER` e `SELLER` (`ADMIN` recebe `403`); o filtro só vê a coleção do próprio cliente | Permissão | `34`, Pré-condições; ADR-005, item 4; ADR-011 |
 | R2 | Nos filtros da coleção, o cliente seleciona uma categoria, uma seleção ou um time | Ação | `34`, FP 1 (L2) |
-| R3 | Categoria, seleção e time são níveis da hierarquia de `categories` (`parent_category_id`) | Regra | `34`, FP 1; DBML `categories.parent_category_id` ("Hierarquia: seleção / time") (L3) |
+| R3 | Categoria, seleção e time são níveis da hierarquia de `categories` (`parent_category_id`); a figurinha pertence à seleção pela própria categoria (`cards.category_id`), que pode ser uma subcategoria da franquia do álbum, e escolher uma categoria inclui as subcategorias dela | Regra | `34`, FP 2; DBML `categories.parent_category_id`; ADR-093 (L3) |
+| R7 | O filtro restringe a mesma lista do detalhe do álbum (possuídas, faltantes e repetidas, junto com os outros filtros) e atualiza "Exibindo N de M itens"; cada opção da lista mostra quantas figurinhas `OWNED`/`DUPLICATE` o cliente tem dela | Regra | `34`, FP 1–3; Figma `1226-2361`, `1226-3003` (L4) |
 | R4 | O filtro mostra só as figurinhas da coleção do cliente que pertencem ao item selecionado | Regra | `34`, FP 2–3 (L4) |
 | R5 | Sem figurinhas no item selecionado, a tela mostra "Nenhuma figurinha encontrada para esta categoria" | Mensagem | `34`, FA 1 |
 | R6 | Cada tela desta user story fica igual ao seu frame do Figma (seção **Telas (Figma)**), quando o frame do filtro existir: layout, medidas, espaçamentos, cores, tipografia, ícones, imagens, textos e estados | Fidelidade | Figma (frames da seção Telas); ADR-060, itens 1 e 5; `CLAUDE.md`, Figma (L1) |
@@ -54,7 +52,7 @@ das Observações de `user-stories.md` ("Categoria do album, seleção, times").
   seleciona "Futebol", **então** aparecem as cartas de Futebol e das subcategorias dela.
 - **CA3** (R5) — **Dado** nenhuma carta da coleção no time escolhido, **quando** o cliente o seleciona, **então** vê
   "Nenhuma figurinha encontrada para esta categoria".
-- **CA4** (R1) — **Dado** um visitante sem login, **quando** chama a rota da coleção com o filtro, **então** recebe `401`.
+- **CA4** (R1) — **Dado** um visitante sem login, **quando** chama a rota da coleção com o filtro, **então** recebe `401`; um `ADMIN` recebe `403`.
 - **CA5** (R6) — **Dado** a tela implementada aberta em 1280 px com os mesmos dados do frame, **quando** o print do detalhe
   do álbum com a lista do filtro "Seleção" aberta é comparado lado a lado com o frame `1226-2361`, **então** não há diferença
   de layout, medida, espaçamento, cor, fonte, texto, ícone ou imagem; e em 375, 768 e 1024 px o mesmo design se adapta sem
@@ -91,21 +89,21 @@ O filtro "Seleção" foi desenhado na linha de filtros do detalhe do álbum em 2
 - Telas vistas que não implementam esta story: "Álbuns - Meus álbuns"
   ([1160-23080](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-23080)), cujos botões de categoria filtram álbuns, não figurinhas (L2).
 - **Diferenças com o Figma:** nenhuma.
-- **Só no Figma** (faz sentido implementar? decisão em Lacunas e decisões): os botões com a contagem por categoria em "Meus
-  álbuns" ("Todos (4)", "Futebol / Esportes (1)"…), que filtram álbuns (L2).
+- **De outra story:** os botões com a contagem por categoria em "Meus álbuns" ("Todos (4)", "Futebol / Esportes (1)"…), que filtram álbuns, ficam com a CCD008/CCD009 (L2).
 
 ## Fora do escopo
 
 - Buscar cartas por categoria no marketplace e no catálogo — CCD027.
 - Filtrar por nome, raridade ou idioma dentro da coleção — CCD037.
 - Ordenar as categorias — CCD104.
+- Filtrar álbuns por categoria em "Meus álbuns" (`1160-23080`) — CCD008/CCD009 (L2).
 
 ## Lacunas e decisões
 
 | ID | Pergunta | Decisão | Onde foi registrada |
 |---|---|---|---|
 | L1 | Falta o desenho do filtro por seleção e time no Figma. Em que tela ele fica (Início, detalhe do álbum ou "Meus álbuns") e como (botões em níveis, select em cascata)? | No detalhe do álbum, como seletor "Seleção" na linha de filtros, com a quantidade de figurinhas de cada opção; desenhado em 22/11/2026 (`1226-2361`, `1226-3003`, `1226-3625`) | `34`, FP 1–3; Figma |
-| L2 | A Pré-condição diz "tela da sua coleção de álbuns" ("Meus álbuns"), mas o resultado são figurinhas. Os botões de "Meus álbuns" (`1160-23080`) filtram álbuns: eles são desta story ou da CCD008/CCD009? | pendente | — |
-| L3 | A figurinha pertence à seleção pela própria categoria (`cards.category_id` = "Argentina") ou pela do álbum? O ADR-063 (Proposto, ainda fora da `development`) faz a carta com álbum ter a franquia do álbum e responde `422` para outra categoria: uma subcategoria (seleção, time) conta como "outra"? Sem resolver, a carta de álbum não pode ter seleção | pendente | — |
-| L4 | O filtro mostra só as cartas `OWNED`/`DUPLICATE` ou também as `MISSING`? | pendente | — |
-| L5 | "Cliente" são os papéis `CUSTOMER` e `SELLER`? E o `ADMIN`? (proposta: `CUSTOMER` e `SELLER`; `ADMIN` recebe `403`, como na CCD103, L8) | pendente | — |
+| L2 | A Pré-condição diz "tela da sua coleção de álbuns" ("Meus álbuns"), mas o resultado são figurinhas. Os botões de "Meus álbuns" (`1160-23080`) filtram álbuns: eles são desta story ou da CCD008/CCD009? | Não são desta story: pertencem à CCD008/CCD009. A CCD034 cobre só o filtro "Seleção" no detalhe do álbum (PO, 01/12/2026) | Fora do escopo desta spec; `34`, Pré-condições |
+| L3 | A figurinha pertence à seleção pela própria categoria (`cards.category_id` = "Argentina") ou pela do álbum? O ADR-063 (Proposto, ainda fora da `development`) faz a carta com álbum ter a franquia do álbum e responde `422` para outra categoria: uma subcategoria (seleção, time) conta como "outra"? Sem resolver, a carta de álbum não pode ter seleção | A carta com álbum aceita a franquia do álbum ou uma descendente dela (seleção, time); o filtro usa `cards.category_id` e inclui as subcategorias (PO, 01/12/2026) | ADR-093; `34`, FP 2; `61`, FP 5–6 |
+| L4 | O filtro mostra só as cartas `OWNED`/`DUPLICATE` ou também as `MISSING`? | Restringe a mesma lista do detalhe do álbum (possuídas, faltantes e repetidas, junto com os outros filtros); a quantidade ao lado de cada seleção conta as que o cliente tem (`OWNED`/`DUPLICATE`) (PO, 01/12/2026) | `34`, FP 2; R7 |
+| L5 | "Cliente" são os papéis `CUSTOMER` e `SELLER`? E o `ADMIN`? (proposta: `CUSTOMER` e `SELLER`; `ADMIN` recebe `403`, como na CCD103, L8) | `CUSTOMER` e `SELLER`; `ADMIN` recebe `403` (PO, 01/12/2026) | `34`, Atores; R1 |

@@ -1,82 +1,96 @@
 # Plano — CCD034 Buscar Categoria do Álbum
 
-> Plano feito com a spec em Rascunho, a pedido do Daniel (22/11/2026): revisar depois que o PO decidir as lacunas.
-
-> **Fase MVP** desde 22/11/2026: o filtro "Seleção" foi desenhado no Figma (ADR-069).
-
-- **Spec:** [spec.md](spec.md), em Rascunho (L1 decidida em 22/11/2026; L2–L5 pendentes)
-- **Repositórios:** backend · frontend (lidos da branch `feature/336-remove-tipo-categoria` dos dois apps)
-- **Data:** 2026-11-22 · **Autor:** Daniel Andrade
+- **Spec:** [spec.md](spec.md), aprovada em 01/12/2026 (decisões L1–L5)
+- **Repositórios:** backend · frontend (lidos do `origin/develop` dos dois apps, em 01/12/2026)
+- **Data:** 2026-11-22, revisto em 2026-12-01 · **Autor:** Daniel Andrade; revisão Felipe Consulim
 
 ## Solução
 
-A lista das cartas da coleção (`GET /collections/me/cards`, da grade do Início e do detalhe do álbum) ganha o filtro
-`categoryId`, que inclui as subcategorias (seleções e times) do item escolhido. O cliente escolhe a categoria raiz nos
-botões do Início (`1122-17812`); no detalhe do álbum, escolhe a seleção ou o time no seletor "Seleção" da linha de filtros
-(`1160-23696`, lista aberta em `1226-2361`, filtrado em `1226-3003`). Sem cartas no item, a grade mostra "Nenhuma figurinha
-encontrada para esta categoria". As opções vêm de `GET /collections/me/categories`, só com as categorias que têm cartas na
-coleção do cliente, na ordem da CCD104.
+A lista das cartas da coleção (`GET /api/v1/collections/me/cards`, que já existe no `develop` com o filtro `categoryId`)
+passa a filtrar pela **categoria da carta** (`cards.category_id`, ou a do álbum quando a carta não tem) e pelas
+**subcategorias** dela, em vez de comparar só a categoria do álbum (R3, ADR-093). Uma rota nova,
+`GET /api/v1/collections/me/categories`, devolve as opções do seletor "Seleção" de um álbum, cada uma com quantas
+figurinhas o cliente tem (R7).
+
+No catálogo (CCD061), a carta com álbum passa a aceitar uma subcategoria da franquia do álbum (ADR-093). Sem isso, nenhuma
+carta teria seleção para o filtro encontrar.
+
+No frontend, o seletor "Seleção" entra na linha de filtros do detalhe do álbum (`1160-23696`, `1226-2361`) e restringe a
+mesma lista do detalhe (L4), atualizando "Exibindo N de M itens" (`1226-3003`) e mostrando o vazio (`1226-3625`). O filtro
+de categoria raiz do Início (`1122-17812`) usa o mesmo `categoryId`.
 
 ## Dependências
 
-- **CCD007** — domínio `collection`, tabelas e a grade de cartas do Início (frame `1122-17812`); **CCD013** — a grade do
-  detalhe do álbum. Uma das duas cria `GET /collections/me/cards`; esta story acrescenta o filtro.
-- **CCD104** — `categories.display_order` e `is_pinned` (já no `schema.prisma`) para a ordem dos botões.
-- **ADR-063** (Proposto) — a franquia da carta com álbum; a L3 decide se a subcategoria da carta vale.
+- **CCD007 (Em implementação):** `GET /collections/me/cards` com `categoryId` já está no `develop`; a grade do Início
+  ainda não existe no frontend.
+- **CCD013 (Rascunho):** a tela do detalhe do álbum da coleção, onde entra o seletor, ainda não existe no frontend (a rota
+  `paths.albums` é `underConstructionRoute` da CCD008). **As tarefas T5 e T7 do frontend esperam essa tela.** O backend
+  (T0–T3) e a T4 não dependem dela.
+- **CCD061:** `ensureSameCategoryAsAlbum` em `catalog.service.ts` e a checagem da importação em `catalog-import.rows.ts`.
+- **CCD104:** `categories.display_order` e `is_pinned` para a ordem das opções.
 
 ## Dados
 
 | Tabela | Já no `schema.prisma`? | Migration | Observação |
 |---|---|---|---|
-| `categories` | sim | — | hierarquia por `parent_category_id`; ordem por `is_pinned`, `display_order`, `name` (R3) |
-| `cards` · `albums` | sim | — | `cards.category_id` e, sem ela, `albums.category_id` (depende da L3) |
-| `collection_cards` | não | da CCD007 | cartas da coleção do cliente (R4) |
+| `categories` | sim | — | hierarquia por `parent_category_id`; ordem por `is_pinned`, `display_order`, `name` |
+| `cards` · `albums` | sim | — | `cards.category_id`; sem ela, `albums.category_id` (R3) |
+| `collection_cards` | sim | — | `OWNED`/`DUPLICATE` para a contagem de cada opção (R7) |
 
 Nenhuma coluna nova.
 
 ## Regras
 
-- **Item e descendentes** (R3, R4): o filtro pega o `categoryId` e todos os descendentes não excluídos (consulta recursiva).
-- **Categoria da carta** (depende da L3): `cards.category_id`; sem ela, `albums.category_id`.
-- **Status** (depende da L4): todas as marcações não excluídas (`OWNED`, `DUPLICATE` e `MISSING`), combinável com o filtro de
-  status da grade.
-- **Opções** (R2): só as categorias com pelo menos uma carta na coleção, com `parentCategoryId`, para a tela montar os níveis.
-- **Quem filtra** (R1): `CUSTOMER` e `SELLER`; `ADMIN` recebe `403` (depende da L5).
+- **Categoria e descendentes** (R3, R4): o filtro pega o `categoryId` e todos os descendentes não excluídos (CTE recursiva)
+  e compara com `COALESCE(c.category_id, a.category_id)`. Para uma franquia raiz, o resultado inclui as cartas das
+  seleções e dos times dela, então o filtro do Início continua funcionando.
+- **Status** (L4): o filtro não muda a regra de status da lista; combina com `status`, `q` e com o álbum do detalhe.
+- **Opções** (R7): só as categorias com pelo menos uma carta no álbum, com `ownedCount` = cartas `OWNED`/`DUPLICATE`
+  daquela categoria (e descendentes) na coleção.
+- **Quem filtra** (R1, L5): `CUSTOMER` e `SELLER`; `ADMIN` recebe `403`.
+- **Catálogo** (ADR-093): a carta com álbum aceita a franquia do álbum ou uma descendente dela; fora disso,
+  `422 CARD_CATEGORY_MISMATCH` no cadastro, na edição e na importação CSV. Trocar a franquia do álbum leva as cartas da
+  árvore antiga para a nova franquia.
 
 ## Contrato da API
 
 Convenções do ADR-011: `/api/v1`, `{ data }` / `{ data, meta }`, erros `{ error, message, details? }`.
 
-### `GET /api/v1/collections/me/cards` (CCD007/CCD013) — R1, R3, R4
+### `GET /api/v1/collections/me/cards` (existente) — R1, R3, R4, R7
 
-- **Entrada nova (query):** `categoryId` (uuid, opcional).
-- **Sucesso:** `200` `{ data: CollectionCard[], meta }` — lista vazia quando o item não tem cartas (R5).
-- **Erros novos:** `422 CATEGORY_NOT_FOUND` (categoria inexistente ou excluída) — R3; `401` sem token — R1.
+- **Mudança:** `categoryId` passa a valer pela categoria da carta e inclui as subcategorias.
+- **Entrada (query):** `albumId`, `status`, `q`, `categoryId` (uuid), `page`, `pageSize`, como hoje.
+- **Sucesso:** `200` `{ data, meta }`; lista vazia quando a categoria não tem cartas (R5).
+- **Erros:** `400 VALIDATION_ERROR` (uuid inválido), `401`, `403` para `ADMIN` — R1.
 
-### `GET /api/v1/collections/me/categories` — R2, R3
+### `GET /api/v1/collections/me/categories?albumId=<uuid>` (nova) — R1, R2, R7
 
-- **Acesso:** `authenticate` + `authorize('CUSTOMER', 'SELLER')` (depende da L5)
+- **Acesso:** `authenticate` + `authorize('CUSTOMER', 'SELLER')`.
 - **Sucesso:** `200`
 
   ```json
-  { "data": [{ "id": "uuid", "name": "Futebol", "parentCategoryId": null, "cardsCount": 120 },
-             { "id": "uuid", "name": "Argentina", "parentCategoryId": "uuid", "cardsCount": 18 }] }
+  { "data": [{ "id": "uuid", "name": "Brasil", "parentCategoryId": "uuid", "ownedCount": 12 }] }
   ```
 
-- **Erros:** `401 UNAUTHORIZED`, `403 FORBIDDEN` — R1.
+- **Erros:** `400 VALIDATION_ERROR` (`albumId` ausente ou inválido), `401 UNAUTHORIZED`, `403 FORBIDDEN`,
+  `404 ALBUM_NOT_FOUND`.
+
+### Catálogo (existente) — ADR-093
+
+- `POST`/`PATCH` das cartas e importação CSV: subcategoria da franquia do álbum deixa de responder `422`.
 
 ## Backend — `apps/cromocard-backend`
 
-Domínio `src/domains/collection/` (CCD007).
-
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `collection.validator.ts` | `categoryId` na query da lista | R3 |
-| `collection.errors.ts` | `CategoryNotFoundError` (`422 CATEGORY_NOT_FOUND`) | R3 |
-| `collection-categories.repository.ts` | descendentes da categoria (CTE recursiva) e as categorias com cartas na coleção | R2–R4 |
-| `collection-cards.repository.ts` · `collection-cards.service.ts` + `.spec.ts` | filtro por categoria e descendentes na lista | R3, R4 |
-| `collection-categories.service.ts` + `.spec.ts` | opções do filtro | R2 |
-| `collection.controller.ts` · `collection.routes.ts` · `collection.swagger.ts` | `GET /collections/me/categories` e o parâmetro novo | R1 |
+| `src/domains/catalog/catalog.service.ts` · `catalog.repository.ts` + `.spec.ts` | `ensureSameCategoryAsAlbum` aceita descendente; troca de franquia do álbum leva a árvore antiga | ADR-093 |
+| `src/domains/catalog/catalog-import.rows.ts` + `.spec.ts` | mesma regra na importação | ADR-093 |
+| `src/domains/collection/collection-cards.repository.ts` | `categoryId` com CTE recursiva e `COALESCE(c.category_id, a.category_id)` | R3, R4 |
+| `src/domains/collection/collection-categories.repository.ts` | opções do álbum com `ownedCount` | R2, R7 |
+| `src/domains/collection/collection.service.ts` + `.spec.ts` · `collection.validator.ts` | `listCategories(userId, albumId)`, schema de `albumId` | R2, R7 |
+| `collection.controller.ts` · `collection.routes.ts` · `collection.swagger.ts` | rota nova, `authorize('CUSTOMER', 'SELLER')` nas duas rotas | R1 |
+| `database/seeds/` | seleções como subcategorias da franquia de um álbum do seed, com cartas nelas | CA1–CA3 |
+| `tests/integration/collection-categories.spec.ts` | CAs com o banco | R1–R5, R7 |
 
 ## Frontend — `apps/cromocard-frontend`
 
@@ -84,27 +98,26 @@ Feature `src/features/collection/`.
 
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `collection.api.ts` · `collection.queries.ts` · `collection.labels.ts` | `categoryId` na query da grade, `useCollectionCategories`, "Nenhuma figurinha encontrada para esta categoria" | R2, R5 |
-| `components/CategoryFilter/` | botões das categorias raiz ("Todas", …) do Início — frame `1122-17812` | R2, R6 |
-| `components/SelectionFilter/` | seletor "Seleção" na linha de filtros do detalhe do álbum, com "Todas as seleções" e a quantidade de figurinhas de cada opção — frames `1160-23696` e `1226-2361` | R2, R3, R6 |
-| grade do detalhe do álbum (CCD013) | aplica o filtro, atualiza "Exibindo N de M itens" e mostra o vazio (`1226-3003`, `1226-3625`) | R4–R6 |
-| grade do Início (CCD007) | aplica o filtro e mostra o vazio com `EmptyState` | R4, R5 |
+| `album-filter/album-filter.{types,api,queries,labels}.ts` | `useCollectionCategories(albumId)`, "Todas as seleções", "Nenhuma figurinha encontrada para esta categoria" | R2, R5, R7 |
+| `components/SelectionFilter/` | seletor "Seleção" com "Todas as seleções" e o `ownedCount` de cada opção (`1160-23696`, `1226-2361`) | R2, R6, R7 |
+| detalhe do álbum da coleção (CCD013) | aplica `categoryId`, atualiza "Exibindo N de M itens" e mostra o vazio (`1226-3003`, `1226-3625`) | R4–R7 |
+| grade do Início (CCD007) | botões da categoria raiz (`1122-17812`) com o mesmo `categoryId` | R2, R4, R6 |
 
-- **Estados:** carregando e erro da grade com `LoadingState` e `ErrorState`; vazio com `EmptyState`.
-- **Componentes reaproveitados de `src/components/`:** `Tabs` ou `Button` (botões), `EmptyState`, `LoadingState`, `ErrorState`.
+- **Componentes reaproveitados:** `Select`/`Dropdown`, `EmptyState`, `LoadingState`, `ErrorState`.
 
 ## Testes
 
 | Critério | O que o teste verifica | Onde |
 |---|---|---|
-| CA1 | "Argentina": só as cartas da Argentina | `collection-cards.service.spec.ts` · `tests/integration/collection-cards-filter.spec.ts` · `SelectionFilter.spec.tsx` |
-| CA2 | "Futebol": cartas de Futebol e das subcategorias | `collection-categories.repository` na integração |
-| CA3 | time sem cartas: "Nenhuma figurinha encontrada para esta categoria" | `SelectionFilter.spec.tsx` |
-| CA4 | sem token `401` | integração |
-| CA5–CA7 | print em 1280 px igual aos frames `1226-2361` (CA5), `1122-17812` (CA6), `1160-23696`, `1226-3003` e `1226-3625` (CA7); sem quebra em 375/768/1024 px | validação no navegador do `/cromocard-desenvolver` (ADR-060, item 5) |
+| CA1 | "Argentina": só as cartas da Argentina | `collection.service.spec.ts` · `tests/integration/collection-categories.spec.ts` · `SelectionFilter.spec.tsx` |
+| CA2 | "Futebol": cartas de Futebol e das subcategorias | integração |
+| CA3 | time sem cartas: lista vazia e a mensagem | integração · detalhe do álbum |
+| CA4 | `401` sem token; `403` para `ADMIN` | integração |
+| ADR-093 | subcategoria da franquia aceita; categoria fora da árvore `422`; troca de franquia leva a árvore | `catalog.service.spec.ts` · `catalog-import.service.spec.ts` · integração do catálogo |
+| CA5–CA7 | prints em 1280 px iguais aos frames, sem quebra de 320 a 1920 px | navegador (`/cromocard-desenvolver`) |
 
 ## Decisões técnicas
 
-- Os descendentes saem de uma CTE recursiva em `$queryRaw` no repository, porque o Prisma não percorre a hierarquia; a
-  profundidade é pequena (categoria › seleção › time).
-- As opções vêm de uma rota própria da coleção, e não do catálogo inteiro, para não oferecer seleção sem carta.
+- Os descendentes saem de uma CTE recursiva em `$queryRaw`, porque o Prisma não percorre a hierarquia.
+- As opções vêm de uma rota da coleção filtrada pelo álbum, para não oferecer seleção sem carta.
+- O filtro existente muda de semântica sem quebrar o Início: a franquia raiz continua trazendo as cartas do álbum dela.
