@@ -44,12 +44,11 @@ podia importar o `settings.module` sem criar um ciclo.
 
 - **Checar o status fora da transação e gravar o log depois** (a primeira versão): mais simples, mas com a corrida e a
   publicação sem log descritas no Contexto.
-- **Lock explícito** (`SELECT … FOR UPDATE`) no rascunho: funciona, mas o update condicional resolve com uma instrução
-  só, a mesma técnica do ADR-077.
-- **Leitor com o Prisma no settings, exportado pelo `settings.module`**: fica dentro do ADR-004, mas cria o ciclo
-  `settings.module` ↔ `catalog.module` e mantém duas leituras da mesma chave.
-- **O catalog ler `global_settings` pelo próprio repository**: o catalog passaria a depender de como o settings guarda o
-  dado.
+- **Manter o leitor com o `PrismaClient`** (a primeira versão): repete a leitura que o `SettingsStore` já faz e trata o
+  JSON quebrado de outro jeito.
+- **Exportar o leitor pelo `settings.module`**, montado sobre o `SettingsStore` (sugestão da revisão do PR #79): fica
+  dentro do ADR-004, mas o `settings.module` já importa o `catalog.module`, e o catalog importar o `settings.module`
+  criaria um ciclo.
 - **A API devolver o verso efetivo da categoria** (`effectiveBackImageUrl`) para a prévia do formulário: mudaria o
   contrato; o frontend busca todas as categorias e sobe a cadeia (L14 da spec).
 
@@ -69,4 +68,4 @@ podia importar o `settings.module` sem criar um ciclo.
 - Código do backend: `src/domains/catalog/catalog.service.ts`, `catalog-cards.repository.ts`, `catalog.ports.ts` e
   `catalog.module.ts`; `src/domains/admin/settings/settings-store.module.ts`, `settings-default-backs.reader.ts`,
   `setting-schemas.ts` e `settings.store.ts`
-- ADR-004, ADR-034, ADR-077, ADR-083
+- ADR-004, ADR-034, ADR-083
