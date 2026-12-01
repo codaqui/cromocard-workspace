@@ -1,6 +1,6 @@
 # CCD091 — Editar Perfil
 
-- **Status:** Aprovada
+- **Status:** Planejada
 - **Fase:** MVP (sem marca nas user stories do Painel Vendedor)
 - **User story:** #350 `CCD091-Editar Perfil`
 - **Caso de uso:** [91-editar-perfil.md](../../docs/Casos-De-Uso/91-editar-perfil.md)
