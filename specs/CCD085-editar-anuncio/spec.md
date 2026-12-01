@@ -7,7 +7,7 @@
 - **Caso de uso:** [85-editar-anuncio.md](../../docs/Casos-De-Uso/85-editar-anuncio.md) · [86-excluir-anuncio.md](../../docs/Casos-De-Uso/86-excluir-anuncio.md) · [87-pausar-anuncio.md](../../docs/Casos-De-Uso/87-pausar-anuncio.md) · [88-reativar-anuncio.md](../../docs/Casos-De-Uso/88-reativar-anuncio.md)
 - **Atores:** Vendedor · **Pré-condições:** autenticado como `SELLER`, com anúncio ativo ou pausado (editar e excluir), ativo (pausar) ou pausado (reativar)
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** Felipe Consulim (PO), em 29/11/2026
+- **Aprovação:** Felipe Consulim (PO), em 29/11/2026; reaprovada com L17 e L18 por Lucas Oliveira Lima em 30/11/2026
 
 ## Objetivo
 
@@ -159,4 +159,6 @@
 | L13 | Reativar exige a conta Stripe pronta (ADR-066, item 5) e estoque maior que zero? (proposta: exige a conta pronta; com estoque 0, reativa e aparece como "Esgotado") | Reativa mesmo com estoque 0, e o anúncio aparece como "Esgotado". Decisão do PO (Felipe, 29/11/2026) | `88`, FP 3; R13 |
 | L14 | No editar, "Descartar", "Clique para trocar a foto" e "✓ Foto atual mantida" só existem no Figma. Faz sentido implementar? (proposta: sim; "Descartar" fecha sem salvar) | Sim: "Descartar" fecha sem salvar, "Clique para trocar a foto" troca a foto e "✓ Foto atual mantida" marca as não trocadas. Decisão do PO (Felipe, 29/11/2026) | `85`, FA 3–6; R18 |
 | L15 | Fotos: o Figma desenha 2 espaços e o rótulo diz "até 4" (mesma lacuna da CCD084, L1) | Igual à CCD084 (L1): os 2 espaços do frame e mais espaços até 4. Decisão do PO (Felipe, 29/11/2026) | `85`, FA 4; R18 |
+| L17 | O rodapé do editar mostra "Última edição: hoje às 09:42" (Figma `675-4218`); a L2 não decidiu o formato. Qual vale? | Seguir o Figma: "hoje às HH:mm", "ontem às HH:mm" e, nos outros dias, "DD/MM/AAAA às HH:mm". Decisão do usuário na revisão dos PRs #78 e #57 (30/11/2026) | `85`, FP 2; R3 |
+| L18 | Apagar a descrição no editar não gravava nada (o schema da criação troca vazio por `undefined`). Como o editar limpa a descrição? | Descrição vazia grava `null` (R4, L9). O erro da reativação ganha o código próprio `ACCOUNT_RESTRICTED`, porque `STRIPE_ACCOUNT_NOT_READY` já é o erro "Conecte sua conta" da criação. Decisão técnica na correção da revisão (30/11/2026) | `85`, FP 2; plano |
 | L16 | "Negociação em andamento (carrinho/pagamento pendente)" = pedido `AWAITING_PAYMENT` do anúncio? E pedido `PAID`? (proposta: só `AWAITING_PAYMENT`, a reserva de 30 minutos da CCD072) | Só pedido `AWAITING_PAYMENT` impede pausar; `PAID` não. Decisão do PO (Felipe, 29/11/2026) | `87`, FA 1; R12 |

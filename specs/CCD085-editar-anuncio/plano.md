@@ -43,10 +43,10 @@ gravados (spec, L2–L5).
 - **Pausa bloqueada** (R12): pedido `AWAITING_PAYMENT` do anúncio → `422 LISTING_HAS_PENDING_ORDER`. `PAID` não bloqueia.
 - **Exclusão bloqueada** (R8): pedido `AWAITING_PAYMENT`, `PAID`, `SHIPPED` ou `DELIVERED` → `422 LISTING_HAS_OPEN_ORDERS`.
   A exclusão grava `deleted_at` no anúncio e nas fotos, numa transação (ADR-015).
-- **Reativação** (R13, R14): conta Stripe fora de `READY` → `422 STRIPE_ACCOUNT_NOT_READY`. Com estoque 0, reativa e o
+- **Reativação** (R13, R14): conta Stripe fora de `READY` → `422 ACCOUNT_RESTRICTED` (L18). Com estoque 0, reativa e o
   anúncio aparece como "Esgotado".
 - **Edição** (R3–R5, R18): a carta não muda (o corpo não tem `cardId`); condição, preço (> 0) e quantidade (1 a 99)
-  obrigatórios, descrição e fotos (até 4, só do próprio vendedor) opcionais, com o mesmo schema da criação; as fotos
+  obrigatórios, descrição e fotos (até 4, só do próprio vendedor) opcionais, com o mesmo schema da criação, exceto a descrição: vazia ou `null` grava `null` (L18); as fotos
   enviadas substituem as atuais na ordem do corpo; os pedidos já criados guardam o valor em `items_amount` (R4).
 
 ## Contrato da API
@@ -69,7 +69,7 @@ SellerListingDetail = SellerListing /* da CCD076 */ & {
 
 ### `PATCH /api/v1/me/listings/:id` — R3–R6, R15, R18
 
-- **Entrada:** `{ conditionId, price, availableQuantity, description?, photoUrls? }` (as regras do `createListingSchema`,
+- **Entrada:** `{ conditionId, price, availableQuantity, description?: string | null, photoUrls? }` (as regras do `createListingSchema`,
   sem `cardId`)
 - **Sucesso:** `200 { data: SellerListingDetail }`
 - **Erros:** `400 VALIDATION_ERROR` (campo vazio, preço ≤ 0 com "Por favor, insira um valor válido maior que zero",
@@ -89,7 +89,7 @@ SellerListingDetail = SellerListing /* da CCD076 */ & {
 ### `POST /api/v1/me/listings/:id/reactivate` — R13–R15
 
 - **Sucesso:** `200 { data: SellerListing }`
-- **Erros:** `404 LISTING_NOT_FOUND` · `422 INVALID_LISTING_STATUS` · `422 STRIPE_ACCOUNT_NOT_READY` (R14)
+- **Erros:** `404 LISTING_NOT_FOUND` · `422 INVALID_LISTING_STATUS` · `422 ACCOUNT_RESTRICTED` (R14, L18)
 
 ## Backend — `apps/cromocard-backend`
 
