@@ -12,6 +12,7 @@
 |  | 2. O sistema busca as cartas publicadas do álbum selecionado e o status de cada uma na coleção do cliente; carta nunca marcada conta como faltante, sem gravar nada. |
 |  | 3. O sistema exibe o cabeçalho do álbum (capa, título, editora, categoria e total de cartas, com o seletor para trocar entre os álbuns da coleção) e as cartas em grade, ordenadas pelo número, 24 por vez, com o botão 'Carregar mais'. |
 |  | 4. O sistema mostra em cada carta a imagem, o número, o nome, o subtítulo, a variante, o preço médio dos últimos 30 dias e o status: 'NO ÁLBUM', '<n> REPETIDAS' ou 'FALTANDO'. |
+|  | 5. O sistema exibe a dica 'Dica: marque cada carta do álbum' com o botão 'Comprar Faltantes'. |
 
 ### Fluxo Alternativo
 
