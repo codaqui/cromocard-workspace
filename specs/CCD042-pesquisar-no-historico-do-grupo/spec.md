@@ -1,6 +1,6 @@
 # CCD042 — Pesquisar no Histórico do Grupo
 
-- **Status:** Rascunho (lacunas decididas pelo PO em 01/12/2026; aguardando a aprovação da spec)
+- **Status:** Aprovada (01/12/2026: Felipe Consulim, PO, autorizou a aprovação por meio do Gabriel Nascimento, depois de decidir as lacunas)
 - **Fase:** MVP
 - **User story:** #145 `CCD042 - Pesquisar no Histórico do Grupo`
 - **Caso de uso:** [42-pesquisar-no-historico-do-grupo.md](../../docs/Casos-De-Uso/42-pesquisar-no-historico-do-grupo.md)
