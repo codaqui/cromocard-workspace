@@ -107,12 +107,14 @@ Feature `src/features/collection/`.
 | `collection.queries.ts` + `.spec.tsx` | `useRemoveAlbum(onRemoved)`: chama `onRemoved` e invalida `collectionKeys.all` no `onSuccess` | R5, R11 |
 | `collection.labels.ts` | textos do modal (frame `1160-27915`) e o aviso | R3, R10 |
 | `hooks/useAlbumRemovedNotice.ts` + `.spec.tsx` (novo) | o estado de navegação do aviso, a leitura dele em "Meus álbuns" e o fechar que limpa o estado | R5, R10 |
-| `components/RemoveAlbumDialog/` (novo) | `ConfirmDialog` com "Remover o álbum da sua coleção?", o texto do frame com o nome do álbum, "Cancelar", "Remover álbum" (tom `danger`) e o "✕" do `Modal`; erro da API no modal; ao remover, vai para `/albuns` com o aviso; frame `1160-27915` | R3, R5–R8, R10 |
+| `components/RemoveAlbumDialog/` (novo) | `Modal` com "Remover o álbum da sua coleção?", o texto do frame com o nome do álbum, "Cancelar", "Remover álbum" (o vermelho de ação, `--color-danger-action`, como o `ListingActionDialog`) e o "✕"; erro da API no modal; ao remover, vai para `/albuns` com o aviso; frame `1160-27915` | R3, R5–R8, R10 |
+| `components/OverlayDialog/` (comum) | variante `confirm`: 500 px, borda azul, respiro de 28 px, título de 20 px e texto de 14 px, como o frame `1160-27915`; só acrescenta, nenhum outro modal muda | R8 |
+| `styles/tokens.css` | `--size-dialog-confirm`, `--size-album-menu`, `--color-warning-action` e `--color-danger-link`, com as medidas e as cores dos frames | R8 |
 | `components/AlbumOptionsMenu/` (CCD008) | "Remover da minha coleção" vira um `menuitem` botão que fecha o menu e abre o `RemoveAlbumDialog`; itens sem ícone, "Resetar progresso" em âmbar e "Remover da minha coleção" em vermelho, como o menu do frame `1160-26090` (L3) | R2, R8 |
 | `pages/MyAlbumsPage/` (CCD008) | o `Toast` do aviso, também com a coleção vazia depois de remover o último álbum | R5, R10 |
 | `collection.routes.ts` · `routes/paths.ts` (+ specs) | sai a página em construção `/albuns/:id/remover` (`paths.albumRemove`) | R2 |
 
-- **Componentes reaproveitados:** `ConfirmDialog` (com o `Modal` e o "✕"), `Toast`, `Icon`.
+- **Componentes reaproveitados:** `Modal` (com o "✕"), `Button`, `Toast`, `Icon`.
 
 ## Testes
 
@@ -135,5 +137,6 @@ Feature `src/features/collection/`.
   muda (ADR-011, ADR-015).
 - As duas exclusões lógicas vão numa transação, com o `404` tirado da contagem do update condicional, para o álbum não
   sair da lista com as marcações ainda ativas e para duas remoções ao mesmo tempo não passarem as duas.
+- O modal usa o `Modal` com a variante nova `confirm`, e não o `ConfirmDialog`: o `ConfirmDialog` só tem as variantes `default` (512 px, título de 24 px, sem borda) e `compact` (sem o "✕"), e nenhuma fica igual ao frame.
 - O aviso vai pelo estado da navegação até "Meus álbuns", como o aviso do anúncio (`ListingDetailPage`), porque a
   remoção pode partir do detalhe (CCD013) e o cartão some da lista assim que ela recarrega.
