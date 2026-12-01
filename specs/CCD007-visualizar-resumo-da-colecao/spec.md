@@ -1,12 +1,12 @@
 # CCD007 — Visualizar Resumo da Coleção
 
-- **Status:** Em implementação (Planejada em 23/11/2026, com o plano e as tarefas revisados)
+- **Status:** Em implementação (Planejada em 23/11/2026, com o plano e as tarefas revisados; plano revisto em 01/12/2026)
 - **Fase:** MVP
 - **User story:** #113 `CCD007-Visualizar Resumo da Coleção`
 - **Caso de uso:** [07-visualizar-resumo-da-colecao.md](../../docs/Casos-De-Uso/07-visualizar-resumo-da-colecao.md) · complemento EA-007-01 em [escopo-adicional.md](../../docs/Casos-De-Uso/escopo-adicional.md)
 - **Atores:** Cliente · **Pré-condições:** autenticado e na tela inicial do Painel Cliente (Dashboard)
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** Felipe Consulim (PO), 23/11/2026
+- **Aprovação:** Felipe Consulim (PO), 23/11/2026 (L1–L11 e L13–L20); Daniel Andrade, em 01/12/2026, com as decisões de Lucca Rocha; sem a validação do PO, por falta de tempo (L12, de Lucas Oliveira Lima, e L21)
 
 ## Objetivo
 
@@ -39,8 +39,8 @@
 | R4 | O resumo mostra, em cards, o total de cartas (soma de `albums.total_cards` dos álbuns ativos), "Possuo" (cartas desses álbuns com `OWNED` ou `DUPLICATE`), "Faltantes" (total − possuo) e "Repetidas" (unidades além da primeira) | Regra | `07`, FP 2 (L3) |
 | R5 | O resumo mostra o percentual médio de completude, a média de `user_albums.progress_percentage` dos álbuns ativos, ao lado de "<n> álbuns ativos" no subtítulo | Regra | `07`, FP 2 (L4, L18) |
 | R6 | Os indicadores aparecem em cards visuais | Tela | `07`, FP 3 |
-| R7 | O resumo mostra o valor estimado da coleção, a soma do preço médio de cada carta possuída (uma vez por carta, sem as repetidas), com a variação em 30 dias (hoje contra os preços de 30 a 60 dias atrás). Preço médio = média de `price_history` nos últimos 30 dias; sem preço, a carta conta zero. Até `price_history` existir, valor e variação ficam zerados | Campo | EA-007-01; EA-061-05 (L5) |
-| R8 | O resumo mostra a grade de cartas da coleção, como no Figma: abas por status com contagem, busca, ordenação "Maior valor", filtros por categoria e 8 cartas por página. Cada cartão mostra "Preço médio" ou, na faltante, "Menor anúncio" (menor `listings.price` ativo; sem anúncio, "—"). Sem carta no filtro ou na busca, a grade mostra "Nenhuma carta encontrada" | Tela | `user-stories.md`, narrativa da CCD007 (L6, L13, L14, L20) |
+| R7 | O resumo mostra o valor estimado da coleção, a soma do preço médio de cada carta possuída (uma vez por carta, sem as repetidas), com a variação em 30 dias (hoje contra os preços de 30 a 60 dias atrás). Preço médio = média de `price_history` com `source = SALE` nos últimos 30 dias; sem preço, a carta conta zero. Até `price_history` existir, valor e variação ficam zerados | Campo | EA-007-01; EA-061-05 (L5, L21) |
+| R8 | O resumo mostra a grade de cartas da coleção, como no Figma: abas por status com contagem, busca, ordenação "Maior valor", filtros por categoria e 8 cartas por página. Cada cartão mostra "Preço médio" (só vendas, L21) ou, na faltante, "Menor anúncio" (menor `listings.price` ativo; sem anúncio, "—"). Sem carta no filtro ou na busca, a grade mostra "Nenhuma carta encontrada" | Tela | `user-stories.md`, narrativa da CCD007 (L6, L13, L14, L20) |
 | R9 | Sem nenhum álbum nem carta na coleção, os contadores aparecem zerados, com o botão de atalho "Adicionar Primeiro Álbum", que leva ao catálogo em `/pesquisar`, onde começa a CCD022. O Início vazio segue o estilo de `1160-29088` | Estado | `07`, FA 1 (L8, L17, L18) |
 | R10 | Enquanto os dados carregam, a tela mostra o estado de carregando; se a API falha, mostra o estado de erro com a mensagem da API | Estado | ADR-041, Erros e Consequências (`LoadingState`, `ErrorState`) |
 | R11 | Cada tela desta user story fica igual ao seu frame do Figma (seção **Telas (Figma)**): layout, medidas, espaçamentos, cores, tipografia, ícones, imagens, textos e estados | Fidelidade | Figma (frames da seção Telas: `1122-17812`); ADR-060, itens 1 e 5; `CLAUDE.md`, Figma |
@@ -72,7 +72,7 @@
 | `albums` | `title`, `total_cards`, `deleted_at` | `total_cards` default 0 |
 | `collection_cards` | `collection_id`, `card_id`, `status` (`collection_card_status`: `OWNED`, `MISSING`, `DUPLICATE`), `quantity`, `deleted_at` | `quantity` default 1; único por (`collection_id`, `card_id`) |
 | `cards` | `album_id`, `name`, `deleted_at` | itens da lista (R8) |
-| `price_history` | `card_id`, `price`, `reference_date` | só leitura (R7); tabela da base do marketplace, ainda fora do `develop`, criada pela "Onda 0" do Felipe ou pela CCD097 (PR backend #41), o que entrar primeiro |
+| `price_history` | `card_id`, `price`, `reference_date`, `source` (`price_source`: só `SALE`, L21) | só leitura (R7); tabela da base do marketplace, ainda fora do `develop`, criada pela "Onda 0" do Felipe ou pela CCD097 (PR backend #41), o que entrar primeiro |
 | `listings` | `card_id`, `price`, `status`, `deleted_at` | só leitura, "Menor anúncio" (R8); mesma situação de `price_history` |
 | `users` | `name`, `created_at` | saudação (R13) |
 
@@ -138,3 +138,4 @@ Primeiro o domínio `collection` e os contadores (R1–R6, R9–R13), que não d
 | L18 | Textos que nem o Figma nem a spec definem: o sufixo do percentual médio e o título e a mensagem do Início vazio. | "<n>% de completude média" no subtítulo (R5); Início vazio com "Sua coleção ainda está vazia" e "Adicione o primeiro álbum para acompanhar suas cartas por aqui." (R9). Lucca Rocha, 30/11/2026; validada pelo PO (Felipe Consulim, 30/11/2026) na revisão de codaqui/cromocard-workspace#101 | R5, R9 |
 | L19 | Para onde leva "Abrir álbum" do Álbum em destaque? A L7 cita o botão sem o destino. | Ao detalhe do álbum, `/albuns/:id`, com `underConstructionRoute` até a CCD013 entrar. Lucca Rocha, na revisão do frontend, 30/11/2026; validada pelo PO (Felipe Consulim, 30/11/2026) na revisão de codaqui/cromocard-workspace#101 | R12 |
 | L20 | Que texto a grade mostra quando a busca ou o filtro não acham carta? O Figma não desenha esse estado. | "Nenhuma carta encontrada", no estilo do `EmptyState` da tela. Lucca Rocha, na revisão do frontend, 30/11/2026; validada pelo PO (Felipe Consulim, 30/11/2026) na revisão de codaqui/cromocard-workspace#101 | R8 |
+| L21 | O EA-061-05 define o preço médio como a média de `price_history` com `source = SALE`; o backend da CCD007 (codaqui/cromocard-backend#48) fazia a média de todas as fontes, inclusive os preços de anúncio. Vale para o valor estimado e para o "Preço médio" da grade? | Sim: o preço médio do resumo e da grade só conta as vendas (`source = SALE`), como o perfil da carta (CCD030). A correção entra no PR do backend desta story, com o teste de integração de um preço `LISTING` que não entra na média. Lucca Rocha, 30/11/2026 (L17 da CCD008) | R7, R8; Dados; plano (Regras) |
