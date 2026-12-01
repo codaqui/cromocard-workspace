@@ -1,8 +1,8 @@
 # Teste de carga e de estresse da API (k6)
 
 - **Situação:** plano validado pelo PO em 20/11/2026 junto com o
-  [ADR-065](../ADR/ADR-065-teste-de-carga-com-k6.md), com a fase 2b aprovada. Fase 1 (réplica) iniciada em 30/11/2026;
-  resultados na seção 13.
+  [ADR-065](../ADR/ADR-065-teste-de-carga-com-k6.md), com a fase 2b aprovada. Fase 1 (réplica) iniciada em 30/11/2026 e
+  repetida em 01/12/2026 com os ADRs 082, 083 e 090; resultados na seção 13.
 - **Responsável:** Lucas (infraestrutura).
 - **Onde ficam os scripts:** `apps/cromocard-backend/tests/load/`, com o passo a passo no `README.md` da pasta
   (entram no backend pelo PR codaqui/cromocard-backend#71).
@@ -322,6 +322,54 @@ memória; o disco não foi medido (sem HDD). A resposta para o servidor fica par
 
 **Ainda não executado:** testes 4 a 7 (estresse, pico repentino, ruptura e dia comprimido) e as fases 2 e 2b. Rodar
 agora só repetiria o teto de ~53 req/s; ficam para depois das recomendações 1 e 2.
+
+### Fase 1 — réplica, 01/12/2026 (testes 2 e 3 repetidos)
+
+**Contexto:** a mesma réplica, os mesmos limites e os mesmos dados de 30/11, restaurados do mesmo dump antes de cada
+teste. Três versões do código:
+
+- **`develop`**: imagem `1ec3de8`, já com os ADRs 082 (índices, migration da própria `develop`) e 083 (cache);
+- **+ ADR-090 (1ª)**: imagem local da branch `feature/ajustes-do-teste-de-carga` do backend, com o cache sem limpeza
+  a cada escrita e um índice parcial `WHERE status = 'ACTIVE'`;
+- **+ ADR-090**: a mesma branch, com o índice final `cards (status, created_at)`.
+
+| # | Teste | Código | Vazão pedida → alcançada | p95 leitura / escrita | Erros | Fila | Resultado |
+|---|---|---|---|---|---|---|---|
+| 2 | Carga média | `develop` | 34,7 → 33,5 req/s | p95 do `list-categories` 2,06 s | 0% | 1.150 | ❌ Pior que em 30/11: o cache do 083 quase nunca guarda nada |
+| 3 | Carga de pico | `develop` | 105 → 24 req/s | `list-categories` 3,9 s; banner público 3,1 s | 0,91% | 998 | ❌ Parada automática em ~32 s |
+| 2 | Carga média | + ADR-090 (1ª) | 34,7 → 34,5 req/s | < 500 ms; p99 > 1 s | 0% | 263 | ⚠️ p95 passa; p99 e fila reprovam |
+| 2 | Carga média | + ADR-090 | 34,7 → **34,8 req/s** | < 500 ms; p99 < 1 s | 0% | 83 | ⚠️ Todas as metas de latência e de erro passam; só a fila (meta 0) reprova |
+| 3 | Carga de pico | + ADR-090 | 105 → **63 req/s** | 2,1 s (listagem) / 10,6 s (criar carta) | 0,37% | 36.711 | ❌ PostgreSQL a 189% de CPU em média; a `api` a 38% |
+
+**O que piorou na `develop` e foi corrigido** ([ADR-090](../ADR/ADR-090-cache-da-contagem-por-categoria-sem-limpeza-por-escrita-e-indice-do-dashboard.md), Proposto):
+
+1. O cache do ADR-083 era apagado a cada escrita (~12 por segundo na mistura) e descartava a leitura que começou
+   antes de uma escrita. Com a consulta levando ~300 ms, quase nada era guardado: a consulta recursiva rodou 1.984
+   vezes na carga média. Com o ADR-090 (validade de 5 s depois da escrita e leituras simultâneas compartilhando a
+   consulta), caiu para ~150 vezes, de 49% para menos de 5% do tempo do banco.
+2. O rascunho de carta (PR #59 do backend) pôs `status = 'ACTIVE'` nas duas contagens do dashboard, que passaram a ler a
+   tabela inteira (~105 ms cada). Um índice parcial com `status = 'ACTIVE'` no predicado **não** resolveu: o Prisma
+   manda o status como parâmetro, e o plano genérico da consulta preparada não usa índice parcial. Com o `status`
+   como coluna do índice, as duas caem para ~27 ms com plano genérico (`EXPLAIN` com `force_generic_plan`).
+
+**Onde o banco gasta o tempo no pico** (`pg_stat_statements`, teste 3 com o ADR-090):
+
+| Consulta | Chamadas | Média | Parte do tempo |
+|---|---|---|---|
+| Listagem de cartas sem busca (`findMany` de `catalog-cards.repository.ts`) | 3.164 | 555 ms | ~35% |
+| Listagem de cartas com busca | 5.423 | 194 ms | ~21% |
+| `COUNT` da listagem com busca | 5.423 | 123 ms | ~13% |
+| Contagens do dashboard (duas) | 3.672 cada | ~100 ms | ~15% |
+
+**Resposta à meta (parcial, atualizada):** com o ADR-090, a réplica sustenta a **média** do dia (34,7 req/s) dentro
+de todas as metas de latência e sem erros; a fila ainda descarta 83 iterações em 15 min. O **pico** chega a 63 req/s,
+60% da meta de 105 req/s. O gargalo continua sendo a CPU do PostgreSQL, agora na listagem de cartas do BackOffice.
+
+**Próximos passos:**
+
+1. Validar o ADR-090 com o PO e levar a branch `feature/ajustes-do-teste-de-carga` do backend para a `develop`.
+2. Atacar a listagem de cartas (recomendação 3 de 30/11): a ordenação da listagem sem busca e o `COUNT` dela.
+3. Repetir os testes 2 e 3; com o pico perto da meta, rodar os testes 4 a 7 e só então as fases 2 e 2b.
 
 ## 14. Tarefas sugeridas para o Azure
 
