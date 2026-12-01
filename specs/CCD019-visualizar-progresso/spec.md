@@ -52,7 +52,7 @@ do álbum e poder compartilhá-lo externamente"); o compartilhamento é da CCD02
 ## Critérios de aceite
 
 - **CA1** (R2, R3) — **Dado** um álbum com 54 cartas no total e 44 possuídas na coleção do cliente, **quando** ele abre o
-  detalhe do álbum, **então** vê a barra preenchida na proporção 44/54, o percentual pela regra da L3 e "44 de 54 cartas
+  detalhe do álbum, **então** vê a barra preenchida na proporção 44/54, "81%" (81,48 arredondado para baixo, L3) e "44 de 54 cartas
   colecionadas (Faltam apenas 10 cartas)".
 - **CA2** (R4) — **Dado** quatro álbuns na coleção, **quando** o cliente abre "Meus álbuns", **então** cada cartão mostra
   "<x> de <total> cartas", "<n>% concluído" e a barra do próprio álbum.
@@ -87,7 +87,7 @@ do álbum e poder compartilhá-lo externamente"); o compartilhamento é da CCD02
 |---|---|---|
 | `albums` | `title`, `total_cards`, `deleted_at` | `total_cards` obrigatório, default 0 (0 = progresso indisponível, R6) |
 | `user_albums` | `collection_id`, `album_id`, `progress_percentage`, `deleted_at` | `progress_percentage` `decimal(5,2)`, default 0; único por (`collection_id`, `album_id`) |
-| `collection_cards` | `collection_id`, `card_id`, `status` (`collection_card_status`: `OWNED`, `MISSING`, `DUPLICATE`), `quantity`, `deleted_at` | único por (`collection_id`, `card_id`); quem conta como possuída depende da L1 |
+| `collection_cards` | `collection_id`, `card_id`, `status` (`collection_card_status`: `OWNED`, `MISSING`, `DUPLICATE`), `quantity`, `deleted_at` | único por (`collection_id`, `card_id`); possuída = `OWNED` ou `DUPLICATE`, cada carta uma vez (L1) |
 | `cards` | `album_id`, `status` (`card_status`), `deleted_at` | liga a carta da coleção ao álbum |
 | `collections` | `user_id` | coleção 1:1 com o usuário |
 
