@@ -1064,18 +1064,23 @@ views {
   dynamic view ccd048_editar_dados_perfil {
     title 'CCD048 - Editar Dados do Perfil'
     description '''
-      **Ator:** Cliente
+      **Ator:** Cliente e Vendedor
       **Pre-condicao:** estar autenticado e possuir um perfil cadastrado.
       **Fluxo alternativo:** com dados invalidos ou incompletos, o sistema impede o salvamento
       e informa quais campos precisam ser corrigidos; ao cancelar a edicao, descarta as
-      alteracoes e mantem os dados anteriores; ao tentar remover o endereco principal, pede que
-      outro endereco seja escolhido como principal antes.
+      alteracoes e mantem os dados anteriores; o endereco principal nao e removido (com um
+      endereco so, ele nunca e removido); endereco ja usado em pedido, ao ser editado, vira um
+      endereco novo e o original fica no pedido; o nome de usuario repetido (inclusive de conta
+      excluida) ou em branco e recusado, e o link publico antigo deixa de funcionar; a foto
+      (PNG, JPG ou WEBP ate 4 MB) e trocada ou removida, voltando as iniciais; o CEP informado
+      preenche logradouro, bairro, cidade e UF, e o primeiro endereco vira o principal; trocar
+      o principal nao muda pedidos e envios ja gerados.
     '''
 
-    cliente -> appWeb '1. acessa seu perfil e seleciona a opcao Editar perfil'
+    cliente -> appWeb '1. acessa seu perfil'
     appWeb -> modPerfil '2. solicita os dados atuais do perfil'
-    modPerfil -> bancoDados '2. consulta os dados do perfil'
-    appWeb -> cliente '2. apresenta os dados atuais em modo de edicao'
+    modPerfil -> bancoDados '2. consulta os dados, a foto e os enderecos'
+    appWeb -> cliente '2. apresenta os dados atuais ja em modo de edicao, com o e-mail so para leitura'
     cliente -> appWeb '3. altera as informacoes desejadas'
     appWeb -> modPerfil '4. envia os dados para validacao'
     modPerfil -> modPerfil '4. valida os dados informados'
