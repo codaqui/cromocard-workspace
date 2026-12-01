@@ -17,7 +17,7 @@ mão (Reed-Solomon, máscaras, níveis de correção) é trabalho grande e fáci
 
 ## Decisão
 
-1. **Usar a biblioteca `qrcode`** (npm, licença MIT, sem dependências de rede) no frontend, só no navegador, para
+1. **Usar a biblioteca `qrcode`** (npm; licença e versão a confirmar na instalação) no frontend, só no navegador, para
    desenhar o QR do link público num `<canvas>` ou como SVG. O link nunca sai do navegador para um serviço de terceiros.
 2. **Um componente só** (`ShareQrCode`, em `src/features/collection/album-share/`) encapsula a biblioteca: o resto do app
    não importa `qrcode` direto. Se outra tela precisar de QR (a CCD012, por exemplo), o componente sobe para
@@ -32,15 +32,15 @@ mão (Reed-Solomon, máscaras, níveis de correção) é trabalho grande e fáci
   terceiro, depende de rede e quebra a L3 ("gerado no navegador").
 - **Gerar o QR no backend** e devolver a imagem pela API. Tira a dependência do frontend, mas cria rota e processamento
   para algo que o navegador faz sozinho, e o link já é montado no navegador (plano da CCD020).
-- **Componente React de QR (`qrcode.react` e afins).** Faz o mesmo com uma camada a mais; a `qrcode` é a base dessas
-  bibliotecas e basta, embrulhada no `ShareQrCode`.
+- **Componente React de QR (`qrcode.react` e afins).** Faz o mesmo com uma camada de React a mais; a `qrcode`
+  embrulhada no `ShareQrCode` basta e deixa um só ponto do app falando com a biblioteca.
 - **Codificar o QR à mão.** Sem dependência, mas grande e arriscado para o prazo, e o resultado seria pior testado que a
   biblioteca.
 
 ## Consequências
 
-- Uma dependência nova no `package.json` do frontend (e os tipos `@types/qrcode`, se a versão escolhida não trouxer os
-  seus), carregada só na tela do modal (import dinâmico, para não pesar o bundle inicial).
+- Uma dependência nova no `package.json` do frontend (e o pacote de tipos, se a versão escolhida não trouxer os seus:
+  a confirmar na instalação), carregada só na tela do modal (import dinâmico, para não pesar o bundle inicial).
 - O QR funciona offline e sem expor o link a terceiros.
 - A CCD020 (T12) registra a decisão antes do código; a T15 cria o `ShareQrCode`.
 - Se o PO recusar, o bloco "QR Code Rápido" sai do modal até outra decisão, e o R13 volta para a spec como lacuna.
