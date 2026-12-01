@@ -19,9 +19,9 @@
 
 ## Frontend — `apps/cromocard-frontend`, branch `feature/351-visualizar-total-de-vendas`
 
-- [ ] **T5** [P] · Criar api, queries e formatação do resumo de vendas e a opção Este Mês no filtro — R3–R6, R8, R9, R11 · AB#1496
+- [x] **T5** [P] · Criar api, queries e formatação do resumo de vendas e a opção Este Mês no filtro — R3–R6, R8, R9, R11 · AB#1496
   - Pronto quando: o `PeriodFilter` aceita as opções do vendedor sem mudar o admin, e o `.api.spec.ts` cobre o período.
-- [ ] **T6** · Criar cartões, gráfico e destaques da Visão geral do vendedor — R2, R4–R11 · CA1, CA3, CA4, CA6, CA7–CA14 · AB#1497
+- [x] **T6** · Criar cartões, gráfico e destaques da Visão geral do vendedor — R2, R4–R11 · CA1, CA3, CA4, CA6, CA7–CA14 · AB#1497
   - Pronto quando: `SalesSummaryCards.spec.tsx`, `SalesChart.spec.tsx` e `SellerDashboard.spec.tsx` cobrem os CAs; print
     em 1280 px igual aos frames `492-2007`, `1112-9866` e `1112-10347` e sem quebra em 375/768/1024 px.
 
