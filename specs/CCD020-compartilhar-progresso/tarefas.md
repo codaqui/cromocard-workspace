@@ -18,25 +18,27 @@
 
 ## Backend — `apps/cromocard-backend`, branch `feature/126-compartilhar-progresso` (de `feature/125-visualizar-progresso`)
 
-- [ ] **T2** · Criar migration da opção de mostrar as faltantes — R8 · AB#1063
+- [x] **T2** · Criar migration da opção de mostrar as faltantes — R8 · AB#1063
   - Pronto quando: `UserAlbum.showMissingOnShare` (`boolean`, default `true`) está no `schema.prisma`, a migration
     `add_show_missing_on_share_to_user_albums` aplica num banco limpo e o `migrate diff` sai vazio.
-- [ ] **T11** [P] · Ligar a coleção pública da Ana no seed — R16
-  - Pronto quando: `collection.seed.spec.ts` confere `isPublic = true` na coleção da `ana@cromocard.dev` e as outras
-    continuam privadas (o modal habilitado e o desabilitado aparecem com o seed). Se a CCD012 já tiver feito, nada a fazer.
-- [ ] **T13** · Extrair o valor estimado e calcular as cartas em destaque — R14 · CA15
+- [x] **T11** [P] · Ligar a coleção pública do seed — R16
+  - Pronto quando: `collection.seed.spec.ts` confere `isPublic = true` na coleção do seed. Se a CCD012 já tiver feito, nada a fazer.
+  - Desvio: a única coleção do seed é a da Elisa (`elisa@cromocard.dev`, `elisa.raras`), não a da Ana, que não tem
+    coleção; ficou pública a da Elisa. O estado da coleção privada aparece nos testes e, no app, desligando a coluna no
+    banco local (a CCD012 não mexeu no seed).
+- [x] **T13** · Extrair o valor estimado e calcular as cartas em destaque — R14 · CA15
   - Pronto quando: `collection-album-prices.spec.ts` cobre a soma das médias, a carta sem venda, as três maiores, o
     empate pelo número e menos de três; o `collection-album-detail.service.spec.ts` da CCD019 continua verde usando a
     função nova.
-- [ ] **T3** · Criar validator, erros e repository do compartilhamento — R1, R3, R8, R9, R14–R16 · AB#1064
+- [x] **T3** · Criar validator, erros e repository do compartilhamento — R1, R3, R8, R9, R14–R16 · AB#1064
   - Pronto quando: o validator recusa `albumId` fora de uuid, `username` fora do formato e corpo sem booleano ou com campo
     a mais; o repository acha o álbum pelo dono e por `username` + `albumId` (sem excluídos), lê `isPublic`,
     `showMissingOnShare` e `updatedAt`, grava a opção e reusa `countAlbumCards` e `findCardsPage(scope, 'MISSING')`.
-- [ ] **T4** · Criar service do cartão, do link e da página pública — R3, R8, R9, R14–R16 · CA1, CA6, CA13–CA15 · AB#1065
+- [x] **T4** · Criar service do cartão, do link e da página pública — R3, R8, R9, R14–R16 · CA1, CA6, CA13–CA15 · AB#1065
   - Pronto quando: `collection-album-share.service.spec.ts` cobre 44/54 com repetidas e valor, 0 possuídas, total 0,
     sem `username`, opção ligada e desligada na página pública, coleção privada (`404 SHARED_ALBUM_NOT_FOUND`) e o álbum
     fora da coleção (`404 COLLECTION_ALBUM_NOT_FOUND`).
-- [ ] **T5** · Criar endpoints GET e PATCH /collections/me/albums/:albumId/share e GET /users/:username/albums/:albumId/progress — R1, R8, R9 · CA6, CA7, CA9, CA13, CA14 · AB#1066
+- [x] **T5** · Criar endpoints GET e PATCH /collections/me/albums/:albumId/share e GET /users/:username/albums/:albumId/progress — R1, R8, R9 · CA6, CA7, CA9, CA13, CA14 · AB#1066
   - A rota pública ficou `GET /collections/shared/:username/albums/:albumId` (plano, Contrato da API); o título segue o
     da Task no Azure.
   - Pronto quando: as três rotas aparecem no `/docs`, o `sharedAlbumsModule` está registrado antes do `collectionModule`

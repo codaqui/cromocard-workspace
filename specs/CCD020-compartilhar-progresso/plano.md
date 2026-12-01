@@ -7,8 +7,9 @@
 - **Spec:** [spec.md](spec.md), Aprovada e agora Planejada (L1–L11 decididas; L12–L14 abertas neste plano, com a proposta
   que vale até a revisão do PR)
 - **Repositórios:** backend e frontend lidos da branch `feature/125-visualizar-progresso` (CCD019, empilhada sobre a
-  `feature/120-marcar-carta-como-possuo` da CCD014 e a `feature/119-visualizar-cartas` da CCD013); a CCD012 ainda não
-  tem branch no remoto (lida a spec e o plano de 22/11 na `development`)
+  `feature/120-marcar-carta-como-possuo` da CCD014 e a `feature/119-visualizar-cartas` da CCD013); a CCD012 ganhou
+  branch durante o código (`feature/118-compartilhar-colecao`, PRs backend #109 e frontend #85, sobre a
+  `feature/114-listar-album`), lida para alinhar os nomes, sem empilhar sobre ela
 - **Data:** 2026-12-01 · **Autor:** Daniel Andrade
 
 ## Solução
@@ -41,7 +42,7 @@ pública, que lê `GET /collections/shared/:username/albums/:albumId`.
   move o `user_albums.updated_at` do "Atualizado <quando>" (R15, L14).
 - **CCD007** (backend no `develop`): `CollectionPrices.averagePrices`, a média de venda numa janela (valor estimado e
   destaques, R14).
-- **CCD012** (outro agente, sem branch no remoto): dona do interruptor "Coleção pública" do modal da coleção, da rota
+- **CCD012** (`feature/118-compartilhar-colecao`, outra pilha): dona do interruptor "Coleção pública" do modal da coleção, da rota
   pública `/u/:username` e das rotas públicas `/collections/shared/*`. Esta story só **lê** `collections.is_public`.
   O que fazer quando ela entrar está em **Quando a CCD012 entrar**.
 - **Branch dos apps:** `feature/126-compartilhar-progresso` a partir da `feature/125-visualizar-progresso` nos dois
@@ -141,7 +142,7 @@ Domínio `src/domains/collection/`, no modelo de `src/domains/users/` (ADR-004).
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
 | `database/schema.prisma` + `database/migrations/<data>_add_show_missing_on_share_to_user_albums/` | `UserAlbum.showMissingOnShare Boolean @default(true) @map("show_missing_on_share")` | R8 |
-| `database/seeds/data/collection.json` · `collection.seed.ts` (+ `.spec.ts`) | liga `isPublic` na coleção da Ana para a demonstração e as evidências (T11) | R16 |
+| `database/seeds/data/collection.json` · `collection.seed.ts` (+ `.spec.ts`) | liga `isPublic` na coleção do seed (a da Elisa, a única com álbuns) para a demonstração e as evidências (T11) | R16 |
 | `collection-album-prices.ts` + `.spec.ts` | novo: `ownedCardPrices(scope)` (cartas possuídas → média na janela de 30 dias), `estimatedValueOf` e `topHighlights` (3 maiores, empate pelo número); o `CollectionAlbumDetailService` passa a usá-lo no lugar do `estimateValue` privado | R14 |
 | `collection.errors.ts` | `SharedAlbumNotFoundError` (`404 SHARED_ALBUM_NOT_FOUND`) | R9, R16 |
 | `collection-album-share.validator.ts` + `.spec.ts` | `updateAlbumShareBodySchema` (`.strict()`), `sharedAlbumParamsSchema` (`username` + `albumId`); reusa `albumIdParamSchema` | R1, R8, R9 |
@@ -198,12 +199,17 @@ Pasta nova `src/features/collection/album-share/`, irmã da `album-detail/` (CCD
 
 ## Quando a CCD012 entrar
 
-A CCD012 está sendo feita em paralelo e ainda não tem branch no remoto. Esta story não depende dela para compilar: só
-lê `collections.is_public`. Ao juntar as duas (rebase da `feature/126` sobre o `develop` com a CCD012, ou o contrário):
+A CCD012 foi feita em paralelo, noutra pilha (`feature/118-compartilhar-colecao`, sobre a `feature/114-listar-album`).
+Esta story não depende dela para compilar: só lê `collections.is_public`. Na hora do código (01/12), a CCD012 já tinha
+as rotas `GET /collections/shared/:username` e `GET /collections/shared/:username/albums/:albumId/cards` no router de
+`/collections`, antes do `authenticate`, a página `/u/:username` em `collectionPublicRoutes` e as peças em
+`src/features/collection/sharing/` (`sharing.links.ts`, `hooks/useCopyFeedback.ts`, `sharing.image.ts`), mais o
+`Switch size="sm"`. Ao juntar as duas (rebase da `feature/126` sobre o `develop` com a CCD012, ou o contrário):
 
-1. **Rotas públicas do backend:** as duas usam `/collections/shared`. Se a CCD012 escolher outro prefixo, a rota do
-   álbum muda para ficar debaixo do dela, e o `sharedAlbumsModule` se junta ao router público da CCD012 (um módulo só,
-   registrado antes do `collectionModule`).
+1. **Rotas públicas do backend:** as duas usam `/collections/shared`, sem caminho repetido (a da CCD020 é
+   `/:username/albums/:albumId`; a da CCD012, `/:username` e `/:username/albums/:albumId/cards`). Depois do merge, o
+   `sharedAlbumsModule` pode virar duas linhas no router da CCD012, antes do `authenticate`.
+   O nome de usuário difere: a CCD012 só normaliza, e a CCD020 responde `400` fora do formato; fica uma regra só.
 2. **Privacidade:** a leitura de `is_public` e do `username` passa a usar a consulta da CCD012 (busca da coleção pública
    pelo nome de usuário), sem duas consultas para a mesma regra. O `collectionPublic` do `GET .../share` continua igual
    ao `isPublic` do `GET /collections/me/sharing` da CCD012.
