@@ -1,6 +1,6 @@
 # CCD043 — Criar e Administrar Grupo
 
-- **Status:** Aprovada (01/12/2026: Felipe Consulim, PO, autorizou a aprovação por meio do Gabriel Nascimento, depois de decidir as lacunas)
+- **Status:** Rascunho (lacunas decididas pelo PO em 01/12/2026; aguardando a aprovação da spec)
 - **Fase:** MVP
 - **User story:** #146 `CCD043 - Criar e Administrar Grupo`
 - **Caso de uso:** [43-criar-e-administrar-grupo.md](../../docs/Casos-De-Uso/43-criar-e-administrar-grupo.md)
@@ -146,7 +146,7 @@ Tipos: Tela · Campo · Ação · Regra · Permissão · Mensagem · Estado · F
 | L3 | "Foto do grupo" (ícone, "PNG, SVG (512x512)") além da capa: faz sentido implementar? O DBML só tem `cover_image_url`, e o ADR-050 não aceita SVG | Não, só a capa | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
 | L4 | Limites da capa: "JPG ou WebP até 5MB" (Figma) ou PNG, JPG ou WEBP até 4 MB (ADR-050)? (proposta: o ADR-050, com o texto do frame ajustado) | O ADR-050, com o texto do frame ajustado | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
 | L5 | "Tag de Localidade / Cidade (Opcional)": faz sentido implementar? O DBML `groups` não tem cidade; liga à busca por cidade da CCD039 (L2 de lá). Se sim, coluna nova (PR de docs no DER e ADR) | Não (vale junto com a L2 da CCD039) | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
-| L6 | "Regras do grupo" (texto com regras padrão): faz sentido implementar? O DBML não tem a coluna; as regras aparecem também em "Regras" no chat (CCD044) e no fundo de `675-17336`, e a FA 2 da CCD044 fala em "regras do grupo" | Sim, como texto simples; coluna nova groups.rules (DER e ADR) | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L6 | "Regras do grupo" (texto com regras padrão): faz sentido implementar? O DBML não tem a coluna; as regras aparecem também em "Regras" no chat (CCD044) e no fundo de `675-17336`, e a FA 2 da CCD044 fala em "regras do grupo" | Não: as regras do grupo ficam fora do MVP, sem coluna nova e sem mexer no DER; o campo sai do frame (revisto pelo PO em 01/12/2026) | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
 | L7 | O tipo de acesso começa marcado em "Pública" (Figma) ou vazio, para a validação da FA 1 ter efeito? | Já vem "Pública" | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
 | L8 | Papel "Moderador" (Figma: seletor de função e "2 admins, 3 moderadores"): faz sentido implementar? O `member_role` só tem `MEMBER` e `ADMIN`; o que o moderador pode fazer? | Não; ficam só MEMBER e ADMIN | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
 | L9 | "Banir" ao lado de "Remover" (Figma): faz sentido implementar? O DBML não tem banimento de grupo; banido não pode voltar nem pedir entrada? | Não; "Remover" basta, e o removido pode pedir de novo | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |

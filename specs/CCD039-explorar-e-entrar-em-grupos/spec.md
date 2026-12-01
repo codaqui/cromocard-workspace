@@ -1,6 +1,6 @@
 # CCD039 — Explorar e Entrar em Grupos
 
-- **Status:** Aprovada (01/12/2026: Felipe Consulim, PO, autorizou a aprovação por meio do Gabriel Nascimento, depois de decidir as lacunas)
+- **Status:** Rascunho (lacunas decididas pelo PO em 01/12/2026; aguardando a aprovação da spec)
 - **Fase:** MVP
 - **User story:** #142 `CCD039 - Explorar e Entrar em Grupos`
 - **Caso de uso:** [39-explorar-e-entrar-em-grupos.md](../../docs/Casos-De-Uso/39-explorar-e-entrar-em-grupos.md)
@@ -149,6 +149,6 @@ Tipos: Tela · Campo · Ação · Regra · Permissão · Mensagem · Estado · F
 | L14 | QR code com "Baixar QR Code" e os atalhos "WhatsApp", "Mensagem" (chat pessoal) e "E-mail" (Figma): faz sentido implementar? O projeto tirou o WhatsApp dos avisos (EA-053-01) | Só "Copiar link" no MVP | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
 | L15 | Solicitação repetida: o que acontece se já existe uma `PENDING` do mesmo usuário no grupo, se ele já é membro ou se a última foi recusada? (proposta: uma pendente por usuário e grupo, `409 JOIN_REQUEST_PENDING`; membro recebe `409 ALREADY_MEMBER`; recusada permite pedir de novo) | Uma pendente por usuário e grupo, `409 JOIN_REQUEST_PENDING`; membro recebe `409 ALREADY_MEMBER`; recusada permite pedir de novo | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
 | L16 | "Envia uma solicitação ao administrador" (`39` FA 1) gera aviso em `notifications` para os administradores do grupo? (proposta: sim, um aviso para cada `ADMIN` do grupo) | Sim, um aviso para cada `ADMIN` do grupo | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
-| L17 | O botão só com ícone ao lado de "Criar grupo" (Figma `417-2915`) não tem rótulo nem caso de uso: o que ele faz? | Sem função definida: o botão sai | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L17 | O botão só com ícone ao lado de "Criar grupo" (Figma `417-2915`) não tem rótulo nem caso de uso: o que ele faz? | O botão sai: não tem função definida (confirmado pelo PO em 01/12/2026) | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
 | L18 | Grupo advertido (`WARNED`, CCD099) continua no Explorar? O `62` FP 8 só tira o suspenso. (proposta: continua, sem selo para o cliente) | Continua, sem selo para o cliente | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
 | L19 | Estados de carregando e de erro da lista não estão desenhados (proposta: os componentes padrão do app) | Os componentes padrão do app | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |

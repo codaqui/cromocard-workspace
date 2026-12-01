@@ -1,6 +1,6 @@
 # CCD040 — Denunciar Mensagem no Grupo
 
-- **Status:** Aprovada (01/12/2026: Felipe Consulim, PO, autorizou a aprovação por meio do Gabriel Nascimento, depois de decidir as lacunas)
+- **Status:** Rascunho (lacunas decididas pelo PO em 01/12/2026; aguardando a aprovação da spec)
 - **Fase:** MVP
 - **User story:** #143 `CCD040 - Denunciar Mensagem no Grupo`
 - **Caso de uso:** [40-denunciar-mensagem-no-grupo.md](../../docs/Casos-De-Uso/40-denunciar-mensagem-no-grupo.md)

@@ -1,6 +1,6 @@
 # CCD044 — Interagir no Chat do Grupo
 
-- **Status:** Aprovada (01/12/2026: Felipe Consulim, PO, autorizou a aprovação por meio do Gabriel Nascimento, depois de decidir as lacunas)
+- **Status:** Rascunho (lacunas decididas pelo PO em 01/12/2026; aguardando a aprovação da spec)
 - **Fase:** MVP
 - **User story:** #147 `CCD044 - Interagir no Chat do Grupo`
 - **Caso de uso:** [44-interagir-no-chat-do-grupo.md](../../docs/Casos-De-Uso/44-interagir-no-chat-do-grupo.md)
