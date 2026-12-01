@@ -139,7 +139,7 @@ Na subpasta `src/features/collection/album-detail/` da CCD013.
 | `album-detail.marking.ts` + `.spec.ts` | a mesma tabela do backend para prever a carta (`markedCard`) e as contagens das abas (`countsAfterMarking`), só para a atualização otimista: a resposta da API sempre prevalece | R5, R7, R10 |
 | `album-detail.keys.ts` | a fábrica de query keys (`albumDetailKeys`) sai das queries para o cache usá-la sem import circular, com `cardLists` (as listas de todas as abas) e `marking` (a fila); as queries a reexportam | R10 |
 | `album-detail.cache.ts` + `.spec.ts` | troca a carta em todas as listas de abas do álbum em cache e as contagens do cabeçalho, guarda e devolve o que estava (desfazer) | R10, R11 |
-| `album-detail.queries.ts` | `useMarkCard(albumId)`: `onMutate` otimista, `onError` desfaz, `onSuccess` grava a resposta e recarrega as listas das abas (L14), com `scope` por álbum (uma marcação de cada vez, na ordem dos cliques); testada pela página | R10, R11 |
+| `album-detail.queries.ts` + `.spec.tsx` | `useMarkCard(albumId)`: `onMutate` otimista, `onError` desfaz, `onSuccess` grava a resposta e recarrega as listas das abas (L14), com `scope` por álbum (uma marcação de cada vez, na ordem dos cliques); o `.spec.tsx` cobre a fila (só a última marcação grava a resposta e recarrega as listas), e a página cobre o resto | R10, R11 |
 | `album-detail.labels.ts` | o aviso "Não foi possível salvar. Verifique a conexão e tente novamente." | R11 |
 | `hooks/useCardMarking.ts` | junta a mutation ao aviso da tela; testado pela página (`AlbumDetailPage.spec.tsx`) | R10, R11 |
 | `components/CardStatusMarkers/` | os botões ganham ação; o do status atual fica selecionado e desabilitado; frame `1160-23696` | R2, R5, R13–R15 |

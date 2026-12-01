@@ -29,8 +29,9 @@
 
 - [x] **T6** [P] · Criar api, mutation otimista e previsão de estado da marcação — R10, R11 · CA7 · AB#1034
   - Pronto quando: os `.spec` de `album-detail.marking` e `album-detail.cache` cobrem a tabela de marcação, as contagens
-    das abas, a troca da carta em todas as listas e o desfazer no erro, e o `AlbumDetailPage.spec.tsx` cobre a
-    mutation (otimista, desfazer, fila na ordem dos cliques e a lista da aba recarregada, L14).
+    das abas, a troca da carta em todas as listas e o desfazer no erro, o `album-detail.queries.spec.tsx` cobre a fila
+    (só a última marcação grava a resposta e recarrega as listas), e o `AlbumDetailPage.spec.tsx` cobre a mutation na
+    tela (otimista, desfazer, ordem dos cliques e a lista da aba recarregada, L14).
 - [x] **T7** · Criar marcadores Possuo, Falta e Repetida nas cartas do álbum — R2, R5, R7, R10, R13–R15 · CA1, CA3–CA6, CA10–CA12 · AB#1035
   - Pronto quando: `CardStatusMarkers.spec.tsx` cobre CA4, CA11 e CA12, `AlbumDetailPage.spec.tsx` cobre CA1, CA3 e CA5,
     e o print em 1280 px bate com o frame `1160-23696`, sem quebra em 320/360/768/1024/1366/1920 px.
