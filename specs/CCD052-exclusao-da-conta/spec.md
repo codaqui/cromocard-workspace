@@ -10,7 +10,7 @@
 
 ## Objetivo
 
-> Como Cliente preciso poder solicitar a exclusão definitiva da minha conta e dados da plataforma.
+> Como Cliente preciso poder excluir a minha conta, que some da plataforma e pode ser reativada depois, para deixar de usar o CromoCard.
 
 ## Fidelidade ao Figma (obrigatória)
 
@@ -39,7 +39,7 @@
 | R4 | O modal pede a confirmação de segurança antes de liberar "Confirmar Exclusão da Conta" ("Para confirmar, digite EXCLUIR ou insira sua senha atual:" e "Entendi o que acontece com a minha conta."); o botão fica desabilitado até a confirmação | Ação | `52`, FP 5–7; Figma `1160-43273` (L2) |
 | R5 | Confirmar preenche `users.deleted_at`, revoga todos os refresh tokens do usuário e encerra a sessão no frontend | Regra | `52`, FP 8; ADR-015, item 8; ADR-005, itens 3 e 6 |
 | R6 | Depois da exclusão, o perfil público, os anúncios e a coleção pública do usuário somem das consultas públicas | Regra | ADR-015, item 8 |
-| R7 | Sem a confirmação de segurança válida, a conta não é excluída e a tela informa que a confirmação é necessária; a API responde `400` (ou `422 CURRENT_PASSWORD_INCORRECT` (não `401`, que faz o frontend tentar renovar a sessão) para senha errada) | Mensagem | `52`, FA 3–4 (L2) |
+| R7 | Sem a confirmação de segurança válida, a conta não é excluída e a tela informa que a confirmação é necessária; a API responde `400 CONFIRMATION_REQUIRED` ou, para senha errada, `422 CURRENT_PASSWORD_INCORRECT` (não `401`, que faz o frontend tentar renovar a sessão) | Mensagem | `52`, FA 3–4 (L2) |
 | R8 | "Cancelar" ou o "✕" fecha o modal e a conta continua ativa | Ação | `52`, FA 1–2 |
 | R9 | No login de uma conta excluída (`403 ACCOUNT_DELETED`, CCD004), a tela de login oferece "Reativar conta" ("Esta conta foi excluída. Quer voltar? Reativar conta.") | Tela | ADR-015, item 8; CCD004, R14 e L5; Figma `1160-561` |
 | R10 | "Reativar conta" chama `POST /api/v1/auth/restore` com as mesmas credenciais, que limpa `users.deleted_at` | Ação | ADR-015, item 8 (L7) |
@@ -95,11 +95,17 @@
 
 | ID | Pergunta | Decisão | Onde foi registrada |
 |---|---|---|---|
-| L1 | A narrativa pede a "exclusão definitiva" da conta e dos dados; o ADR-015 (aceito) decide soft delete com reativação, e o Figma segue o ADR. Ajustar a narrativa e o `52`, FP 8 ("exclui ou desativa conforme as regras definidas")? | Sim: narrativa e caso de uso ajustados ao ADR-015 (soft delete com reativação) | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
-| L2 | Confirmação de segurança: o Figma aceita digitar "EXCLUIR" ou a senha atual, mais a caixa "Entendi o que acontece com a minha conta.". Digitar uma palavra não é autenticação. Qual vale? E na conta só Google, sem senha? (proposta: senha atual; na conta Google, "EXCLUIR") | Senha atual; na conta Google, "EXCLUIR" | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
-| L3 | Os textos do modal citam trocas pendentes, ofertas e "serão apagadas" na "carteira", que contrariam o escopo e o ADR-015. Pedir ao Gabriel textos que digam o que acontece de fato (conta, anúncios, coleção e pedidos) | Sim; textos novos sem trocas, ofertas e carteira | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
-| L4 | O que acontece com pedidos em andamento (`PAID`, `SHIPPED`), anúncios ativos, a conta Stripe do vendedor, grupos que a pessoa criou e as mensagens dela em conversas e grupos? A exclusão é bloqueada com pedido em andamento? | Bloqueia com pedido em andamento; encerra os anúncios ativos; bloqueia enquanto a pessoa for a única admin de um grupo, até passar a administração; as mensagens ficam com "Usuário excluído"; a conta Stripe fica intocada no MVP | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
-| L5 | Para onde o usuário vai depois de excluir (proposta: tela de login com um aviso)? Não há frame | OK | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
-| L6 | O ator é Cliente: `SELLER` exclui por aqui com as mesmas regras? O `ADMIN` pode excluir a própria conta? | SELLER exclui por aqui com as mesmas regras; ADMIN não exclui a própria conta | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
-| L7 | Reativar: o usuário já entra logado depois do `restore`? E a conta criada pelo Google, sem senha, reativa como (`POST /auth/google`)? Não há frame da reativação concluída | Reativa pelo login normal e já entra logado; a conta Google reativa ao entrar com o Google | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
-| L8 | A exclusão vai para o `audit_logs`? (o ADR-034 cobre ações administrativas) | Sim, vai para o log de auditoria | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L1 | A narrativa pede a "exclusão definitiva" da conta e dos dados; o ADR-015 (aceito) decide soft delete com reativação, e o Figma segue o ADR. Ajustar a narrativa e o `52`, FP 8 ("exclui ou desativa conforme as regras definidas")? | Sim: narrativa e caso de uso ajustados ao ADR-015 (soft delete com reativação) | Decisão do PO (Felipe Consulim, 01/12/2026); registrada no caso de uso `52` |
+| L2 | Confirmação de segurança: o Figma aceita digitar "EXCLUIR" ou a senha atual, mais a caixa "Entendi o que acontece com a minha conta.". Digitar uma palavra não é autenticação. Qual vale? E na conta só Google, sem senha? (proposta: senha atual; na conta Google, "EXCLUIR") | Senha atual; na conta Google, "EXCLUIR" | Decisão do PO (Felipe Consulim, 01/12/2026); registrada no caso de uso `52` |
+| L3 | Os textos do modal citam trocas pendentes, ofertas e "serão apagadas" na "carteira", que contrariam o escopo e o ADR-015. Pedir ao Gabriel textos que digam o que acontece de fato (conta, anúncios, coleção e pedidos) | Sim; textos novos sem trocas, ofertas e carteira | Decisão do PO (Felipe Consulim, 01/12/2026); registrada no caso de uso `52` |
+| L4 | O que acontece com pedidos em andamento (`PAID`, `SHIPPED`), anúncios ativos, a conta Stripe do vendedor, grupos que a pessoa criou e as mensagens dela em conversas e grupos? A exclusão é bloqueada com pedido em andamento? | Bloqueia com pedido em andamento; encerra os anúncios ativos; bloqueia enquanto a pessoa for a única admin de um grupo, até passar a administração; as mensagens ficam com "Usuário excluído"; a conta Stripe fica intocada no MVP | Decisão do PO (Felipe Consulim, 01/12/2026); registrada no caso de uso `52` |
+| L5 | Para onde o usuário vai depois de excluir (proposta: tela de login com um aviso)? Não há frame | OK | Decisão do PO (Felipe Consulim, 01/12/2026); registrada no caso de uso `52` |
+| L6 | O ator é Cliente: `SELLER` exclui por aqui com as mesmas regras? O `ADMIN` pode excluir a própria conta? | SELLER exclui por aqui com as mesmas regras; ADMIN não exclui a própria conta | Decisão do PO (Felipe Consulim, 01/12/2026); registrada no caso de uso `52` |
+| L7 | Reativar: o usuário já entra logado depois do `restore`? E a conta criada pelo Google, sem senha, reativa como (`POST /auth/google`)? Não há frame da reativação concluída | Reativa pelo login normal e já entra logado; a conta Google reativa ao entrar com o Google | Decisão do PO (Felipe Consulim, 01/12/2026); registrada no caso de uso `52` |
+| L8 | A exclusão vai para o `audit_logs`? (o ADR-034 cobre ações administrativas) | Sim, vai para o log de auditoria | Decisão do PO (Felipe Consulim, 01/12/2026); registrada no caso de uso `52` |
+| L9 | (Decisão tomada na implementação, 01/12/2026, seguindo a documentação) Quais status contam como "pedido em andamento"? | `PAID`, `SHIPPED` e `DELIVERED` (entregue e ainda não concluído), como comprador ou vendedor; `AWAITING_PAYMENT` não bloqueia | Caso de uso `52`, FA 5–6 |
+| L10 | (Decisão tomada na implementação) O único admin de um grupo sem outros membros também é bloqueado? | Não: só bloqueia quando há outro membro ativo a quem passar a administração | Caso de uso `52`, FA 7–8 |
+| L11 | (Decisão tomada na implementação) "Anúncios ativos são encerrados": e os pausados? | `ACTIVE` e `PAUSED` viram `CLOSED` | plano |
+| L12 | (Decisão tomada na implementação) Contrato da reativação | `POST /auth/restore` aceita o corpo do login (`login`, `password`, `rememberMe`) ou o do Google (`idToken`, `rememberMe`) e responde como o login | plano |
+| L13 | (Decisão tomada na implementação) Ação no `audit_logs` | `USER_SELF_DELETED`, com o próprio usuário em `admin_id` (a coluna guarda quem fez a ação) | plano |
+| L14 | (Decisão tomada na implementação) Análise do Figma | Não foi refeita nesta implementação (agente sem o Claude in Chrome); a tela segue os componentes e tokens da página e os textos neutros da L3, até o Gabriel refazer o frame | PR |
