@@ -11,7 +11,7 @@
 | 1. O cliente acessa a seção de busca do marketplace. |  |
 | 2. O cliente abre o filtro "Vendedor" na linha de filtros do Explorar marketplace (Figma, 22/11/2026). |  |
 | 3. O cliente informa o nome do vendedor. |  |
-|  | 4. O sistema lista os vendedores cujo nome de usuário corresponde ao nome informado, com a cidade e o número de anúncios ativos de cada um. Só aparecem usuários com papel Vendedor, com status Ativo e não excluídos. |
+|  | 4. O sistema lista os vendedores cujo nome de usuário corresponde ao nome informado, com a cidade e o número de anúncios ativos de cada um. Só aparecem usuários com papel Vendedor, com status Ativo, não excluídos e com pelo menos um anúncio ativo com estoque. |
 | 5. O cliente escolhe um vendedor da lista, mesmo quando a lista tem um só vendedor. |  |
 |  | 6. O sistema localiza os anúncios ativos do vendedor escolhido. |
 |  | 7. O sistema exibe os anúncios encontrados, com o chip "Vendedor: <nome> ✕" nos filtros ativos para desfazer o filtro. |

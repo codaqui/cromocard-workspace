@@ -10,7 +10,7 @@
 
 ## Solução
 
-Dois endpoints públicos: `GET /api/v1/sellers?q=` busca os vendedores (`SELLER`, `ACTIVE`, por trecho do nome de usuário)
+Dois endpoints públicos: `GET /api/v1/sellers?q=` busca os vendedores (`SELLER`, `ACTIVE`, com pelo menos um anúncio ativo com estoque, por trecho do nome de usuário)
 e `GET /api/v1/listings?sellerId=` (filtro novo na listagem da CCD078) traz os anúncios ativos do vendedor escolhido. No
 Explorar, a linha de filtros ganha o seletor "Vendedor" (L4, frame `1112-3281`). Ao abrir, ele mostra o campo do nome e a
 lista de vendedores com cidade e número de anúncios ativos (`1226-1280`), ou "Nenhum vendedor encontrado." (`1226-1576`).
@@ -32,7 +32,7 @@ Escolhido um vendedor, a grade mostra só os anúncios ativos dele, com o chip "
 
 ## Regras
 
-- **Vendedor** (R7, L6): `role = SELLER`, `status = ACTIVE`, `deleted_at` nulo.
+- **Vendedor** (R7, L6): `role = SELLER`, `status = ACTIVE`, `deleted_at` nulo e pelo menos um anúncio `ACTIVE`, sem `deleted_at` e com `available_quantity > 0` (CA11, CA13).
 - **Termo** (R3, L5 decidida): trecho de `username`, sem diferenciar maiúsculas; o nome completo nunca é pesquisado nem
   devolvido (EA-080-01).
 - **Anúncios** (R4): os da listagem pública da CCD078 (ativos, não excluídos) com `seller_id` igual.
