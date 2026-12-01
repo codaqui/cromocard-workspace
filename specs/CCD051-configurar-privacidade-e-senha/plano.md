@@ -1,68 +1,79 @@
 # Plano — CCD051 Configurar Privacidade e Senha
 
-Plano feito com a spec em Rascunho, a pedido do Daniel (22/11/2026): revisar depois que o PO decidir as lacunas.
-
-- **Spec:** [spec.md](spec.md), em `Rascunho` (feito sobre a spec em Rascunho)
-- **Repositórios:** backend · frontend
-- **Data:** 2026-11-22 · **Autor:** Daniel Andrade
-- **Código lido:** branch `feature/336-remove-tipo-categoria` dos dois apps. Já existem `passwordSchema` (regra do
-  cadastro) em `auth.validator.ts`, o hash em `src/lib/password.ts`, `usersService.changePassword`, o redaction do logger
-  (`LOG_REDACT_PATHS`) e a rota `paths.settings` (`/configuracoes`) como `underConstructionRoute` da CCD051. `profiles` vem
-  da CCD048; `collections` não está no `schema.prisma`.
+- **Spec:** [spec.md](spec.md), `Aprovada` (Felipe Consulim, PO, em 01/12/2026)
+- **Repositórios:** backend · frontend · workspace (DER, caso de uso e ADR)
+- **Data:** 2026-11-22 · **Autor:** Daniel Andrade · **Revisado em 01/12/2026** com as decisões do PO (L1–L11)
+- **Código lido:** `develop` dos dois apps em 01/12/2026. Já existem `passwordSchema` (regra do cadastro) em
+  `auth.validator.ts`, o hash em `src/lib/password.ts`, `usersService.changePassword`, o redaction do logger
+  (`LOG_REDACT_PATHS`, que já cobre a chave `password`), `revokeAllRefreshTokens`, as tabelas `profiles` e `collections`
+  no `schema.prisma`, o domínio `collection` (`/collections/me/...`), o componente `Switch` e a página
+  `/configuracoes` da CCD053 (`NotificationSettingsPage`, com o topo "MINHA CONTA" e "Configurações").
 
 ## Solução
 
-A página "Configurações" (`/configuracoes`) substitui a página em construção, no frame `1160-41305`, com os blocos "Conta e
-segurança" e "Privacidade". A chave "Coleção pública" grava `profiles.portfolio_privacy` por `PATCH /users/me/privacy` e
-confirma com um aviso. "Alterar senha" abre o modal; `POST /auth/password/change` confere a senha atual com o hash, valida a
-nova pela regra do cadastro e grava só o hash. Um helper de visibilidade do portfólio fica pronto para as consultas públicas
-da coleção esconderem os álbuns e as cartas da coleção privada.
+A página `/configuracoes` (CCD053) ganha, entre o topo e "Canais de aviso", os blocos "Conta e segurança" e
+"Privacidade" do frame `1160-41305`. A chave "Coleção pública" grava `collections.is_public` na hora (L1, L5) por
+`PATCH /collections/me/privacy` e confirma com um aviso. "Alterar senha" abre o modal; `POST /auth/password/change`
+confere a senha atual, valida a nova pela regra do cadastro, recusa a nova igual à atual (L10), grava só o hash e
+revoga os outros refresh tokens (L6). A conta só Google mostra "Conta vinculada ao Google" no lugar do botão (L7). O
+helper `isCollectionVisibleTo(ownerId, viewerId)` fica pronto para as consultas públicas (CCD012, CCD080) esconderem os
+álbuns, as cartas e o link da coleção privada (L2).
 
 ## Dependências
 
-- **CCD048:** a tabela `profiles` (`portfolio_privacy`, default `PUBLIC`) e o `GET /users/me` com o `profile`.
-- **CCD003/CCD004:** `passwordSchema`, `lib/password.ts` e o login que passa a aceitar só a senha nova.
-- **Consultas públicas da coleção** (CCD012, CCD080 e as da Minha Coleção): aplicam o helper desta story; até existirem,
-  R5 fica coberto pelo teste do helper (CA2 completo depende delas e da L2).
-- Esta página recebe depois "Contatos bloqueados" (CCD047), "Excluir conta" (CCD052) e os avisos (CCD053).
+- **CCD003/CCD004:** `passwordSchema`, `lib/password.ts`, o login e o medidor `PasswordStrength` do cadastro (L9).
+- **CCD053:** a página `/configuracoes` e o topo dela; esta story só acrescenta os dois blocos.
+- **Consultas públicas da coleção** (CCD012, CCD080): aplicam o helper desta story; até existirem, R5 fica coberto pelo
+  teste do helper (o CA2 completo depende delas).
 
 ## Dados
 
 | Tabela | Já no `schema.prisma`? | Migration | Observação | Requisitos |
 |---|---|---|---|---|
-| `profiles` | não (entra na CCD048) | — | `portfolio_privacy` (`PUBLIC`/`PRIVATE`) é a coluna da chave (depende da L1) | R3–R5 |
-| `users` | sim | — | `password_hash` trocado; `oauth_provider` para a conta só Google (L7) | R7, R9 |
-| `collections` | não | — | `is_public` não é usada aqui (depende da L1: a outra coluna sai do DBML num PR de docs) | R5 |
+| `collections` | sim | — | `is_public` (default `false`, do DBML) é a única coluna da privacidade (L1); `upsert` por `user_id` | R3–R5 |
+| `profiles` | sim | `drop_profiles_portfolio_privacy` | sai `portfolio_privacy` e o enum `privacy`, que nada usava (L1, ADR-094) | R3 |
+| `users` | sim | — | `password_hash` trocado; `null` = conta só Google (L7) | R7, R9 |
+| `refresh_tokens` | sim | — | `revoked_at` dos outros tokens do usuário (L6) | R9 |
 
 ## Regras
 
-- **Privacidade:** grava na hora da chave (depende da L5); `upsert` de `profiles` se a linha ainda não existir; desistir
-  (erro ou desligar e religar) mantém o valor gravado (R12).
-- **Visibilidade:** `isPortfolioVisible(ownerId, viewerId)` responde `true` para o dono ou quando `PUBLIC` (R5; o que a
-  coleção privada esconde depende da L2).
+- **Privacidade:** grava na hora em que a chave muda (L5); `upsert` de `collections` se a linha ainda não existir;
+  erro na gravação devolve a chave ao valor anterior (R12).
+- **Visibilidade (L2):** `isCollectionVisibleTo(ownerId, viewerId)` responde `true` para o dono ou quando
+  `is_public`; sem linha em `collections` vale o default `false`. O perfil continua na busca: a busca não usa o helper.
 - **Senha atual:** comparada com `password_hash`; errada responde `422 CURRENT_PASSWORD_INCORRECT` e nada muda (R7, R10).
-- **Nova senha:** o `passwordSchema` do cadastro (8+, letra, número e símbolo) e `confirmPassword` igual (R8, R11). Igual à
-  atual é aceita (depende da L10, sem proposta).
-- **Conta só Google:** sem `password_hash`, responde `422 PASSWORD_NOT_SET` (depende da L7).
-- **Sessões e e-mail:** a troca não revoga as outras sessões nem manda e-mail (depende da L6, sem proposta).
+- **Nova senha:** o `passwordSchema` do cadastro (8+, letra, número e símbolo) e `confirmPassword` igual (R8, R11).
+  Igual à atual responde `422 NEW_PASSWORD_SAME_AS_CURRENT` (L10).
+- **Conta só Google (L7):** sem `password_hash`, responde `422 PASSWORD_NOT_SET`; a tela nem mostra o botão, porque
+  `GET /auth/password` diz `hasPassword: false`.
+- **Sessões (L6):** a troca revoga os refresh tokens do usuário, menos o da sessão atual (cookie da requisição); sem
+  e-mail no MVP.
 - **Log:** `currentPassword`, `newPassword` e `confirmPassword` entram no `LOG_REDACT_PATHS`; nenhuma linha de log leva o
   hash (R13).
-- **Papéis:** `CUSTOMER` e `SELLER` (depende da L11).
+- **Papéis (L11):** `CUSTOMER` e `SELLER`.
 
 ## Contrato da API
 
-### `PATCH /api/v1/users/me/privacy` — R1, R3, R4, R12
+### `GET /api/v1/collections/me/privacy` — R1, R3
 
 - **Acesso:** `authenticate` + `authorize('CUSTOMER', 'SELLER')`
-- **Entrada:** `{ "portfolioPrivacy": "PRIVATE" }`
-- **Sucesso:** `200` `{ "data": { "portfolioPrivacy": "PRIVATE" } }`
-- **Erros:** `400 VALIDATION_ERROR` (valor fora do enum), `401` — R4.
+- **Sucesso:** `200` `{ "data": { "isPublic": false } }` (sem coleção: o default `false`)
 
-O valor atual vem no `GET /users/me` (`profile.portfolioPrivacy`, CCD048).
+### `PATCH /api/v1/collections/me/privacy` — R1, R3, R4, R12
+
+- **Acesso:** `authenticate` + `authorize('CUSTOMER', 'SELLER')`
+- **Entrada:** `{ "isPublic": true }`
+- **Sucesso:** `200` `{ "data": { "isPublic": true } }`
+- **Erros:** `400 VALIDATION_ERROR` (não booleano), `401`, `403` (admin).
+
+### `GET /api/v1/auth/password` — R6 (L7)
+
+- **Acesso:** `authenticate` + `authorize('CUSTOMER', 'SELLER')`
+- **Sucesso:** `200` `{ "data": { "hasPassword": true } }`
 
 ### `POST /api/v1/auth/password/change` — R1, R6–R11, R13
 
-- **Acesso:** `authenticate`
+- **Acesso:** `authenticate` + `authorize('CUSTOMER', 'SELLER')`
 - **Entrada:** `{ "currentPassword": "string", "newPassword": "string", "confirmPassword": "string" }`
 - **Sucesso:** `204`
 - **Erros:**
@@ -72,66 +83,57 @@ O valor atual vem no `GET /users/me` (`profile.portfolioPrivacy`, CCD048).
   | 400 | `VALIDATION_ERROR` | nova senha fora da regra ou confirmação diferente (`details` por campo) | R8, R11 |
   | 401 | `UNAUTHORIZED` | sem token | R1 |
   | 422 | `CURRENT_PASSWORD_INCORRECT` | senha atual não confere | R7, R10 |
+  | 422 | `NEW_PASSWORD_SAME_AS_CURRENT` | nova senha igual à atual (L10) | R8 |
   | 422 | `PASSWORD_NOT_SET` | conta só Google (L7) | R7 |
 
 ## Backend — `apps/cromocard-backend`
 
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `src/domains/users/users.validator.ts` | `updatePrivacySchema` | R3, R4 |
-| `src/domains/users/users.repository.ts` · `users.service.ts` + `users.service.spec.ts` | `updatePrivacy` (`upsert` de `profiles`), `isPortfolioVisible` exportado pelo `users.module.ts` | R3–R5 |
-| `src/domains/users/users.controller.ts` · `users.routes.ts` · `users.swagger.ts` | `PATCH /me/privacy` | R1, R4 |
+| `database/schema.prisma` · `database/migrations/<ts>_drop_profiles_portfolio_privacy/` | sai `portfolio_privacy` e o enum `privacy` | R3 |
+| `src/domains/collection/collection-privacy.repository.ts` · `collection-privacy.service.ts` + `.spec.ts` | `findIsPublic`, `setIsPublic` (`upsert`), `isCollectionVisibleTo` exportado pelo `collection.module.ts` | R3–R5 |
+| `src/domains/collection/collection.validator.ts` · `collection.controller.ts` · `collection.routes.ts` · `collection.swagger.ts` | `GET`/`PATCH /me/privacy` | R1, R4 |
 | `src/domains/auth/auth.validator.ts` | `changePasswordSchema` com o `passwordSchema` e o `refine` da confirmação | R8, R11 |
-| `src/domains/auth/auth.errors.ts` | `CurrentPasswordIncorrectError`, `PasswordNotSetError` | R7, R10 |
-| `src/domains/auth/auth.service.ts` + `auth.service.spec.ts` | `changePassword`: confere o hash, grava o novo por `usersService.changePassword` | R7–R10 |
-| `src/domains/auth/auth.controller.ts` · `auth.routes.ts` · `auth.swagger.ts` | `POST /password/change` com `authenticate` | R1, R6 |
+| `src/domains/auth/auth.errors.ts` | `CurrentPasswordIncorrectError`, `SamePasswordError`, `PasswordNotSetError` | R7, R10 |
+| `src/domains/auth/auth.repository.ts` | `revokeAllRefreshTokens` aceita o hash do token que fica | R9 (L6) |
+| `src/domains/auth/auth.service.ts` + `auth.service.spec.ts` | `hasPassword`, `changePassword` | R7–R10 |
+| `src/domains/auth/auth.controller.ts` · `auth.routes.ts` · `auth.swagger.ts` | `GET /password`, `POST /password/change` | R1, R6 |
 | `src/config/logger.ts` | campos de senha no `LOG_REDACT_PATHS` | R13 |
-| `tests/integration/auth-password.spec.ts` · `users-privacy.spec.ts` | troca de senha, login com a nova, privacidade, log sem senha | R1, R3–R5, R7–R11, R13 |
+| `tests/integration/auth-password-change.spec.ts` · `collection-privacy.spec.ts` | troca, login com a nova, sessões, privacidade, `401` | R1, R3–R5, R7–R11 |
 
 ## Frontend — `apps/cromocard-frontend`
 
-Página nova na feature `src/features/users/`, na rota `paths.settings` que já existe (troca o `underConstructionRoute` em
-`users.routes.ts`, com `RequireAuth`).
-
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `users.types.ts` · `users.schemas.ts` · `users.labels.ts` | `PortfolioPrivacy`; `changePasswordSchema` igual ao do backend; textos dos blocos e dos avisos | R3, R6, R8, R11 |
-| `users.api.ts` · `users.queries.ts` | `updatePrivacy`, `changePassword` | R4, R9 |
-| `src/components/Switch/` | chave acessível (`role="switch"`) no estilo do frame `1160-41305` | R3 |
-| `components/PrivacySection/` | "Privacidade", "Quem pode ver sua coleção.", "Coleção pública" e o texto de ajuda; aviso de salvo (sem frame, no estilo da tela) — frame `1160-41305` | R3, R4, R12 |
-| `components/AccountSecuritySection/` | "Conta e segurança" com a linha "Senha" e "Alterar senha" — frame `1160-41305` | R6 |
-| `components/ChangePasswordDialog/` | "Alterar senha", a regra, os 3 campos, "Cancelar"/"✕", erro "Senha atual • senha atual incorreta", aviso da regra e o toast "Senha alterada" — frames `1160-41859`, `1160-42338`, `1160-42817` | R6, R8–R12 |
-| `pages/SettingsPage/` · `users.routes.ts` | topo "MINHA CONTA", "Configurações" e o subtítulo, os dois blocos — frame `1160-41305` | R2 |
+| `features/collection/collection.{types,api,queries,labels}.ts` | `CollectionPrivacy`, `getPrivacy`, `updatePrivacy` | R3, R4 |
+| `features/collection/components/PrivacySection/` | "Privacidade", "Quem pode ver sua coleção.", a chave "Coleção pública", o texto de ajuda e o aviso de salvo | R3, R4, R12 |
+| `features/auth/auth.{schemas,api,queries,labels}.ts` | `changePasswordSchema` igual ao do backend, `getPasswordStatus`, `changePassword` | R6, R8, R9, R11 |
+| `features/auth/hooks/useChangePasswordForm.ts` | formulário, erro da senha atual no campo | R10, R11 |
+| `features/auth/components/ChangePasswordDialog/` | modal "Alterar senha" com o medidor do cadastro (L9), "Cancelar"/"✕" | R6, R8–R12 |
+| `features/auth/components/AccountSecuritySection/` | "Conta e segurança", linha "Senha" com "Alterar senha" ou "Conta vinculada ao Google" (L7), toast "Senha alterada" | R6, R9 |
+| `features/notifications/pages/NotificationSettingsPage/` | monta os dois blocos entre o topo e "Canais de aviso" | R2 |
 
-- **Reaproveitados:** `TextField` (tipo senha), `FormField`, `FormError`, `Modal`, `Button`, `Toast`, `LoadingState`, `ErrorState`.
-- **Fora deste plano:** "Mostrar a cidade no perfil público" (L3), "Alterar e-mail" (L4), "Alterada há 3 meses" (L8) e o
-  medidor "Senha forte" (L9).
+- **Reaproveitados:** `Switch`, `Modal`, `Button`, `Toast`, `PasswordField`, `NewPasswordField`/`PasswordStrength`.
+- **Fora (decidido):** "Mostrar a cidade no perfil público" (L3), "Alterar e-mail" (L4), "Alterada há 3 meses" (L8).
 
 ## Testes
 
 | Critério | O que o teste verifica | Onde |
 |---|---|---|
-| CA1 | desligar a chave grava `PRIVATE` e confirma | `users.service.spec.ts` · `users-privacy.spec.ts` · `PrivacySection.spec.tsx` |
-| CA2 | `isPortfolioVisible` falso para outra pessoa na coleção privada | `users.service.spec.ts` (e o teste da consulta pública quando ela existir) |
-| CA3 | hash trocado, toast "Senha alterada", login só com a nova | `auth.service.spec.ts` · `auth-password.spec.ts` · `ChangePasswordDialog.spec.tsx` |
-| CA4 | senha atual errada: `422` e o rótulo em vermelho | `auth.service.spec.ts` · `auth-password.spec.ts` · `ChangePasswordDialog.spec.tsx` |
-| CA5 | "abc12345" ou confirmação diferente: `400` e o aviso da regra | `auth.validator.spec.ts` · `auth-password.spec.ts` · `ChangePasswordDialog.spec.tsx` |
+| CA1 | desligar a chave grava `is_public = false` e confirma | `collection-privacy.service.spec.ts` · `collection-privacy.spec.ts` · `PrivacySection.spec.tsx` |
+| CA2 | `isCollectionVisibleTo` falso para outra pessoa na coleção privada | `collection-privacy.service.spec.ts` |
+| CA3 | hash trocado, outras sessões revogadas, toast "Senha alterada", login só com a nova | `auth.service.spec.ts` · `auth-password-change.spec.ts` · `AccountSecuritySection.spec.tsx` |
+| CA4 | senha atual errada: `422` e o rótulo em vermelho | `auth.service.spec.ts` · `auth-password-change.spec.ts` · `ChangePasswordDialog.spec.tsx` |
+| CA5 | "abc12345" ou confirmação diferente: `400` e o aviso da regra | `auth.validator.spec.ts` · `auth-password-change.spec.ts` · `auth.schemas.spec.ts` |
 | CA6 | "Cancelar" e "✕" não chamam a API | `ChangePasswordDialog.spec.tsx` |
-| CA7 | `401` nas duas rotas sem login | `auth-password.spec.ts` · `users-privacy.spec.ts` |
-| CA8 | o log da troca não tem senha nem hash | `auth-password.spec.ts` (logger capturado) |
-| CA9–CA12 | print em 1280 px igual aos frames `1160-41305`, `1160-41859`, `1160-42338` e `1160-42817`, sem quebra em 375/768/1024 px | revisão visual (`/cromocard-revisor`) |
-
-## Dependências e riscos
-
-- L1: o DBML tem `profiles.portfolio_privacy` e `collections.is_public` para a mesma coisa. O plano usa a primeira; ficar
-  com uma só exige PR de docs nos três `.dbml` e ADR antes do código.
-- R5 só fecha de ponta a ponta quando existir uma consulta pública da coleção (CCD012, CCD080); o helper fica pronto e testado.
-- A spec R10 e o CA4 dizem "a API recusa": o plano usa `422`, não `401`, porque o `http.ts` do frontend tenta renovar a
-  sessão em todo `401`.
-- L5, L6, L7, L10 e L11 seguem a proposta ou ficam sem regra extra e podem mudar o plano.
+| CA7 | `401` nas rotas sem login | `auth-password-change.spec.ts` · `collection-privacy.spec.ts` |
+| CA8 | as chaves de senha entram no redaction | `logger.spec.ts` |
+| CA9–CA12 | print em 1280 px igual aos frames, sem quebra em 375/768/1024 px | revisão visual (`/cromocard-revisor`) |
 
 ## Decisões técnicas
 
-- A troca de senha fica no domínio `auth`, ao lado de `/password/forgot` e `/password/reset`, e grava pelo
-  `usersService.changePassword` que já existe.
-- A chave grava na hora (sem "Salvar Preferências", que parece ser da CCD053), até a L5 decidir.
+- A privacidade fica no domínio `collection` (a coluna é de `collections`), e não em `/users/me/privacy`.
+- `GET /auth/password` diz se a conta tem senha sem expor o hash nem mudar o `GET /users/me`.
+- A troca de senha fica no domínio `auth`, ao lado de `/password/forgot` e `/password/reset`.
+- Os blocos entram na página da CCD053, que já é a `/configuracoes`; cada bloco mora na feature do seu domínio
+  (`auth` e `collection`) e é exportado pelo `index.ts`.

@@ -35,7 +35,7 @@
 |---|---|---|---|
 | R1 | As configurações exigem login (`401` sem token) e só mudam a conta do próprio usuário | Permissão | `51`, Pré-condições; ADR-005 |
 | R2 | Página "Configurações" (item "Configurações" no menu), com o topo "MINHA CONTA", "Configurações" e "Senha, privacidade e onde receber cada aviso: no site ou por e-mail.", e os blocos "Conta e segurança" e "Privacidade" | Tela | `51`, FP 1–2; Figma `1160-41305` |
-| R3 | Em "Privacidade" ("Quem pode ver sua coleção."), a chave "Coleção pública" ("Outros colecionadores veem seus álbuns e o link de compartilhar funciona. Desligada, só você vê.") mostra e troca a privacidade do portfólio entre público e privado | Campo | `51`, FP 3; user story (público/privado); DBML `profiles.portfolio_privacy` (`PUBLIC`, `PRIVATE`, default `PUBLIC`) (L1) |
+| R3 | Em "Privacidade" ("Quem pode ver sua coleção."), a chave "Coleção pública" ("Outros colecionadores veem seus álbuns e o link de compartilhar funciona. Desligada, só você vê.") mostra e troca a privacidade do portfólio entre público e privado | Campo | `51`, FP 3; user story (público/privado); DBML `collections.is_public` (default `false`) (L1, ADR-094) |
 | R4 | O sistema valida e grava a nova preferência de privacidade e confirma ao usuário | Ação | `51`, FP 4 (L5) |
 | R5 | Com a coleção privada, os álbuns e as cartas do usuário não aparecem para outras pessoas | Regra | user story ("privacidade do meu portfólio"); `51`, Finalidade (L2) |
 | R6 | Em "Conta e segurança", a linha "Senha" tem "Alterar senha", que abre o modal "Alterar senha" com "Use pelo menos 8 caracteres, com letra, número e símbolo.", os campos "SENHA ATUAL", "NOVA SENHA" e "CONFIRMAR NOVA SENHA", "Cancelar" e "Alterar senha" | Tela | `51`, FP 5; Figma `1160-41859` |
@@ -50,7 +50,7 @@
 
 ## Critérios de aceite
 
-- **CA1** (R2–R4) — **Dado** Gabriel com a coleção pública, **quando** desliga "Coleção pública" e salva, **então** `profiles.portfolio_privacy` passa a `PRIVATE` e a tela confirma.
+- **CA1** (R2–R4) — **Dado** Gabriel com a coleção pública, **quando** desliga "Coleção pública" e salva, **então** `collections.is_public` passa a `false` e a tela confirma.
 - **CA2** (R5) — **Dado** a coleção de Gabriel privada, **quando** outra pessoa tenta ver os álbuns dele, **então** não os vê.
 - **CA3** (R6–R9) — **Dado** o modal "Alterar senha", **quando** Gabriel informa a senha atual certa e uma nova senha válida igual à confirmação, e seleciona "Alterar senha", **então** o hash é trocado, o modal fecha e aparece "Senha alterada" com "Use a senha nova no próximo login."; o login seguinte só funciona com a senha nova.
 - **CA4** (R10) — **Dado** uma senha atual errada, **quando** Gabriel seleciona "Alterar senha", **então** a senha não muda, a API recusa e o rótulo mostra "Senha atual • senha atual incorreta" em vermelho.
@@ -67,10 +67,9 @@
 
 | Tabela | Colunas e enums usados | Observação |
 |---|---|---|
-| `profiles` | `portfolio_privacy` (`privacy`: `PUBLIC`, `PRIVATE`) | obrigatória, default `PUBLIC` |
-| `collections` | `is_public`, `share_link` | `is_public` default `false`: sobrepõe `portfolio_privacy` (L1) |
+| `collections` | `is_public`, `share_link` | `is_public` default `false` é a única coluna da privacidade (L1); `profiles.portfolio_privacy` sai do DER (ADR-094) |
 | `users` | `password_hash`, `oauth_provider` | `password_hash` opcional (conta só Google, L7) |
-| `refresh_tokens` | `revoked_at` | só se a L6 decidir encerrar as outras sessões |
+| `refresh_tokens` | `revoked_at` | a troca de senha revoga as outras sessões (L6) |
 
 ## Telas (Figma)
 
@@ -110,3 +109,16 @@
 | L9 | Só no Figma: o medidor "Senha forte" no modal. O EA-003-01 trouxe o medidor só para o cadastro. Faz sentido aqui também (só visual)? | Sim, reaproveitando o medidor do cadastro | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
 | L10 | A nova senha pode ser igual à atual? | Não pode; responde 422 | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
 | L11 | O ator é Cliente: `SELLER` e `ADMIN` também usam esta página? (proposta: `CUSTOMER` e `SELLER`) | `CUSTOMER` e `SELLER` | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+
+### Escolhas feitas no desenvolvimento (01/12/2026)
+
+Sem divergência nova com o Figma que exigisse pergunta; estas escolhas seguem a documentação e ficam no plano:
+
+- **L1:** a privacidade vive em `collections.is_public` com o default `false` do DBML, então a coleção nasce privada;
+  `profiles.portfolio_privacy` e o enum `privacy` saem do DER e do banco (ADR-094, `Proposto`).
+- **API:** `GET`/`PATCH /collections/me/privacy` (domínio `collection`, dono da coluna) e `GET /auth/password`
+  (`hasPassword`, para a L7), além de `POST /auth/password/change`.
+- **L6:** a sessão atual (o refresh do cookie da requisição) continua; as outras são revogadas.
+- **L10:** nova senha igual à atual responde `422 NEW_PASSWORD_SAME_AS_CURRENT`.
+- **Tela:** os blocos "Conta e segurança" e "Privacidade" entram na página `/configuracoes` da CCD053, entre o topo e
+  "Canais de aviso".
