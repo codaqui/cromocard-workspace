@@ -5,24 +5,24 @@
 
 ## Backend — `apps/cromocard-backend`, branch `feature/340-log-de-auditoria`
 
-- [ ] **T1** · Criar consultas de lista, detalhe e total do log de auditoria — R3–R6, R8 · CA1–CA3, CA5 · AB#587
+- [x] **T1** · Criar consultas de lista, detalhe e total do log de auditoria — R3–R6, R8 · CA1–CA3, CA5 · AB#587
   - Pronto quando: `audit-logs.service.spec.ts` cobre filtros, detalhe e admin excluído.
-- [ ] **T2** · Criar rotas de leitura do log de auditoria — R1 · CA6 · AB#588
+- [x] **T2** · Criar rotas de leitura do log de auditoria — R1 · CA6 · AB#588
   - Pronto quando: as rotas aparecem no `/docs` e respondem `403` para quem não é ADMIN.
 
-- [ ] **T6** · Adicionar a ação `USER_ROLE_UPDATED` à lista fechada do log — R10 · L5 · AB#340
+- [x] **T6** · Adicionar a ação `USER_ROLE_UPDATED` à lista fechada do log — R10 · L5 · AB#340
   - Pronto quando: `audit-logs.service.spec.ts` grava a ação sem motivo e `GET /admin/audit-logs?action=USER_ROLE_UPDATED` responde `200`.
 
 ## Frontend — `apps/cromocard-frontend`, branch `feature/340-log-de-auditoria`
 
-- [ ] **T3** [P] · Criar api, queries, types e rótulos das ações do log — R4 · AB#589
+- [x] **T3** [P] · Criar api, queries, types e rótulos das ações do log — R4 · AB#589
   - Pronto quando: cada `action` tem rótulo em pt-BR e o typecheck passa.
-- [ ] **T4** · Criar tela de Logs com filtros, tabela e detalhe — R2–R7, R9 · CA1–CA4 · AB#590
+- [x] **T4** · Criar tela de Logs com filtros, tabela e detalhe — R2–R7, R9 · CA1–CA4 · AB#590
   - Pronto quando: `AuditLogsPage.spec.tsx` cobre filtro vazio e abrir o detalhe.
 
 ## Fechamento — workspace
 
-- [ ] **T5** · Atualizar os ponteiros `apps/*` e marcar a spec como `Implementada` · AB#591
+- [x] **T5** · Atualizar os ponteiros `apps/*` e marcar a spec como `Implementada` · AB#591
   - Pronto quando: os PRs dos apps estão mergeados em `develop` e o índice de `specs/README.md` foi atualizado.
 
 ## Cobertura

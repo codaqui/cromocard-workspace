@@ -30,10 +30,10 @@ o valor estimado (R7) e o "Menor anúncio" (R8) entraram ligados no mesmo PR do 
 - **CCD061 / CCD105 (trava da exclusão de carta)**: o catálogo recebe a `CardUsage` (`cardIdsInCollections(ids)`) e,
   até `collection_cards` existir, injetava `noCollectionsYet` (CCD105, L14). Como esta story cria a tabela, ela liga a
   consulta real (ver Decisões técnicas). Isso antecipa a T5 da CCD014 (AB#1033).
-- **CCD030 (Visualizar Detalhes)** e **CCD084 (Criar Anúncio)**: destinos de "Ver carta" e "Anunciar repetida". Até
-  entrarem, os links levam a rotas de `underConstructionRoute` (L10).
+- **CCD030 (Visualizar Detalhes)**, **CCD084 (Criar Anúncio)** e o marketplace (CCD078, CCD072): já no `develop`. "Ver carta" leva
+  a `/cartas/:id`; "Anunciar repetida" e "Comprar no marketplace" a `/cartas/:id#anuncios` (`cardListingsPathFor`) (L16).
 - **CCD022 (Adicionar Carta)** e a página pública do álbum (EA-002-01) são quem põe álbuns na coleção; até lá, o seed
-  desta story cria a coleção de exemplo. "Adicionar Primeiro Álbum" leva à CCD022 (L8).
+  desta story cria a coleção de exemplo. "Adicionar Primeiro Álbum" leva a `/pesquisar`, onde a CCD022 começa (L8, L17).
 
 ## Dados
 
@@ -58,7 +58,7 @@ e os anúncios ativos do "Menor anúncio".
 - **Álbuns ativos** (R3): `user_albums` sem `deleted_at`, de `albums` sem `deleted_at`.
 - **Cartas** (R4, L3): total = soma de `albums.total_cards` dos álbuns ativos; possuo = cartas desses álbuns
   com status `OWNED` ou `DUPLICATE`; faltantes = total − possuo; repetidas = soma de `quantity − 1` das `DUPLICATE` (`extraCopies`).
-- **Percentual médio** (R5, L4): média do progresso dos álbuns ativos, com 2 casas; sem álbum, 0. Desde 29/11/2026 (L15 da spec), o progresso de cada álbum é calculado na hora (possuídas ÷ total × 100), e não mais lido de `progress_percentage`.
+- **Percentual médio** (R5, L4): média do progresso dos álbuns ativos, com 2 casas; sem álbum, 0. Desde 29/11/2026 (L21 da spec), o progresso de cada álbum é calculado na hora (possuídas ÷ total × 100), e não mais lido de `progress_percentage`.
 - **Valor estimado** (R7, L5): uma vez por carta possuída (`OWNED` ou `DUPLICATE`); preço médio = média de
   `price_history.price` com `reference_date` nos últimos 30 dias; sem preço, zero. Variação = valor de hoje contra o
   valor com os preços de 30 a 60 dias atrás; sem valor anterior, `null`. Sem preço nenhum, `"0.00"` e `null`.
@@ -159,19 +159,26 @@ registradas no `CustomerLayout` do `app/router.tsx`.
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
 | `collection.types.ts` · `collection.api.ts` · `collection.queries.ts` · `collection.labels.ts` · `collection.format.ts` | tipos do contrato, chamadas, queries do TanStack Query, rótulos dos status ("Possuo", "Repetida (x2)", "Faltante") e formato de dinheiro e percentual | R3–R8 |
-| `components/CollectionSummaryCards/` | "Valor estimado", "Total de cartas", "Possuo", "Faltantes" e "Repetidas", com o `KpiCard`; frame `1122-17812` | R4, R6, R7 |
-| `components/FeaturedAlbum/` | "Álbum em destaque: <álbum>", barra, "<n> de <total> cartas • <n>% completo", "Abrir álbum" (L7); frame `1122-17812` | R12 |
-| `components/CollectionCardsGrid/` · `components/CollectionCardTile/` | abas com contagem (`Tabs`), "Buscar carta na coleção" (`SearchBar`), "Ordenar: Maior valor", filtros por categoria, cartões com selo, "Preço médio" / "Menor anúncio" e os botões "Ver carta", "Anunciar repetida" (só `SELLER`) e "Comprar no marketplace" como links; "Ver carta", "Anunciar repetida" e "Comprar no marketplace" levam a rotas de `underConstructionRoute` até a CCD030, a CCD084 e o marketplace (CCD078, CCD072) entrarem (L6, L10); paginação com `Pagination`; frame `1122-17812` | R8, R14 |
-| `pages/CollectionHomePage/` | saudação (L9), subtítulo "Colecionador desde … • <n> álbuns ativos" com o percentual médio de completude ao lado (L4), os blocos acima, o vazio com "Adicionar Primeiro Álbum" levando à CCD022 (L8), `LoadingState` e `ErrorState`; frame `1122-17812` | R2, R3, R5, R9–R11, R13 |
+| `components/CollectionSummaryCards/` | "Valor estimado", "Total de cartas", "Possuo", "Faltantes" e "Repetidas", com o `KpiCard` na variante `inset` (valor em destaque e variação em verde); frame `1122-17812` | R4, R6, R7 |
+| `components/FeaturedAlbum/` | "Álbum em destaque: <álbum>", barra, "<n> de <total> cartas • <n>% completo", "Abrir álbum" levando a `/albuns/:id`, em construção até a CCD013 (L7, L19); frame `1122-17812` | R12 |
+| `components/CollectionCardsGrid/` · `components/CollectionCardTile/` | abas de status com contagem e filtros por categoria em pílulas (`FilterPills` na variante `rounded`, como no frame; botões com `aria-pressed`, não `tablist`), "Buscar carta na coleção" (`TextField` `type="search"`, com até 160 caracteres, o limite da API, e espera de 400 ms com o `useDebounce`), "Ordenar: Maior valor" (`Select` com a ordem fixa da L6), "Nenhuma carta encontrada" sem resultado (L20), cartões com selo, "Preço médio" / "Menor anúncio" e os botões "Ver carta", "Anunciar repetida" (só `SELLER`) e "Comprar no marketplace" como `ButtonLink` no tamanho `sm`: um por cartão, conforme o status; "Ver carta" → `/cartas/:id`, os outros dois → `/cartas/:id#anuncios` (L6, L10, L16); paginação com `Pagination`; frame `1122-17812` | R8, R14 |
+| `pages/CollectionHomePage/` | saudação (L9), subtítulo "Colecionador desde … • <n> álbuns ativos" "• <n>% de completude média" ao lado (L4, L18), os botões "Compartilhar coleção" (`underConstructionRoute`, CCD012) e "Editar perfil" (`/profile`) (L15), os blocos acima, o vazio com "Adicionar Primeiro Álbum" levando a `/pesquisar` (L8, L17, L18), `LoadingState` e `ErrorState`; frame `1122-17812` | R2, R3, R5, R9–R11, R13, R15 |
 | `src/routes/paths.ts` | `dashboard: '/inicio'`; `homePathByRole` de `CUSTOMER` e `SELLER` passa a `/inicio` | R2 |
 | `app/layouts/SiteShell/siteMenu.ts` | item "Início" aponta para `paths.dashboard` | R2 |
 | `collection.routes.ts` | rota `/inicio` (lazy) | R2 |
 
-- **Rotas:** `/inicio` em `routes/paths.ts`, dentro do `RequireAuth` + `CustomerLayout`.
+- **Rotas:** `/inicio` em `routes/paths.ts`, dentro do `RequireRole` de `CUSTOMER` e `SELLER` + `CustomerLayout` (o
+  `ADMIN` vai ao BackOffice, L1); `/colecao/compartilhar` (CCD012), `/albuns` (CCD008) e `/albuns/:id` (CCD013) com
+  `underConstructionRoute`.
 - **Estados:** carregando, erro e vazio com `LoadingState`, `ErrorState` e o estado vazio do Início (R9, que o Figma não
   desenha: no estilo do `1160-29088`, L8).
-- **Componentes reaproveitados de `src/components/`:** `KpiCard`, `Tabs`, `SearchBar`, `Select`, `Badge`, `Button`,
-  `Pagination`, `EmptyState`, `LoadingState`, `ErrorState`.
+- **Componentes reaproveitados de `src/components/`:** `KpiCard` (ganha a variante `inset`, `highlighted` e `hintTone`),
+  `FilterPills` (vem do chat para `src/components`, com a variante `rounded`), `TextField`, `Select`, `Badge` (ganha o
+  tom `positive`, o verde do "Possuo"), `Button` e `ButtonLink` (ganham o tamanho `sm`), `Pagination` (passa a quebrar
+  linha no celular), `EmptyState`, `LoadingState`, `ErrorState`. O `SearchBar` não serve aqui: ele tem os escopos da
+  busca global.
+- **Tokens novos** (`styles/tokens.css`): `--size-search-field`, `--size-sort-field`, `--size-collection-card-min`,
+  `--size-summary-stat-min`, `--size-featured-body-min`, `--size-progress-max` e `--ratio-card-image`.
 
 ## Testes
 

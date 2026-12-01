@@ -35,7 +35,7 @@ ou no texto): isso não muda a decisão e mantém os links funcionando.
 | [012](ADR-012-socket-io.md) | Backend | Biblioteca de tempo real: Socket.IO | Aceito |
 | [013](ADR-013-git-flow.md) | Processo | Git Flow: main · homolog · development · feature + Conventional Commits | Aceito |
 | [014](ADR-014-ids-uuid-v7.md) | Dados | Identificadores: UUID v7 (PostgreSQL 18) | Aceito |
-| [015](ADR-015-soft-delete.md) | Dados | Exclusão de dados: soft delete com `deleted_at` | Aceito (ampliado pelo 016; exceção ao item 7 no 062) |
+| [015](ADR-015-soft-delete.md) | Dados | Exclusão de dados: soft delete com `deleted_at` | Aceito (ampliado pelo 016; exceção ao item 7 no 062; ao item 4, para `notifications`, no 079) |
 | [016](ADR-016-colunas-de-tempo-timestamptz.md) | Dados | `created_at`/`updated_at`/`deleted_at` em todas as tabelas + `timestamptz` | Aceito |
 | [017](ADR-017-convencoes-de-codigo.md) | Processo | Convenções de código e contribuição (pt-BR nos comentários, npm, alias `@/`, template de PR) | Aceito |
 | [018](ADR-018-configuracao-e-ambientes.md) | Backend | Configuração e ambientes (local, test, homolog, produção; `.env`; segredos) | Proposto |
@@ -100,6 +100,12 @@ ou no texto): isso não muda a decisão e mantém os links funcionando.
 | [077](ADR-077-reserva-e-webhook-do-pedido-por-update-condicional.md) | Backend | A reserva da carta baixa `available_quantity` num update condicional, e o webhook do pedido é idempotente pela transição de status (substitui parcialmente o item 6 do 066) | Aceito |
 | [078](ADR-078-um-favorito-ativo-por-alvo.md) | Backend | Um favorito ativo por alvo: índices únicos parciais `(user_id, <alvo>)` com `deleted_at IS NULL`, `CHECK` de alvo único e favoritar idempotente; favoritar de novo cria outra linha; rotas em `/api/v1/me/favorites` com `PUT` para favoritar, exceção ao "`PUT` não é usado" do 011 (complementa o 011, o 015 e o 032) | Aceito |
 | [079](ADR-079-notificacao-removida-pelo-usuario.md) | Backend | O usuário remove notificações da própria central (limpar tudo ou excluir uma) com soft delete, só as dele (substitui parcialmente o item 4 do 015) | Aceito |
+| [082](ADR-082-indices-de-busca-do-catalogo-com-pg-trgm.md) | Dados | Índices GIN com `pg_trgm` em `cards.name`, `number` e `code` e B-tree em `category_id` e `rarity_id`, todos parciais com `deleted_at IS NULL`, para a busca e os filtros do catálogo (resultado do teste de carga, 065) | Proposto |
+| [083](ADR-083-contagem-de-cartas-por-categoria-em-cache.md) | Backend | Contagem de cartas por categoria em cache de 60 s na `api`, limpo a cada escrita do catálogo (resultado do teste de carga, 065) | Proposto |
+| [086](ADR-086-remover-carta-da-colecao-sem-exclusao-logica.md) | Dados | Remover carta da coleção (CCD018) grava `MISSING` com quantidade 0, sem `deleted_at`; o `deleted_at` de `collection_cards` fica para a remoção do álbum (CCD011) e o reset do progresso (CCD035) (complementa o 015) | Proposto |
+| [087](ADR-087-upload-de-imagem-pelo-cliente.md) | Backend | O `POST /uploads` aceita também o `CUSTOMER`, com os limites do ADR-050 (4 MB), para as imagens das solicitações de carta e de álbum | Proposto |
+| [088](ADR-088-mostrar-faltantes-no-link-do-album.md) | Dados | A opção "Mostrar as cartas faltantes na página do link" fica em `user_albums.show_missing_on_share` (`boolean`, default `true`), por álbum da coleção (CCD020) | Proposto |
+| [089](ADR-089-publicacao-condicional-do-rascunho-e-verso-padrao-pelo-settings-store.md) | Backend | Publicar rascunho de carta é um update condicional (`status = DRAFT`, não excluída) com o `CARD_PUBLISHED` na mesma transação, e o verso padrão é lido pela porta `findValue` do `SettingsStore`, montado no `settings-store.module` (complementa o 004, o 034 e o 083) | Proposto |
 
 ## Modelo
 
