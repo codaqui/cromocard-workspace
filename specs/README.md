@@ -189,7 +189,7 @@ Nome da pasta: `CCDnnn-` + o nome do arquivo do caso de uso sem o número (`14-m
 | [CCD014](CCD014-marcar-carta-como-possuo/spec.md) | Marcar Carta como Possuo (agrupa CCD015, CCD015, CCD016, CCD016) | MVP | Rascunho | #120 #121 #122 |
 | [CCD017](CCD017-adicionar-quantidade/spec.md) | Adicionar Quantidade | MVP | Rascunho | #123 |
 | [CCD018](CCD018-remover-carta/spec.md) | Remover Carta | MVP | Rascunho | #124 |
-| [CCD019](CCD019-visualizar-progresso/spec.md) | Visualizar Progresso | MVP | Aprovada | #125 |
+| [CCD019](CCD019-visualizar-progresso/spec.md) | Visualizar Progresso | MVP | Planejada | #125 |
 | [CCD020](CCD020-compartilhar-progresso/spec.md) | Compartilhar Progresso | MVP | Rascunho | #126 |
 | [CCD021](CCD021-pesquisar-carta/spec.md) | Pesquisar Carta | MVP | Em implementação | #127 |
 | [CCD022](CCD022-adicionar-carta/spec.md) | Adicionar Carta | MVP | Rascunho | #128 |
