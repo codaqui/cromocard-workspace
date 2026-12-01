@@ -149,6 +149,8 @@ Na subpasta `src/features/collection/album-detail/`.
 - O modal da lixeira usa o `Modal` com a variante `confirm` (500 px, borda azul, título de 20 px), em vez do
   `ConfirmDialog`: é o visual do `1160-27915`. A variante vem com as mesmas linhas do PR da CCD011
   (codaqui/cromocard-frontend#72), que a criou para esse frame, mais o token `--size-dialog-confirm`. Com as linhas
-  iguais, os dois PRs entram sem conflito. O modal abre só com a carta escolhida e devolve ela no "Remover carta".
+  iguais, os dois PRs não devem conflitar enquanto o da CCD011 não mudar essas linhas. O modal abre só com a carta
+  escolhida e devolve ela no "Remover carta".
+- A lixeira usa o ícone vazado do frame (contorno com duas barras), `deleteOutline`, novo no `Icon`.
 - O progresso do álbum segue a CCD014 (L10): a transação ainda grava `user_albums.progress_percentage`, e a L12 da CCD014
   (decisão do PO de 01/12/2026, progresso calculado na hora) chega a esta story por merge quando a CCD014 for ajustada.
