@@ -182,7 +182,7 @@ Nome da pasta: `CCDnnn-` + o nome do arquivo do caso de uso sem o número (`14-m
 | [CCD007](CCD007-visualizar-resumo-da-colecao/spec.md) | Visualizar Resumo da Coleção | MVP | Em implementação | #113 |
 | [CCD008](CCD008-listar-album/spec.md) | Listar Álbum | MVP | Rascunho | #114 |
 | [CCD009](CCD009-buscar-album/spec.md) | Buscar Álbum | MVP | Rascunho | #115 |
-| [CCD010](CCD010-solicitar-album/spec.md) | Solicitar Álbum | MVP | Aprovada | #116 |
+| [CCD010](CCD010-solicitar-album/spec.md) | Solicitar Álbum | MVP | Planejada | #116 |
 | [CCD011](CCD011-remover-album/spec.md) | Remover Álbum | MVP | Rascunho | #117 |
 | [CCD012](CCD012-compartilhar-colecao/spec.md) | Compartilhar Coleção | MVP | Rascunho | #118 |
 | [CCD013](CCD013-visualizar-cartas/spec.md) | Visualizar Cartas | MVP | Rascunho | #119 |

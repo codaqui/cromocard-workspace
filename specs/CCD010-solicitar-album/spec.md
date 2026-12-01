@@ -1,6 +1,6 @@
 # CCD010 — Solicitar Álbum
 
-- **Status:** Aprovada
+- **Status:** Planejada
 - **Fase:** MVP
 - **User story:** #116 `CCD010-Solicitar Álbum`
 - **Caso de uso:** [10-solicitar-album.md](../../docs/Casos-De-Uso/10-solicitar-album.md) (renomeado de `10-buscar-album.md`: L2)
