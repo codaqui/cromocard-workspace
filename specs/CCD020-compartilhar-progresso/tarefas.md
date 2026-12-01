@@ -47,30 +47,38 @@
 
 ## Frontend — `apps/cromocard-frontend`, branch `feature/126-compartilhar-progresso` (de `feature/125-visualizar-progresso`)
 
-- [ ] **T6** [P] · Criar tipos, api, queries e textos do compartilhamento — R2–R9, R13–R16 · AB#1067
+- [x] **T6** [P] · Criar tipos, api, queries e textos do compartilhamento — R2–R9, R13–R16 · AB#1067
   - Pronto quando: o typecheck passa, `album-share.queries.spec.tsx` cobre a opção otimista com rollback no erro e
     `album-share.labels.spec.ts` cobre os textos do modal, do alerta, do cartão, da coleção privada, do nome de usuário,
     do "Link copiado" e da página pública, com singular.
-- [ ] **T14** · Criar os links das redes, a cópia com "Link copiado" e a imagem PNG do cartão — R4–R6, R12 · CA2, CA3
+- [x] **T14** · Criar os links das redes, a cópia com "Link copiado" e a imagem PNG do cartão — R4–R6, R12 · CA2, CA3
   - Pronto quando: `album-share.links.spec.ts` cobre o link do álbum e as URLs de WhatsApp, X e Facebook,
     `useCopyFeedback.spec.ts` cobre os 2 s e a falha da área de transferência, e `album-share.image.spec.ts` gera um PNG
     com os campos do cartão.
-- [ ] **T15** · Criar o QR Code rápido com "Ampliar QR" — R13
+- [x] **T15** · Criar o QR Code rápido com "Ampliar QR" — R13
   - Pronto quando: a `qrcode` entrou como o ADR-094 diz e `ShareQrCode.spec.tsx` cobre o QR do link, "Ampliar QR" abrindo o código
     maior e o estado desabilitado da coleção privada.
-- [ ] **T7** · Criar botão Compartilhar progresso e o alerta de álbum vazio — R2, R7, R11 · CA4, CA5, CA10, CA12 · AB#1068
+- [x] **T7** · Criar botão Compartilhar progresso e o alerta de álbum vazio — R2, R7, R11 · CA4, CA5, CA10, CA12 · AB#1068
   - Pronto quando: o botão do `AlbumDetailHeader` deixa de estar desabilitado, `ShareProgressButton.spec.tsx` e
     `EmptyAlbumShareDialog.spec.tsx` cobrem 0 possuídas, 1 de 200 (0% arredondado, sem alerta), total 0 (L13) e > 0; print em 1280 px igual aos frames `1160-23696` e
     `1160-26693`, sem quebra em 320, 360, 768, 1024, 1366 e 1920 px, com o GIF Figma × sistema de cada frame.
-- [ ] **T8** · Criar modal de compartilhar progresso — R2–R6, R8, R10–R16 · CA1–CA3, CA7, CA8, CA11, CA13, CA15 · AB#1069
+- [x] **T8** · Criar modal de compartilhar progresso — R2–R6, R8, R10–R16 · CA1–CA3, CA7, CA8, CA11, CA13, CA15 · AB#1069
   - Pronto quando: `ShareProgressCard.spec.tsx` e `ShareProgressModal.spec.tsx` cobrem o cartão de 44/54 com valor,
     destaques e "Atualizado", copiar, redes, compartilhamento nativo, "Baixar imagem", a opção salva ao mudar, a coleção
     privada, o pedido de nome de usuário, carregando, erro e fechar; print em 1280 px igual ao frame `1160-25301`
     (onde o frame não desenha, no estilo da tela: L1, L2, L7), sem quebra em 320, 360, 768, 1024, 1366 e 1920 px, com o
     GIF Figma × sistema.
-- [ ] **T9** · Criar página pública do progresso do álbum e a rota /u/:username/albuns/:albumId — R9, R16 · CA6, CA13, CA14 · AB#1070
+- [x] **T9** · Criar página pública do progresso do álbum e a rota /u/:username/albuns/:albumId — R9, R16 · CA6, CA13, CA14 · AB#1070
   - Pronto quando: `SharedAlbumPage.spec.tsx` cobre com e sem faltantes e o `404`, sem login; sem quebra em 320, 360,
     768, 1024, 1366 e 1920 px (sem frame, L10).
+
+- Desvios do frontend em relação ao plano (01/12/2026): o modal ficou em `ShareProgressModal/` com as peças
+  `ShareLinkBox`, `ShareOptions`, `ShareBlockedNotice` e `ShareFooter` (as redes e "Baixar imagem" no rodapé, à esquerda
+  de "Fechar", porque o frame não as desenha); o progresso do álbum entra em `album-share.progress.ts` (reexporta o
+  `albumProgressOf` da CCD019, pela regra de import do ESLint); o `ShareProgressButton` sai pelo `index.ts` da feature
+  para o `AlbumDetailHeader`; o `OverlayDialog` ganhou as variantes `share` e `alert` e o `ConfirmDialog` a `alert`; o
+  QR é desenhado em SVG a partir da `create()` da `qrcode` (ADR-094). O interruptor do frame é o `Switch` padrão
+  (44 × 24) com o trilho escuro, e não o `size="sm"` da CCD012.
 
 ## Fechamento — workspace
 

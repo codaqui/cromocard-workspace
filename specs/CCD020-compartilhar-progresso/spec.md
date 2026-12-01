@@ -127,6 +127,9 @@ O link do álbum usa o id do álbum, sem coluna nova (L6); a opção "Mostrar as
 - **O que falta no Figma** (implementar mesmo assim, no estilo da tela): R5 e R12 os botões das redes e "Baixar imagem"
   (L1, L2); R6 a mensagem de sucesso (L9); R9 a página pública que o link abre (L10); R13 o QR ampliado (L3); R16 o estado
   da coleção privada e o pedido de nome de usuário (L7).
+- **Onde ficou no código (01/12/2026), no estilo da tela:** WhatsApp, X, Facebook e "Baixar imagem" no rodapé do modal,
+  à esquerda de "Fechar"; o aviso da coleção privada ou do nome de usuário entre o cartão e o link, com o botão para
+  Configurações ou para o Perfil; a página do link usa o cartão do modal e, abaixo, a grade das faltantes (L10, L16).
 
 ## Fora do escopo
 
