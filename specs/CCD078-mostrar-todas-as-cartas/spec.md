@@ -6,7 +6,7 @@
 - **Caso de uso:** [78-mostrar-todas-as-cartas.md](../../docs/Casos-De-Uso/78-mostrar-todas-as-cartas.md)
 - **Atores:** Visitante, Cliente · **Pré-condições:** nenhuma
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade · revisada em 2026-11-30 por Lucas Oliveira Lima (decisões L1–L11)
-- **Aprovação:** Aprovada em 2026-11-30 por Lucas Oliveira Lima (reaprovada no mesmo dia com L13, L14 e CA18)
+- **Aprovação:** decisões validadas em 2026-11-30 por Lucas Oliveira Lima, responsável pela story (de novo no mesmo dia, com L13, L14 e CA18); a aprovação do PO (Felipe Consulim) está pendente
 
 ## Objetivo
 
