@@ -3,7 +3,7 @@
 - **Plano:** [plano.md](plano.md) · **User story:** AB#1254
 - Ordem de execução de cima para baixo. `[P]` = pode ser feita em paralelo com a anterior.
 - A T8 espera a página "Perfil" da CCD048 e a T9 a página pública da CCD080.
-- A T11 entrou na revisão de 01/12/2026 (L1, ADR-091): o `AB#` dela fica "a criar", só com pedido.
+- A T11 entrou na revisão de 01/12/2026 (L1, ADR-091), com a Task AB#1606.
 
 ## Backend — `apps/cromocard-backend`, branch `feature/1254-exibir-vitrine-de-conquistas`
 
@@ -11,7 +11,7 @@
   - Pronto quando: as tabelas existem como no DBML e o seed tem as 5 conquistas na ordem de R12, com emoji e critério, 3 obtidas por Gabriel e por tiago_trocas (com a coleção privada), uma excluída e um usuário sem nenhuma.
 - [ ] **T2** · Criar repository e service das conquistas e do detalhe — R2, R4, R6, R8, R11, R12 · CA1, CA3, CA5, CA6, CA11 · AB#1256
   - Pronto quando: `achievements.service.spec.ts` cobre CA1, CA3, CA5, CA6 e CA11.
-- [ ] **T11** · Criar job diário de concessão das conquistas — R13 · CA12, CA13 · AB# a criar
+- [ ] **T11** · Criar job diário de concessão das conquistas — R13 · CA12, CA13 · AB#1606
   - Pronto quando: `achievements.grant.spec.ts` cobre CA12 e CA13 e o job registra início, fim, duração e conquistas concedidas.
 - [ ] **T3** · Criar endpoints GET /users/me/achievements e /:achievementId — R1, R3, R6, R11 · CA1, CA3, CA7, CA11 · AB#1257
   - Pronto quando: as rotas aparecem no `/docs` e respondem `401` sem login.
