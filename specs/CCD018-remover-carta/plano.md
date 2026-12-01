@@ -137,3 +137,18 @@ Na subpasta `src/features/collection/album-detail/`.
 - Remover a carta não preenche `deleted_at` (ADR-086, Proposto): a carta continua no álbum como faltante.
 - O modal usa o `ConfirmDialog` de `src/components/`, no estilo do modal de remover o álbum (`1160-27915`), que a CCD011
   ainda não implementou.
+
+## Desvios na implementação
+
+- As `AlbumCardActions` ganharam `decrement` e `askRemove` (no lugar de `remove`): a lixeira só abre o modal, e a carta
+  escolhida fica num estado do `useCardMarking` até "Remover carta" (que chama o `useRemoveCard`) ou "Cancelar".
+- As três ações sem previsão otimista (quantidade, "−" e lixeira) usam uma função comum e privada nas queries; o
+  `useSetCardQuantity` (CCD017), o `useDecrementCard` e o `useRemoveCard` são os hooks exportados.
+- A lixeira virou o componente `RemoveCardButton`, com `className` para o canto do cartão e para a linha da lista, onde
+  ganhou a área de toque de 40 px até 64rem.
+- O modal da lixeira usa o `Modal` com a variante `confirm` (500 px, borda azul, título de 20 px), em vez do
+  `ConfirmDialog`: é o visual do `1160-27915`. A variante vem com as mesmas linhas do PR da CCD011
+  (codaqui/cromocard-frontend#72), que a criou para esse frame, mais o token `--size-dialog-confirm`. Com as linhas
+  iguais, os dois PRs entram sem conflito. O modal abre só com a carta escolhida e devolve ela no "Remover carta".
+- O progresso do álbum segue a CCD014 (L10): a transação ainda grava `user_albums.progress_percentage`, e a L12 da CCD014
+  (decisão do PO de 01/12/2026, progresso calculado na hora) chega a esta story por merge quando a CCD014 for ajustada.

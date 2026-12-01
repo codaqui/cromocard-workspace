@@ -13,22 +13,22 @@
 
 ## Backend — `apps/cromocard-backend`, branch `feature/124-remover-carta`
 
-- [ ] **T2** · Acrescentar diminuir e remover à regra de estado e ao service da marcação — R1, R3–R6, R10 · CA1–CA4, CA9 · AB#1044
+- [x] **T2** · Acrescentar diminuir e remover à regra de estado e ao service da marcação — R1, R3–R6, R10 · CA1–CA4, CA9 · AB#1044
   - Pronto quando: `collection-card-state.spec.ts` cobre as 6 células de `decrement` e `removeAll` e
     `collection-card-marking.service.spec.ts` cobre CA2 (progresso 79,63) e o `422 QUANTITY_ALREADY_ZERO`.
-- [ ] **T3** · Criar endpoints POST /collections/me/cards/:cardId/decrement e /remove — R1, R6 · CA1–CA5, CA9 · AB#1045
+- [x] **T3** · Criar endpoints POST /collections/me/cards/:cardId/decrement e /remove — R1, R6 · CA1–CA5, CA9 · AB#1045
   - Pronto quando: as rotas aparecem no `/docs`, `collection-card-marking.routes.spec.ts` cobre o `401` e o `403`, e
     `tests/integration/collection-card-remove.spec.ts` cobre CA1–CA5 e CA9.
 
 ## Frontend — `apps/cromocard-frontend`, branch `feature/124-remover-carta`
 
-- [ ] **T4** [P] · Criar api e mutations de diminuir e remover a carta — R3–R5, R7 · AB#1046
+- [x] **T4** [P] · Criar api e mutations de diminuir e remover a carta — R3–R5, R7 · AB#1046
   - Pronto quando: `album-detail.api.spec.ts` cobre as duas chamadas e as mutations gravam a carta e as contagens da
     resposta.
-- [ ] **T5** · Ligar o menos do controle de quantidade — R2, R5–R8, R10 · CA1, CA2, CA4, CA6, CA7, CA9 · AB#1047
+- [x] **T5** · Ligar o menos do controle de quantidade — R2, R5–R8, R10 · CA1, CA2, CA4, CA6, CA7, CA9 · AB#1047
   - Pronto quando: `CardQuantityControl.spec.tsx` cobre CA4, `AlbumDetailPage.spec.tsx` cobre CA1, CA6 e CA9, e o print
     em 1280 px bate com o frame `1160-23696`, sem quebra em 320/360/768/1024/1366/1920 px.
-- [ ] **T6** · Criar lixeira e modal de remover a carta da coleção — R2, R6–R9 · CA3, CA4, CA7, CA8 · AB#1048
+- [x] **T6** · Criar lixeira e modal de remover a carta da coleção — R2, R6–R9 · CA3, CA4, CA7, CA8 · AB#1048
   - Pronto quando: `RemoveCardDialog.spec.tsx` cobre CA8 (cancelar e confirmar), `RemoveCardButton.spec.tsx` cobre a
     lixeira desabilitada com 0 (CA4), `AlbumDetailPage.spec.tsx` cobre CA3, e o print em 1280 px bate com o frame
     `1160-23696` (o modal no estilo de `1160-27915`, L4), sem quebra em 320/360/768/1024/1366/1920 px.
