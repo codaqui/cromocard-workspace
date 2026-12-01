@@ -1,112 +1,123 @@
 # Plano — CCD008 Listar Álbum
 
-> Plano feito com a spec em Rascunho, a pedido do Daniel (22/11/2026): revisar depois que o PO decidir as lacunas.
-
-- **Spec:** [spec.md](spec.md), em Rascunho (lacunas L1–L11 pendentes)
-- **Repositórios:** backend · frontend (lidos da branch `feature/336-remove-tipo-categoria` dos dois apps)
-- **Data:** 2026-11-22 · **Autor:** Daniel Andrade
+- **Spec:** [spec.md](spec.md), Rascunho (L1–L11 validadas pelo PO no #102; L12–L19 do início do desenvolvimento, aguardando a validação do PO)
+- **Repositórios:** backend (`origin/develop`, com o domínio `collection` da CCD007) · frontend (branch
+  `feature/113-visualizar-resumo-da-colecao` da CCD007, ainda não mergeada)
+- **Data:** 2026-11-30 · **Autor:** Lucca Rocha (revisão do plano de 22/11/2026 de Daniel Andrade)
 
 ## Solução
 
 O item "Álbuns" do menu abre "Meus álbuns" (`/albuns`), que troca a página "em construção" de hoje. A página chama
-`GET /api/v1/collections/me/albums` (todos os álbuns ativos da coleção, sem paginação) e, para os indicadores do topo,
-o `GET /api/v1/collections/me/summary` da CCD007, que ganha o campo `ownedLast7Days`. Cada cartão leva ao detalhe do
-álbum (CCD013).
+`GET /api/v1/collections/me/albums?sort=…` (todos os álbuns ativos da coleção, sem paginação, já com contadores e valor
+estimado) e, para os indicadores do topo, o `GET /api/v1/collections/me/summary` da CCD007, que ganha o campo
+`ownedLast7Days`. As abas por categoria filtram a lista no navegador (L13). Cada cartão leva ao detalhe do álbum (CCD013)
+e tem o menu "⋮" (R13). Os botões de outras stories levam a páginas em construção (L12, L14).
 
 ## Dependências
 
-- **CCD007**: domínio `collection`, as tabelas `collections`, `user_albums`, `collection_cards` e `price_history`, o
-  repository dos preços (`collection-prices.repository.ts`), o resumo e o seed da coleção de exemplo.
-- **CCD013**: a rota do detalhe `/albuns/:albumId`. Esta story já cria o caminho em `paths.ts` (`albumDetailPathFor`);
-  enquanto a CCD013 não entra, a rota mostra a página "em construção".
-- **CCD010 / CCD011 / CCD012**: os botões "Solicitar álbum", o menu "⋮" e "Compartilhar coleção" do mesmo frame entram
-  com essas stories.
+- **CCD007**: domínio `collection` (backend no `develop`, #48) e a feature `collection` do frontend (branch
+  `feature/113-visualizar-resumo-da-colecao`). O frontend desta story sai dessa branch e só entra no `develop` depois dela.
+- **CCD013**: a rota `/albuns/:id` já existe em construção (`albumDetailPathFor`, CCD007).
+- **CCD010, CCD011, CCD012, CCD035**: destinos de "Solicitar álbum", "Remover da minha coleção", "Compartilhar coleção"
+  e "Resetar progresso", todos em construção até essas stories entrarem (L12, L14).
+- **CCD019**: regras do selo "QUASE COMPLETO!" e do aviso "Apenas <n> cartas!" (L15), e o percentual arredondado para
+  baixo (CCD019, L3), já no `formatPercent` da CCD007.
 
 ## Dados
 
 | Tabela | Já no `schema.prisma`? | Migration | Observação |
 |---|---|---|---|
-| `user_albums`, `collection_cards`, `price_history` | da CCD007 | — | só leitura |
-| `albums`, `categories` | sim | — | só leitura: `title`, `cover_url`, `publisher`, `year`, `total_cards`, `status`, `category.name` |
+| `collections`, `user_albums`, `collection_cards`, `price_history` | da CCD007 | — | só leitura |
+| `albums`, `categories` | sim | — | só leitura: `title`, `cover_url`, `publisher`, `year`, `description`, `total_cards`, `category.name` |
 
-Nenhuma coluna nova. Os selos e a série do rodapé do cartão não têm coluna no DBML e saem do Figma (depende da L6).
+Nenhuma coluna nova. Os selos e a série do rodapé do cartão não têm coluna e saem do Figma (L6).
 
 ## Regras
 
-- **O que entra** (R3, depende da L3): `user_albums` sem `deleted_at`, de `albums` sem `deleted_at`; álbum `INACTIVE`
-  continua. Favorito de `favorites` fora da coleção não entra.
-- **Valor estimado do álbum** (R5): soma, por carta do álbum com status `OWNED` ou `DUPLICATE`, da média de
-  `price_history.price` dos últimos 30 dias; carta sem preço vale zero (mesma regra da CCD007, L5).
-- **Contadores do cartão** (depende da L6): possuídas = `OWNED` + `DUPLICATE`; faltantes = `total_cards` − possuídas;
-  repetidas ("a mais") = soma de `quantity − 1`.
-- **Ordem** (depende da L8, L10): `recent` (`user_albums.created_at` desc, padrão), `progress` (`progress_percentage`
-  desc), `name` (`albums.title` asc).
-- **Sem paginação** (depende da L7): a lista volta inteira.
-- **"+<n> esta semana"** (depende da L5): cartas com status `OWNED` ou `DUPLICATE` e `collection_cards.updated_at` nos
-  últimos 7 dias.
+- **O que entra** (R3): `user_albums` sem `deleted_at`, de `albums` sem `deleted_at`; o álbum `INACTIVE` continua
+  (`activeAlbumsOf` da CCD007). Sem paginação (L7).
+- **Contadores do cartão** (R11): possuídas = cartas com `OWNED` ou `DUPLICATE` (cada carta uma vez); faltantes =
+  `total_cards` − possuídas (mínimo 0); repetidas ("a mais") = soma de `quantity − 1` das `DUPLICATE`. São os mesmos de
+  `countMarksByAlbum` da CCD007.
+- **Valor estimado do álbum** (R5): soma, por carta possuída do álbum, da média de `price_history.price` com
+  `source = SALE` nos últimos 30 dias; carta sem preço vale zero (CCD007, L5; L17).
+- **Preço só de vendas** (L17): `averagePrices` e `averagePriceJoin` da CCD007 passam a filtrar `source = 'SALE'`, como o
+  perfil da carta (CCD030) já faz.
+- **Ordem** (R12): `recent` (`user_albums.created_at` desc, padrão), `progress` (`progress_percentage` desc, empate
+  pelo nome), `name` (título sem diferenciar maiúsculas e acentos, `localeCompare` `pt-BR` com `sensitivity: 'base'`),
+  feita no service sobre a lista inteira.
+- **"+<n> esta semana"** (R10, L5, L19): cartas com `OWNED` ou `DUPLICATE`, de álbuns ativos da coleção, com
+  `collection_cards.updated_at` nos últimos 7 dias corridos.
+- **Selo e aviso** (R16): "QUASE COMPLETO!" com o percentual inteiro de 90 a 99; "Apenas <n> cartas!" com faltantes de
+  1 a 5. Calculados no frontend com os campos da lista.
 
 ## Contrato da API
 
-Convenções do ADR-011 (ver CCD007). Acesso: `authenticate` + `authorize('CUSTOMER', 'SELLER')` (depende da L1).
+Convenções do ADR-011. Acesso: `authenticate` + `authorize('CUSTOMER', 'SELLER')`, já no router da coleção (L1).
 
-### `GET /api/v1/collections/me/albums` — R1, R3–R6
+### `GET /api/v1/collections/me/albums` — R1, R3–R5, R11, R12
 
 - **Entrada (query):** `sort` (`recent` · `progress` · `name`, padrão `recent`)
 - **Sucesso:** `200`
 
   ```json
   { "data": [ { "albumId": "uuid", "title": "Copa do Mundo 2026", "coverUrl": "https://…",
-      "publisher": "Panini", "year": 2026, "category": { "id": "uuid", "name": "Futebol / Esportes" },
-      "totalCards": 54, "ownedCards": 43, "missingCards": 11, "duplicateUnits": 6,
-      "progressPercentage": 79.63, "estimatedValue": "820.00", "isFavorite": false,
-      "addedAt": "2026-10-02T12:00:00Z" } ] }
+      "publisher": "Panini", "description": "Edição Oficial FIFA", "year": 2026,
+      "category": { "id": "uuid", "name": "Futebol / Esportes" },
+      "totalCards": 54, "ownedCards": 44, "missingCards": 10, "extraCopies": 6,
+      "progressPercentage": 81.48, "estimatedValue": "12785.00" } ] }
   ```
 
-  Sem álbuns: `{ "data": [] }` (R7).
+  `category`, `publisher`, `description`, `year` e `coverUrl` podem vir `null`. Sem álbuns: `{ "data": [] }` (R7).
 
 - **Erros:**
 
   | Status | `error` | Quando | Requisito |
   |---|---|---|---|
-  | 400 | `VALIDATION_ERROR` | `sort` fora da lista | R3 |
+  | 400 | `VALIDATION_ERROR` | `sort` fora da lista | R12 |
   | 401 | `UNAUTHORIZED` | sem token | R1 |
-  | 403 | `FORBIDDEN` | papel `ADMIN` (depende da L1) | R1 |
+  | 403 | `FORBIDDEN` | papel `ADMIN` | R1 |
 
 ### `GET /api/v1/collections/me/summary` (CCD007) — acrescenta `ownedLast7Days`
 
-- **Sucesso:** `200`, `data` ganha `"ownedLast7Days": 12` (depende da L5). Os outros campos dos indicadores ("Álbuns",
-  "Cartas que possuo", "Cartas faltantes", "Repetidas") já vêm da CCD007.
+- **Sucesso:** `200`, `data` ganha `"ownedLast7Days": 18` (R10). "Álbuns" = `activeAlbums`; "Cartas que possuo" =
+  `cards.owned` de `cards.total`; "Cartas faltantes" = `cards.missing`; "Repetidas" = `cards.extraCopies`.
 
-## Backend — `apps/cromocard-backend`
+## Backend — `apps/cromocard-backend`, branch `feature/114-listar-album`
 
-Domínio `src/domains/collection/` (criado na CCD007).
-
-| Arquivo | O que muda | Requisitos |
-|---|---|---|
-| `collection-albums.repository.ts` | álbuns ativos da coleção com categoria, contadores e ordem | R1, R3, R4 |
-| `collection-prices.repository.ts` (CCD007) | valor estimado agrupado por álbum | R5 |
-| `collection-albums.service.ts` + `.spec.ts` | lista com valor estimado e contadores | R3–R5 |
-| `collection.repository.ts` · `collection.service.ts` (CCD007) | `ownedLast7Days` no resumo | R3 (depende da L5) |
-| `collection.validator.ts` · `collection.controller.ts` · `collection.routes.ts` · `collection.swagger.ts` · `collection.module.ts` | query `sort` e a rota `GET /me/albums` | R1 |
-| `tests/integration/collection-albums.spec.ts` | rota de ponta a ponta | CA1–CA3, CA6 |
-
-## Frontend — `apps/cromocard-frontend`
-
-Feature `src/features/collection/` (criada na CCD007).
+Domínio `src/domains/collection/` (CCD007).
 
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `collection.types.ts` · `collection.api.ts` · `collection.queries.ts` · `collection.labels.ts` | `CollectionAlbum`, `listMyAlbums(sort)`, `useMyAlbums`, rótulos das ordens | R3–R5 |
-| `components/AlbumsIndicators/` | "Álbuns", "Cartas que possuo" com "+<n> esta semana", "Cartas faltantes", "Repetidas", com `KpiCard` (depende da L5); frames `1160-23080` e `1160-29088` | R9 |
-| `components/CollectionAlbumCard/` | capa, título, categoria, editora e ano, "<n> de <total> cartas", barra e "<n>% concluído", faltantes, repetidas "a mais", valor estimado e "Abrir álbum" (depende da L6, L9: sem a lupa); frame `1160-23080` | R4–R6 |
-| `components/MyAlbumsEmptyState/` | "Você ainda não tem álbuns", o texto do Figma e o botão "Ver catálogo" para Pesquisar (depende da L4); frame `1160-29088` | R7 |
-| `pages/MyAlbumsPage/` | título "Meus álbuns", "Ordenar por" com `Select` (depende da L8), grade de cartões, `LoadingState` e `ErrorState`; frames `1160-23080` e `1160-29088` | R2, R3, R8, R9 |
-| `collection.routes.ts` | troca o `underConstructionRoute` de `/albuns` pela `MyAlbumsPage` (lazy) | R2 |
-| `src/routes/paths.ts` | `albumDetail: '/albuns/:albumId'` e `albumDetailPathFor(id)` | R6 |
+| `collection-prices.repository.ts` · `collection-cards.repository.ts` | `source = 'SALE'` na média de preço; `averagePricesByAlbum(collectionId, range)` com o valor por álbum | R5 (L17) |
+| `collection-prices.ts` | a interface ganha `averagePricesByAlbum` | R5 |
+| `collection-albums.repository.ts` (coberto pela integração) | álbuns ativos da coleção com categoria, editora, descrição, ano e progresso | R1, R3, R11 |
+| `collection.repository.ts` | `countOwnedSince(collectionId, since)` | R10 |
+| `collection-albums.service.ts` + `.spec.ts` | lista com contadores, valor estimado e as três ordens | R3–R5, R11, R12 |
+| `collection.service.ts` + `.spec.ts` | `ownedLast7Days` no resumo | R10 |
+| `collection.validator.ts` · `collection.controller.ts` · `collection.routes.ts` · `collection.swagger.ts` · `collection.module.ts` | query `sort` e a rota `GET /me/albums` | R1, R12 |
+| `database/seeds/data/*.json` | editora e descrição nos álbuns de exemplo; preços do seed com `source` `SALE` | R5, R11 |
+| `tests/integration/collection-albums.spec.ts` | rota de ponta a ponta | CA1–CA3, CA6, CA10, CA11, CA15 |
 
-- **Rotas:** `/albuns` dentro do `RequireAuth` + `CustomerLayout`; o item "Álbuns" do menu já aponta para ele (L11).
-- **Estados:** `LoadingState`, `ErrorState` e o vazio `MyAlbumsEmptyState` (R7, R8).
-- **Componentes reaproveitados:** `KpiCard`, `Select`, `Button`, `Badge`, `EmptyState`, `LoadingState`, `ErrorState`.
+## Frontend — `apps/cromocard-frontend`, branch `feature/114-listar-album` (a partir da `feature/113-…`)
+
+Feature `src/features/collection/` (CCD007).
+
+| Arquivo | O que muda | Requisitos |
+|---|---|---|
+| `collection.types.ts` · `collection.api.ts` · `collection.queries.ts` · `collection.labels.ts` | `CollectionAlbum`, `AlbumsSort`, `listMyAlbums(sort)`, `useMyAlbums(sort)`, `ownedLast7Days`, rótulos das ordens e dos textos da página | R3–R5, R10–R12 |
+| `collection.albums.ts` + `.spec.ts` | funções puras: abas por categoria com contagem, filtro, selo de quase completo e aviso de faltantes | R15, R16 |
+| `components/AlbumsIndicators/` | os quatro indicadores com o `KpiCard` | R10 |
+| `components/CollectionAlbumCard/` | capa com o selo e o rodapé (ano e valor), categoria, título, subtítulo, "<n> de <total> cartas", barra, "<n>% concluído", faltantes, repetidas "a mais", "Abrir álbum" e o menu | R4–R6, R11, R16 |
+| `components/AlbumOptionsMenu/` | menu "⋮" com "Resetar progresso" e "Remover da minha coleção" (links em construção) | R13 |
+| `components/RequestAlbumBlock/` · `components/MyAlbumsEmptyState/` | o bloco "Não encontrou a coleção que você coleciona?" e o vazio com "Ver catálogo" e "Solicitar álbum" | R7, R14 |
+| `pages/MyAlbumsPage/` | cabeçalho com "Compartilhar coleção" e "Solicitar álbum", indicadores, abas, "Ordenar por", grade, bloco final, `LoadingState` e `ErrorState` | R2, R7–R9, R12, R14, R15 |
+| `collection.routes.ts` · `src/routes/paths.ts` | `/albuns` vira a `MyAlbumsPage` (lazy); `albumRequest`, `albumReset` e `albumRemove` em construção (CCD010, CCD035, CCD011) | R2, R7, R13, R14 |
+
+- **Rotas:** `/albuns` dentro do `RequireRole` de `CUSTOMER` e `SELLER` (CCD007); o item "Álbuns" do menu já aponta
+  para ele (L11).
+- **Componentes reaproveitados:** `KpiCard` (`inset`), `FilterPills` (`rounded`), `Select`, `ButtonLink`, `Badge`,
+  `EmptyState`, `LoadingState`, `ErrorState`, `Icon`.
 
 ## Testes
 
@@ -114,15 +125,22 @@ Feature `src/features/collection/` (criada na CCD007).
 |---|---|---|
 | CA1 | 4 álbuns com capa, título e progresso | `collection-albums.service.spec.ts` · integração · `MyAlbumsPage.spec.tsx` |
 | CA2 | álbum removido não aparece | `collection-albums.service.spec.ts` · integração |
-| CA3 | valor estimado de R$ 150,00 com duas cartas | `collection-albums.service.spec.ts` · integração |
-| CA4 | "Abrir álbum" navega para `/albuns/:albumId` | `MyAlbumsPage.spec.tsx` |
-| CA5 | vazio com o botão para o catálogo | `MyAlbumsPage.spec.tsx` |
+| CA3, CA15 | valor estimado de R$ 150,00; só preços `SALE` | `collection-albums.service.spec.ts` · integração |
+| CA4 | "Abrir álbum" leva a `/albuns/:id` | `CollectionAlbumCard.spec.tsx` |
+| CA5 | vazio com "Ver catálogo" e "Solicitar álbum" | `MyAlbumsPage.spec.tsx` |
 | CA6 | `401`, `403` e isolamento entre clientes | integração |
 | CA7 | carregando e erro | `MyAlbumsPage.spec.tsx` |
-| CA8, CA9 | prints em 1280 px iguais a `1160-23080` e `1160-29088`; 375, 768 e 1024 px sem quebra | revisão visual com o seed |
+| CA10 | "+3 esta semana" com marcações de 3 e de 10 dias atrás | `collection.service.spec.ts` · `AlbumsIndicators.spec.tsx` |
+| CA11 | ordem padrão e "Maior progresso" com empate pelo nome | `collection-albums.service.spec.ts` · integração · `MyAlbumsPage.spec.tsx` |
+| CA12 | o "⋮" mostra as duas ações com os links em construção | `AlbumOptionsMenu.spec.tsx` |
+| CA13 | aba de categoria filtra e "Todos" volta | `collection.albums.spec.ts` · `MyAlbumsPage.spec.tsx` |
+| CA14 | selo e aviso em 90%; sem selo em 81% | `collection.albums.spec.ts` · `CollectionAlbumCard.spec.tsx` |
+| CA16 | botões do topo e o bloco final levam às páginas em construção | `MyAlbumsPage.spec.tsx` |
+| CA8, CA9 | prints em 1280 px iguais a `1160-23080` e `1160-29088`; matriz de responsividade | revisão visual com o seed |
 
 ## Decisões técnicas
 
-- A lista não pagina (L7) e já traz os contadores de cada álbum, numa consulta agrupada por álbum: a busca da CCD009
-  filtra essa mesma lista no navegador.
-- Os indicadores do topo reaproveitam o resumo da CCD007 em vez de um endpoint novo.
+- A lista não pagina (L7) e já traz os contadores e o valor de cada álbum; a ordem é feita no service sobre a lista
+  inteira, e as abas por categoria e a busca da CCD009 filtram essa lista no navegador.
+- O valor por álbum sai de uma consulta agrupada por álbum (`averagePricesByAlbum`), sem trazer as cartas.
+- Os indicadores do topo reaproveitam o resumo da CCD007, com `ownedLast7Days` a mais.
