@@ -37,7 +37,7 @@
 | R2 | A tela inicial do Painel Cliente (Dashboard, item "Início" do menu) mostra o resumo da coleção assim que o cliente a abre | Tela | `07`, FP 1 |
 | R3 | O resumo mostra o total de álbuns ativos: os álbuns da coleção do cliente (`user_albums` sem `deleted_at`, de álbuns sem `deleted_at`) | Regra | `07`, FP 2 |
 | R4 | O resumo mostra, em cards, o total de cartas (soma de `albums.total_cards` dos álbuns ativos), "Possuo" (cartas desses álbuns com `OWNED` ou `DUPLICATE`), "Faltantes" (total − possuo) e "Repetidas" (unidades além da primeira) | Regra | `07`, FP 2 (L3) |
-| R5 | O resumo mostra o percentual médio de completude, a média de `user_albums.progress_percentage` dos álbuns ativos, ao lado de "<n> álbuns ativos" no subtítulo | Regra | `07`, FP 2 (L4, L18) |
+| R5 | O resumo mostra o percentual médio de completude, a média do progresso dos álbuns ativos (calculado na hora pelas cartas marcadas, L21; antes, `user_albums.progress_percentage`), ao lado de "<n> álbuns ativos" no subtítulo | Regra | `07`, FP 2 (L4, L18, L21) |
 | R6 | Os indicadores aparecem em cards visuais | Tela | `07`, FP 3 |
 | R7 | O resumo mostra o valor estimado da coleção, a soma do preço médio de cada carta possuída (uma vez por carta, sem as repetidas), com a variação em 30 dias (hoje contra os preços de 30 a 60 dias atrás). Preço médio = média de `price_history` nos últimos 30 dias; sem preço, a carta conta zero. Até `price_history` existir, valor e variação ficam zerados | Campo | EA-007-01; EA-061-05 (L5) |
 | R8 | O resumo mostra a grade de cartas da coleção, como no Figma: abas por status com contagem, busca, ordenação "Maior valor", filtros por categoria e 8 cartas por página. Cada cartão mostra "Preço médio" ou, na faltante, "Menor anúncio" (menor `listings.price` ativo; sem anúncio, "—"). Sem carta no filtro ou na busca, a grade mostra "Nenhuma carta encontrada" | Tela | `user-stories.md`, narrativa da CCD007 (L6, L13, L14, L20) |
@@ -111,7 +111,7 @@ Primeiro o domínio `collection` e os contadores (R1–R6, R9–R13), que não d
 - Abrir a carta ("Ver carta") — CCD030 e CCD031.
 - "Anunciar repetida" — CCD084.
 - "Comprar no marketplace" — marketplace (CCD078 e CCD072).
-- Progresso de cada álbum e a barra do álbum em destaque — o cálculo é da CCD019; esta story só lê `progress_percentage`.
+- Progresso de cada álbum e a barra do álbum em destaque — o cálculo é da CCD019; esta story calcula a porcentagem na hora pelas cartas marcadas (L15) e não lê mais `progress_percentage`.
 - Sino de notificações do topo — CCD053.
 
 ## Lacunas e decisões
@@ -138,3 +138,4 @@ Primeiro o domínio `collection` e os contadores (R1–R6, R9–R13), que não d
 | L18 | Textos que nem o Figma nem a spec definem: o sufixo do percentual médio e o título e a mensagem do Início vazio. | "<n>% de completude média" no subtítulo (R5); Início vazio com "Sua coleção ainda está vazia" e "Adicione o primeiro álbum para acompanhar suas cartas por aqui." (R9). Lucca Rocha, 30/11/2026; validada pelo PO (Felipe Consulim, 30/11/2026) na revisão de codaqui/cromocard-workspace#101 | R5, R9 |
 | L19 | Para onde leva "Abrir álbum" do Álbum em destaque? A L7 cita o botão sem o destino. | Ao detalhe do álbum, `/albuns/:id`, com `underConstructionRoute` até a CCD013 entrar. Lucca Rocha, na revisão do frontend, 30/11/2026; validada pelo PO (Felipe Consulim, 30/11/2026) na revisão de codaqui/cromocard-workspace#101 | R12 |
 | L20 | Que texto a grade mostra quando a busca ou o filtro não acham carta? O Figma não desenha esse estado. | "Nenhuma carta encontrada", no estilo do `EmptyState` da tela. Lucca Rocha, na revisão do frontend, 30/11/2026; validada pelo PO (Felipe Consulim, 30/11/2026) na revisão de codaqui/cromocard-workspace#101 | R8 |
+| L21 | (Revisão de 29/11/2026, vinda da CCD055 L13.) O `averageProgress` e a porcentagem do "Álbum em destaque" vinham de `user_albums.progress_percentage`, que só o seed grava e não acompanha as cartas marcadas | Passam a ser calculados na hora: possuídas ÷ total × 100 por álbum (CCD014 R9), e a média é a das porcentagens calculadas. Corrigido no `fix(collection)` da branch `feature/1315-favoritar-album`. Daniel, 29/11/2026; validada pelo PO (Felipe Consulim, 01/12/2026) na revisão de codaqui/cromocard-workspace#90 | CCD055, L13 |
