@@ -1,6 +1,6 @@
 # CCD038 — Acessibilidade
 
-- **Status:** Rascunho
+- **Status:** Rascunho (lacunas decididas pelo PO em 01/12/2026; aguardando a aprovação da spec)
 - **Fase:** MVP (era Futuro; puxada para o MVP em 22/11/2026 com as telas já no Figma, ADR-069)
 - **User story:** #141 `CCD038 - Acessibilidade`
 - **Caso de uso:** [38-acessibilidade.md](../../docs/Casos-De-Uso/38-acessibilidade.md)
@@ -100,12 +100,12 @@ das Observações de `user-stories.md` ("Acessibilidade narrador, daltonismo, al
 
 | ID | Pergunta | Decisão | Onde foi registrada |
 |---|---|---|---|
-| L1 | O FP 1 põe "Acessibilidade" no menu de configurações; o Figma põe o bloco na página Perfil. Onde fica? | pendente | — |
-| L2 | A Pré-condição diz "navegando na plataforma": o visitante, sem login, também ativa os recursos? E o administrador no BackOffice? | pendente | — |
-| L3 | O Figma não tem o Narrador de Tela do FP 2 e FP 5. Desenhar o controle? O narrador é próprio do site (síntese de voz do navegador) ou basta a compatibilidade com os leitores de tela do sistema (NVDA, VoiceOver)? | pendente | — |
-| L4 | Quais filtros de daltonismo o select oferece além de "Nenhum (Visão Padrão)" (ex.: protanopia, deuteranopia, tritanopia)? E, como diz o texto do Figma, mudam só os selos de raridade ou a interface toda? | pendente | — |
-| L5 | O que o narrador lê além do elemento focado (título da página, mensagens de erro e de sucesso)? | pendente | — |
-| L6 | Onde guardar as preferências? O DBML não tem coluna: no navegador do cliente (vale só naquele aparelho) ou numa coluna nova do perfil (mudança no DER e ADR)? | pendente | — |
-| L7 | "Ajuste de Escala Tipográfica" só existe no Figma: faz sentido implementar? | pendente | — |
-| L8 | "Redução de Animações" só existe no Figma: faz sentido implementar? Também respeita a preferência do sistema operacional? | pendente | — |
-| L9 | As mudanças valem na hora (FP 4, "imediatamente") ou só depois de "Salvar alterações", o botão do bloco de informações pessoais na mesma página? (proposta: na hora, sem botão) | pendente | — |
+| L1 | O FP 1 põe "Acessibilidade" no menu de configurações; o Figma põe o bloco na página Perfil. Onde fica? | Na página Perfil, como no Figma; ajustar o caso de uso | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L2 | A Pré-condição diz "navegando na plataforma": o visitante, sem login, também ativa os recursos? E o administrador no BackOffice? | O visitante também ativa (salvo no navegador); o BackOffice fica de fora | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L3 | O Figma não tem o Narrador de Tela do FP 2 e FP 5. Desenhar o controle? O narrador é próprio do site (síntese de voz do navegador) ou basta a compatibilidade com os leitores de tela do sistema (NVDA, VoiceOver)? | Basta funcionar com os leitores de tela do sistema; sem narrador próprio | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L4 | Quais filtros de daltonismo o select oferece além de "Nenhum (Visão Padrão)" (ex.: protanopia, deuteranopia, tritanopia)? E, como diz o texto do Figma, mudam só os selos de raridade ou a interface toda? | Protanopia, deuteranopia e tritanopia, na interface toda | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L5 | O que o narrador lê além do elemento focado (título da página, mensagens de erro e de sucesso)? | Cai com a L3 | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L6 | Onde guardar as preferências? O DBML não tem coluna: no navegador do cliente (vale só naquele aparelho) ou numa coluna nova do perfil (mudança no DER e ADR)? | No navegador (localStorage), sem coluna nova | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L7 | "Ajuste de Escala Tipográfica" só existe no Figma: faz sentido implementar? | Sim | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L8 | "Redução de Animações" só existe no Figma: faz sentido implementar? Também respeita a preferência do sistema operacional? | Sim, e respeita o prefers-reduced-motion | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L9 | As mudanças valem na hora (FP 4, "imediatamente") ou só depois de "Salvar alterações", o botão do bloco de informações pessoais na mesma página? (proposta: na hora, sem botão) | Na hora, sem botão | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |

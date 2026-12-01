@@ -1,6 +1,6 @@
 # CCD052 — Exclusão da Conta
 
-- **Status:** Rascunho
+- **Status:** Rascunho (lacunas decididas pelo PO em 01/12/2026; aguardando a aprovação da spec)
 - **Fase:** MVP
 - **User story:** #1284 `CCD052 - Exclusão da Conta` (criada em 22/11/2026)
 - **Caso de uso:** [52-exclusao-da-conta.md](../../docs/Casos-De-Uso/52-exclusao-da-conta.md)
@@ -95,11 +95,11 @@
 
 | ID | Pergunta | Decisão | Onde foi registrada |
 |---|---|---|---|
-| L1 | A narrativa pede a "exclusão definitiva" da conta e dos dados; o ADR-015 (aceito) decide soft delete com reativação, e o Figma segue o ADR. Ajustar a narrativa e o `52`, FP 8 ("exclui ou desativa conforme as regras definidas")? | pendente | — |
-| L2 | Confirmação de segurança: o Figma aceita digitar "EXCLUIR" ou a senha atual, mais a caixa "Entendi o que acontece com a minha conta.". Digitar uma palavra não é autenticação. Qual vale? E na conta só Google, sem senha? (proposta: senha atual; na conta Google, "EXCLUIR") | pendente | — |
-| L3 | Os textos do modal citam trocas pendentes, ofertas e "serão apagadas" na "carteira", que contrariam o escopo e o ADR-015. Pedir ao Gabriel textos que digam o que acontece de fato (conta, anúncios, coleção e pedidos) | pendente | — |
-| L4 | O que acontece com pedidos em andamento (`PAID`, `SHIPPED`), anúncios ativos, a conta Stripe do vendedor, grupos que a pessoa criou e as mensagens dela em conversas e grupos? A exclusão é bloqueada com pedido em andamento? | pendente | — |
-| L5 | Para onde o usuário vai depois de excluir (proposta: tela de login com um aviso)? Não há frame | pendente | — |
-| L6 | O ator é Cliente: `SELLER` exclui por aqui com as mesmas regras? O `ADMIN` pode excluir a própria conta? | pendente | — |
-| L7 | Reativar: o usuário já entra logado depois do `restore`? E a conta criada pelo Google, sem senha, reativa como (`POST /auth/google`)? Não há frame da reativação concluída | pendente | — |
-| L8 | A exclusão vai para o `audit_logs`? (o ADR-034 cobre ações administrativas) | pendente | — |
+| L1 | A narrativa pede a "exclusão definitiva" da conta e dos dados; o ADR-015 (aceito) decide soft delete com reativação, e o Figma segue o ADR. Ajustar a narrativa e o `52`, FP 8 ("exclui ou desativa conforme as regras definidas")? | Sim: narrativa e caso de uso ajustados ao ADR-015 (soft delete com reativação) | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L2 | Confirmação de segurança: o Figma aceita digitar "EXCLUIR" ou a senha atual, mais a caixa "Entendi o que acontece com a minha conta.". Digitar uma palavra não é autenticação. Qual vale? E na conta só Google, sem senha? (proposta: senha atual; na conta Google, "EXCLUIR") | Senha atual; na conta Google, "EXCLUIR" | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L3 | Os textos do modal citam trocas pendentes, ofertas e "serão apagadas" na "carteira", que contrariam o escopo e o ADR-015. Pedir ao Gabriel textos que digam o que acontece de fato (conta, anúncios, coleção e pedidos) | Sim; textos novos sem trocas, ofertas e carteira | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L4 | O que acontece com pedidos em andamento (`PAID`, `SHIPPED`), anúncios ativos, a conta Stripe do vendedor, grupos que a pessoa criou e as mensagens dela em conversas e grupos? A exclusão é bloqueada com pedido em andamento? | Bloqueia com pedido em andamento; encerra os anúncios ativos; bloqueia enquanto a pessoa for a única admin de um grupo, até passar a administração; as mensagens ficam com "Usuário excluído"; a conta Stripe fica intocada no MVP | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L5 | Para onde o usuário vai depois de excluir (proposta: tela de login com um aviso)? Não há frame | OK | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L6 | O ator é Cliente: `SELLER` exclui por aqui com as mesmas regras? O `ADMIN` pode excluir a própria conta? | SELLER exclui por aqui com as mesmas regras; ADMIN não exclui a própria conta | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L7 | Reativar: o usuário já entra logado depois do `restore`? E a conta criada pelo Google, sem senha, reativa como (`POST /auth/google`)? Não há frame da reativação concluída | Reativa pelo login normal e já entra logado; a conta Google reativa ao entrar com o Google | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L8 | A exclusão vai para o `audit_logs`? (o ADR-034 cobre ações administrativas) | Sim, vai para o log de auditoria | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |

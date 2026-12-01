@@ -1,6 +1,6 @@
 # CCD041 — Silenciar Notificações de Grupo
 
-- **Status:** Rascunho
+- **Status:** Rascunho (lacunas decididas pelo PO em 01/12/2026; aguardando a aprovação da spec)
 - **Fase:** MVP
 - **User story:** #144 `CCD041 - Silenciar Notificações de Grupo`
 - **Caso de uso:** [41-silenciar-notificacoes-de-grupo.md](../../docs/Casos-De-Uso/41-silenciar-notificacoes-de-grupo.md)
@@ -108,14 +108,14 @@ Tipos: Tela · Campo · Ação · Regra · Permissão · Mensagem · Estado · F
 
 | ID | Pergunta | Decisão | Onde foi registrada |
 |---|---|---|---|
-| L1 | O período "1 hora" só existe no Figma: faz sentido implementar? (proposta: sim, com o `41` FP 3 ajustado) | pendente | — |
-| L2 | Como gravar "Até eu reativar" num `muted_until` do tipo `timestamptz`? (proposta: uma data distante fixa, documentada num ADR, sem coluna nova) | pendente | — |
-| L3 | "Mesmo silenciado, me avise sobre" com menções e respostas (Figma): faz sentido implementar? Menção (@) não existe em nenhum caso de uso e o DBML não tem onde guardar as duas escolhas | pendente | — |
-| L4 | "cerca de 340 mensagens por dia" no subtítulo (Figma): faz sentido implementar? Qual o cálculo (média de quantos dias)? | pendente | — |
-| L5 | O que o silêncio pausa? O Figma diz "Só os alertas do sino ficam pausados"; o `41` diz "alertas de novas mensagens e atividades". Também pausa o e-mail do tipo "grupos" (EA-053-01)? (proposta: pausa o sino e o e-mail desse grupo; as mensagens continuam no chat) | pendente | — |
-| L6 | Onde fica o indicador de silenciado na tela do grupo? O frame `675-14037` não desenha o estado silenciado (proposta: o sino cortado no topo do chat, como no cartão de `417-2915`; pedir o frame) | pendente | — |
-| L7 | "Reativar Notificações" (`41` FA 1) não está desenhado: é o mesmo sino abrindo um modal com "Reativar" ou uma opção do menu "⋯"? | pendente | — |
-| L8 | Como o silêncio do grupo convive com a preferência geral "grupos" da CCD053? (proposta: o aviso só sai se a preferência estiver ligada e o grupo não estiver silenciado) | pendente | — |
-| L9 | Texto do botão de confirmar para "Até eu reativar" e para "1 semana" (o Figma só mostra "Silenciar por 8 horas"). (proposta: "Silenciar por 1 semana" e "Silenciar até eu reativar") | pendente | — |
-| L10 | "Cancelar" e "✕" (Figma) fecham sem mudar nada? (proposta: sim) | pendente | — |
-| L11 | Quem sai do grupo e volta (linha restaurada, ADR-015, item 7) mantém o silêncio antigo? (proposta: não; `muted_until` volta a nulo ao restaurar) | pendente | — |
+| L1 | O período "1 hora" só existe no Figma: faz sentido implementar? (proposta: sim, com o `41` FP 3 ajustado) | Sim, com o `41` FP 3 ajustado | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L2 | Como gravar "Até eu reativar" num `muted_until` do tipo `timestamptz`? (proposta: uma data distante fixa, documentada num ADR, sem coluna nova) | Uma data distante fixa, documentada num ADR, sem coluna nova | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L3 | "Mesmo silenciado, me avise sobre" com menções e respostas (Figma): faz sentido implementar? Menção (@) não existe em nenhum caso de uso e o DBML não tem onde guardar as duas escolhas | Não; sai do frame | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L4 | "cerca de 340 mensagens por dia" no subtítulo (Figma): faz sentido implementar? Qual o cálculo (média de quantos dias)? | Não; sai do frame | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L5 | O que o silêncio pausa? O Figma diz "Só os alertas do sino ficam pausados"; o `41` diz "alertas de novas mensagens e atividades". Também pausa o e-mail do tipo "grupos" (EA-053-01)? (proposta: pausa o sino e o e-mail desse grupo; as mensagens continuam no chat) | Pausa o sino e o e-mail desse grupo; as mensagens continuam no chat | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L6 | Onde fica o indicador de silenciado na tela do grupo? O frame `675-14037` não desenha o estado silenciado (proposta: o sino cortado no topo do chat, como no cartão de `417-2915`; pedir o frame) | O sino cortado no topo do chat, como no cartão de `417-2915`; pedir o frame | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L7 | "Reativar Notificações" (`41` FA 1) não está desenhado: é o mesmo sino abrindo um modal com "Reativar" ou uma opção do menu "⋯"? | O mesmo sino | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L8 | Como o silêncio do grupo convive com a preferência geral "grupos" da CCD053? (proposta: o aviso só sai se a preferência estiver ligada e o grupo não estiver silenciado) | O aviso só sai se a preferência estiver ligada e o grupo não estiver silenciado | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L9 | Texto do botão de confirmar para "Até eu reativar" e para "1 semana" (o Figma só mostra "Silenciar por 8 horas"). (proposta: "Silenciar por 1 semana" e "Silenciar até eu reativar") | "Silenciar por 1 semana" e "Silenciar até eu reativar" | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L10 | "Cancelar" e "✕" (Figma) fecham sem mudar nada? (proposta: sim) | Sim | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L11 | Quem sai do grupo e volta (linha restaurada, ADR-015, item 7) mantém o silêncio antigo? (proposta: não; `muted_until` volta a nulo ao restaurar) | Não; `muted_until` volta a nulo ao restaurar | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |

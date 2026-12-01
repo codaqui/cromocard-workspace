@@ -1,6 +1,6 @@
 # CCD040 — Denunciar Mensagem no Grupo
 
-- **Status:** Rascunho
+- **Status:** Rascunho (lacunas decididas pelo PO em 01/12/2026; aguardando a aprovação da spec)
 - **Fase:** MVP
 - **User story:** #143 `CCD040 - Denunciar Mensagem no Grupo`
 - **Caso de uso:** [40-denunciar-mensagem-no-grupo.md](../../docs/Casos-De-Uso/40-denunciar-mensagem-no-grupo.md)
@@ -117,13 +117,13 @@ Tipos: Tela · Campo · Ação · Regra · Permissão · Mensagem · Estado · F
 
 | ID | Pergunta | Decisão | Onde foi registrada |
 |---|---|---|---|
-| L1 | Quais motivos valem: os cinco do `40` FP 3 (spam, conteúdo ofensivo, golpe, assédio, outro) ou os cinco do Figma (golpe ou pagamento fora da plataforma; spam ou divulgação repetida; ofensa, assédio ou discurso de ódio; carta falsificada ou réplica; outro motivo)? O `reports.reason` guarda um código estável ou o texto? (proposta: os do Figma, com o caso de uso ajustado, gravando um código em inglês) | pendente | — |
-| L2 | "Outro motivo" exige descrição? (proposta: sim) | pendente | — |
-| L3 | "Ocultar esta mensagem para mim" (Figma): faz sentido implementar? O DBML não tem onde guardar a mensagem oculta por usuário | pendente | — |
-| L4 | "Quem enviou não saberá quem denunciou." (Figma): vira regra (o autor nunca vê o `reporter_id`)? (proposta: sim; o caso de uso ganha a regra) | pendente | — |
-| L5 | O menu de ações da mensagem (`40` FP 2) não está desenhado no chat do grupo (`675-14037`). Pedir o desenho ao Gabriel ou reaproveitar o "ações da mensagem" do chat pessoal (`1160-33616`)? | pendente | — |
-| L6 | Texto e formato da confirmação (`40` FP 7) não estão desenhados (proposta: aviso "Denúncia enviada" no padrão do app) | pendente | — |
-| L7 | Como a "equipe de moderação da plataforma" é notificada (`40` FP 6)? Só pela fila da CCD062 ou também com um aviso em `notifications` para cada `ADMIN`? | pendente | — |
-| L8 | O membro pode denunciar a própria mensagem? Pode denunciar a mesma mensagem duas vezes? (proposta: não aos dois; `422 CANNOT_REPORT_OWN_MESSAGE` e `409 ALREADY_REPORTED`; vários membros podem denunciar a mesma mensagem, como o "3 denúncias" do Figma) | pendente | — |
-| L9 | Fila de denúncias do grupo para o administrador do grupo (`675-16922`): faz sentido implementar? O `40` só notifica o administrador do grupo, mas a narrativa diz "para que os administradores a avaliem e excluam". Se sim: é desta story ou da CCD043? Como convive com a moderação da CCD062, se `reports` tem um só `moderator_id` e um só `status`? E os indicadores ("Resolvidas no mês", "Tempo médio", "Revisar em até 24h") e o selo "Conta nova", de onde vêm? | pendente | — |
-| L10 | "Banir do grupo" (na fila e na lista de membros da CCD043): o DBML não tem banimento de grupo (mesma pergunta na L9 da CCD043) | pendente | — |
+| L1 | Quais motivos valem: os cinco do `40` FP 3 (spam, conteúdo ofensivo, golpe, assédio, outro) ou os cinco do Figma (golpe ou pagamento fora da plataforma; spam ou divulgação repetida; ofensa, assédio ou discurso de ódio; carta falsificada ou réplica; outro motivo)? O `reports.reason` guarda um código estável ou o texto? (proposta: os do Figma, com o caso de uso ajustado, gravando um código em inglês) | Os do Figma, com o caso de uso ajustado, gravando um código em inglês | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L2 | "Outro motivo" exige descrição? (proposta: sim) | Sim | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L3 | "Ocultar esta mensagem para mim" (Figma): faz sentido implementar? O DBML não tem onde guardar a mensagem oculta por usuário | Não | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L4 | "Quem enviou não saberá quem denunciou." (Figma): vira regra (o autor nunca vê o `reporter_id`)? (proposta: sim; o caso de uso ganha a regra) | Sim; o caso de uso ganha a regra | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L5 | O menu de ações da mensagem (`40` FP 2) não está desenhado no chat do grupo (`675-14037`). Pedir o desenho ao Gabriel ou reaproveitar o "ações da mensagem" do chat pessoal (`1160-33616`)? | Reaproveitar o menu de ações do chat pessoal | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L6 | Texto e formato da confirmação (`40` FP 7) não estão desenhados (proposta: aviso "Denúncia enviada" no padrão do app) | Aviso "Denúncia enviada" no padrão do app | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L7 | Como a "equipe de moderação da plataforma" é notificada (`40` FP 6)? Só pela fila da CCD062 ou também com um aviso em `notifications` para cada `ADMIN`? | Só pela fila da CCD062 | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L8 | O membro pode denunciar a própria mensagem? Pode denunciar a mesma mensagem duas vezes? (proposta: não aos dois; `422 CANNOT_REPORT_OWN_MESSAGE` e `409 ALREADY_REPORTED`; vários membros podem denunciar a mesma mensagem, como o "3 denúncias" do Figma) | Não aos dois; `422 CANNOT_REPORT_OWN_MESSAGE` e `409 ALREADY_REPORTED`; vários membros podem denunciar a mesma mensagem, como o "3 denúncias" do Figma | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L9 | Fila de denúncias do grupo para o administrador do grupo (`675-16922`): faz sentido implementar? O `40` só notifica o administrador do grupo, mas a narrativa diz "para que os administradores a avaliem e excluam". Se sim: é desta story ou da CCD043? Como convive com a moderação da CCD062, se `reports` tem um só `moderator_id` e um só `status`? E os indicadores ("Resolvidas no mês", "Tempo médio", "Revisar em até 24h") e o selo "Conta nova", de onde vêm? | Não; a moderação fica só com a CCD062 | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L10 | "Banir do grupo" (na fila e na lista de membros da CCD043): o DBML não tem banimento de grupo (mesma pergunta na L9 da CCD043) | Não (igual à L9 da CCD043) | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
