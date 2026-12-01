@@ -1,12 +1,12 @@
 # CCD020 — Compartilhar Progresso
 
-- **Status:** Rascunho
+- **Status:** Aprovada
 - **Fase:** MVP
 - **User story:** #126 `CCD020 -Compartilhar Progresso`
 - **Caso de uso:** [20-compartilhar-progresso.md](../../docs/Casos-De-Uso/20-compartilhar-progresso.md) · complemento: [escopo-adicional.md](../../docs/Casos-De-Uso/escopo-adicional.md), EA-020-01
 - **Atores:** Cliente · **Pré-condições:** cliente autenticado, com um álbum com progresso registrado
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** —
+- **Aprovação:** Daniel Andrade, em 01/12/2026, com as decisões de Lucca Rocha; sem a validação do PO, por falta de tempo
 
 ## Objetivo
 
