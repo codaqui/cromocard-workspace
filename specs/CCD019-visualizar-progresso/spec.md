@@ -1,6 +1,6 @@
 # CCD019 — Visualizar Progresso
 
-- **Status:** Planejada
+- **Status:** Em implementação
 - **Fase:** MVP
 - **User story:** #125 `CCD019 -Visualizar Progresso`
 - **Caso de uso:** [19-visualizar-progresso.md](../../docs/Casos-De-Uso/19-visualizar-progresso.md)
