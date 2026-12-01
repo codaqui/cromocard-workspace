@@ -1,6 +1,6 @@
 # CCD080 — Visualizar Dados do Vendedor
 
-- **Status:** Aprovada
+- **Status:** Planejada
 - **Fase:** MVP (fatia mínima do marketplace, ADR-027; a user story perdeu a marca `***` em 18/11/2026)
 - **User story:** #1421 `CCD080 - Visualizar Dados do Vendedor` (criada em 22/11/2026)
 - **Caso de uso:** [80-visualizar-dados-do-vendedor.md](../../docs/Casos-De-Uso/80-visualizar-dados-do-vendedor.md) (o título do arquivo está errado: o conteúdo é Visualizar Dados do Vendedor, L1) · complemento: [escopo-adicional.md](../../docs/Casos-De-Uso/escopo-adicional.md), EA-080-01
@@ -39,7 +39,7 @@
 | ~~R4~~ | ~~Nota média das avaliações~~ removido em 22/11/2026: as avaliações saíram do projeto (ADR-069; decisão da L2) | — | — |
 | R5 | Dado público não cadastrado não aparece, como o código atual: sem cidade, a linha some; sem nome de usuário, o nome aparece como "—" e o avatar como "?" (L12) | Estado | `80`, FA 1 (L12) |
 | R6 | O nome do vendedor no anúncio e no perfil da carta, e "Ver perfil" na busca, abrem o perfil público do usuário | Ação | EA-080-01 |
-| R7 | O perfil público mostra o nome de usuário, a cidade, o total de "Vendas concluídas" e o total de "Anúncios ativos" | Tela | EA-080-01; Figma `1160-1396` |
+| R7 | O perfil público mostra o avatar com as iniciais, o nome de usuário, "cidade - UF", "desde <mês> de <ano>", os selos "Vendedor" e "Conta de recebimento verificada" quando valem, o total de "Vendas concluídas", o total de "Anúncios ativos" e o link "⚑ Denunciar perfil" | Tela | EA-080-01; Figma `1160-1396` (L4–L7, L9) |
 | R8 | O perfil público lista os anúncios ativos do usuário ("Anúncios ativos de <nome de usuário> (<n>)"), cada um com a categoria e a coleção da carta, o nome da carta, a condição e o preço | Tela | EA-080-01 ("anúncios ativos"); Figma `1160-1396` |
 | R9 | O perfil público nunca mostra nome completo, e-mail, CPF nem endereço, e traz o aviso "O perfil público mostra só o nome de usuário, a cidade, as vendas e os anúncios ativos. Nome completo, e-mail, CPF e endereço nunca aparecem." | Regra | EA-080-01; Figma `1160-1396` |
 | R10 | Enquanto carrega, a tela mostra o estado de carregamento; se a API falha, mostra a mensagem de erro que a API devolve | Estado | ADR-041 (erros e estado do servidor) |
