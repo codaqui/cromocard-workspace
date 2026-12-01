@@ -1,6 +1,6 @@
  Cartas do catálogo (`cards`), uma linha por carta; os anúncios da busca global continuam com a CCD002, que decide como a aba "Cartas" junta as duas listas. Felipe Consulim (PO), 30/11/2026 | `24`–`29`, FP 2; CCD002 | Não: a pesquisa é pública, como a busca global; visitante também pesquisa. Felipe Consulim (PO), 30/11/2026 | `24`–`29`, Atores e Pré-condições; R1 | Os filtros ficam na aba "Cartas" da página Pesquisar, e a CCD024 é feita junto com a CCD002, que monta a página; o Gabriel desenha o painel de filtros e, até o frame existir, ele segue o estilo dos filtros do Explorar (`1112-3281`). Felipe Consulim (PO), 30/11/2026 | `24`–`29`, Pré-condições; R2 |# CCD024 — Buscar por Nome
 
-- **Status:** Planejada
+- **Status:** Em implementação
 - **Fase:** MVP
 - **User story:** #157 `CCD024 - Buscar por Nome`
 - **Agrupa:** CCD025 Buscar por Número (#158), CCD026 Buscar por Coleção (#159), CCD027 Buscar por Categoria (#160), CCD028 Buscar por Raridade (#161), CCD029 Buscar por Idioma (#162)
