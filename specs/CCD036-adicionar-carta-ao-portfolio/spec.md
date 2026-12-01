@@ -49,17 +49,18 @@
 ## Critérios de aceite
 
 - **CA1** (R2–R7) — **Dado** o detalhe da Copa do Mundo 2026 e a carta "Kylian Mbappé (Prizm Ouro)" fora da coleção,
-  **quando** o cliente seleciona "+ Adicionar carta", busca "mbappé", adiciona a carta e informa a quantidade 2, **então**
-  a carta é gravada como `OWNED` com quantidade 2, o progresso do álbum sobe e a tela mostra a mensagem de sucesso.
-- **CA2** (R8) — **Dado** uma carta já no portfólio com quantidade 1, **quando** o cliente a encontra na busca, **então** a
-  tela informa que ela já existe e oferece atualizar a quantidade; **quando** ele atualiza para 3, **então** a quantidade
+  **quando** o cliente seleciona "+ Adicionar carta", busca "mbappé", informa a quantidade 2 e seleciona "Adicionar",
+  **então** a carta é gravada como `DUPLICATE` com quantidade 2, o progresso do álbum sobe e a tela mostra "Carta
+  adicionada à sua coleção".
+- **CA2** (R8) — **Dado** uma carta já na coleção com quantidade 1, **quando** o cliente a encontra na busca, **então** ela
+  aparece com o selo "JÁ ESTÁ NA COLEÇÃO" e "Atualizar quantidade"; **quando** ele atualiza para 3, **então** a quantidade
   gravada passa a 3, sem outro registro.
 - **CA3** (R9) — **Dado** um termo sem nenhuma carta no catálogo, **quando** o cliente busca, **então** vê a oferta
   "Solicitar cadastro da carta", que abre o formulário da CCD023.
 - **CA4** (R10) — **Dado** uma carta removida antes da coleção, **quando** o cliente a adiciona com quantidade 1, **então** o
   registro antigo é restaurado como `OWNED` com quantidade 1.
-- **CA5** (R5) — **Dado** a quantidade 0 ou negativa, **quando** o cliente confirma, **então** a tela recusa o valor e a API
-  responde `422`.
+- **CA5** (R5) — **Dado** a quantidade 0 ou negativa, **quando** o cliente confirma, **então** a tela recusa o valor com
+  "Informe um número inteiro de 1 a 999." e a API responde `400 VALIDATION_ERROR` (ADR-011).
 - **CA6** (R1) — **Dado** um visitante sem login, **quando** chama a rota de adicionar ao portfólio, **então** recebe `401`.
 - **CA7** (R11) — **Dado** a tela implementada aberta em 1280 px com os mesmos dados do frame, **quando** o print dela é
   comparado lado a lado com o print do frame `1160-23696`, **então** não há diferença de layout, medida, espaçamento, cor,
@@ -76,24 +77,27 @@
 
 | Tabela | Colunas e enums usados | Observação |
 |---|---|---|
-| `collection_cards` | `collection_id`, `card_id`, `status` (`OWNED`), `quantity`, `deleted_at` | `quantity` obrigatória, default 1; único por (`collection_id`, `card_id`), restaura ao re-adicionar (ADR-015) |
-| `cards` | `name`, `number`, `album_id`, `front_image_url`, `status`, `deleted_at` | `album_id` nulo = "carta avulsa / portfólio" (L1) |
+| `collection_cards` | `collection_id`, `card_id`, `status` (`OWNED`, `DUPLICATE`), `quantity`, `deleted_at` | `quantity` obrigatória, default 1; único por (`collection_id`, `card_id`), restaura ao re-adicionar (ADR-015) |
+| `cards` | `name`, `number`, `album_id`, `front_image_url`, `status`, `deleted_at` | `album_id` nulo = carta avulsa; o portfólio é a coleção inteira, não só as avulsas (L1) |
 | `albums` | `title` | coleção da carta |
-| `user_albums` | `collection_id`, `album_id`, `progress_percentage` | progresso recalculado (R7) |
+| `user_albums` | `collection_id`, `album_id`, `progress_percentage`, `deleted_at` | progresso recalculado (R7); o álbum que falta entra ou é restaurado (L8) |
 
 ## Telas (Figma)
 
 | Tela | Frame | Requisitos | Veredito |
 |---|---|---|---|
 | Álbuns - detalhe do álbum ("+ Adicionar carta") | [1160-23696](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-23696) | R2, R7 | ✅ Bate |
-| Álbuns - adicionar carta | [1160-28449](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-28449) | R3, R4, R5, R8, R9 | ✅ Bate, com as decisões de 30/11/2026: o campo de quantidade ao lado de "Adicionar" e o "Atualizar quantidade" no selo seguem o estilo da tela até o Gabriel ajustar o frame (L4, L5) |
+| Álbuns - adicionar carta | [1160-28449](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-28449) | R3, R4, R5, R8, R9 | ⚠️ Bate com as decisões de 30/11/2026, mas o frame ainda não tem o campo de quantidade ao lado de "Adicionar" nem o "Atualizar quantidade" no selo (L4, L5): o Gabriel ajusta o frame; até lá, seguem o estilo da tela |
 
-- **Diferenças com o Figma** (decisão em Lacunas e decisões): modal — o FP 4 pede "Adicionar ao Portfólio" e a
-  quantidade; o Figma tem só "Adicionar" (L3, L4). O FA 1 pede oferecer atualizar a quantidade; o Figma mostra "JÁ ESTÁ NA
-  COLEÇÃO" sem ação (L5). O FA 2 oferece solicitar quando a carta não é encontrada; o Figma mostra o link sempre (L7).
+- **Diferenças com o Figma** (decisão em Lacunas e decisões): modal — o FP 4 antigo pedia "Adicionar ao
+  Portfólio" e a quantidade; o Figma tem só "Adicionar" (L3, L4). O FA 1 pede oferecer atualizar a quantidade; o Figma
+  mostra "JÁ ESTÁ NA COLEÇÃO" sem ação (L5). O FA 2 antigo oferecia solicitar só quando a carta não era encontrada; o Figma
+  mostra o link sempre (L7).
 - **Só no Figma** (faz sentido implementar? decisão em Lacunas e decisões): nenhum.
-- **O que falta no Figma** (implementar mesmo assim, no estilo da tela): R5 o campo de quantidade; R7 a mensagem de sucesso
-  (L6); R8 a opção de atualizar a quantidade; a "tela Cadastro de Carta" do FP 1 (L2).
+- **O que falta no Figma** (implementar mesmo assim, no estilo da tela): R5 o campo de quantidade e o erro "Informe um número
+  inteiro de 1 a 999." (L4); R7 o aviso "Carta adicionada à sua coleção" (L6); R8 o "Atualizar quantidade" e o aviso
+  "Quantidade atualizada para <n>" (L5); R9 o link junto da mensagem de vazio (L7). A "tela Cadastro de Carta" saiu do
+  caso de uso (L2).
 
 ## Fora do escopo
 
