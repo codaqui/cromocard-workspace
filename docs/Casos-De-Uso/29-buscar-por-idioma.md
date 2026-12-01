@@ -17,4 +17,4 @@
 
 | Ações do Ator | Ações do Sistema |
 |---|---|
-|  | 1. Se o sistema não encontrar cartas no idioma selecionado, exibe a mensagem 'Nenhuma carta encontrada com os termos informados'. |
+|  | 1. Se o sistema não encontrar cartas no idioma selecionado, exibe a mensagem 'Nenhuma carta encontrada com os termos informados' e oferece 'Solicitar cadastro da carta →'. |
