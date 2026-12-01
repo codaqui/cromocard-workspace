@@ -4,10 +4,14 @@
 - Ordem de execução de cima para baixo. `[P]` = pode ser feita em paralelo com a anterior.
 - Tasks no Azure criadas em 22/11/2026 (Sprint 08) para T1–T9. As T10–T12 nasceram na revisão do plano de 30/11/2026
   e ainda não têm Task; os commits delas usam o `AB#114`.
+- Em 01/12/2026 (Daniel Andrade, sobre o código de Lucca Rocha): a T10 entrou no PR do backend da CCD007
+  (codaqui/cromocard-backend#86, T13 de lá), porque corrige aquela story; os dois apps desta story vão em PRs empilhados
+  sobre as branches da CCD007.
 
 ## Backend — `apps/cromocard-backend`, branch `feature/114-listar-album`
 
-- [ ] **T10** · Filtrar o preço médio da coleção pelas vendas — R5 · CA15 · AB#114
+- [x] **T10** · Filtrar o preço médio da coleção pelas vendas — R5 · CA15 · AB#114
+  - Feita no codaqui/cromocard-backend#86 (CCD007, T13), com o commit de Lucca Rocha.
   - Pronto quando: `averagePrices` e `averagePriceJoin` só usam `source = 'SALE'` e o teste de integração da CCD007
     continua verde com um preço `LISTING` que não entra na média.
 - [ ] **T1** · Criar repository dos álbuns da coleção com contadores e ordem — R1, R3, R11 · AB#983
