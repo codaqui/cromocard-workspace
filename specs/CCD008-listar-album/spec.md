@@ -1,6 +1,6 @@
 # CCD008 — Listar Álbum
 
-- **Status:** Aprovada
+- **Status:** Em implementação (Planejada em 01/12/2026, com o plano e as tarefas revistos)
 - **Fase:** MVP
 - **User story:** #114 `CCD008-Listar Álbum`
 - **Caso de uso:** [08-listar-album.md](../../docs/Casos-De-Uso/08-listar-album.md) · complementos EA-007-01 e EA-008-01 a EA-008-03 em [escopo-adicional.md](../../docs/Casos-De-Uso/escopo-adicional.md)
