@@ -1,12 +1,12 @@
 # CCD002 — Buscar Global
 
-- **Status:** Rascunho
+- **Status:** Aprovada
 - **Fase:** MVP
 - **User story:** #107 `CCD002-Buscar Global`
 - **Caso de uso:** [02-buscar-global.md](../../docs/Casos-De-Uso/02-buscar-global.md) · complemento: [escopo-adicional.md](../../docs/Casos-De-Uso/escopo-adicional.md) (EA-002-01)
 - **Atores:** Visitante (o cliente logado usa a mesma busca) · **Pré-condições:** estar na Home ou com a barra de busca visível
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade · **Revisão:** 2026-11-30, Felipe Consulim (decisões L1–L3 da CCD024: a pesquisa de cartas com filtros entra na aba "Cartas" desta página, e as duas stories são feitas juntas)
-- **Aprovação:** —
+- **Aprovação:** Felipe Consulim (PO), 30/11/2026
 
 ## Objetivo
 
@@ -44,9 +44,9 @@
 | R9 | Grupo "Usuários" com iniciais (ou avatar), nome de usuário, "<n> vendas" e "Ver perfil", que abre o perfil público do usuário (CCD080); "Ver todos →" abre a aba Usuários | Tela | `02`, FP 5; EA-080-01 |
 | R10 | Grupos com nome, "<n> membros", o selo "PÚBLICO" (`access_type = OPEN`) ou "REQUER APROVAÇÃO" (`CLOSED`) e o botão "Entrar no grupo" ou "Solicitar entrada" | Tela | `02`, FP 5; DBML `groups.access_type` |
 | R11 | Álbuns com "Álbum <título>", "<categoria> • <n> cartas", o selo "ÁLBUM OFICIAL" e "Ver álbum", que abre a página pública do álbum | Tela | `02`, FP 5; EA-002-01 |
-| R12 | Página pública do álbum do catálogo: trilha "Início / Busca / <álbum>", rótulo "ÁLBUM OFICIAL • <categoria>", capa, título, descrição, "Cartas", "Lançamento" e "Categoria", os botões "Adicionar à minha coleção" e "Favoritar" e "Cartas do álbum (<n>)" com Nº, imagem, nome e "Ver carta" em cada carta | Tela | EA-002-01 |
+| R12 | Página pública do álbum do catálogo: trilha "Início / Busca / Álbum <título>", rótulo "ÁLBUM OFICIAL • <categoria>", capa, título, descrição, "Cartas", "Lançamento" e "Categoria", os botões "Adicionar à minha coleção" e "Favoritar" e "Cartas do álbum (<n>)" com Nº, imagem, nome e "Ver carta" em cada carta | Tela | EA-002-01 (L20) |
 | R13 | "Ver carta" abre o perfil da carta (CCD030) | Ação | EA-002-01 |
-| R14 | Para o visitante, "Adicionar à minha coleção" e "Favoritar" pedem login: abrem "Entre para continuar" com "Continuar com Google", "Entrar com e-mail e senha" e "Criar conta grátis" | Regra | EA-002-01; `30`, FA 1–2 |
+| R14 | Para o visitante, "Adicionar à minha coleção" e "Favoritar" pedem login: abrem "Entre para continuar" com o texto da ação ("Faça login para adicionar o álbum à sua coleção." ou "Faça login para favoritar o álbum.", seguido de "É rápido e grátis."), o "✕", "Continuar com Google", o separador "ou", "Entrar com e-mail e senha", "Criar conta grátis" e "Ao continuar, você aceita os Termos de Uso e a Política de Privacidade." | Regra | EA-002-01; `30`, FA 1–2; Figma `1160-2457` (L18, L19) |
 | R15 | Sem nenhum resultado, a página mostra "0 resultados" e "Nenhum resultado encontrado para o termo pesquisado" | Mensagem | `02`, FA 1 |
 | R16 | Só entram cartas `ACTIVE` não excluídas, anúncios `ACTIVE` não excluídos e registros sem `deleted_at` | Regra | ADR-053, item 5; ADR-015; DBML `listings.status` |
 | R17 | Cada tela desta user story fica igual ao seu frame do Figma (seção **Telas (Figma)**): layout, medidas, espaçamentos, cores, tipografia, ícones, imagens, textos e estados | Fidelidade | Figma (frames da seção Telas); ADR-060, itens 1 e 5; ADR-070; `CLAUDE.md`, Figma |
@@ -109,8 +109,8 @@
 |---|---|---|---|
 | Público - Busca | [1112-3970](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1112-3970) | R2, R3, R5–R11 | ⚠️ Difere: grupos e álbuns numa seção só (L12) |
 | Público - Busca - sem resultados | [1112-4356](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1112-4356) | R15 | ⚠️ Difere: texto de apoio só no Figma (L7) |
-| Público - Busca - entre para continuar | [1160-2457](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-2457) | — | ❌ Só no Figma (L6) |
-| Público - Álbum do catálogo | [1160-1845](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-1845) | R12–R14 | ⚠️ Difere: busca no álbum e "Carregar mais cartas" só no Figma (L9) |
+| Público - Busca - entre para continuar | [1160-2457](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-2457) | — | ✅ Bate com as decisões de 30/11/2026 (L6, L18, L19) |
+| Público - Álbum do catálogo | [1160-1845](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-1845) | R12–R14 | ✅ Bate com as decisões de 30/11/2026 (L9, L20) |
 
 - O frame de referência "Referência - Pesquisar" (`1122-18396`) diz que o cliente logado usa a mesma busca, com o menu do
   cliente e o topo com notificações e perfil (o topo e o menu do cliente seguem `1122-17812`).
@@ -155,3 +155,6 @@
 | L15 | Estados de carregando e de erro não estão na documentação nem no Figma. (proposta: o padrão da Área do Cliente) | O padrão do projeto: `LoadingState` e `ErrorState` no estilo da página. Felipe Consulim (PO), 30/11/2026 | Telas |
 | L16 | O `02`, FP 5, diz que "Cartas" são os anúncios ativos (e o Figma `1112-3970` mostra anúncios com preço e @vendedor), mas a CCD024 (L1, L3) pôs na aba "Cartas" a pesquisa das cartas do catálogo com filtros. Como a aba junta as duas coisas? (proposta: na aba "Tudo", o grupo "Cartas" continua com os anúncios do frame; a aba "Cartas" aberta sozinha lista as cartas do catálogo com os filtros, e cada carta leva ao perfil dela, onde estão os anúncios, CCD030) | Na aba "Tudo", o grupo "Cartas" mostra os anúncios do frame; a aba "Cartas" aberta sozinha lista as cartas do catálogo com os filtros da CCD024, e cada carta abre o perfil dela (CCD030), onde estão os anúncios. Felipe Consulim (PO), 30/11/2026 | `02`, FP 5; R7, R18 |
 | L17 | O que a contagem "Cartas (<n>)" e o "<n> cartas" do resumo contam: anúncios ativos ou cartas do catálogo? Depende da L16. (proposta: cartas do catálogo, a mesma lista da aba) | As cartas do catálogo: "Cartas (<n>)" e "<n> cartas" do resumo contam a mesma lista da aba "Cartas". Felipe Consulim (PO), 30/11/2026 | `02`, FP 5; R5, R6 |
+| L18 | O único frame do "Entre para continuar" (`1160-2457`) é o do grupo ("Faça login para entrar no grupo. É rápido e grátis."). Que texto aparece para "Adicionar à minha coleção" e "Favoritar" na página do álbum? | O mesmo modal, com o texto da ação: "Faça login para adicionar o álbum à sua coleção." ou "Faça login para favoritar o álbum.", seguido de "É rápido e grátis.", como o modal da CCD030. Felipe Consulim (PO), 30/11/2026 | R14 |
+| L19 | O modal do Figma tem o separador "ou", o "✕" e "Ao continuar, você aceita os Termos de Uso e a Política de Privacidade.", que o R14 não listava. Faz sentido implementar? | Sim, como no Figma, reaproveitando o modal da CCD030. Felipe Consulim (PO), 30/11/2026 | R14 |
+| L20 | A trilha da página do álbum é "Início / Busca / <álbum>" (EA-002-01) ou "Início / Busca / Álbum <título>" (Figma `1160-1845`)? | Seguir o Figma: "Álbum <título>". Felipe Consulim (PO), 30/11/2026 | R12 |
