@@ -1,6 +1,6 @@
 # CCD062 — Gestão de Comunidade
 
-- **Status:** Planejada
+- **Status:** Implementada
 - **Fase:** MVP
 - **User story:** #337 `CCD062-Gestão de Comunidade` · responsável Lucas Oliveira Lima · Sprint 07
 - **Caso de uso:** [62-gestao-de-comunidade.md](../../docs/Casos-De-Uso/62-gestao-de-comunidade.md)

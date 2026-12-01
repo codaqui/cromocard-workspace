@@ -47,13 +47,13 @@
 - [ ] **T9** [P] · Criar types, api, queries, labels e format da coleção — R3–R8 · AB#979
   - Pronto quando: o typecheck passa e `collection.api.spec.ts` e `collection.format.spec.ts` cobrem as chamadas e os
     formatos de dinheiro e percentual.
-- [ ] **T10** · Criar indicadores, álbum em destaque e grade de cartas do Início — R4, R6–R8, R12, R14 · CA1, CA3, CA4, CA9 · AB#980
-  - Pronto quando: `CollectionCardsGrid.spec.tsx` cobre abas, busca, filtro e os links "Ver carta" e "Anunciar
-    repetida" (só `SELLER`) e "Comprar no marketplace" para rotas de `underConstructionRoute`, e print em 1280 px igual ao frame
+- [ ] **T10** · Criar indicadores, álbum em destaque e grade de cartas do Início — R4, R6–R8, R12, R14 · CA1, CA3, CA4, CA9, CA11 · AB#980
+  - Pronto quando: `CollectionCardsGrid.spec.tsx` cobre abas, busca, filtro e os links "Ver carta" (`/cartas/:id`),
+    "Anunciar repetida" (só `SELLER`) e "Comprar no marketplace" (`/cartas/:id#anuncios`) da L16, e print em 1280 px igual ao frame
     `1122-17812` e sem quebra em 375/768/1024 px.
-- [ ] **T11** · Criar página Início do cliente com estados vazio, carregando e erro — R2, R3, R5, R9–R11, R13 · CA1, CA5, CA7, CA8 · AB#981
+- [ ] **T11** · Criar página Início do cliente com estados vazio, carregando e erro — R2, R3, R5, R9–R11, R13, R15 · CA1, CA5, CA7, CA8, CA10 · AB#981
   - Pronto quando: `/inicio` abre pelo item "Início" do menu e pelo login do cliente, `CollectionHomePage.spec.tsx`
-    cobre CA1, CA5 e CA7, e print em 1280 px igual ao frame `1122-17812` e sem quebra em 375/768/1024 px.
+    cobre CA1, CA5, CA7 e os botões do R15, e print em 1280 px igual ao frame `1122-17812` e sem quebra em 375/768/1024 px.
 
 ## Fechamento — workspace
 
@@ -76,3 +76,4 @@
 | R12 | T4, T5, T9, T10 |
 | R13 | T5, T9, T11 |
 | R14 | T10 |
+| R15 | T11 |
