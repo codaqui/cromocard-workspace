@@ -1,12 +1,12 @@
 # CCD022 — Adicionar Carta
 
-- **Status:** Rascunho
+- **Status:** Aprovada
 - **Fase:** MVP
 - **User story:** #128 `CCD022 -Adicionar Carta`
 - **Caso de uso:** [22-adicionar-carta.md](../../docs/Casos-De-Uso/22-adicionar-carta.md)
 - **Atores:** Cliente · **Pré-condições:** cliente autenticado, que localizou a carta na plataforma
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** —
+- **Aprovação:** Daniel Andrade, em 01/12/2026, com as decisões de Lucca Rocha; sem a validação do PO, por falta de tempo
 
 ## Objetivo
 
