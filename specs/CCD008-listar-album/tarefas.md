@@ -8,6 +8,7 @@
   (codaqui/cromocard-backend#86, T13 de lá), porque corrige aquela story; os dois apps desta story vão em PRs empilhados
   sobre as branches da CCD007. T1–T7, T11 e T12 marcadas com o código de Lucca Rocha, revisado e ajustado ao frame
   (a carta em rascunho fora do valor do álbum, a descrição nos álbuns do seed, o cartão, o cabeçalho e o vazio do Figma).
+  A L20 (texto do indicador vazio) ficou pendente: até a decisão, vale a R10.
 
 ## Backend — `apps/cromocard-backend`, branch `feature/114-listar-album`
 
