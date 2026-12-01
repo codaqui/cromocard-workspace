@@ -174,7 +174,7 @@ Nome da pasta: `CCDnnn-` + o nome do arquivo do caso de uso sem o número (`14-m
 | CCD | User story | Fase | Status | Work item |
 |---|---|---|---|---|
 | [CCD001](CCD001-visualizar-destaques/spec.md) | Visualizar Destaques | MVP | Em implementação | #88 |
-| [CCD002](CCD002-buscar-global/spec.md) | Buscar Global | MVP | Aprovada | #107 |
+| [CCD002](CCD002-buscar-global/spec.md) | Buscar Global | MVP | Planejada | #107 |
 | [CCD003](CCD003-criar-conta/spec.md) | Criar Conta | MVP | Rascunho | #108 |
 | [CCD004](CCD004-realizar-login/spec.md) | Realizar Login | MVP | Rascunho | #109 |
 | [CCD005](CCD005-acessar-central-de-ajuda-faq/spec.md) | Acessar Central de Ajuda (FAQ) | MVP | Implementada | #110 |
@@ -194,7 +194,7 @@ Nome da pasta: `CCDnnn-` + o nome do arquivo do caso de uso sem o número (`14-m
 | [CCD021](CCD021-pesquisar-carta/spec.md) | Pesquisar Carta | MVP | Rascunho | #127 |
 | [CCD022](CCD022-adicionar-carta/spec.md) | Adicionar Carta | MVP | Rascunho | #128 |
 | [CCD023](CCD023-solicitar-cadastro-da-carta/spec.md) | Solicitar Cadastro da Carta | MVP | Rascunho | #156 |
-| [CCD024](CCD024-buscar-por-nome/spec.md) | Buscar por Nome (agrupa CCD025, CCD026, CCD027, CCD028, CCD029) | MVP | Aprovada | #157 #158 #159 #160 #161 #162 |
+| [CCD024](CCD024-buscar-por-nome/spec.md) | Buscar por Nome (agrupa CCD025, CCD026, CCD027, CCD028, CCD029) | MVP | Planejada | #157 #158 #159 #160 #161 #162 |
 | [CCD030](CCD030-visualizar-detalhes/spec.md) | Visualizar Detalhes | MVP | Implementada | #163 |
 | [CCD031](CCD031-visualizar-informacoes-da-carta/spec.md) | Visualizar Informações da Carta | MVP | Rascunho | #164 |
 | [CCD032](CCD032-buscar-por-estado-da-carta/spec.md) | Buscar por Estado da Carta | MVP (puxada em 22/11/2026, ADR-069) | Rascunho | #165 |
