@@ -190,7 +190,7 @@ Nome da pasta: `CCDnnn-` + o nome do arquivo do caso de uso sem o número (`14-m
 | [CCD017](CCD017-adicionar-quantidade/spec.md) | Adicionar Quantidade | MVP | Rascunho | #123 |
 | [CCD018](CCD018-remover-carta/spec.md) | Remover Carta | MVP | Rascunho | #124 |
 | [CCD019](CCD019-visualizar-progresso/spec.md) | Visualizar Progresso | MVP | Rascunho | #125 |
-| [CCD020](CCD020-compartilhar-progresso/spec.md) | Compartilhar Progresso | MVP | Aprovada | #126 |
+| [CCD020](CCD020-compartilhar-progresso/spec.md) | Compartilhar Progresso | MVP | Planejada | #126 |
 | [CCD021](CCD021-pesquisar-carta/spec.md) | Pesquisar Carta | MVP | Em implementação | #127 |
 | [CCD022](CCD022-adicionar-carta/spec.md) | Adicionar Carta | MVP | Rascunho | #128 |
 | [CCD023](CCD023-solicitar-cadastro-da-carta/spec.md) | Solicitar Cadastro da Carta | MVP | Rascunho | #156 |

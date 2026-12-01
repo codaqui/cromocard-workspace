@@ -1,6 +1,6 @@
 # CCD020 — Compartilhar Progresso
 
-- **Status:** Aprovada
+- **Status:** Planejada
 - **Fase:** MVP
 - **User story:** #126 `CCD020 -Compartilhar Progresso`
 - **Caso de uso:** [20-compartilhar-progresso.md](../../docs/Casos-De-Uso/20-compartilhar-progresso.md) · complemento: [escopo-adicional.md](../../docs/Casos-De-Uso/escopo-adicional.md), EA-020-01
