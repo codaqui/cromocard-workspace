@@ -4,7 +4,7 @@
 - **Fase:** MVP
 - **User story:** #123 `CCD017 -Adicionar Quantidade`
 - **Caso de uso:** [17-adicionar-quantidade.md](../../docs/Casos-De-Uso/17-adicionar-quantidade.md)
-- **Atores:** Cliente · **Pré-condições:** autenticado e acessando o gerenciamento da sua coleção
+- **Atores:** Cliente · **Pré-condições:** autenticado e na tela de cartas de um álbum da sua coleção, com a carta possuída ou repetida
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
 - **Aprovação:** —
 
@@ -45,7 +45,7 @@
 ## Critérios de aceite
 
 - **CA1** (R2, R3, R4) — **Dado** uma carta possuída com "Qtd: 1", **quando** o cliente seleciona "+", **então** a API grava `quantity = 2` e a carta mostra "Qtd: 2".
-- **CA2** (R5) — **Dado** uma carta com quantidade 3, **quando** o cliente informa manualmente um valor inválido (por exemplo, "-1" ou "abc"), **então** nada é salvo, a quantidade continua 3 e a tela mostra o alerta de valor incorreto; a API, chamada com o valor inválido, responde `400 VALIDATION_ERROR`.
+- **CA2** (R5) — **Dado** uma carta com quantidade 3, **quando** o cliente informa manualmente um valor inválido (por exemplo, "-1" ou "abc"), **então** nada é salvo, a quantidade continua 3 e a tela mostra o alerta "Informe um número inteiro de 1 a 999."; a API, chamada com o valor inválido, responde `400 VALIDATION_ERROR`.
 - **CA3** (R1) — **Dado** um visitante sem login, **quando** chama a API de quantidade, **então** recebe `401`; **dado** uma carta da coleção de outro cliente, **quando** o cliente tenta alterá-la, **então** a coleção do outro não muda.
 - **CA4** (R6) — **Dado** a API fora do ar, **quando** o cliente seleciona "+", **então** vê a mensagem de erro e a quantidade anterior continua na carta.
 - **CA5** (R7) — **Dado** a tela implementada aberta em 1280 px com os mesmos dados do frame, **quando** o print dela é comparado lado a lado com o print do frame `1160-23696`, **então** não há diferença de layout, medida, espaçamento, cor, fonte, texto, ícone ou imagem no controle "Qtd:" com "−", o número e "+" (normal e desabilitado); e em 375, 768 e 1024 px o mesmo design se adapta sem quebra, corte nem rolagem horizontal.
@@ -62,7 +62,7 @@
 
 | Tela | Frame | Requisitos | Veredito |
 |---|---|---|---|
-| Álbuns - detalhe do álbum | [1160-23696](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-23696) | R2, R4, R7 | ✅ Bate no "+" e no número ("Qtd:", "−", valor, "+"); a entrada manual do FA não está desenhada (L4) |
+| Álbuns - detalhe do álbum | [1160-23696](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-23696) | R2, R4, R7, R8 | ✅ Bate no "+" e no número ("Qtd:", "−", valor, "+"); a entrada manual do FA não está desenhada (L4) |
 
 - **Diferenças com o Figma** (decisão em Lacunas e decisões): o caso de uso fala em valor manual (FA 1); no frame, o número entre "−" e "+" não parece editável (L4).
 - **Só no Figma**: nada.
