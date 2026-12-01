@@ -49,7 +49,8 @@ Convenções do ADR-011: `/api/v1`, `{ data }` / `{ data, meta }`, JSON camelCas
 - **Sucesso:** `200`
 
   ```json
-  { "data": [{ "id": "uuid", "username": "tiago_trocas", "avatarUrl": null, "activeListingsCount": 1 }],
+  { "data": [{ "id": "uuid", "username": "tiago_trocas", "avatarUrl": null,
+    "location": { "city": "São Paulo", "state": "SP" }, "activeListingsCount": 12 }],
     "meta": { "page": 1, "pageSize": 8, "total": 1, "totalPages": 1 } }
   ```
 
@@ -69,9 +70,9 @@ Convenções do ADR-011: `/api/v1`, `{ data }` / `{ data, meta }`, JSON camelCas
 
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `src/domains/users/sellers.validator.ts` · `sellers.repository.ts` · `sellers.service.ts` + `.spec.ts` · `sellers.controller.ts` · `sellers.routes.ts` · `sellers.swagger.ts` · `sellers.module.ts` | busca pública de vendedores, com a contagem de anúncios ativos pelo `listingsService` | R3, R5, R7 |
-| `src/domains/marketplace/listings/listings.validator.ts` · `listings.repository.ts` · `listings.swagger.ts` | filtro `sellerId` | R4, R6 |
-| `src/routes.ts` | registra `sellersModule` | R3 |
+| `src/domains/marketplace/listings/public-sellers.{validator,repository,service,controller,routes,swagger,module}.ts` + `.service.spec.ts` | busca pública de vendedores, com a cidade do endereço principal (`seller-location.ts`) e a contagem dos anúncios que a listagem pública mostra | R3, R5, R7 |
+| `src/domains/marketplace/listings/public-listings.validator.ts` · `public-listings.repository.ts` · `public-listings.swagger.ts` | filtro `sellerId` | R4, R6 |
+| `src/routes.ts` | registra `publicSellersModule` | R3 |
 | `tests/integration/sellers.spec.ts` · `listings-public.spec.ts` | CA1–CA4 | R3–R7 |
 
 ## Frontend — `apps/cromocard-frontend`
@@ -84,7 +85,7 @@ Convenções do ADR-011: `/api/v1`, `{ data }` / `{ data, meta }`, JSON camelCas
 | `src/features/marketplace/listings/components/ActiveFilters/` | chip "Vendedor: <nome> ✕" que desfaz o filtro (`1226-1862`) | R4, R8 |
 | `src/features/marketplace/listings/pages/ExploreMarketplacePage/` | `sellerId` na URL e na consulta; vazio "Este vendedor não possui anúncios ativos." (`1226-2142`) | R4, R6, R8 |
 
-- **Rotas:** nenhuma nova; o vendedor escolhido vai na query do Explorar (`/marketplace?vendedor=<username>`).
+- **Rotas:** nenhuma nova; o vendedor escolhido vai na query do Explorar (`/marketplace?vendedorId=<uuid>&vendedor=<username>`): o id para a API e o nome para o botão e o chip.
 - **Estados:** `LoadingState` e `ErrorState`, como no Explorar.
 
 ## Testes
@@ -104,7 +105,9 @@ Convenções do ADR-011: `/api/v1`, `{ data }` / `{ data, meta }`, JSON camelCas
 
 ## Decisões técnicas
 
-- A busca de vendedores fica no domínio `users` (dono de `users`), e a contagem de anúncios vem do `listingsService`
-  (ADR-001: um domínio fala com o outro pelo service).
+- A busca de vendedores fica em `marketplace/listings` (revisto em 30/11/2026): a regra "tem anúncio ativo com estoque" é a
+  mesma da listagem pública (anúncio ativo, com estoque, vendedor ativo, carta visível), e assim fica num lugar só, sem um
+  domínio repetir a regra do outro. A resposta ganhou `location` (cidade e UF do endereço principal), que o frame `1226-1280`
+  mostra e o contrato antigo não trazia.
 - Os anúncios do vendedor são um filtro da listagem pública, para o perfil público e o Explorar usarem o mesmo cartão e a
   mesma regra de "ativo".
