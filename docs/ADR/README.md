@@ -102,6 +102,7 @@ ou no texto): isso não muda a decisão e mantém os links funcionando.
 | [079](ADR-079-notificacao-removida-pelo-usuario.md) | Backend | O usuário remove notificações da própria central (limpar tudo ou excluir uma) com soft delete, só as dele (substitui parcialmente o item 4 do 015) | Aceito |
 | [082](ADR-082-indices-de-busca-do-catalogo-com-pg-trgm.md) | Dados | Índices GIN com `pg_trgm` em `cards.name`, `number` e `code` e B-tree em `category_id` e `rarity_id`, todos parciais com `deleted_at IS NULL`, para a busca e os filtros do catálogo (resultado do teste de carga, 065) | Proposto |
 | [083](ADR-083-contagem-de-cartas-por-categoria-em-cache.md) | Backend | Contagem de cartas por categoria em cache de 60 s na `api`, limpo a cada escrita do catálogo (resultado do teste de carga, 065) | Proposto |
+| [087](ADR-087-upload-de-imagem-pelo-cliente.md) | Backend | O `POST /uploads` aceita também o `CUSTOMER`, com os limites do ADR-050 (4 MB), para as imagens das solicitações de carta e de álbum | Proposto |
 
 ## Modelo
 
