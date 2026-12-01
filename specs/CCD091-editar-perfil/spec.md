@@ -1,12 +1,12 @@
 # CCD091 — Editar Perfil
 
-- **Status:** Rascunho
+- **Status:** Aprovada
 - **Fase:** MVP (sem marca nas user stories do Painel Vendedor)
 - **User story:** #350 `CCD091-Editar Perfil`
 - **Caso de uso:** [91-editar-perfil.md](../../docs/Casos-De-Uso/91-editar-perfil.md)
 - **Atores:** Vendedor · **Pré-condições:** autenticado como `SELLER` e na tela "Meu Perfil"
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** —
+- **Aprovação:** Felipe Consulim (PO), 01/12/2026 — decisões L1–L8
 
 ## Objetivo
 
