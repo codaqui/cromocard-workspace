@@ -1,6 +1,6 @@
 # CCD013 — Visualizar Cartas
 
-- **Status:** Planejada
+- **Status:** Em implementação
 - **Fase:** MVP
 - **User story:** #119 `CCD013 -Visualizar Cartas`
 - **Caso de uso:** [13-visualizar-cartas.md](../../docs/Casos-De-Uso/13-visualizar-cartas.md)

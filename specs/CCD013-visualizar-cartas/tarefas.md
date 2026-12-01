@@ -7,29 +7,29 @@
 
 ## Backend — `apps/cromocard-backend`, branch `feature/119-visualizar-cartas`
 
-- [ ] **T1** · Criar consulta das cartas do álbum com o status da coleção — R3–R5, R9–R11 · CA1, CA2, CA4 · AB#1022
-  - Pronto quando: `album-detail.repository.ts` traz só cartas `ACTIVE` e não excluídas, a carta sem marcação vem
+- [x] **T1** · Criar consulta das cartas do álbum com o status da coleção — R3–R5, R9–R11 · CA1, CA2, CA4 · AB#1022
+  - Pronto quando: `collection-album-detail.repository.ts` traz só cartas `ACTIVE` e não excluídas, a carta sem marcação vem
     `MISSING` com 0, o preço médio só conta vendas (`SALE`) dos últimos 30 dias, a ordem é a natural do número e o
     validator e o erro `COLLECTION_ALBUM_NOT_FOUND` existem com o `.spec.ts` do validator.
-- [ ] **T2** · Criar service do detalhe do álbum da coleção — R1–R6, R9–R11 · CA1, CA2, CA5, CA9 · AB#1023
-  - Pronto quando: `album-detail.service.spec.ts` cobre CA1, CA2, CA5, CA9 (o `404` fora da coleção), as contagens, o
+- [x] **T2** · Criar service do detalhe do álbum da coleção — R1–R6, R9–R11 · CA1, CA2, CA5, CA9 · AB#1023
+  - Pronto quando: `collection-album-detail.service.spec.ts` cobre CA1, CA2, CA5, CA9 (o `404` fora da coleção), as contagens, o
     seletor e o preço em reais.
-- [ ] **T3** · Criar endpoints GET /collections/me/albums/:albumId e /:albumId/cards — R1, R9 · CA1, CA2, CA4–CA6, CA9–CA12 · AB#1024
+- [x] **T3** · Criar endpoints GET /collections/me/albums/:albumId e /:albumId/cards — R1, R9 · CA1, CA2, CA4–CA6, CA9–CA12 · AB#1024
   - Pronto quando: as rotas aparecem no `/docs`, o seed mostra subtítulo e variante nas cartas do "Copa do Mundo 2026"
     e `tests/integration/collection-album-detail.spec.ts` cobre CA1, CA2, CA4, CA5, CA6, CA9, CA10, CA11 e CA12.
 
 ## Frontend — `apps/cromocard-frontend`, branch `feature/119-visualizar-cartas`
 
-- [ ] **T4** [P] · Criar types, api, queries e labels do detalhe do álbum — R3–R5, R9, R10 · AB#1025
+- [x] **T4** [P] · Criar types, api, queries e labels do detalhe do álbum — R3–R5, R9, R10 · AB#1025
   - Pronto quando: o typecheck passa e os `.spec` de `album-detail.api`, `.queries`, `.labels` e `.format` cobrem as
     duas chamadas, a paginação, os rótulos (com "1 REPETIDA") e o número "#01".
-- [ ] **T5** · Criar cabeçalho, barra de abas, cartão em grade e linha em lista das cartas — R2, R4, R5, R8, R9, R11 · CA1, CA3, CA8 · AB#1026
+- [x] **T5** · Criar cabeçalho, barra de abas, cartão em grade e linha em lista das cartas — R2, R4, R5, R8, R9, R11 · CA1, CA3, CA8 · AB#1026
   - Pronto quando: os `.spec.tsx` do `AlbumCardTile`, do `AlbumCardRow` e do `AlbumDetailHeader` cobrem os campos, os
     selos e os controles sem ação (L12), e o print em 1280 px bate com o frame `1160-23696`.
-- [ ] **T6** · Criar página do detalhe do álbum com vazio, carregando e erro — R1, R2, R4, R6–R8, R10–R12 · CA1, CA3, CA5, CA7–CA12 · AB#1027
+- [x] **T6** · Criar página do detalhe do álbum com vazio, carregando e erro — R1, R2, R4, R6–R8, R10–R12 · CA1, CA3, CA5, CA7–CA12 · AB#1027
   - Pronto quando: `/albuns/:id` abre só para cliente e vendedor, `AlbumDetailPage.spec.tsx` cobre CA1, CA3, CA5, CA7,
     CA9, CA10, CA11 e CA12, e o print em 1280 px bate com o frame `1160-23696` e não quebra em 320/360/768/1024/1366/1920 px.
-- [ ] **T8** · Ligar o "+ Adicionar carta" ao modal Adicionar carta — R13 · CA13 · AB#119
+- [x] **T8** · Ligar o "+ Adicionar carta" ao modal Adicionar carta — R13 · CA13 · AB#119
   - Pronto quando: `AlbumDetailPage.spec.tsx` cobre CA13 (o modal abre e a busca vai com o `albumId`).
 
 ## Fechamento — workspace
