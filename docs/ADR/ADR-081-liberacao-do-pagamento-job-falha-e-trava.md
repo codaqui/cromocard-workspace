@@ -1,6 +1,6 @@
 # ADR-081 — Liberação do pagamento: job de hora em hora, falha registrada no pedido e trava da linha
 
-- **Status:** Proposto (aguardando validação do PO)
+- **Status:** Aceito (validado pelo PO, Felipe Consulim, em 2026-12-01)
 - **Data:** 2026-11-29
 - **Decisores:** Daniel Andrade, na especificação da CCD110 (Confirmar Entrega e Liberar Pagamento); a trava e o serviço
   único foram decididos na especificação da CCD111 (Gerenciar Pedidos e Pagamentos)
