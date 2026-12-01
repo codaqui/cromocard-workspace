@@ -31,8 +31,9 @@ o grupo "HOJE" passa a mostrar só as não lidas.
 - **Marcar todas** (R8): um `UPDATE … SET is_read = true WHERE user_id = … AND is_read = false AND deleted_at IS NULL
   RETURNING id`; a resposta traz os ids.
 - **Desfazer** (R10): `is_read = false` só nos ids recebidos que são do usuário, estão lidos e não foram removidos; até 500
-  ids.
-- **Limpar** (R4, R7): `updateMany` → `deleted_at = now()`; responde quantas saíram (`0` com a central vazia).
+  ids por chamada. Com mais de 500 marcadas, o frontend manda o `mark-unread` em lotes de 500 (decisão do PO, Felipe
+  Consulim, 30/11/2026, na revisão do Lucca em codaqui/cromocard-backend#61).
+- **Limpar** (R4, R7): `updateMany` → `deleted_at = now()`; responde `204` sem corpo, também com a central vazia; "Sua central já está vazia." é decidido na tela, pela contagem.
 - **Excluir uma** (R11): `updateMany` por `id` e `user_id`; nenhuma linha → `404 NOTIFICATION_NOT_FOUND`.
 - **HOJE** (R12): só no frontend: o grupo "HOJE" omite as lidas; as contagens vêm da API como hoje.
 
@@ -84,6 +85,9 @@ Convenções do ADR-011, com a central em `/me/notifications` (CCD053) e o `DELE
 
 - ADR-079 (soft delete pelo dono).
 - Marcar todas usa `UPDATE … RETURNING id` numa instrução só, para o "Desfazer" receber exatamente as que mudaram.
+- O `read-all` devolve todos os ids, sem limite, e o `mark-unread` aceita até 500 por chamada: o "Desfazer" do frontend
+  divide os ids em lotes de 500 (decisão do PO na revisão do Lucca em codaqui/cromocard-backend#61; as alternativas, limitar o "marcar todas" a 500 ou tirar o
+  limite do `mark-unread`, foram descartadas).
 
 ## Desvios durante o código
 
