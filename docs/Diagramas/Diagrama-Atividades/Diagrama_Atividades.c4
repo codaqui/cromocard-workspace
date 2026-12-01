@@ -1642,7 +1642,7 @@ views {
     appWeb -> cliente '2. exibe a lista de pedidos'
     cliente -> appWeb '3. seleciona Ver pedido'
     appWeb -> cliente '4. exibe o status, a linha do tempo com data e hora, o rastreio, o endereco, a carta, o vendedor e os valores'
-    appWeb -> cliente '5. com o pedido Entregue, mostra a data da liberacao, o botao Confirmar recebimento (CCD110) e o link Falar com o suporte'
+    appWeb -> cliente '5. com o pedido Entregue, mostra a data da liberacao e o botao Confirmar recebimento (CCD110); com o pedido Enviado ou Entregue, o aviso com o link Relatar problema (CCD110)'
   }
 
   dynamic view ccd078_mostrar_todas_cartas {
@@ -2286,19 +2286,21 @@ views {
     description '''
       **Ator:** Cliente (comprador), Sistema
       **Pre-condicao:** o pedido deve estar Enviado, com etiqueta gerada pelo Melhor Envio.
-      **Fluxo alternativo:** sem confirmacao nem problema relatado, o pagamento e liberado automaticamente 7 dias depois da entrega; Relatar problema (pedido Enviado ou Entregue, antes da liberacao) pede a descricao, suspende a liberacao automatica e marca o pedido para o administrador; pedido cancelado e reembolsado pelo administrador antes da liberacao nao transfere nada; falha na transferencia mantem o pedido Entregue, tenta de novo e aparece como pendente para o administrador.
+      **Fluxo alternativo:** sem confirmacao nem problema relatado, o job de hora em hora libera o pagamento 7 dias depois da entrega; pedido cancelado e reembolsado pelo administrador antes da liberacao nao transfere nada; falha na transferencia, conta do vendedor nao pronta ou cobranca ausente mantem o pedido Entregue, registra a falha, tenta de novo na hora seguinte e aparece como repasse pendente para o administrador; Relatar problema (pedido Enviado ou Entregue, antes da liberacao, uma vez so) pede a descricao, suspende so a liberacao automatica e marca o pedido para o administrador, sem e-mail; com o problema relatado, o comprador ainda pode confirmar o recebimento; os avisos de nao entrega e de etiqueta cancelada sao ignorados.
     '''
 
-    transportadora -> modPagamentos '1. avisa que a encomenda foi entregue (webhook order.delivered ou consulta do rastreio)'
-    modPagamentos -> bancoDados '1. marca o pedido como Entregue e calcula a data da liberacao'
-    modPagamentos -> modNotificacoes '2. avisa o comprador por e-mail, com a data da liberacao'
+    transportadora -> modPagamentos '1. avisa que a encomenda foi entregue (webhook order.delivered)'
+    modPagamentos -> bancoDados '1. marca o pedido Enviado como Entregue, com a data da entrega'
+    modPagamentos -> modNotificacoes '2. avisa o comprador por e-mail, com o numero do pedido e a data da liberacao'
     cliente -> appWeb '3. confere a carta e seleciona Confirmar recebimento no detalhe do pedido'
-    appWeb -> cliente '4. pede a confirmacao e avisa que o valor vai para o vendedor'
+    appWeb -> cliente '4. pede a confirmacao e avisa que o valor vai para o vendedor e que depois nao ha reembolso pela CromoCard'
     cliente -> appWeb '5. confirma'
     appWeb -> modPagamentos '6. solicita a liberacao'
+    modPagamentos -> bancoDados '6. trava o pedido e confere que esta Entregue e sem transferencia'
     modPagamentos -> gatewayPagamento '6. transfere ao vendedor o valor da carta menos a taxa de 5% (source_transaction do pagamento)'
-    modPagamentos -> bancoDados '6. marca o pedido como Concluido, com a taxa e o id da transferencia'
-    modPagamentos -> modNotificacoes '6. avisa o vendedor por e-mail'
+    modPagamentos -> bancoDados '6. marca o pedido como Concluido, com a taxa, o id da transferencia e a data da liberacao'
+    appWeb -> cliente '6. fecha a confirmacao, informa Recebimento confirmado e atualiza o detalhe'
+    modPagamentos -> modNotificacoes '7. avisa o vendedor por e-mail, com a carta, o valor, a taxa e o liquido'
   }
 
   dynamic view ccd111_gerenciar_pedidos_pagamentos {
