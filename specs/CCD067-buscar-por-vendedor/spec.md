@@ -1,6 +1,6 @@
 # CCD067 — Buscar por Vendedor
 
-- **Status:** Planejada
+- **Status:** Em implementação
 - **Fase:** MVP (era Futuro Marketplace; o filtro foi desenhado no Figma em 22/11/2026, ADR-069)
 - **User story:** #1335 `CCD067 - Buscar por Vendedor` (criada em 22/11/2026)
 - **Caso de uso:** [67-buscar-por-vendedor.md](../../docs/Casos-De-Uso/67-buscar-por-vendedor.md) · a CCD033, que duplicava este caso de uso, foi removida em 22/11/2026 (L1, ADR-069)

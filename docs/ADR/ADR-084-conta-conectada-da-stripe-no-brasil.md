@@ -1,6 +1,6 @@
 # ADR-084 — Conta conectada da Stripe no Brasil: Accounts v1, cartão junto das transferências e chave pelos dados
 
-- **Status:** Proposto (aguardando validação do PO)
+- **Status:** Aceito (validado pelo PO, Felipe Consulim, em 2026-11-30)
 - **Data:** 2026-11-30
 - **Decisores:** Daniel Andrade, no teste da CCD108 com a Stripe de verdade (modo de teste)
 - **Complementa:** ADR-066 (item 4)

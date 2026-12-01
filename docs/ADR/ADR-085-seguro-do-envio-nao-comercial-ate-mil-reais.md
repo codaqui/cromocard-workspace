@@ -1,6 +1,6 @@
 # ADR-085 — Seguro do envio não comercial limitado a R$ 1.000,00
 
-- **Status:** Proposto (aguardando validação do PO)
+- **Status:** Aceito (validado pelo PO, Felipe Consulim, em 2026-11-30)
 - **Data:** 2026-11-30
 - **Decisores:** Daniel Andrade, no teste da CCD109 com o sandbox do Melhor Envio
 - **Complementa:** ADR-067 (itens 3 e 4)

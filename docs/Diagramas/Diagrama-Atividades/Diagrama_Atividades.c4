@@ -1096,16 +1096,21 @@ views {
       **Ator:** Cliente
       **Pre-condicao:** estar autenticado e possuir um perfil cadastrado.
       **Fluxo alternativo:** sem conquistas, exibir "Nenhuma conquista obtida"; se a conquista
-      nao estiver mais disponivel, informar que os detalhes nao podem ser exibidos.
+      nao estiver mais disponivel, informar "Os detalhes desta conquista nao podem ser exibidos.";
+      uma vez por dia (job agendado, ADR-091), conceder as conquistas cujo criterio o usuario atingiu,
+      sem retirar as ja concedidas; no perfil publico, mostrar so as obtidas, sem o contador, e esconder
+      a secao quando nao houver nenhuma.
     '''
 
     cliente -> appWeb '1. acessa seu perfil'
     appWeb -> modPerfil '2. solicita as conquistas do usuario'
-    modPerfil -> bancoDados '2. identifica as conquistas obtidas'
+    modPerfil -> bancoDados '2. identifica as conquistas obtidas entre as cinco da plataforma'
     modPerfil -> appWeb '3. retorna a vitrine de conquistas'
-    appWeb -> cliente '3. apresenta a vitrine de conquistas no perfil'
+    appWeb -> cliente '3. apresenta as obtidas em destaque, as nao obtidas apagadas e o contador'
     cliente -> appWeb '4. seleciona uma conquista'
-    appWeb -> cliente '5. exibe os detalhes da conquista selecionada'
+    appWeb -> modPerfil '5. solicita os detalhes da conquista'
+    modPerfil -> bancoDados '5. busca nome, descricao, criterio e data de obtencao'
+    appWeb -> cliente '5. exibe os detalhes da conquista numa janela'
   }
 
   dynamic view ccd050_denunciar_perfil {

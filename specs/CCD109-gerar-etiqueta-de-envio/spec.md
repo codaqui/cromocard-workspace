@@ -6,7 +6,7 @@
 - **Caso de uso:** [109-gerar-etiqueta-de-envio.md](../../docs/Casos-De-Uso/109-gerar-etiqueta-de-envio.md)
 - **Atores:** Vendedor · **Pré-condições:** autenticado como `SELLER`, com um pedido Pago (`PAID`) ainda não enviado
 - **Data:** 2026-11-21 (decisões em 2026-11-29) · **Autor:** Daniel Andrade
-- **Aprovação:** Daniel Andrade, 2026-11-29
+- **Aprovação:** Daniel Andrade, 2026-11-29 (decisões L1–L22); validada pelo PO (Felipe Consulim, 30/11/2026) na revisão de codaqui/cromocard-workspace#86
 
 ## Objetivo
 
@@ -161,6 +161,6 @@ Frames conferidos de novo em 29/11/2026 pelo Playwright (prints em `.playwright-
 | L17 | Conteúdo dos cartões | Aguardando envio = `PAID`; Em trânsito = `SHIPPED` com as transportadoras; Entregues no mês, com "+<n> esta semana"; Valor retido = carta menos a taxa dos `PAID`, `SHIPPED` e `DELIVERED`; os cartões não seguem o período. Daniel, 29/11/2026 | `109`, FP 2 e FA 10; R14 |
 | L18 | Nome do comprador ("Ana Beatriz L." e "Pedro H. Santos" no frame) | Os nomes e a inicial do último sobrenome na lista e no topo do modal; o nome completo só no endereço. Daniel, 29/11/2026 | `109`, FP 2 e 4; R23 |
 | L19 | Itens do menu "Vendedor" | Só "Pedidos e envios" nesta spec; "Meus anúncios" e "Financeiro" com as suas user stories. Daniel, 29/11/2026 | R24; Fora do escopo |
-| L20 | Quem ajusta o Figma nas diferenças decididas? | O próprio time, pelo Playwright, sem depender do Gabriel. Daniel, 29/11/2026 | Telas (Figma) |
+| L20 | Quem ajusta o Figma nas diferenças decididas? | O time ajustou os frames `675-7139`, `675-7788`, `1112-9466` e `1160-2268` pelo Playwright, e o Gabriel confere antes do merge; daqui para frente, os ajustes no Figma são do Gabriel. Daniel, 29/11/2026; decisão do PO na revisão do #86 (30/11/2026) | Telas (Figma) |
 | L21 | E-mail ao comprador e códigos de erro | Como na CCD072: o e-mail sai sempre, sem depender das preferências; reaproveita `404 ORDER_NOT_FOUND`, `422 INVALID_ORDER_STATUS` e `502 SHIPPING_PROVIDER_ERROR`; novos `422 SHIPPING_LABEL_REJECTED` e `422 SENDER_DATA_REQUIRED`. Daniel, 29/11/2026 | R7, R20; plano.md |
 | L22 | O Melhor Envio recusa seguro acima de R$ 1.000,00 em envio não comercial (E-CRT-0001, visto no teste com o sandbox em 30/11/2026) | Seguro até R$ 1.000,00 na cotação e na etiqueta; o valor declarado continua o preço da carta, e a carta mais cara viaja com seguro parcial. Daniel, 30/11/2026 | R5; ADR-085 |
