@@ -4,7 +4,7 @@
 - **Fase:** MVP
 - **User story:** #117 `CCD011-Remover Álbum`
 - **Caso de uso:** [11-remover-album.md](../../docs/Casos-De-Uso/11-remover-album.md)
-- **Atores:** Cliente · **Pré-condições:** autenticado, selecionando a opção de remoção nas configurações do álbum
+- **Atores:** Cliente · **Pré-condições:** autenticado, com o menu de opções de um álbum da coleção aberto, no detalhe do álbum ou no cartão em "Meus álbuns"
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
 - **Aprovação:** —
 
@@ -50,7 +50,7 @@
 - **CA1** (R2, R3) — **Dado** o cliente no álbum "Copa do Mundo 2026", **quando** ele abre o menu de opções e seleciona a remoção, **então** vê o modal de confirmação avisando que as marcações das cartas do álbum serão perdidas.
 - **CA2** (R4, R5) — **Dado** o modal aberto, **quando** o cliente confirma, **então** a API responde com sucesso, `user_albums` do álbum e as `collection_cards` das cartas dele ficam com `deleted_at` preenchido, o álbum continua no catálogo e a lista de álbuns aparece sem ele, com os indicadores atualizados.
 - **CA3** (R4) — **Dado** um cliente com cartas marcadas em dois álbuns, **quando** remove um deles, **então** as marcações do outro álbum não mudam.
-- **CA4** (R6) — **Dado** o modal aberto, **quando** o cliente seleciona "Cancelar", **então** o modal fecha e o álbum e as marcações continuam iguais.
+- **CA4** (R6) — **Dado** o modal aberto, **quando** o cliente seleciona "Cancelar" ou o "✕", **então** o modal fecha e o álbum e as marcações continuam iguais.
 - **CA5** (R1) — **Dado** um álbum que não está na coleção do cliente, **quando** ele chama a remoção pela API, **então** recebe `404`; sem login, recebe `401`.
 - **CA6** (R7) — **Dado** a API fora do ar, **quando** o cliente confirma a remoção, **então** vê a mensagem de erro e o álbum continua na lista.
 - **CA7** (R8) — **Dado** a tela implementada aberta em 1280 px com os mesmos dados do frame, **quando** o print dela é comparado lado a lado com o print do frame `1160-26090` (menu do álbum aberto), **então** não há diferença de layout, medida, espaçamento, cor, fonte, texto, ícone ou imagem; e em 375, 768 e 1024 px o mesmo design se adapta sem quebra, corte nem rolagem horizontal.
@@ -78,13 +78,14 @@
   - Menu do álbum — a opção se chama "Remover da minha coleção"; o caso de uso a chama de "Remover Álbum" (L2).
   - O modal aparece sobre "Meus álbuns", mas o único menu aberto no Figma é o do detalhe do álbum; o menu "⋮" do cartão em "Meus álbuns" não tem frame aberto (L3).
 - **Só no Figma** (faz sentido implementar? decisão em Lacunas e decisões): "✕" no modal (L9).
-- **O que falta no Figma** (implementar mesmo assim, no estilo da tela): R7 mensagem de erro ao remover.
+- **O que falta no Figma** (implementar mesmo assim, no estilo da tela): R7 mensagem de erro ao remover; R10 aviso "Álbum removido da sua coleção" (L6); o "⋮" do cartão aberto em "Meus álbuns" (L3).
 
 ## Fora do escopo
 
 - "Resetar progresso", a outra opção do mesmo menu — CCD035.
 - Adicionar o álbum de novo à coleção — CCD022 e página pública do álbum (EA-002-01).
 - Lista de álbuns — CCD008.
+- Mudar os anúncios (`listings`) com cartas do álbum removido: eles continuam como estão (L7).
 
 ## Lacunas e decisões
 
