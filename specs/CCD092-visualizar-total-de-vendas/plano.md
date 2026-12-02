@@ -1,124 +1,113 @@
 # Plano — CCD092 Visualizar Total de Vendas
 
-> Plano feito com a spec em Rascunho, a pedido do Daniel (22/11/2026): revisar depois que o PO decidir as lacunas.
-
-- **Spec:** [spec.md](spec.md), em Rascunho (lacunas L1–L7 pendentes)
-- **Repositórios:** backend · frontend (lidos da branch `feature/336-remove-tipo-categoria` dos dois apps)
-- **Data:** 2026-11-22 · **Autor:** Daniel Andrade
+- **Spec:** [spec.md](spec.md), aprovada em 2026-12-01
+- **Repositórios:** backend · frontend (lidos do `origin/develop` dos dois apps, em 01/12/2026)
+- **Data:** 2026-12-01 · **Autor:** Felipe Consulim (revisão do plano do Daniel, de 22/11/2026, com as decisões do PO)
 
 ## Solução
 
-A Visão geral do vendedor (`/vendedor`, criada pela CCD108) ganha o filtro de período, os cartões de métricas, o gráfico
-"Vendas e faturamento por dia" e os destaques, todos de `GET /api/v1/me/sales-summary`. O backend soma os pedidos vendidos
-do vendedor no período (status da L1, data `paid_at` da L2) e devolve os totais e a série por dia. Sem vendas, a tela mostra
-as métricas zeradas com a mensagem do gráfico conforme o estado da conta Stripe (CCD108).
+A Visão geral do vendedor (`/vendedor`, `SellerOverviewPage`) ganha o seletor de período (R8) e, abaixo dele, os cartões
+"Total de Vendas" (com a variação), "Liberado no mês" e "Anúncios Ativos", o gráfico "Vendas e faturamento por dia" com a
+faixa de destaques, e o ranking da CCD093, que passa a receber o período escolhido. Os números vêm de
+`GET /api/v1/me/sales-summary`, no domínio `marketplace/seller-metrics` que a CCD093 criou, com o mesmo período (padrão
+"Este Mês", pela data `paid_at`) e a mesma regra de venda (pedidos `PAID`, `SHIPPED`, `DELIVERED` e `COMPLETED`).
 
 ## Dependências
 
-- **CCD108:** a página `SellerOverviewPage`, o grupo "Vendedor" do menu e `GET /api/v1/me/stripe-account`, que escolhe a
-  mensagem das métricas zeradas (`1112-9866`, `1112-10347` ou a da L5).
-- **CCD072 (ou CCD097, a que entrar primeiro):** a migration `create_orders_table`; aqui só se lê. O seed de pedidos vem do
-  seed do marketplace da CCD097 e ganha pedidos do vendedor do seed.
-- **CCD084:** `listings`, para o cartão "Anúncios Ativos" (depende da L3).
-- **CCD093:** usa o mesmo período e o mesmo domínio; entra depois desta.
+- **CCD093** (no `develop`): `seller-metrics.period.ts`, `seller-metrics.validator.ts`, `SOLD_ORDER_STATUSES` e o bloco
+  `TopCardsTable`, que já aceita a prop `period`.
+- **CCD076** (no `develop`): `ActiveListingsIndicator` e os totais de `GET /me/listings` (ativos, pausados, esgotados).
+- **CCD108** (no `develop`): `SellerOverviewPage` e os avisos da conta Stripe, que mostram o vazio de quem não tem conta pronta.
 
 ## Dados
 
 | Tabela | Já no `schema.prisma`? | Migration | Observação |
 |---|---|---|---|
-| `orders` | não | — (CCD072/CCD097) | só leitura: `seller_id`, `status`, `items_amount`, `quantity`, `platform_fee`, `paid_at`, `released_at` |
-| `listings` | não | — (CCD084) | só leitura: `status`, `available_quantity` (depende da L3) |
+| `orders` | sim | — | `seller_id`, `status`, `quantity`, `items_amount`, `paid_at`, `released_at` (R3, R9, R11) |
 
-Nenhuma coluna nova.
+Nenhuma tabela nem coluna nova.
 
 ## Regras
 
-- **Venda** (R3, depende da L1): pedido do vendedor com status `PAID`, `SHIPPED`, `DELIVERED` ou `COMPLETED`, não excluído;
-  soma `items_amount` e conta pedidos ("vendas concluídas"); unidades = soma de `quantity`.
-- **Período** (depende da L2): `today`, `7d`, `month` (padrão, do dia 1 do mês até agora), `1y` ou `from`/`to`, por
-  `paid_at`, no fuso de Brasília, como o `dashboard.period.ts` do BackOffice.
-- **Série por dia** (R5): um ponto por dia do período, com zero nos dias sem venda.
-- **Cartões extras** (depende da L3): "Liberado no mês" = líquido (`items_amount − platform_fee`) dos `COMPLETED` com
-  `released_at` no mês; "A liberar" = líquido dos `PAID`, `SHIPPED` e `DELIVERED`; "Anúncios Ativos" com pausados e
-  esgotados. "Visualizações" sai.
-- **Destaques** (depende da L4): variação contra o período anterior de mesma duração, melhor dia e vendas de hoje; "Taxa de
-  Liquidez" sai.
-- **Zerado** (R6, depende da L5): conta não conectada ou `PENDING` → mensagem de `1112-9866`; `VERIFYING` → `1112-10347`;
-  `READY` e sem vendas → "Nenhuma venda no período. Crie seu primeiro anúncio para começar a vender." com "Criar Novo
-  Anúncio".
+- **Vendas** (R3, L1): pedidos do vendedor com `status` em `SOLD_ORDER_STATUSES`, sem `deleted_at`, com `paid_at` no
+  período. Total = soma de `items_amount`; vendas concluídas = número de pedidos; unidades = soma de `quantity`.
+- **Variação** (R11): total do período contra o do período anterior de mesma duração; `null` sem venda no anterior.
+- **Liberado** (R9): pedidos `COMPLETED` com `released_at` no período; **a liberar**: pedidos `PAID`, `SHIPPED` ou
+  `DELIVERED` (pagos e ainda sem `released_at`), sem filtro de período.
+- **Gráfico** (R5): um ponto por dia do período (fuso de Brasília), com faturamento e unidades; dias sem venda valem 0.
+- **Destaques** (R11): melhor dia = o dia de maior faturamento no período (`null` sem venda); hoje = unidades e
+  faturamento do dia corrente.
+- **Vazio** (R6): `hasSalesEver` (o mesmo da CCD093) separa "nunca vendeu" de "sem venda no período"; o incentivo da
+  conta pronta aparece quando não há venda no período.
 
 ## Contrato da API
 
-Convenções do ADR-011: `/api/v1`, `{ data }`, JSON camelCase, dinheiro como string decimal, erros `{ error, message,
-details? }`.
+Convenções do ADR-011: `/api/v1`, `{ data }`, JSON camelCase, dinheiro como string decimal, datas ISO.
 
-### `GET /api/v1/me/sales-summary` — R1–R6
+### `GET /api/v1/me/sales-summary` — R1, R3, R5, R8, R9, R11
 
-- **Acesso:** `authenticate` + `authorize('SELLER')`; só os pedidos com `seller_id` do token.
-- **Entrada:** `period` (`today` \| `7d` \| `month` \| `1y`, padrão `month`) ou `from` e `to` (datas ISO, `to` ≥ `from`).
+- **Acesso:** `authenticate` + `authorize('SELLER')`
+- **Entrada (query):** `period` (`today` \| `7d` \| `month` \| `1y`, padrão `month`) ou `from` e `to` (ISO 8601).
 - **Sucesso:** `200`
 
   ```json
   { "data": {
-    "range": { "from": "2026-11-01T03:00:00Z", "to": "2026-11-22T15:00:00Z" },
-    "totalSales": "600.00", "completedSales": 3, "unitsSold": 3, "variation": 0.184,
-    "released": "1540.00", "toRelease": "380.00",
-    "listings": { "active": 14, "paused": 2, "soldOut": 3 },
-    "bestDay": { "date": "2026-11-12", "revenue": "300.00", "units": 1 },
-    "today": { "sales": 0, "revenue": "0.00" },
-    "daily": [{ "date": "2026-11-01", "revenue": "0.00", "units": 0 }]
-  } }
+      "range": { "from": "2026-11-01T03:00:00.000Z", "to": "2026-12-01T15:00:00.000Z" },
+      "sales": { "revenue": "600.00", "count": 3, "units": 4, "variationPercent": 20 },
+      "payouts": { "released": "300.00", "pending": "200.00" },
+      "daily": [{ "date": "2026-11-01", "revenue": "0.00", "units": 0 }],
+      "highlights": { "bestDay": { "date": "2026-11-28", "revenue": "300.00", "units": 2 },
+                      "today": { "revenue": "100.00", "units": 1 } },
+      "hasSalesEver": true } }
   ```
 
-  `variation` é `null` quando o período anterior não tem vendas; `bestDay` é `null` sem vendas.
-
-- **Erros:**
-
-  | Status | `error` | Quando | Requisito |
-  |---|---|---|---|
-  | 400 | `VALIDATION_ERROR` | período inválido ou `to` antes de `from` | R3 |
-  | 401 / 403 | `UNAUTHORIZED` / `FORBIDDEN` | sem token / papel diferente de `SELLER` | R1 |
+- **Erros:** `400 VALIDATION_ERROR` (período ou intervalo inválidos) — R8; `401 UNAUTHORIZED`, `403 FORBIDDEN` — R1.
 
 ## Backend — `apps/cromocard-backend`
 
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `src/domains/marketplace/seller-metrics/seller-metrics.{validator,period,repository,service,controller,routes,swagger}.ts` + `seller-metrics.module.ts` (`basePath: '/me'`) | período, somas, série por dia, cartões e destaques | R1, R3–R6 |
-| `src/shared/utils/time-zone.ts` | início do mês no fuso de Brasília, se ainda não houver | R3 |
-| `database/seeds/data/orders.json` (CCD097) | pedidos do vendedor do seed em todos os status, em dias diferentes do mês, e de outro vendedor | R3 |
-| `src/routes.ts` | registra o módulo | R1 |
+| `database/seeds/data/marketplace.json` | um pedido da Elisa liberado no mês e um pago ainda não liberado | R9 |
+| `src/domains/marketplace/seller-metrics/seller-metrics.validator.ts` | `salesSummaryQuerySchema` (o período, sem `sort`) | R8 |
+| `seller-metrics.repository.ts` | vendas por dia (`$queryRaw` agrupando `paid_at` no fuso de Brasília), soma do período anterior, liberado e a liberar | R3, R5, R9, R11 |
+| `seller-sales.service.ts` (+ `.spec.ts`) | monta o resumo: total, variação, liberado, série diária com os dias vazios, melhor dia e hoje | R3–R6, R9, R11 |
+| `seller-metrics.controller.ts` · `.routes.ts` · `.swagger.ts` · `seller-sales.module.ts` | rota `/me/sales-summary` | R1 |
+| `src/routes.ts` | registra o `sellerSalesModule` | R1 |
+| `tests/integration/marketplace/seller-sales-summary.spec.ts` | integração do resumo | CA1, CA2, CA5, CA11–CA13 |
 
 ## Frontend — `apps/cromocard-frontend`
 
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `src/components/PeriodFilter/` | opção "Este Mês" (`month`) ao lado das que já existem, sem mudar as telas do BackOffice | R3 |
-| `src/features/marketplace/seller-dashboard/seller-dashboard.{types,api,queries,format,labels}.ts` | resumo de vendas, moeda, datas e as mensagens do zerado | R3–R6 |
-| `components/SalesKpiCards/` | "VOLUME FINANCEIRO / Total de Vendas" com a variação e "<n> vendas concluídas", "LIQUIDAÇÃO / Liberado no mês" e "INVENTÁRIO / Anúncios Ativos" (L3) | R4, R7 |
-| `components/SalesChart/` | "Vendas e faturamento por dia" com o alternador "Faturamento (R$)" / "Unidades Vendidas" sem recarregar (CA4), o balão "Melhor dia" e a mensagem do zerado | R5, R6, R7 |
-| `components/SalesHighlights/` | "Melhor Dia do Mês" e "Vendas Realizadas Hoje" (L4) | R5, R7 |
-| `pages/SellerOverviewPage/` (CCD108) | título "Visão geral", subtítulo, filtro de período com "Intervalo: …", cartões, gráfico e destaques; "Ver Loja Pública" leva ao perfil público (L7) | R2, R6, R7 |
+| `src/components/PeriodFilter/` | prop `options` com as opções de cada tela e o rótulo do intervalo; o admin continua com as dele | R8 |
+| `src/features/marketplace/seller-metrics/seller-metrics.{types,api,queries,labels}.ts` | resumo de vendas, opções do período ("Hoje", "Últimos 7 dias", "Este Mês", "1 Ano", "Personalizado") e o texto do incentivo | R3–R6, R8, R9, R11 |
+| `components/SalesSummaryCards/` | cartões "Total de Vendas" (com a variação e "<n> vendas concluídas"), "Liberado no mês" ("A liberar: …") e o "Anúncios Ativos" do `ActiveListingsIndicator` no formato de cartão | R4, R9, R10 |
+| `components/SalesChart/` | "Vendas e faturamento por dia", alternador "Faturamento (R$)" / "Unidades Vendidas", destaques "Melhor Dia do Mês" e "Vendas Realizadas Hoje", balão "Melhor dia" e o vazio com "Criar Novo Anúncio" | R5, R6, R11 |
+| `components/SellerDashboard/` | seletor de período, cartões, gráfico e `TopCardsTable` com o mesmo período | R2, R8 |
+| `seller-account/pages/SellerOverviewPage/` | troca o `ActiveListingsIndicator` e o `TopCardsTable` soltos pelo `SellerDashboard` | R2 |
 
-- **Estados:** `LoadingState` nos cartões e no gráfico e `ErrorState` com "Tentar de novo" (CA6); zerado como nos frames
-  `1112-9866` e `1112-10347`.
-- **Componentes reaproveitados:** `KpiCard`, `PeriodFilter`, `Tabs`, `Badge`, `LoadingState`, `ErrorState`, `Button`; o
-  gráfico segue o do Dashboard do BackOffice (`features/admin/dashboard/components`).
+- **Componentes reaproveitados:** `PeriodFilter`, `KpiCard`, `LoadingState`, `ErrorState`, `ActiveListingsIndicator`,
+  `TopCardsTable` e o gráfico de área já usado no dashboard do admin (CCD096).
 
 ## Testes
 
 | Critério | O que o teste verifica | Onde |
 |---|---|---|
-| CA1 | 3 vendas de R$ 100, 200 e 300 somam R$ 600,00, "3 vendas concluídas", e a série tem as 3; venda de outro vendedor fica fora | `seller-metrics.service.spec.ts` · `tests/integration/marketplace/seller-metrics.spec.ts` · `SellerOverviewPage.spec.tsx` |
-| CA2 | `CANCELED` e `AWAITING_PAYMENT` não entram | `seller-metrics.service.spec.ts` · integração |
-| CA3 | conta pronta e sem vendas: R$ 0,00, 0 vendas, gráfico vazio e o incentivo | `SellerOverviewPage.spec.tsx` |
-| CA4 | o alternador troca faturamento e unidades sem nova chamada | `SalesChart.spec.tsx` |
+| CA1 | 3 vendas de R$ 100, R$ 200 e R$ 300 somam R$ 600 e "3 vendas concluídas"; outro vendedor fica fora | `seller-sales.service.spec.ts` · integração · `SalesSummaryCards.spec.tsx` |
+| CA2 | `CANCELED` e `AWAITING_PAYMENT` ficam fora | integração |
+| CA3, CA14 | vazio: sem conta pronta, os avisos da CCD108; com a conta pronta, o incentivo e "Criar Novo Anúncio" | `SalesChart.spec.tsx` |
+| CA4 | o alternador troca faturamento e unidades | `SalesChart.spec.tsx` |
 | CA5 | `401` sem token; `403` para `CUSTOMER` e `ADMIN` | integração |
-| CA6 | carregamento e erro com nova tentativa | `SellerOverviewPage.spec.tsx` |
-| CA7–CA9 | print em 1280 px igual aos frames `492-2007`, `1112-9866` e `1112-10347`, sem quebra em 375/768/1024 px | revisão visual (`/cromocard-revisor`) |
-| CA10 | frame `675-8493` (Financeiro e extrato): depende da L6; com a proposta, a tela vira caso de uso novo e o CA10 sai desta spec | — |
+| CA6 | carregamento e erro com "Tentar de novo" | `SellerDashboard.spec.tsx` |
+| CA11 | trocar o período muda cartões, gráfico e ranking; "Este Mês" é o padrão | `SellerDashboard.spec.tsx` · integração |
+| CA12 | liberado R$ 300 e a liberar R$ 200 | `seller-sales.service.spec.ts` · integração |
+| CA13 | variação +20%, melhor dia e vendas de hoje | `seller-sales.service.spec.ts` · `SalesChart.spec.tsx` |
+| CA7–CA9 | print em 1280 px igual aos frames `492-2007`, `1112-9866` e `1112-10347`, sem quebra em 375/768/1024 px | validação no navegador (`/cromocard-desenvolver`, fases 6 e 7) |
 
 ## Decisões técnicas
 
-- As métricas vêm num endpoint só, porque cartões, gráfico e destaques usam o mesmo período e a mesma consulta; o ranking
-  da CCD093 fica em endpoint próprio, porque tem ordenação e limite.
-- As somas são feitas no banco (`groupBy` por dia em `paid_at`, no fuso de Brasília) e o backend completa os dias sem venda.
+- O resumo fica num service próprio (`seller-sales.service.ts`), no mesmo domínio e com o mesmo período e a mesma regra de
+  venda da CCD093, para o ranking e os cartões mostrarem o mesmo recorte.
+- O `PeriodFilter` ganha a prop `options` em vez de um componente novo, para o admin e o vendedor usarem o mesmo controle.
+
+Nenhuma decisão de arquitetura nova: não há ADR a propor.
