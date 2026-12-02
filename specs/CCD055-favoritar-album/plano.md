@@ -25,7 +25,7 @@ pública do álbum (`1160-1845`) é da CCD002, que monta o botão quando existir
 - **CCD054** (frontend, `feature/1308-limpar-central-de-notificacoes`): o `Toast` com `action`, o "Desfazer" do frame
   `675-11716`.
 - **CCD002** (Felipe): a página pública do álbum (`CatalogAlbumPage`, `/catalogo/albuns/:id`), que monta o
-  `FavoriteButton` (L10; L16 da CCD002) e é o destino de "Abrir álbum" (L11). Até ela entrar, `underConstructionRoute`.
+  `FavoriteButton` (L10; L22 da CCD002) e é o destino de "Abrir álbum" (L11). Até ela entrar, `underConstructionRoute`.
 - **CCD013 / CCD008**: o álbum na coleção (`/albuns/:albumId`), destino de "Faltantes" (L5). Até a CCD013 entrar,
   `underConstructionRoute`.
 - **CCD007**: `collections`, `user_albums` e a regra das cartas possuídas (`OWNED_STATUSES` em
