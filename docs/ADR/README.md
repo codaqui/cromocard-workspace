@@ -117,6 +117,7 @@ ou no texto): isso não muda a decisão e mantém os links funcionando.
 | [094](ADR-094-qr-code-do-link-gerado-no-navegador.md) | Frontend | O QR Code do link público do álbum é gerado no navegador pela biblioteca `qrcode`, embrulhada num componente só (`ShareQrCode`), sem serviço externo (CCD020, R13) | Proposto |
 | [095](ADR-095-carta-do-album-aceita-subcategoria-da-franquia.md) | Dados | A carta com álbum aceita a franquia do álbum ou uma subcategoria dela (seleção, time), para o filtro por seleção da CCD034 (complementa o item 2 do 064) | Aceito |
 | [096](ADR-096-silenciar-grupo-ate-reativar-com-data-distante.md) | Dados | "Até eu reativar" do silêncio de grupo grava a data fixa `9999-12-31T23:59:59Z` em `group_members.muted_until`, sem coluna nova; silenciado é `muted_until > now()` (CCD041) | Proposto |
+| [097](ADR-097-privacidade-da-colecao-so-em-collections-is-public.md) | Dados | A privacidade da coleção fica só em `collections.is_public` (default `false`); saem `profiles.portfolio_privacy` e o enum `privacy`, e as consultas públicas usam `isCollectionVisibleTo` (CCD051, L1 e L2) | Proposto |
 ## Modelo
 
 ```markdown
