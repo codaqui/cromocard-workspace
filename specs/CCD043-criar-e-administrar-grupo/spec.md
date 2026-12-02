@@ -1,12 +1,12 @@
 # CCD043 — Criar e Administrar Grupo
 
-- **Status:** Aprovada (Felipe Consulim, PO, em 01/12/2026, repassado pelo Gabriel)
+- **Status:** Aprovada
 - **Fase:** MVP
 - **User story:** #146 `CCD043 - Criar e Administrar Grupo`
 - **Caso de uso:** [43-criar-e-administrar-grupo.md](../../docs/Casos-De-Uso/43-criar-e-administrar-grupo.md)
 - **Atores:** Cliente (Administrador do Grupo) · **Pré-condições:** usuário autenticado; para administrar, ser administrador do grupo
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** —
+- **Aprovação:** Felipe Consulim (PO), 01/12/2026, com as decisões das lacunas; aprovação repassada por Gabriel Nascimento
 
 ## Objetivo
 

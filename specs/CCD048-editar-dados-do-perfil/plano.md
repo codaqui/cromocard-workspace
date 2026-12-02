@@ -155,9 +155,10 @@ ZipCodeLookup = { zipCode, street, neighborhood, city, state }
 
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `src/domains/users/users.validator.ts` | `updateMeSchema` (`name`, `username` sem `null`, `phone` e `bio` com `null`, `bio` até 300) | R4, R5, R18, R23 |
-| `users.repository.ts` · `users.service.ts` + `users.service.spec.ts` | `findMe` com `profile`; `updateMe` (`users` e `upsert` de `profiles` na mesma transação, `409 USERNAME_TAKEN`); `setAvatar` e `removeAvatar` | R3–R7, R9, R18, R19, R23 |
-| `users.controller.ts` · `users.routes.ts` · `users.swagger.ts` | `PATCH /me` com o schema novo e `authorize('CUSTOMER', 'SELLER')`; `POST /me/avatar` com o `parseSingleFile`; `DELETE /me/avatar` | R1, R4, R9, R10, R19 |
+| `src/domains/users/profile/profile.validator.ts` + `.spec.ts` | `updateMeSchema` (`name`, `username` sem `null` nem vazio, `phone` e `bio` com `null`, `bio` até 300), reaproveitando o `usernameSchema` e o `phoneSchema` exportados do `users.validator.ts` | R4, R5, R18, R23 |
+| `profile/profile.repository.ts` · `profile.service.ts` + `profile.service.spec.ts` | `findMe` com `profile`; `updateMe` (`users` e `upsert` de `profiles` na mesma transação, `409 USERNAME_TAKEN`); `uploadAvatar` e `removeAvatar`. Subpasta própria, como a `addresses/`: o `UsersService` e o `UsersController` já estão no limite de tamanho e de parâmetros | R3–R7, R9, R18, R19, R23 |
+| `profile/profile.controller.ts` · `profile.swagger.ts` · `users.routes.ts` · `users.module.ts` | as rotas de `/me` continuam no `users.routes.ts`, antes do `/:id` do admin, ligadas ao `ProfileController`: `GET /me`; `PATCH /me` com `authorize('CUSTOMER', 'SELLER')`; `POST /me/avatar` com o `parseSingleFile`; `DELETE /me/avatar`. Saem o `getMe`/`updateMe` do `UsersController`, o `UsersService.update` e o `updateUserSchema`, que ficam sem uso | R1, R4, R9, R10, R19 |
+| `src/domains/users/users.select.ts` | o `userProfileSelect`, que o `users.repository.ts` e o `profile.repository.ts` usam (o lint barra importar um `.repository` de outra pasta) | R3, R4 |
 | `src/domains/uploads/uploads.service.ts` · `uploads.validator.ts` + `uploads.service.spec.ts` | `uploadAvatar(userId, content)` na pasta `avatars/<userId>`, sem abrir a rota genérica de upload | R9, R10 |
 | `src/domains/users/addresses/addresses.validator.ts` | `isPrimary` no create; `updateAddressSchema` (parcial, `isPrimary` só `true`); `addressIdParamSchema` | R12, R13, R14 |
 | `addresses.errors.ts` | `PrimaryAddressRequiredError` (`422`) | R16 |
@@ -165,7 +166,7 @@ ZipCodeLookup = { zipCode, street, neighborhood, city, state }
 | `addresses.service.ts` + `addresses.service.spec.ts` | `create` com `isPrimary`; `update` (substitui quando usado em pedido); `makePrimary`; `remove` com o `422` do principal | R13–R16, R21, R22 |
 | `addresses.controller.ts` · `addresses.routes.ts` · `addresses.swagger.ts` | `PATCH /addresses/:id`, `POST /addresses/:id/make-primary`, `DELETE /addresses/:id` | R1, R13–R16 |
 | `src/providers/zip-code/zip-code.provider.ts` · `viacep.zip-code-provider.ts` · `brasilapi.zip-code-provider.ts` · `fallback.zip-code-provider.ts` · `fake.zip-code-provider.ts` · `zip-code.factory.ts` · `zip-code.errors.ts` + `.spec.ts` de cada | interface `lookup`, os dois serviços com timeout, o ViaCEP com o BrasilAPI de reserva, o fake dos testes e os erros `404`/`503` | R20 |
-| `src/config/env.ts` · `.env.example` | `ZIP_CODE_DRIVER` (`fake` \| `viacep`, padrão `fake`; `viacep` obrigatório em homolog e produção, como o frete) | R20 |
+| `src/config/env.ts` · `.env.example` | `ZIP_CODE_DRIVER` (`fake` \| `viacep`, padrão `viacep`; `fake` só no `.env.test`; `viacep` obrigatório em homolog e produção) (L25) | R20 |
 | `src/domains/zip-codes/zip-codes.{validator,controller,routes,swagger,module}.ts` · `src/routes.ts` | `GET /zip-codes/:zipCode` e o registro do módulo | R20 |
 | `tests/integration/users-profile.spec.ts` · `marketplace/addresses.spec.ts` (ampliado) · `zip-codes.spec.ts` | perfil, foto, endereços e CEP com Supertest | R1, R4–R7, R9–R16, R18–R23 |
 
@@ -194,9 +195,9 @@ Na feature `src/features/users/` (o modelo).
 
 | Critério | O que o teste verifica | Onde |
 |---|---|---|
-| CA1 | `bio` gravada e o aviso "Perfil atualizado" | `users.service.spec.ts` · `users-profile.spec.ts` · `PersonalInfoForm.spec.tsx` |
+| CA1 | `bio` gravada e o aviso "Perfil atualizado" | `profile.service.spec.ts` · `users-profile.spec.ts` · `PersonalInfoForm.spec.tsx` |
 | CA2 | nome vazio: `400` com `name` e o rótulo em vermelho | `users-profile.spec.ts` · `PersonalInfoForm.spec.tsx` |
-| CA3 | `409 USERNAME_TAKEN` e "Este nome de usuário já está em uso" | `users.service.spec.ts` · `users-profile.spec.ts` · `PersonalInfoForm.spec.tsx` |
+| CA3 | `409 USERNAME_TAKEN` e "Este nome de usuário já está em uso" | `profile.service.spec.ts` · `users-profile.spec.ts` · `PersonalInfoForm.spec.tsx` |
 | CA4 | "Descartar" volta aos valores gravados | `PersonalInfoForm.spec.tsx` |
 | CA5 | JPG de 2 MB grava `avatar_url`; GIF `400` e 6 MB `413` | `uploads.service.spec.ts` · `users-profile.spec.ts` · `AvatarUploadDialog.spec.tsx` |
 | CA6, CA9 | principal novo tira o do anterior; "Tornar Padrão" troca os selos | `addresses.service.spec.ts` · `addresses.spec.ts` · `AddressList.spec.tsx` |
@@ -207,7 +208,7 @@ Na feature `src/features/users/` (o modelo).
 | CA12 | `401` sem login; `403` do `ADMIN`; `404` no endereço do Bruno | `users-profile.spec.ts` · `addresses.spec.ts` |
 | CA13–CA19 | print em 1280 px igual aos frames `1160-37708`, `1160-38269`, `1160-38711`, `1160-39158`, `1160-39672`, `1160-40220` e `1160-40789`, sem quebra em 375/768/1024 px | revisão visual (`/cromocard-revisor`) |
 | CA20 | `Ana Colecionadora!` `400`; `ana.tcg` muda o @ e o link | `users-profile.spec.ts` · `PersonalInfoForm.spec.tsx` · `ProfileCard.spec.tsx` |
-| CA21 | remover a foto zera `avatar_url` e mostra as iniciais | `users.service.spec.ts` · `users-profile.spec.ts` · `ProfileCard.spec.tsx` · `AvatarUploadDialog.spec.tsx` |
+| CA21 | remover a foto zera `avatar_url` e mostra as iniciais | `profile.service.spec.ts` · `users-profile.spec.ts` · `ProfileCard.spec.tsx` · `AvatarUploadDialog.spec.tsx` |
 | CA22 | CEP preenche os campos; CEP inexistente avisa; serviço fora do ar `503` e o endereço salva à mão | `fallback.zip-code-provider.spec.ts` · `zip-codes.spec.ts` · `AddressFormDialog.spec.tsx` |
 | CA23 | editar a "Casa" da Ana cria um endereço novo, faz soft delete do original e o pedido continua nele | `addresses.service.spec.ts` · `addresses.spec.ts` |
 | CA24 | o primeiro endereço nasce principal | `addresses.service.spec.ts` (já coberto pela CCD072, mantido) |
@@ -223,7 +224,8 @@ Na feature `src/features/users/` (o modelo).
 - **`PATCH /users/me` passa a recusar o `ADMIN` (`403`):** hoje só a `ProfilePage` o chama; o BackOffice não usa.
 - **O `id` do endereço muda** quando o original já estava em pedido (R22): o frontend troca o item da lista pelo que a
   API devolve e invalida a lista.
-- **ViaCEP e BrasilAPI** são serviços externos gratuitos, sem SLA: nos testes e no ambiente local vale o driver `fake`.
+- **ViaCEP e BrasilAPI** são serviços externos gratuitos, sem SLA: nos testes vale o driver `fake`; no ambiente local,
+  sem internet, o "Buscar CEP" responde `503` e o endereço continua sendo salvo à mão (R20).
 
 ## Decisões técnicas
 
@@ -233,5 +235,6 @@ Na feature `src/features/users/` (o modelo).
   vendedor.
 - Os endereços continuam em `/me/addresses`, onde a CCD072 os criou, em vez de `/users/me/addresses`.
 - O CEP é um recurso próprio (`/zip-codes`): o "Buscar CEP" não depende de um endereço existir.
-- `ZIP_CODE_DRIVER` segue o `SHIPPING_DRIVER`: `fake` por padrão e o real obrigatório nos ambientes públicos. Nenhum ADR
-  novo: o ADR-009 já decide o provider, o ViaCEP com o BrasilAPI de reserva e o `503`.
+- `ZIP_CODE_DRIVER` segue o ADR-009 (L25): `viacep` por padrão em todos os ambientes e `fake` só nos testes
+  (`.env.test`), com o `viacep` obrigatório em homolog e produção, validado no `env.ts`. Nenhum ADR novo: o ADR-009 já
+  decide o provider, o ViaCEP com o BrasilAPI de reserva e o `503`.

@@ -66,8 +66,8 @@ A migration segue o padrão da `20261128120000_add_code_to_orders` (`ALTER TABLE
   `ShippingLabelProvider` (Melhor Envio, falso e doubles) e devolve
   `{ type: 'posted' | 'delivered', labelId, at, trackingCode? } | null`. A assinatura continua em `shipping-webhook.ts`
   (inválida → `InvalidShippingSignatureError`, `400 INVALID_SIGNATURE`). `order.posted` lê `posted_at` e `tracking`;
-  `order.delivered` lê `delivered_at`. As datas do Melhor Envio (`AAAA-MM-DD HH:MM:SS`, sem fuso) passam a ser lidas no
-  fuso de Brasília (`BRASILIA_TIME_ZONE`), por uma função nova de `src/shared/utils/time-zone.ts`; hoje o `postedAtOf`
+  `order.delivered` lê `delivered_at`. As datas do Melhor Envio (`AAAA-MM-DD HH:MM:SS`, sem fuso) passam a ser lidas em
+  UTC (L22), por uma função nova de `src/shared/utils/time-zone.ts`; hoje o `postedAtOf`
   usa o fuso do servidor. Data ausente ou inválida vira a hora atual. `order.undelivered`, `order.cancelled` e outros
   eventos devolvem `null`, e `shipping-webhook.ts` registra no log o tipo e a etiqueta (L13), com o `logger` da config,
   como o `stripe.payment-provider.ts`.
@@ -221,9 +221,9 @@ decidido na L2, e não a mensagem da API.
 |---|---|---|
 | `database/schema.prisma` · `database/migrations/<data>_add_release_failed_at_to_orders/migration.sql` | coluna `release_failed_at` | R10 |
 | `infra/docker-compose.yml` · `.github/workflows/deploy.yml` | `PAYMENT_RELEASE_DAYS` e `MELHOR_ENVIO_WEBHOOK_SECRET` na âncora `x-marketplace` e no `.env` gerado | R23 |
-| `src/shared/utils/time-zone.ts` (+ `.spec.ts`) | ler `AAAA-MM-DD HH:MM:SS` no fuso de Brasília | R1 |
+| `src/shared/utils/time-zone.ts` (+ `.spec.ts`) | ler `AAAA-MM-DD HH:MM:SS` em UTC (L22) | R1 |
 | `src/providers/shipping/shipping.provider.ts` | `ShipmentEvent` e `parseShipmentEvent` no lugar de `ShipmentPosting` e `parsePosting` | R1, R22 |
-| `src/providers/shipping/shipping-webhook.ts` (+ `.spec.ts`) | `order.posted` e `order.delivered`, datas no fuso de Brasília, log dos eventos ignorados | R1, R22 |
+| `src/providers/shipping/shipping-webhook.ts` (+ `.spec.ts`) | `order.posted` e `order.delivered`, datas sem fuso em UTC (L22), log dos eventos ignorados | R1, R22 |
 | `src/providers/shipping/melhor-envio.shipping-provider.ts` · `fake.shipping-provider.ts` (+ `.spec.ts`, `melhor-envio.labels.spec.ts`) | `parseShipmentEvent` | R1 |
 | `src/providers/payment/payment.provider.ts` | `CreateTransferInput` (`orderId`, `amountInCents`, `destinationAccountId`, `sourceChargeId`) e `createTransfer` → `{ transferId }` | R6, R7 |
 | `src/providers/payment/stripe.payment-provider.ts` (+ `.spec.ts`) | `'transfers'` no `StripeClient`; `transfers.list` e `transfers.create` com a chave `release-<orderId>` | R7, R10 |
@@ -274,7 +274,7 @@ decidido na L2, e não a mensagem da API.
 
 | Critério | O que o teste verifica | Onde |
 |---|---|---|
-| CA1 | `order.delivered` assinado → `200`, `DELIVERED` com `delivered_at` no fuso de Brasília, e-mail com `#PED-…`, data e link; data da liberação 7 dias depois e no mesmo dia com 0 | `shipping-webhook.spec.ts` · `shipping-delivery.service.spec.ts` · `order-delivered.mail.spec.ts` · `order-release.spec.ts` · `sales.spec.ts` · `OrderDetailPage.spec.tsx` |
+| CA1 | `order.delivered` assinado → `200`, `DELIVERED` com `delivered_at` lido em UTC (L22), e-mail com `#PED-…`, data e link; data da liberação 7 dias depois e no mesmo dia com 0 | `shipping-webhook.spec.ts` · `shipping-delivery.service.spec.ts` · `order-delivered.mail.spec.ts` · `order-release.spec.ts` · `sales.spec.ts` · `OrderDetailPage.spec.tsx` |
 | CA2 | assinatura inválida → `400` sem mudança; o mesmo aviso duas vezes muda uma vez e manda um e-mail; etiqueta desconhecida → `200` | `shipping-webhook.spec.ts` · `shipping-delivery.service.spec.ts` · `sales.spec.ts` |
 | CA4 | transferência de R$ 1.662,50 com `source_transaction`, `transfer_group` e a chave; `COMPLETED` com taxa, id e data; e-mail ao vendedor com os valores e o link | `payment-release.service.spec.ts` · `stripe.payment-provider.spec.ts` · `payment-released.mail.spec.ts` · `orders-webhook.spec.ts` |
 | CA5 | R$ 10,99 → taxa R$ 0,54 e líquido R$ 10,45 | `platform-fee.spec.ts` · `payment-release.service.spec.ts` |
@@ -314,7 +314,7 @@ decidido na L2, e não a mensagem da API.
   vendedor ("Conecte sua conta…").
 - **Log dos eventos ignorados no provider** (`shipping-webhook.ts`), para o `parseShipmentEvent` continuar devolvendo
   `ShipmentEvent | null` e o despachante não precisar de um terceiro tipo.
-- **Fuso do Melhor Envio:** a leitura no fuso de Brasília corrige também a data da postagem da CCD109 (R21 de lá).
+- **Fuso do Melhor Envio:** a leitura em UTC (L22) vale também para a data da postagem da CCD109 (R21 e L28 de lá).
 - **Modal do relato fora do `ConfirmDialog`:** o campo obrigatório do `ConfirmDialog` usa o `reasonSchema` (mínimo de 3
   caracteres, "O motivo…"), que contraria a L9 ("obrigatório, não aceita só espaços").
 - **Mutations com o `OrderDetail` devolvido:** como o sucesso devolve o detalhe (L10), a query do detalhe é atualizada na

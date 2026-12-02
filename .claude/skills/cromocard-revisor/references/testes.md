@@ -117,7 +117,7 @@ npx vitest run --coverage $(printf -- '--coverage.include=%s ' $ARQUIVOS) \
 ```
 
 Se ainda não houver commit, inclua os arquivos de `git status --short`. No backend, rode com o `DATABASE_URL` acima, para
-contar a integração. Um arquivo abaixo de 90% faz o comando falhar. O CI dos dois apps aplica a mesma medição em todo PR.
+contar a integração. Um arquivo abaixo de 90% faz o comando falhar. O CI dos dois apps aplica a mesma medição em todo PR de feature, correção ou hotfix; nas promoções (`develop` → `homolog` → `main`) o passo não roda (ADR-060).
 
 ## Modelo de achado
 
