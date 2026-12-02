@@ -1843,19 +1843,21 @@ views {
     title 'CCD091 - Editar Perfil (Vendedor)'
     description '''
       **Ator:** Vendedor
-      **Pre-condicao:** estar autenticado e na tela Meu Perfil.
-      **Fluxo alternativo:** e-mail ou documento pertencente a outra conta gera o erro
-      "Esta informacao ja esta em uso por outro usuario".
+      **Pre-condicao:** estar autenticado como vendedor e na Visao geral do Painel do vendedor.
+      **Fluxo alternativo:** com o nome da loja vazio, um campo acima do limite (nome ate 160,
+      bio ate 300) ou o logo fora do formato (PNG, JPG ou WEBP ate 4 MB), o sistema mostra o erro
+      no campo e nao salva; ao cancelar, fecha o modal sem alterar o perfil. Dados pessoais,
+      e-mail, CPF e nome de usuario ficam na CCD048, e a conta de recebimento na CCD108.
     '''
 
-    vendedor -> appWeb '1. clica na opcao de Editar Perfil'
-    appWeb -> modPerfil '2. solicita os dados do vendedor'
-    modPerfil -> bancoDados '2. consulta dados pessoais, foto e meios de recebimento'
-    appWeb -> vendedor '2. habilita os campos de dados pessoais, foto e meios de recebimento'
-    vendedor -> appWeb '3. altera as informacoes necessarias e clica em Salvar'
+    vendedor -> appWeb '1. clica em Editar perfil da loja'
+    appWeb -> modPerfil '2. solicita o perfil da loja'
+    modPerfil -> bancoDados '2. consulta o nome da loja, o logo e a bio'
+    appWeb -> vendedor '2. abre o modal Editar Perfil do Vendedor com nome da loja, logo, bio e o endereco da loja so para leitura'
+    vendedor -> appWeb '3. altera as informacoes e clica em Salvar Perfil'
     appWeb -> modPerfil '3. envia as alteracoes'
-    modPerfil -> bancoDados '4. valida os dados e atualiza o cadastro'
-    appWeb -> vendedor '4. confirma a atualizacao'
+    modPerfil -> bancoDados '4. valida os dados e atualiza o perfil da loja'
+    appWeb -> vendedor '4. fecha o modal e exibe Perfil da loja atualizado'
   }
 
   dynamic view ccd092_total_vendas {
