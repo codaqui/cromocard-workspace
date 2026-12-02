@@ -1,12 +1,12 @@
 # CCD018 — Remover Carta
 
-- **Status:** Rascunho
+- **Status:** Em implementação
 - **Fase:** MVP
 - **User story:** #124 `CCD018 -Remover Carta`
 - **Caso de uso:** [18-remover-carta.md](../../docs/Casos-De-Uso/18-remover-carta.md)
 - **Atores:** Cliente · **Pré-condições:** autenticado e com a carta na sua coleção
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** —
+- **Aprovação:** Daniel Andrade, em 01/12/2026, com as decisões de Lucca Rocha; sem a validação do PO, por falta de tempo
 
 ## Objetivo
 
@@ -68,7 +68,7 @@
 
 | Tela | Frame | Requisitos | Veredito |
 |---|---|---|---|
-| Álbuns - detalhe do álbum | [1160-23696](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-23696) | R2, R6, R8–R10 | ✅ Bate, com as decisões de 30/11/2026: a lixeira é o "Remover" (L2) e o modal de confirmação segue o estilo de `1160-27915` até ter frame (L4) |
+| Álbuns - detalhe do álbum | [1160-23696](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-23696) | R2, R6, R8–R10 | ✅ Bate, com as decisões de 30/11/2026: a lixeira é o "Remover" (L2) e o modal de confirmação segue o estilo de `1160-27915` até ter frame (L4). Revisto em 01/12/2026 pelo Playwright (`1160-23696` com 1280 × 2343 px e `1160-27915` com 1280 × 1561 px): sem mudança no "−", na lixeira e no modal de remover o álbum |
 
 - **Diferenças com o Figma** (decisão em Lacunas e decisões): o caso de uso pede o "−" ou "Remover"; o frame tem o "−" e um ícone de lixeira no canto de cada cartão, sem rótulo e sem modal (L2).
 - **Só no Figma**: ícone de lixeira (L2).
@@ -95,3 +95,6 @@
 | L5 | Com quantidade zero: o caso de uso aceita ação desabilitada ou aviso; o Figma desenha o "−" desabilitado. E a lixeira numa carta já faltante? (proposta: os dois desabilitados, sem aviso) | Os dois ("−" e lixeira) ficam desabilitados na carta com quantidade 0, sem aviso; a API responde `422` se receber. Lucca Rocha, 30/11/2026 | `18`, FA 2; R6 |
 | L6 | O ADR-015 cita a CCD018 entre as exclusões com `deleted_at`, mas o caso de uso muda o status para Faltante (FP 3). Remover a carta preenche `deleted_at` ou só grava `MISSING` com 0? (proposta: segue o caso de uso: `MISSING` com quantidade 0, sem `deleted_at`; a citação do ADR-015 é revista num ADR novo) | Segue o caso de uso: `MISSING` com quantidade 0, sem `deleted_at`; registrado no ADR-086 (Proposto), que revê a citação do ADR-015. Lucca Rocha, 30/11/2026 | `18`, FP 3; ADR-086; R4 |
 | L7 | Descer de 2 para 1 unidade volta a carta de Repetida para Possuo? (proposta: sim, a regra da CCD014, L4) | Sim: com 1 unidade a carta volta a `OWNED` (CCD014, L4). Lucca Rocha, 30/11/2026 | `18`, FP 3; R10 |
+| L8 | O modal da lixeira tem título e botões decididos (L4), mas o modal de `1160-27915` também tem um texto explicando o efeito ("… sai da sua lista de álbuns e as marcações das cartas são apagadas…"). Qual é o texto do modal da carta? | "<carta> fica como faltante neste álbum e a quantidade volta a 0. Você pode marcá-la de novo quando quiser.", no lugar do texto do modal do álbum, descrevendo o R4. Proposta de Daniel Andrade, 01/12/2026, aguardando o PO | R9 |
+| L9 | O CA2 cita o progresso "79% na tela", mas a barra de progresso é da CCD019 e não aparece no detalhe do álbum até lá (CCD013, L13, aguardando o PO). O que muda na tela nesta story? | A carta (selo, marcadores e "Qtd:") e as contagens das abas mudam com a resposta; a API grava o `progress_percentage` e o devolve, e a CCD019 liga a barra a essa resposta (igual à CCD014, L13). Proposta de Daniel Andrade, 01/12/2026, aguardando o PO | CA2; R5 |
+| L10 | O R5 e o CA2 dizem que a API grava `user_albums.progress_percentage` (79,63), mas a L12 da CCD014 (decisão do PO de 01/12/2026) passou a calcular o progresso na hora, sem gravar a coluna. O que vale aqui? | Segue a CCD014 (L12): a resposta do "−" e da lixeira traz o `progressPercentage` calculado na hora (79,63 no CA2), e a gravação da coluna sai junto com a da CCD014, cujo código ainda a grava. O CA2 vale pela resposta. Proposta de Daniel Andrade, 01/12/2026, seguindo a decisão do PO na CCD014; aguardando o PO | CA2; R5 |
