@@ -1,6 +1,6 @@
 # CCD041 — Silenciar Notificações de Grupo
 
-- **Status:** Aprovada (Felipe Consulim, PO, em 01/12/2026, repassado pelo Gabriel)
+- **Status:** Em implementação (aprovada por Felipe Consulim, PO, em 01/12/2026, repassado pelo Gabriel)
 - **Fase:** MVP
 - **User story:** #144 `CCD041 - Silenciar Notificações de Grupo`
 - **Caso de uso:** [41-silenciar-notificacoes-de-grupo.md](../../docs/Casos-De-Uso/41-silenciar-notificacoes-de-grupo.md)
@@ -35,7 +35,7 @@
 |---|---|---|---|
 | R1 | Silenciar e reativar exige login e ser membro do grupo: sem token, `401`; quem não é membro, `403` | Permissão | `41`, Pré-condições; ADR-005, item 4; ADR-011 |
 | R2 | As opções do grupo, na tela do grupo, têm "Silenciar Notificações" | Ação | `41`, FP 1–2 |
-| R3 | A opção mostra os períodos 8 horas, 1 semana e até eu reativar | Tela | `41`, FP 3 (L1) |
+| R3 | A opção mostra os períodos 1 hora, 8 horas, 1 semana e até eu reativar | Tela | `41`, FP 3 (L1) |
 | R4 | Escolher o período grava em `group_members.muted_until` o fim do silêncio do membro | Regra | `41`, FP 4–5; DBML `group_members.muted_until` (L2) |
 | R5 | Enquanto `muted_until` estiver no futuro, o grupo não gera alertas de novas mensagens e atividades para esse membro | Regra | `41`, Finalidade e FP 5 (L5, L8) |
 | R6 | Passado o período, os alertas voltam sozinhos, sem ação do membro | Regra | `41`, FP 5 ("pelo período selecionado") |
@@ -51,7 +51,7 @@ Tipos: Tela · Campo · Ação · Regra · Permissão · Mensagem · Estado · F
   "Silenciar Notificações" e escolhe 8 horas, **então** `muted_until` fica em agora + 8 horas, o indicador de silenciado
   aparece e uma mensagem nova no grupo não gera aviso para ele em `notifications`.
 - **CA2** (R4) — **Dado** o modal aberto, **quando** o membro escolhe 1 semana, **então** `muted_until` fica em agora + 7
-  dias; **quando** escolhe "Até eu reativar", **então** o grupo fica silenciado sem prazo, como a L2 decidir.
+  dias; **quando** escolhe "Até eu reativar", **então** `muted_until` fica em `9999-12-31T23:59:59Z` (ADR-096) e o grupo fica silenciado sem prazo.
 - **CA3** (R6) — **Dado** um grupo silenciado por 8 horas, **quando** o prazo passa e chega uma mensagem nova, **então** o
   membro recebe o aviso e o indicador de silenciado some.
 - **CA4** (R8) — **Dado** um grupo silenciado, **quando** o membro seleciona "Reativar Notificações", **então**
@@ -119,3 +119,6 @@ Tipos: Tela · Campo · Ação · Regra · Permissão · Mensagem · Estado · F
 | L9 | Texto do botão de confirmar para "Até eu reativar" e para "1 semana" (o Figma só mostra "Silenciar por 8 horas"). (proposta: "Silenciar por 1 semana" e "Silenciar até eu reativar") | "Silenciar por 1 semana" e "Silenciar até eu reativar" | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
 | L10 | "Cancelar" e "✕" (Figma) fecham sem mudar nada? (proposta: sim) | Sim | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
 | L11 | Quem sai do grupo e volta (linha restaurada, ADR-015, item 7) mantém o silêncio antigo? (proposta: não; `muted_until` volta a nulo ao restaurar) | Não; `muted_until` volta a nulo ao restaurar | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L12 | A tela do grupo e o chat do grupo (CCD044) e os cartões de "Meus grupos" (CCD039) ainda não existem no frontend, nem `GET /groups` e `GET /groups/:id`. Onde ficam o sino e o estado de silêncio? | O backend ganha `GET /groups/:id/mute` com o estado (em vez de `mutedUntil` na lista e no cabeçalho); o frontend entrega o componente `GroupMuteBell` (sino normal ou cortado, que abre o modal de silenciar ou de reativar), exportado pelo `index.ts` de `community` para a CCD044 montar no topo do chat e a CCD039 no cartão. Até lá, CA7 e CA8 ficam sem tela para comparar | Decisão do agente de desenvolvimento (01/12/2026), seguindo a documentação, como autorizado pelo Gabriel |
+| L13 | Onde fica o filtro do aviso (R5) se o aviso de mensagem de grupo (CCD044) e a preferência de grupos (CCD053) ainda não existem? | O backend exporta `groupMuteService.notifiableMembers(groupId, userIds)`, que devolve só os membros sem silêncio vigente; a CCD044 chama antes de criar os avisos e de mandar o e-mail e combina com a preferência geral (L8). O zerar ao voltar (L11) fica no `upsert` de entrada da CCD039, pelo `groupMuteService.clearOnRejoin` | Decisão do agente de desenvolvimento (01/12/2026) |
+| L14 | O Figma não pôde ser aberto nesta implementação (o navegador do Playwright estava em uso por outro agente) | O modal segue o texto do frame descrito nesta spec e os componentes `OverlayDialog`, `Button` e `Icon`; a comparação de CA6 fica para a revisão | Registrado no PR do frontend |
