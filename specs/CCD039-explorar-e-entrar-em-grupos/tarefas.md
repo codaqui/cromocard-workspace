@@ -19,15 +19,16 @@
 
 ## Frontend — `apps/cromocard-frontend`, branch `feature/142-explorar-e-entrar-em-grupos`
 
-
 - [x] **T5** [P] · Criar api e queries de grupos — R3–R9 · AB#1164
   - Pronto quando: o typecheck passa e `groups.api.spec.ts` cobre os três endpoints.
 - [x] **T6** · Criar página Comunidades com busca, abas, ordem, cartões, diretrizes e estados — R2–R7, R9, R10, R12 · CA1, CA2, CA4, CA5, CA9 · AB#1165
   - Pronto quando: `CommunitiesPage.spec.tsx` cobre CA1, CA2, CA4 e CA5; print em 1280 px igual ao frame `417-2915` e sem
     quebra em 375/768/1024 px.
+  - Pendente: o frontend #91 diz que o print ainda não foi comparado com o frame e a responsividade não foi medida.
 - [x] **T7** · Criar modal Compartilhar grupo — R11, R12 · CA8, CA10 · AB#1166
   - Pronto quando: `ShareGroupDialog.spec.tsx` cobre CA8; print em 1280 px igual ao frame `675-17336` e sem quebra em
     375/768/1024 px.
+  - Pendente: o print ainda não foi comparado com o frame (frontend #91).
 - [x] **T8** · Mover Comunidades para a área logada e esconder o item do visitante e do admin — R1, R2 · CA7 · AB#1167
   - Pronto quando: `/comunidades` sem login vai para o login e o menu do visitante e do `ADMIN` não mostra "Comunidades".
 - [x] **T10** · Criar a página do grupo antes de entrar (`/comunidades/:id`) — R7, R9, R11 · CA2, CA4 · sem AB# (L11,
