@@ -841,16 +841,21 @@ views {
     title 'CCD038 - Acessibilidade'
     description '''
       **Ator:** Cliente
-      **Pre-condicao:** estar navegando na plataforma e acessar o menu de configuracoes de acessibilidade.
+      **Pre-condicao:** estar logado e acessar a pagina Perfil.
       **Fluxo alternativo:** ao desativar todos os recursos, o sistema restaura o tema visual
-      padrao da plataforma e encerra o narrador de tela.
+      padrao (escala em 100%, sem filtro, sem alto contraste e com as animacoes); se o cliente
+      nunca escolheu a Reducao de Animacoes e o sistema operacional pede menos movimento, ela
+      comeca ligada, e depois vale a escolha do cliente.
+      **Regras:** nao ha narrador de tela proprio (basta funcionar com os leitores de tela do
+      sistema); o filtro para daltonismo vale para a interface toda; o visitante sem login nao tem
+      o bloco, mas as escolhas ja guardadas no navegador continuam valendo.
     '''
 
-    cliente -> appWeb '1. acessa o menu de configuracoes e entra em Acessibilidade'
-    appWeb -> cliente '2. exibe as opcoes de Narrador de Tela, Modo Daltonismo e Alto Contraste'
-    cliente -> appWeb '3. seleciona e ativa os recursos desejados'
-    appWeb -> cliente '4. aplica as alteracoes visuais de contraste e cores imediatamente na interface'
-    appWeb -> cliente '5. ativa o servico de conversao de texto em audio para os elementos focados'
+    cliente -> appWeb '1. acessa a pagina Perfil e vai ao bloco Acessibilidade'
+    appWeb -> cliente '2. exibe o Ajuste de Escala Tipografica, o Filtro para Daltonismo, o Modo de Alto Contraste e a Reducao de Animacoes'
+    cliente -> appWeb '3. escolhe e ativa os recursos desejados, cada um de forma independente'
+    appWeb -> cliente '4. aplica cada alteracao na hora em toda a area publica e do cliente, sem botao de salvar; o BackOffice continua no tema padrao'
+    appWeb -> cliente '5. guarda as escolhas no navegador, que valem nas proximas visitas naquele aparelho'
   }
 
   // ---------------------------------------------------------------
