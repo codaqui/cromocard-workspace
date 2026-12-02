@@ -108,7 +108,7 @@
 
 | User Story | Narrativa |
 |---|---|
-| Editar Dados do Perfil | Como Cliente preciso editar minhas informações, alterar minha foto (avatar) e gerenciar meus endereços cadastrados. |
+| Editar Dados do Perfil | Como Cliente ou Vendedor preciso editar minhas informações, alterar minha foto (avatar) e gerenciar meus endereços cadastrados. |
 | Exibir Vitrine de Conquistas | Como Cliente preciso que as medalhas/badges que eu ganhei (ex: "Colecionador Veterano") fiquem em destaque na página pública do meu perfil. |
 | Denunciar Perfil | Como Cliente preciso poder reportar um perfil inteiro na plataforma caso suspeite que seja um bot ou golpista. |
 | Configurar Privacidade e Senha | Como Cliente preciso alterar minha senha e configurar as opções de privacidade do meu portfólio (público/privado). |

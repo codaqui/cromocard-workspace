@@ -89,7 +89,7 @@ localização nas listas. O `id` é o que o link do R6 usa.
 | `.../public-profile.service.ts` (+ `.spec.ts`) | Novo: monta a resposta, `PROFILE_NOT_FOUND` para usuário indisponível | R7, R9 (L4–L6, L10) |
 | `.../public-profile.controller.ts`, `.routes.ts`, `.swagger.ts`, `.module.ts` | Novo: `GET /profiles/:userId` público, registrado em `src/routes.ts` | R1 |
 | `src/domains/marketplace/listings/public-listings.validator.ts` e `.repository.ts` | Filtro `sellerId` | R8 |
-| `tests/integration/users/public-profile.spec.ts` | Novo | R1, R7–R9 |
+| `tests/integration/marketplace/seller-public-profile.spec.ts` | Novo | R1, R7–R9 |
 
 O cálculo de "anúncio ativo" reaproveita a mesma condição da listagem pública (`publicListingWhere`), para o total e a
 lista nunca divergirem.
@@ -114,7 +114,7 @@ Sem anúncios ativos, a lista não aparece; um cliente aparece sem selos e sem v
 | CA1, CA2, CA3 | Já cobertos pelos testes do detalhe e das listas (CCD072, CCD030); acrescentar o link | `ListingSellerCard.spec.tsx`, `CardListingsList.spec.tsx`, `UserIdentity.spec.tsx` |
 | CA4 | Clicar no nome abre `/usuarios/:id`; a página mostra nome, cidade e os totais | `UserIdentity.spec.tsx`, `PublicProfilePage.spec.tsx`; integração |
 | CA5 | 1 ativo e 1 pausado: a lista tem "(1)" e só o ativo | `public-profile.service.spec.ts`, `public-listings.spec.ts` (filtro `sellerId`), `PublicProfilePage.spec.tsx` |
-| CA6 | A resposta não traz `name`, `email`, `cpf` nem endereço; o aviso aparece | `tests/integration/users/public-profile.spec.ts`, `PublicProfilePage.spec.tsx` |
+| CA6 | A resposta não traz `name`, `email`, `cpf` nem endereço; o aviso aparece | `tests/integration/marketplace/seller-public-profile.spec.ts`, `PublicProfilePage.spec.tsx` |
 | CA7 | Carregando e erro da API | `PublicProfilePage.spec.tsx` |
 | CA8–CA11 | Fidelidade e responsividade | Navegador, na validação da `/cromocard-desenvolver` |
 
