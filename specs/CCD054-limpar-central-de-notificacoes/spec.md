@@ -1,6 +1,6 @@
 # CCD054 — Limpar Central de Notificações
 
-- **Status:** Em implementação
+- **Status:** Implementada
 - **Fase:** MVP
 - **User story:** #1308 `CCD054 - Limpar Central de Notificações` (criada em 22/11/2026)
 - **Caso de uso:** [54-limpar-central-de-notificacoes.md](../../docs/Casos-De-Uso/54-limpar-central-de-notificacoes.md) · escopo adicional: EA-054-01 a EA-054-03 ([escopo-adicional.md](../../docs/Casos-De-Uso/escopo-adicional.md))

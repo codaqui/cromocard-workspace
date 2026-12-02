@@ -1,6 +1,6 @@
 # CCD053 — Visualizar Notificações
 
-- **Status:** Em implementação
+- **Status:** Implementada
 - **Fase:** MVP
 - **User story:** #1294 `CCD053 - Visualizar Notificações` (criada em 22/11/2026)
 - **Caso de uso:** [53-visualizar-notificacoes.md](../../docs/Casos-De-Uso/53-visualizar-notificacoes.md) · complemento: [escopo-adicional.md](../../docs/Casos-De-Uso/escopo-adicional.md) (EA-053-01)

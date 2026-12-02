@@ -1,12 +1,12 @@
 # CCD091 — Editar Perfil
 
-- **Status:** Rascunho
+- **Status:** Em implementação
 - **Fase:** MVP (sem marca nas user stories do Painel Vendedor)
 - **User story:** #350 `CCD091-Editar Perfil`
 - **Caso de uso:** [91-editar-perfil.md](../../docs/Casos-De-Uso/91-editar-perfil.md)
-- **Atores:** Vendedor · **Pré-condições:** autenticado como `SELLER` e na tela "Meu Perfil"
+- **Atores:** Vendedor · **Pré-condições:** autenticado como `SELLER` e na Visão geral do Painel do vendedor (L5)
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** —
+- **Aprovação:** Felipe Consulim (PO), 01/12/2026 — decisões L1–L8
 
 ## Objetivo
 
@@ -34,18 +34,19 @@
 | ID | Requisito | Tipo | Origem |
 |---|---|---|---|
 | R1 | Só `SELLER` edita o perfil de vendedor, e só o próprio: `401` sem token, `403` para outro papel | Permissão | `91`, Atores e Pré-condições; ADR-005, item 4; ADR-011 |
-| R2 | "Editar Perfil" habilita os campos de dados pessoais, foto e meios de recebimento | Tela | `91`, FP 1–2 |
-| R3 | "Salvar" valida os dados e atualiza o cadastro | Ação | `91`, FP 3–4; DBML `users`, `profiles` |
-| R4 | E-mail ou documento que já pertence a outra conta não é salvo e mostra "Esta informação já está em uso por outro usuário" (`409`) | Mensagem | `91`, FA 1–2; DBML `users.email` e `users.cpf` (únicos) |
+| R2 | "Editar perfil da loja", na Visão geral do vendedor, abre o modal "Editar Perfil do Vendedor" com nome da loja, logo, bio da loja e o endereço da loja só para leitura (L1, L5, L8) | Tela | `91`, FP 1–2 |
+| R3 | "Salvar Perfil" valida os dados, grava o nome da loja em `seller_verifications.trade_name`, a bio em `profiles.bio` e o logo em `profiles.avatar_url`, fecha o modal e mostra "Perfil da loja atualizado" (L2, L6) | Ação | `91`, FP 3–4; DBML `profiles`, `seller_verifications` |
+| ~~R4~~ | removido: e-mail e documento são editados na CCD048 (L1) | — | — |
+| R7 | Nome da loja obrigatório, até 160 caracteres; bio opcional, até 300; campo inválido mostra o erro e nada é gravado (`400`) (L7) | Regra | `91`, FA 1–2; DBML `seller_verifications.trade_name` varchar(160) |
 | R5 | A foto aceita PNG, JPG ou WEBP de até 4 MB e é gravada pelo `StorageProvider`; o banco guarda a URL | Regra | `91`, FP 2; ADR-050, item 1; DBML `profiles.avatar_url` |
 | R6 | Cada tela desta user story fica igual ao seu frame do Figma (seção **Telas (Figma)**): layout, medidas, espaçamentos, cores, tipografia, ícones, imagens, textos e estados | Fidelidade | Figma (frame `675-4627`); ADR-060, itens 1 e 5; `CLAUDE.md`, Figma |
 
 ## Critérios de aceite
 
-- **CA1** (R2, R3) — **Dado** um vendedor no perfil, **quando** seleciona "Editar Perfil", altera os dados permitidos (L1) e seleciona "Salvar", **então** a API grava as alterações e a tela mostra os dados novos com a confirmação (L6).
-- **CA2** (R4) — **Dado** outro usuário com o e-mail `ana@email.com`, **quando** o vendedor tenta salvar esse e-mail (ou um CPF já usado), **então** vê "Esta informação já está em uso por outro usuário", nada é gravado e a API responde `409`.
+- **CA1** (R2, R3) — **Dado** um vendedor no perfil, **quando** seleciona "Editar perfil da loja", altera o nome da loja e a bio e seleciona "Salvar Perfil", **então** a API grava as alterações, o modal fecha e aparece "Perfil da loja atualizado".
+- ~~**CA2**~~ removido com o R4 (L1).
 - **CA3** (R5) — **Dado** o modal de edição, **quando** o vendedor envia uma imagem PNG de 1 MB, **então** ela é gravada e aparece no perfil; **quando** envia um PDF ou uma imagem maior que 4 MB, **então** o arquivo é recusado com erro e nada é gravado.
-- **CA4** (R3) — **Dado** um campo inválido (L7), **quando** o vendedor salva, **então** o campo mostra o erro, nada é gravado e a API responde `400`.
+- **CA4** (R3, R7) — **Dado** o nome da loja vazio ou com mais de 160 caracteres, ou a bio com mais de 300, **quando** o vendedor salva, **então** o campo mostra o erro, nada é gravado e a API responde `400`.
 - **CA5** (R2) — **Dado** o modal com alterações, **quando** o vendedor seleciona "Cancelar", **então** o modal fecha e os dados continuam os anteriores.
 - **CA6** (R1) — **Dado** um visitante sem login, **quando** chama a edição, **então** recebe `401`; **dado** um `CUSTOMER` ou `ADMIN`, recebe `403`.
 - **CA7** (R3) — **Dado** o salvamento em andamento, **quando** o vendedor seleciona "Salvar Perfil", **então** o botão fica em carregamento; se a API falhar, os campos continuam preenchidos e o erro aparece.
@@ -63,7 +64,7 @@
 
 | Tela | Frame | Requisitos | Veredito |
 |---|---|---|---|
-| Painel Vendedor - editar perfil | [675-4627](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=675-4627) | R2, R3, R5 | ❌ Não bate (L1–L5) |
+| Painel Vendedor - editar perfil | [675-4627](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=675-4627) | R2, R3, R5 | ⚠️ Diferenças decididas (L1–L8) |
 
 - O modal abre sobre a Visão geral: "Editar Perfil do Vendedor", "Atualize as informações da sua loja pública e os dados de
   recebimento.", "Nome da loja" com "Endereço da loja: cromocard.com.br/u/rodrigo_slabs", "Logo e Banner da Loja" com "Logo
@@ -80,20 +81,22 @@
 
 ## Fora do escopo
 
-- Dados pessoais, foto, e-mail e endereços do usuário na tela "Perfil" (`1160-37708`) — CCD048, se a L1 decidir assim.
+- Dados pessoais, foto, e-mail e endereços do usuário na tela "Perfil" (`1160-37708`) — CCD048 (L1).
 - Conectar ou trocar a conta de recebimento — CCD108.
 - Visão geral ao fundo do modal — CCD092 e CCD093; "Ver Loja Pública" — CCD080.
+- Banner (16:9), "Especialidades da loja", "WhatsApp de contato" e o selo "Dados de recebimento criptografados" do frame (L2–L4).
+- Nome de usuário, e-mail, CPF e dados pessoais — CCD048 (L1, L8).
 - Saque via Pix, chave Pix e dados bancários — fora do MVP (ADR-027; `escopo-adicional.md`, 20/11/2026).
 
 ## Lacunas e decisões
 
 | ID | Pergunta | Decisão | Onde foi registrada |
 |---|---|---|---|
-| L1 | O Figma edita a loja pública; o caso de uso edita dados pessoais, foto e meios de recebimento, com erro de e-mail ou documento em uso — e isso já é a CCD048 na tela "Perfil" (`1160-37708`). Qual vale? (proposta: a CCD091 edita o perfil da loja, como no Figma; dados pessoais, e-mail e CPF ficam na CCD048; ajustar o FP 2 e o FA do `91`) | pendente | — |
-| L2 | O DBML não tem nome da loja, banner nem especialidades. Faz sentido implementar? Se sim, onde gravar? (proposta: nome da loja em `seller_verifications.trade_name`, logo em `profiles.avatar_url`, bio em `profiles.bio`; banner e especialidades saem do frame ou viram colunas novas com ADR) | pendente | — |
-| L3 | "Meios de recebimento" e "Dados de recebimento criptografados": o repasse agora vai para a conta Stripe (CCD108, ADR-066) e o vendedor não digita dados bancários. O que fica? (proposta: tirar os meios de recebimento do FP 2 e o selo do frame; o modal pode ter um link para a conta Stripe) | pendente | — |
-| L4 | "WhatsApp de contato" e a especialidade "Graduadas" saíram das outras telas em 20/11/2026 (fora do escopo). Faz sentido implementar aqui? (proposta: não; o Gabriel tira do frame) | pendente | — |
-| L5 | De onde abre o modal? O caso de uso fala em "Meu Perfil" e "Editar Perfil", mas a Visão geral (`492-2007`) não tem esse botão (proposta: botão "Editar perfil da loja" na Visão geral, perto de "Ver Loja Pública"; o Gabriel desenha) | pendente | — |
-| L6 | Texto da confirmação de salvo, que não tem frame (proposta: "Perfil da loja atualizado") | pendente | — |
-| L7 | Regras dos campos (tamanho do nome da loja e da bio, formato do telefone)? (proposta: nome da loja até 160, igual a `trade_name`; bio até 300, igual ao Perfil do cliente) | pendente | — |
-| L8 | "Endereço da loja: cromocard.com.br/u/<usuário>" usa o nome de usuário (`users.username`). Ele é editável aqui? (proposta: não; só aparece, e muda na CCD048) | pendente | — |
+| L1 | O Figma edita a loja pública; o caso de uso edita dados pessoais, foto e meios de recebimento, com erro de e-mail ou documento em uso — e isso já é a CCD048 na tela "Perfil" (`1160-37708`). Qual vale? (proposta: a CCD091 edita o perfil da loja, como no Figma; dados pessoais, e-mail e CPF ficam na CCD048; ajustar o FP 2 e o FA do `91`) | A CCD091 edita o perfil da loja, como no Figma; dados pessoais, e-mail e CPF ficam na CCD048. Decisão do PO (Felipe, 01/12/2026) | `91`, FP 2 e FA; R2, R4 removido |
+| L2 | O DBML não tem nome da loja, banner nem especialidades. Faz sentido implementar? Se sim, onde gravar? (proposta: nome da loja em `seller_verifications.trade_name`, logo em `profiles.avatar_url`, bio em `profiles.bio`; banner e especialidades saem do frame ou viram colunas novas com ADR) | Só o que o DER tem: nome da loja em `seller_verifications.trade_name`, logo em `profiles.avatar_url`, bio em `profiles.bio`; banner e especialidades saem do frame. Decisão do PO (Felipe, 01/12/2026) | `91`, FP 2; R3 |
+| L3 | "Meios de recebimento" e "Dados de recebimento criptografados": o repasse agora vai para a conta Stripe (CCD108, ADR-066) e o vendedor não digita dados bancários. O que fica? (proposta: tirar os meios de recebimento do FP 2 e o selo do frame; o modal pode ter um link para a conta Stripe) | Saem os "meios de recebimento" do FP 2 e o selo "Dados de recebimento criptografados" do frame; a conta de recebimento fica na CCD108. Decisão do PO (Felipe, 01/12/2026) | `91`, FP 2; Fora do escopo |
+| L4 | "WhatsApp de contato" e a especialidade "Graduadas" saíram das outras telas em 20/11/2026 (fora do escopo). Faz sentido implementar aqui? (proposta: não; o Gabriel tira do frame) | Não: WhatsApp e "Graduadas" ficam fora; o Gabriel tira do frame. Decisão do PO (Felipe, 01/12/2026) | Fora do escopo |
+| L5 | De onde abre o modal? O caso de uso fala em "Meu Perfil" e "Editar Perfil", mas a Visão geral (`492-2007`) não tem esse botão (proposta: botão "Editar perfil da loja" na Visão geral, perto de "Ver Loja Pública"; o Gabriel desenha) | Botão "Editar perfil da loja" no cabeçalho da Visão geral, ao lado de "Ver Loja Pública"; o Gabriel desenha. Decisão do PO (Felipe, 01/12/2026) | `91`, Pré-condições e FP 1; R2 |
+| L6 | Texto da confirmação de salvo, que não tem frame (proposta: "Perfil da loja atualizado") | "Perfil da loja atualizado", em toast, fechando o modal. Decisão do PO (Felipe, 01/12/2026) | `91`, FP 4; R3 |
+| L7 | Regras dos campos (tamanho do nome da loja e da bio, formato do telefone)? (proposta: nome da loja até 160, igual a `trade_name`; bio até 300, igual ao Perfil do cliente) | Nome da loja obrigatório, até 160; bio opcional, até 300; logo PNG, JPG ou WEBP de até 4 MB. Decisão do PO (Felipe, 01/12/2026) | `91`, FP 2 e FA; R7 |
+| L8 | "Endereço da loja: cromocard.com.br/u/<usuário>" usa o nome de usuário (`users.username`). Ele é editável aqui? (proposta: não; só aparece, e muda na CCD048) | Não é editável: o endereço só aparece; o nome de usuário muda na CCD048. Decisão do PO (Felipe, 01/12/2026) | `91`, FP 2; R2 |
