@@ -768,7 +768,8 @@ views {
       **Ator:** Cliente (papeis CUSTOMER e SELLER; o administrador nao usa a colecao)
       **Pre-condicao:** estar autenticado e no detalhe de um album da sua colecao.
       **Fluxo alternativo:** caso nao possua figurinhas na categoria selecionada, exibir
-      "Nenhuma figurinha encontrada para esta categoria".
+      "Nenhuma figurinha encontrada para esta categoria", com a orientacao
+      "Escolha outra selecao ou volte para Todas as selecoes".
     '''
 
     cliente -> appWeb '1. abre o filtro Selecao no detalhe do album e escolhe uma selecao ou time'
@@ -840,16 +841,21 @@ views {
     title 'CCD038 - Acessibilidade'
     description '''
       **Ator:** Cliente
-      **Pre-condicao:** estar navegando na plataforma e acessar o menu de configuracoes de acessibilidade.
+      **Pre-condicao:** estar logado e acessar a pagina Perfil.
       **Fluxo alternativo:** ao desativar todos os recursos, o sistema restaura o tema visual
-      padrao da plataforma e encerra o narrador de tela.
+      padrao (escala em 100%, sem filtro, sem alto contraste e com as animacoes); se o cliente
+      nunca escolheu a Reducao de Animacoes e o sistema operacional pede menos movimento, ela
+      comeca ligada, e depois vale a escolha do cliente.
+      **Regras:** nao ha narrador de tela proprio (basta funcionar com os leitores de tela do
+      sistema); o filtro para daltonismo vale para a interface toda; o visitante sem login nao tem
+      o bloco, mas as escolhas ja guardadas no navegador continuam valendo.
     '''
 
-    cliente -> appWeb '1. acessa o menu de configuracoes e entra em Acessibilidade'
-    appWeb -> cliente '2. exibe as opcoes de Narrador de Tela, Modo Daltonismo e Alto Contraste'
-    cliente -> appWeb '3. seleciona e ativa os recursos desejados'
-    appWeb -> cliente '4. aplica as alteracoes visuais de contraste e cores imediatamente na interface'
-    appWeb -> cliente '5. ativa o servico de conversao de texto em audio para os elementos focados'
+    cliente -> appWeb '1. acessa a pagina Perfil e vai ao bloco Acessibilidade'
+    appWeb -> cliente '2. exibe o Ajuste de Escala Tipografica, o Filtro para Daltonismo, o Modo de Alto Contraste e a Reducao de Animacoes'
+    cliente -> appWeb '3. escolhe e ativa os recursos desejados, cada um de forma independente'
+    appWeb -> cliente '4. aplica cada alteracao na hora em toda a area publica e do cliente, sem botao de salvar; o BackOffice continua no tema padrao'
+    appWeb -> cliente '5. guarda as escolhas no navegador, que valem nas proximas visitas naquele aparelho'
   }
 
   // ---------------------------------------------------------------
@@ -1150,24 +1156,29 @@ views {
   dynamic view ccd051_configurar_privacidade_senha {
     title 'CCD051 - Configurar Privacidade e Senha'
     description '''
-      **Ator:** Cliente
+      **Ator:** Cliente (papeis CUSTOMER e SELLER)
       **Pre-condicao:** estar autenticado e possuir uma conta ativa.
       **Fluxo alternativo:** senha atual incorreta impede a alteracao; nova senha fora dos
       requisitos faz o sistema informar os requisitos necessarios; ao cancelar, o sistema
       mantem as configuracoes anteriores.
+      **Regras:** a chave "Colecao publica" grava na hora, sem botao de salvar, e vale para a
+      colecao inteira (a colecao nasce privada); com a colecao privada, outras pessoas nao veem
+      os albuns, as cartas nem o link de compartilhar, e o perfil continua na busca; a nova senha
+      segue a regra do cadastro e nao pode ser igual a atual; trocar a senha encerra as outras
+      sessoes; conta criada pelo Google mostra "Conta vinculada ao Google" no lugar de "Alterar senha".
     '''
 
     cliente -> appWeb '1. acessa as configuracoes da conta'
     appWeb -> cliente '2. apresenta as opcoes de privacidade e seguranca disponiveis'
-    cliente -> appWeb '3. altera suas configuracoes de privacidade'
-    appWeb -> modPerfil '4. envia as novas preferencias'
-    modPerfil -> bancoDados '4. valida e registra as novas preferencias'
+    cliente -> appWeb '3. liga ou desliga a chave Colecao publica'
+    appWeb -> modColecao '4. envia a nova privacidade na hora em que a chave muda'
+    modColecao -> bancoDados '4. valida e grava a privacidade da colecao (collections.is_public, ADR-097)'
     cliente -> appWeb '5. acessa a alteracao de senha e informa a senha atual e a nova senha'
     appWeb -> modAutenticacao '6. envia as senhas informadas'
     modAutenticacao -> bancoDados '6. valida a senha atual e os requisitos da nova senha'
     cliente -> appWeb '7. confirma a alteracao'
     appWeb -> modAutenticacao '7. confirma a alteracao'
-    modAutenticacao -> bancoDados '8. atualiza a senha'
+    modAutenticacao -> bancoDados '8. atualiza a senha e encerra as outras sessoes'
     appWeb -> cliente '8. confirma a alteracao ao usuario'
   }
 
