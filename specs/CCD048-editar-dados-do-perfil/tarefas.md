@@ -11,7 +11,7 @@
   - Pronto quando: a tabela existe como no DBML e o seed tem a bio, a foto (só no banco local) e os dois endereços da Ana (L14).
   - Entrou antes da aprovação da spec (L13): backend #46, com os ajustes da revisão no backend #50 (squash `ae038cb` na `develop`).
 - [x] **T2** · Ampliar GET e PATCH /users/me com @, celular e bio — R1, R3–R7, R18, R23 · CA1–CA3, CA12, CA20, CA25 · AB#1244
-  - Pronto quando: `users.service.spec.ts` e `users-profile.spec.ts` cobrem CA1–CA3, CA20, o `400` do @ em branco (CA25), o `401` e o `403` do `ADMIN`.
+  - Pronto quando: `profile.service.spec.ts` e `users-profile.spec.ts` cobrem CA1–CA3, CA20, o `400` do @ em branco (CA25), o `401` e o `403` do `ADMIN`.
   - Integração verde em 01/12/2026 (PostgreSQL 17 local, sem Docker).
 - [x] **T3** · Criar endpoints POST e DELETE /users/me/avatar — R9, R10, R19 · CA5, CA21 · AB#1245
   - Pronto quando: `users-profile.spec.ts` grava o JPG de 2 MB, recusa o GIF (`400`) e o de 6 MB (`413`) e o `DELETE` deixa `avatarUrl` nulo.

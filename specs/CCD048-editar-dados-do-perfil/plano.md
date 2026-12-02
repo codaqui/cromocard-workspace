@@ -195,9 +195,9 @@ Na feature `src/features/users/` (o modelo).
 
 | Critério | O que o teste verifica | Onde |
 |---|---|---|
-| CA1 | `bio` gravada e o aviso "Perfil atualizado" | `users.service.spec.ts` · `users-profile.spec.ts` · `PersonalInfoForm.spec.tsx` |
+| CA1 | `bio` gravada e o aviso "Perfil atualizado" | `profile.service.spec.ts` · `users-profile.spec.ts` · `PersonalInfoForm.spec.tsx` |
 | CA2 | nome vazio: `400` com `name` e o rótulo em vermelho | `users-profile.spec.ts` · `PersonalInfoForm.spec.tsx` |
-| CA3 | `409 USERNAME_TAKEN` e "Este nome de usuário já está em uso" | `users.service.spec.ts` · `users-profile.spec.ts` · `PersonalInfoForm.spec.tsx` |
+| CA3 | `409 USERNAME_TAKEN` e "Este nome de usuário já está em uso" | `profile.service.spec.ts` · `users-profile.spec.ts` · `PersonalInfoForm.spec.tsx` |
 | CA4 | "Descartar" volta aos valores gravados | `PersonalInfoForm.spec.tsx` |
 | CA5 | JPG de 2 MB grava `avatar_url`; GIF `400` e 6 MB `413` | `uploads.service.spec.ts` · `users-profile.spec.ts` · `AvatarUploadDialog.spec.tsx` |
 | CA6, CA9 | principal novo tira o do anterior; "Tornar Padrão" troca os selos | `addresses.service.spec.ts` · `addresses.spec.ts` · `AddressList.spec.tsx` |
@@ -208,7 +208,7 @@ Na feature `src/features/users/` (o modelo).
 | CA12 | `401` sem login; `403` do `ADMIN`; `404` no endereço do Bruno | `users-profile.spec.ts` · `addresses.spec.ts` |
 | CA13–CA19 | print em 1280 px igual aos frames `1160-37708`, `1160-38269`, `1160-38711`, `1160-39158`, `1160-39672`, `1160-40220` e `1160-40789`, sem quebra em 375/768/1024 px | revisão visual (`/cromocard-revisor`) |
 | CA20 | `Ana Colecionadora!` `400`; `ana.tcg` muda o @ e o link | `users-profile.spec.ts` · `PersonalInfoForm.spec.tsx` · `ProfileCard.spec.tsx` |
-| CA21 | remover a foto zera `avatar_url` e mostra as iniciais | `users.service.spec.ts` · `users-profile.spec.ts` · `ProfileCard.spec.tsx` · `AvatarUploadDialog.spec.tsx` |
+| CA21 | remover a foto zera `avatar_url` e mostra as iniciais | `profile.service.spec.ts` · `users-profile.spec.ts` · `ProfileCard.spec.tsx` · `AvatarUploadDialog.spec.tsx` |
 | CA22 | CEP preenche os campos; CEP inexistente avisa; serviço fora do ar `503` e o endereço salva à mão | `fallback.zip-code-provider.spec.ts` · `zip-codes.spec.ts` · `AddressFormDialog.spec.tsx` |
 | CA23 | editar a "Casa" da Ana cria um endereço novo, faz soft delete do original e o pedido continua nele | `addresses.service.spec.ts` · `addresses.spec.ts` |
 | CA24 | o primeiro endereço nasce principal | `addresses.service.spec.ts` (já coberto pela CCD072, mantido) |
