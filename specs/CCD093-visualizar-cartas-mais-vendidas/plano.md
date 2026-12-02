@@ -111,3 +111,10 @@ details? }`.
   ele fica em `seller-metrics.period.ts`, reaproveitando só o `shared/utils/time-zone`, sem importar o domínio `admin`.
 
 Nenhuma decisão de arquitetura nova: não há ADR a propor.
+
+## Desvios na implementação
+
+- O repository agrupa as vendas com `$queryRaw` (SQL parametrizado), e não com `groupBy`: o agrupamento por carta e por
+  condição numa consulta só não cabe no `groupBy` do Prisma.
+- O selo da condição é um estilo próprio do `TopCardsTable` (`.condition`), e não o `ListingTag`: o frame `492-2007`
+  desenha o selo da tabela diferente do selo do anúncio.

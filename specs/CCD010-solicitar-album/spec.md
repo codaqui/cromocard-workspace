@@ -1,12 +1,12 @@
 # CCD010 — Solicitar Álbum
 
-- **Status:** Rascunho
+- **Status:** Em implementação
 - **Fase:** MVP
 - **User story:** #116 `CCD010-Solicitar Álbum`
 - **Caso de uso:** [10-solicitar-album.md](../../docs/Casos-De-Uso/10-solicitar-album.md) (renomeado de `10-buscar-album.md`: L2)
 - **Atores:** Cliente · **Pré-condições:** autenticado, preenchendo o formulário de solicitações na área de biblioteca (Álbuns)
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** —
+- **Aprovação:** Daniel Andrade, em 01/12/2026, com as decisões de Lucca Rocha; sem a validação do PO, por falta de tempo
 
 ## Objetivo
 
@@ -65,7 +65,7 @@
 
 | Tabela | Colunas e enums usados | Observação |
 |---|---|---|
-| `catalog_requests` | `requester_id`, `type` (`catalog_request_type`: `ALBUM`), `data`, `status` (`request_status`: `PENDING`), `created_at` | `type` e `data` (`jsonb`) obrigatórios; `status` default `PENDING`; sem `deleted_at` (ADR-015, item 4); o que vai em `data`: ADR-051, item 3 (L4) |
+| `catalog_requests` | `requester_id`, `type` (`catalog_request_type`: `ALBUM`), `data`, `status` (`request_status`: `PENDING`), `created_at`, `deleted_at` | `type` e `data` (`jsonb`) obrigatórios; `status` default `PENDING`; as consultas filtram `deleted_at` (ADR-015); o que vai em `data`: ADR-051, item 3 (L4), nas chaves que a aprovação da CCD064 lê (`createAlbumSchema`) |
 | `categories` | `name`, `is_default`, `display_order` | só se a franquia entrar no formulário (L4, L5) |
 | `languages` | `name`, `code` | só se o idioma entrar no formulário (L4) |
 
@@ -118,3 +118,6 @@
 | L12 | Álbum que já existe no catálogo ou solicitação igual já pendente do mesmo cliente: bloqueia? (proposta: não bloqueia; o admin recusa na CCD064) | Não bloqueia; o admin recusa na CCD064. Lucca Rocha, 30/11/2026 | — |
 | L13 | A solicitação avisa o admin (notificação) ao ser criada? (proposta: não; ela só entra na fila da CCD064) | Não: a solicitação só entra na fila da CCD064, sem notificação. Lucca Rocha, 30/11/2026 | `10`, FP 4; R6 |
 | L14 | O caso de uso chama a opção de "Solicitar cadastro de álbum"; o Figma, de "Solicitar álbum" (botão e título da página). (proposta: como no Figma) | Como no Figma: "Solicitar álbum" no botão e no título da página. Lucca Rocha, 30/11/2026 | `10`, FP 1; R2 |
+| L15 | A confirmação do álbum usa o layout da carta (L10), que mostra a linha "1 Foto Anexada (Frente)" e as etiquetas de idioma, franquia e número; o álbum não tem número nem verso. Que textos entram? | **Pendente de validação do PO.** Proposta aplicada: a linha "1 Foto Anexada (Capa)" ou "Sem foto da capa", a linha "<editora> • <ano>" e as etiquetas de idioma, franquia e "<n> cartas" (as que o cliente preencheu). Daniel Andrade, 01/12/2026, na implementação | R7 |
+| L16 | O frame mostra "Imagem anexada (1,8 MB)" ao lado de "Foto da capa", mas o upload (ADR-050) não devolve o tamanho do arquivo. Mostrar? | **Pendente de validação do PO.** Proposta aplicada: não mostrar o tamanho; a foto anexada aparece com "Pronto para conferência" e "Alterar Foto", como na carta. Daniel Andrade, 01/12/2026, na implementação | R11 |
+| L17 | Formato dos campos opcionais e do ano: a documentação não diz como validar o total de cartas, o ano e o link de referência, e o frame mostra o link sem `https://` ("panini.com.br/brasileirao-2…"). | **Pendente de validação do PO.** Proposta aplicada: total de cartas só com números ("Informe o total de cartas em números."), ano com 4 dígitos ("Informe o ano com 4 dígitos.", o mesmo aviso do ano da carta na CCD023) e link começando com `http://` ou `https://` ("Informe um link que comece com http:// ou https://."), para o admin abrir o link sem adivinhar o protocolo. Daniel Andrade, 01/12/2026, na implementação | R3, R4 |
