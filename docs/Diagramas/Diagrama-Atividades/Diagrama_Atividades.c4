@@ -823,16 +823,16 @@ views {
   dynamic view ccd037_buscar_categoria_card {
     title 'CCD037 - Buscar Categoria do Card'
     description '''
-      **Ator:** Cliente
-      **Pre-condicao:** estar autenticado e acessar a area de busca ou inventario de cards.
+      **Ator:** Cliente (papeis CUSTOMER e SELLER)
+      **Pre-condicao:** estar autenticado e no detalhe de um album da sua colecao.
       **Fluxo alternativo:** caso nenhum card corresponda, apresentar
-      "Nenhum card encontrado com estes elementos" e sugerir limpar os filtros.
+      "Nenhum card encontrado com estes elementos" e o botao "Limpar filtros", que volta a lista inteira.
     '''
 
-    cliente -> appWeb '1. informa os elementos especificos (nome, raridade, atributos) no campo de pesquisa'
+    cliente -> appWeb '1. informa os elementos da carta nos filtros do detalhe do album: nome ou numero, numero exato, idioma e raridade'
     appWeb -> modColecao '2. envia os parametros de busca'
     modColecao -> modColecao '2. valida os parametros de busca informados'
-    modColecao -> bancoDados '3. consulta os cards da colecao correspondentes'
+    modColecao -> bancoDados '3. restringe a lista do album (possuidas, faltantes e repetidas, com a aba e a selecao) as cartas que atendem a todos os elementos'
     modColecao -> appWeb '3. retorna os cards encontrados'
     appWeb -> cliente '3. exibe os cards correspondentes aos elementos pesquisados'
   }
