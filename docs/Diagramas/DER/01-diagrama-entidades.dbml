@@ -32,11 +32,6 @@ Enum stripe_account_status {
   READY
 }
 
-Enum privacy {
-  PUBLIC
-  PRIVATE
-}
-
 Enum album_status {
   ACTIVE
   INACTIVE
@@ -217,7 +212,6 @@ Table profiles [headercolor: #3E5F8A] {
   bio               text
   avatar_url        varchar(255)
   city              varchar(120)
-  portfolio_privacy privacy      [not null, default: 'PUBLIC']
   created_at        timestamptz  [not null]
   updated_at        timestamptz  [not null]
   deleted_at        timestamptz
@@ -513,6 +507,8 @@ Table group_messages [headercolor: #C2703D] {
   content        text
   attachment_url varchar(255)
   pinned         boolean              [not null, default: false]
+  pinned_by_id   uuid                 [note: 'FK -> users.id']
+  pinned_at      timestamptz
   created_at     timestamptz          [not null]
   updated_at     timestamptz          [not null]
   deleted_at     timestamptz
