@@ -148,6 +148,7 @@ Table group_messages [headercolor: #C2703D] {
   reply_to_id uuid
   card_id     uuid
   listing_id  uuid
+  pinned_by_id uuid
 }
 
 Table polls [headercolor: #C2703D] {
@@ -376,6 +377,7 @@ Ref: group_messages.author_id              > users.id        // is_public
 Ref: group_messages.reply_to_id > group_messages.id // responde
 Ref: group_messages.card_id              > cards.id          // compartilhada
 Ref: group_messages.listing_id            > listings.id        // compartilhado
+Ref: group_messages.pinned_by_id          > users.id           // fixou
 Ref: polls.group_message_id            - group_messages.id // contem (1:1)
 Ref: poll_options.poll_id             > polls.id        // oferece
 Ref: poll_votes.poll_option_id        > poll_options.id  // recebe
