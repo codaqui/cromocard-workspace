@@ -1,6 +1,6 @@
 # CCD047 — Moderar Contatos Privados
 
-- **Status:** Planejada
+- **Status:** Implementada
 - **Fase:** MVP
 - **User story:** #1231 `CCD047 - Moderar Contatos Privados` (criada em 22/11/2026)
 - **Caso de uso:** [47-moderar-contatos-privados.md](../../docs/Casos-De-Uso/47-moderar-contatos-privados.md)
