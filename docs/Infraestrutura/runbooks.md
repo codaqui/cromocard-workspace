@@ -213,18 +213,29 @@ O token do sandbox do Melhor Envio é fixo e vale 30 dias (ADR-072). Ele é **se
 
 ### `MELHOR_ENVIO_WEBHOOK_SECRET` (avisos de postagem e entrega)
 
-O Melhor Envio avisa a postagem e a entrega da etiqueta por webhook (ADR-067, item 5), assinado com o *secret* do
-aplicativo (`X-ME-Signature`, HMAC-SHA256 do corpo, em base64). O webhook é cadastrado **por aplicativo** e só avisa
-das etiquetas compradas por aquele aplicativo: tem de ser o mesmo do `MELHOR_ENVIO_TOKEN` (no sandbox, o Client ID
-956).
+O Melhor Envio avisa a postagem e a entrega da etiqueta por webhook (ADR-067, item 5), assinado com o *Client Secret*
+do aplicativo (`X-ME-Signature`, HMAC-SHA256 do corpo, em base64). O `MELHOR_ENVIO_WEBHOOK_SECRET` **é esse Client
+Secret**: o Melhor Envio não tem um segredo próprio para o webhook. O webhook é cadastrado **por aplicativo** e só
+avisa das etiquetas compradas por aquele aplicativo: tem de ser o mesmo do `MELHOR_ENVIO_TOKEN` (no sandbox, o
+aplicativo CromoCard, Client ID 14268).
+
+**Situação em 02/12/2026:** o webhook está cadastrado só para **produção**
+(`https://api.cromocard.com.br/api/v1/shipping/webhook`). Homologação não tem webhook: lá, o pedido não passa sozinho
+para Enviado e Entregue. Para ligar em hml, cadastre um segundo webhook no mesmo aplicativo com a URL
+`https://hml-api.cromocard.com.br/api/v1/shipping/webhook`, depois de conferir o secret do Environment `hml` (passos 1 e 2).
 
 1. No painel do sandbox (`https://app-sandbox.melhorenvio.com.br/integracoes/area-dev`), em *Seus aplicativos*,
-   abra o aplicativo e cadastre o webhook com a URL `https://hml-api.cromocard.com.br/api/v1/shipping/webhook`.
-2. Copie o *Secret* desse aplicativo para o secret `MELHOR_ENVIO_WEBHOOK_SECRET` no Environment do backend e
-   refaça o deploy do backend.
-3. Confira: no sandbox, a etiqueta muda de status sozinha a cada 15 minutos até ser entregue; o pedido passa para
-   Enviado e depois Entregue. Sem o secret, a API responde `400` a todo aviso e o Melhor Envio desiste depois de 5
-   tentativas.
+   abra o aplicativo e copie o *Client Secret* para o secret `MELHOR_ENVIO_WEBHOOK_SECRET` do Environment do backend
+   (Settings → Environments → `prod` ou `hml` → lápis do secret → *Update secret*).
+2. Refaça o deploy do backend para a API ler o valor novo: *Actions → deploy → Run workflow*, com o ambiente e o SHA
+   que já está no ar. Em `prod`, quem dispara não aprova: outro revisor do Environment aprova o deploy.
+3. Ainda no aplicativo, em *Webhooks*, cadastre a URL do ambiente com o evento **Atualização das etiquetas criadas e
+   editadas**. No cadastro, o Melhor Envio manda uma requisição de teste assinada: com o secret errado (ou ainda não
+   implantado), a API responde `400` e o painel mostra `E-WBH-0002: A URL respondeu a requisição de teste com status
+   inválido 400`. Nesse caso, volte ao passo 1.
+4. Confira: no sandbox, a etiqueta muda de status sozinha a cada 15 minutos até ser entregue; o pedido passa para
+   Enviado e depois Entregue. Com o secret errado, a API responde `400` a todo aviso e o Melhor Envio desiste depois
+   de 5 tentativas.
 
 ### Stripe (`STRIPE_SECRET_KEY` e webhooks)
 

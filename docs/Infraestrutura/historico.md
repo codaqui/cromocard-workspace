@@ -123,6 +123,16 @@ Datas de 2026; horários em BRT (UTC−3). PRs sem repositório indicado são do
 | 05/11 | `env.js` de hml com `GOOGLE_CLIENT_ID` vazio: a variável não existe no Environment `hml` do backend, e o botão do Google não aparece | Lucas | ✅ `curl` e API |
 | 05/11 | Esta pasta atualizada com o frontend | Lucas | Este PR |
 
+### 02/12 — Primeira publicação em produção
+
+| Hora (UTC) | O que | Quem | Evidência |
+|---|---|---|---|
+| 13:07 | Release do backend (#98, `develop → main`) mesclado com *merge commit* | Gabriel (revisão e merge), Daniel (autor) | ✅ PR; merge `00edd6d` |
+| 13:07 a 13:14 | Deploy de prod do backend: espera a aprovação do Environment `prod`, fica cerca de 6 min na fila do runner e leva 1 min. **`https://api.cromocard.com.br/health` responde `ok` pela primeira vez** | Daniel (aprovação) | ✅ run 46888114649 |
+| 13:24 a 13:27 | Release do frontend (#74) mesclado e implantado. **`https://cromocard.com.br` responde 200**, com o `env.js` apontando para a API de prod | Gabriel (merge), Daniel (aprovação) | ✅ PR; merge `2034864`; run 46891111468 |
+| 13:45 a 13:49 | `MELHOR_ENVIO_WEBHOOK_SECRET` do `prod` trocado pelo *Client Secret* do aplicativo (o valor anterior não batia, e o cadastro do webhook falhava com `E-WBH-0002`) e backend implantado de novo com a mesma imagem | Daniel (secret e aprovação), Gabriel (disparo) | ✅ data do secret pela API; run 46895218392 |
+| Depois das 13:49 | Webhook do Melhor Envio cadastrado no aplicativo CromoCard (Client ID 14268) com a URL de prod. Homologação segue sem webhook | Daniel | 🟡 painel do Melhor Envio |
+
 ## O que deixou de valer
 
 | O que valia | Até | O que vale agora | Evidência |
