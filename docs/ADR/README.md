@@ -113,6 +113,9 @@ ou no texto): isso não muda a decisão e mantém os links funcionando.
 | [090](ADR-090-cache-da-contagem-por-categoria-sem-limpeza-por-escrita.md) | Backend | Escrita do catálogo encurta para 5 s a validade do cache da contagem por categoria em vez de apagá-lo, e leituras simultâneas compartilham a consulta (resultado do teste de carga, 065; substitui parcialmente o 083) | Aceito |
 | [091](ADR-091-concessao-de-conquistas-por-job-diario.md) | Backend | As conquistas são concedidas por um job diário (ADR-010) que confere os critérios das cinco conquistas e grava `user_achievements` sem retirar as já concedidas; o emoji do ícone vai em `achievements.icon_url` (CCD049) | Proposto |
 | [092](ADR-092-indice-das-contagens-do-dashboard.md) | Dados | Índice `idx_cards_status_created_at` em `cards (status, created_at)`, parcial com `deleted_at IS NULL`, para as contagens de cartas ativas do dashboard, com o `status` como coluna para servir ao plano genérico (resultado do teste de carga, 065; complementa o 082) | Aceito |
+| [093](ADR-093-retomada-da-etiqueta-paga-do-melhor-envio.md) | Backend | Etiqueta paga cujo passo seguinte falha fica guardada no pedido Pago e é retomada sem pagar outra; a recusa da geração solta a etiqueta e a registra em log (complementa os itens 1 e 3 do 080) | Aceito |
+| [095](ADR-095-carta-do-album-aceita-subcategoria-da-franquia.md) | Dados | A carta com álbum aceita a franquia do álbum ou uma subcategoria dela (seleção, time), para o filtro por seleção da CCD034 (complementa o item 2 do 064) | Aceito |
+| [096](ADR-096-silenciar-grupo-ate-reativar-com-data-distante.md) | Dados | "Até eu reativar" do silêncio de grupo grava a data fixa `9999-12-31T23:59:59Z` em `group_members.muted_until`, sem coluna nova; silenciado é `muted_until > now()` (CCD041) | Proposto |
 ## Modelo
 
 ```markdown
