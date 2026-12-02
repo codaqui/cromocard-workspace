@@ -1,8 +1,10 @@
 # Plano — CCD040 Denunciar Mensagem no Grupo
 
-> Plano feito com a spec em Rascunho, a pedido do Daniel (22/11/2026): revisar depois que o PO decidir as lacunas.
+> Plano feito com a spec em Rascunho, a pedido do Daniel (22/11/2026). Revisto em 02/12/2026 com as decisões do PO
+> (L1–L10) e as da implementação (L11–L12): os códigos dos motivos são os do Figma, e os motivos antigos em texto
+> continuam valendo na fila da CCD062.
 
-- **Spec:** [spec.md](spec.md), em `Rascunho` (lacunas L1–L10 pendentes)
+- **Spec:** [spec.md](spec.md), em `Em implementação` (L1–L10 decididas pelo PO; L11–L12 aguardam a validação dele)
 - **Repositórios:** backend · frontend
 - **Data:** 2026-11-22 · **Autor:** Daniel Andrade
 
@@ -27,20 +29,21 @@ denunciadas que a CCD062 já tem (`GET /admin/community/reports`). A tela confir
 |---|---|---|---|
 | `reports` | sim | — | `target_type = GROUP_MESSAGE`, só `group_message_id` preenchido (ADR-032) |
 | `group_messages`, `group_members` | sim | — | mensagem, autor e administradores |
-| `notifications` | sim | — | `type = GROUP_MESSAGE_REPORT`, `reference_link` para a mensagem no chat |
+| `notifications` | sim | — | `type = GROUP_MESSAGE_REPORTED`, `reference_link` para o grupo |
 
 ## Regras
 
-- **Motivos:** códigos em inglês gravados em `reason`: `SCAM`, `SPAM`, `HARASSMENT`, `COUNTERFEIT`, `OTHER`, com os
-  rótulos do frame (depende da L1). `OTHER` exige descrição (depende da L2).
+- **Motivos:** códigos em inglês gravados em `reason`: `SCAM_OR_OFF_PLATFORM_PAYMENT`, `SPAM`, `HARASSMENT_OR_HATE`,
+  `COUNTERFEIT_CARD` e `OTHER`, com os rótulos do frame (L1). `OTHER` exige descrição (L2).
 - **Descrição:** opcional, até 500 caracteres, sem espaços nas pontas; vazia grava `null` (CA3).
 - **Quem denuncia:** membro ativo do grupo da mensagem; não denuncia a própria mensagem nem a mesma duas vezes enquanto
   houver denúncia dele (depende da L8).
 - **Mensagem:** não excluída e do grupo da rota; senão `404`.
 - **Avisos:** um para cada `ADMIN` do grupo, sem o `reporter_id` no texto (depende da L4); a moderação da plataforma vê
   pela fila da CCD062, sem aviso próprio (depende da L7).
-- **Fila da CCD062:** os códigos novos entram em `REPORT_CATEGORIES` com o rótulo, e a gravidade passa a usar os códigos
-  (`CRITICAL`: `SCAM`, `HARASSMENT`; `SPAM`: `SPAM`); os motivos em texto do seed viram códigos.
+- **Fila da CCD062:** a gravidade passa a aceitar os códigos (`CRITICAL`: `SCAM_OR_OFF_PLATFORM_PAYMENT` e
+  `HARASSMENT_OR_HATE`; `SPAM`: `SPAM`), lidos do mesmo arquivo da denúncia; os motivos antigos em texto (seed e
+  denúncias já gravadas) continuam na lista da gravidade, sem migration de dados.
 
 ## Contrato da API
 
@@ -52,13 +55,13 @@ Convenções do ADR-011: `/api/v1`, `{ data }` / `{ data, meta }`, JSON camelCas
 - **Entrada:**
 
   ```json
-  { "reason": "SCAM", "description": "Pediu Pix fora da plataforma." }
+  { "reason": "SCAM_OR_OFF_PLATFORM_PAYMENT", "description": "Pediu Pix fora da plataforma." }
   ```
 
 - **Sucesso:** `201`
 
   ```json
-  { "data": { "id": "uuid", "status": "PENDING", "createdAt": "2026-11-22T12:00:00Z" } }
+  { "data": { "id": "uuid", "status": "PENDING" } }
   ```
 
 - **Erros:**
@@ -81,13 +84,12 @@ Domínio `src/domains/community/group-messages/` (da CCD044).
 
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `src/domains/community/group-message-report-reasons.ts` | códigos, rótulos e gravidade, usados pela denúncia e pela fila da CCD062 | R3, R7 |
-| `group-message-reports.validator.ts` | `reportGroupMessageSchema` | R4 |
-| `group-message-reports.repository.ts` | `create`, `existsByReporter`, administradores do grupo | R5, R6 |
-| `group-message-reports.service.ts` | regras e aviso numa transação | R1, R5, R6 |
-| `group-messages.controller.ts` · `.routes.ts` · `.swagger.ts` · `.errors.ts` | rota e erros novos | R1, R5 |
-| `community/admin/community-admin.validator.ts` · `.repository.ts` | `REPORT_CATEGORIES` e `SEVERITY_CATEGORIES` a partir de `group-message-report-reasons.ts` | R7 |
-| `database/seeds/data/reports.json` | motivos como código | R7 |
+| `group-message-report-reasons.ts` | códigos e gravidade, usados pela denúncia e pela fila da CCD062 | R3, R7 |
+| `group-message-reports.validator.ts` | `groupMessageReportSchema` | R4 |
+| `group-message-reports.repository.ts` | `findMessage`, `lockMessage`, `hasReported`, `create` | R5 |
+| `group-message-reports.service.ts` | regras e aviso numa transação; administradores pelo `GroupAccess.adminIdsOf` da CCD039 | R1, R5, R6, R11, R12 |
+| `group-messages.controller.ts` · `.routes.ts` · `.swagger.ts` · `group-message-reports.errors.ts` | rota e erros novos | R1, R11 |
+| `community/admin/community-admin.validator.ts` | `SEVERITY_CATEGORIES` com os códigos de `group-message-report-reasons.ts` | R7 |
 
 ## Frontend — `apps/cromocard-frontend`
 
@@ -112,22 +114,23 @@ Feature `src/features/community/chat/` (da CCD044).
 | CA1 | grava `reports` `GROUP_MESSAGE`/`PENDING` e avisa cada `ADMIN`; a tela confirma | `group-message-reports.service.spec.ts` · `tests/integration/group-message-reports.spec.ts` · `ReportMessageDialog.spec.tsx` |
 | CA2 | sem motivo: erro no campo; descrição acima de 500: `400` | `group-message-reports.validator.spec.ts` · integração · `ReportMessageDialog.spec.tsx` |
 | CA3 | sem descrição grava `null` | integração |
-| CA4 | a denúncia aparece na fila da CCD062 com o rótulo do motivo | `tests/integration/community-admin.spec.ts` |
+| CA4 | a denúncia aparece pendente na fila da CCD062 e entra na gravidade certa | `tests/integration/group-message-reports.spec.ts` |
 | CA5 | "Cancelar" e "✕" fecham sem chamar a API | `ReportMessageDialog.spec.tsx` |
 | CA6 | `401` sem token, `403` para não membro | integração |
 | CA7 | print em 1280 px igual ao frame `675-14942`; 375/768/1024 px sem quebra | revisão visual (`/cromocard-revisor`) |
-| CA8 | não se aplica enquanto a L9 não aprovar a fila do grupo | — |
+| CA9 | `422` na própria mensagem, `409` na repetida e outro membro denuncia a mesma | `group-message-reports.service.spec.ts` · integração |
+| CA10 | `OTHER` sem descrição responde `400` | integração |
 
 Cobertura de 90% nos arquivos alterados (ADR-060).
 
 ## Dependências e riscos
 
-- Trocar o motivo de texto para código mexe na fila da CCD062 (gravidade e rótulo); as denúncias já gravadas em hml
-  precisam de uma migration de dados que troque os dois textos atuais pelos códigos (`SPAM`, `HARASSMENT`).
+- Os motivos antigos em texto ficam ao lado dos códigos na gravidade; o rótulo dos códigos na fila é do frontend da
+  CCD062 (`community-admin.labels.ts`).
 - "Ocultar esta mensagem para mim" (L3) e a fila do grupo (L9) exigem PR de docs no DBML antes do código, se aceitos.
 
 ## Decisões técnicas
 
-- A lista de motivos fica num arquivo só do domínio `community`, lido pela denúncia e pela moderação, para os rótulos e
-  a gravidade não divergirem.
+- A lista de motivos fica num arquivo só (`group-message-report-reasons.ts`), lido pela denúncia e pela moderação, para
+  a gravidade não divergir.
 - A denúncia e os avisos aos administradores gravam numa transação (`runInTransaction`), como a CCD062.
