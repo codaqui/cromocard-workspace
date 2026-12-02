@@ -4,7 +4,7 @@
 - **Fase:** MVP (sem marca nas user stories do Painel Vendedor)
 - **User story:** #350 `CCD091-Editar Perfil`
 - **Caso de uso:** [91-editar-perfil.md](../../docs/Casos-De-Uso/91-editar-perfil.md)
-- **Atores:** Vendedor · **Pré-condições:** autenticado como `SELLER` e na tela "Meu Perfil"
+- **Atores:** Vendedor · **Pré-condições:** autenticado como `SELLER` e na Visão geral do Painel do vendedor (L5)
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
 - **Aprovação:** Felipe Consulim (PO), 01/12/2026 — decisões L1–L8
 
@@ -81,7 +81,7 @@
 
 ## Fora do escopo
 
-- Dados pessoais, foto, e-mail e endereços do usuário na tela "Perfil" (`1160-37708`) — CCD048, se a L1 decidir assim.
+- Dados pessoais, foto, e-mail e endereços do usuário na tela "Perfil" (`1160-37708`) — CCD048 (L1).
 - Conectar ou trocar a conta de recebimento — CCD108.
 - Visão geral ao fundo do modal — CCD092 e CCD093; "Ver Loja Pública" — CCD080.
 - Banner (16:9), "Especialidades da loja", "WhatsApp de contato" e o selo "Dados de recebimento criptografados" do frame (L2–L4).
