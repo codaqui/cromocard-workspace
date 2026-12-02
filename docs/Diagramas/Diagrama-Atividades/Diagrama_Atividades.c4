@@ -2258,7 +2258,7 @@ views {
     description '''
       **Ator:** Vendedor
       **Pre-condicao:** estar autenticado e ter um pedido Pago, ainda nao enviado.
-      **Fluxo alternativo:** se o Melhor Envio recusar a etiqueta, informa o motivo e o pedido continua Pago; passado o prazo de 48 h sem etiqueta, o pedido ganha o selo atrasado para o administrador; frete da Jadlog pede a agencia de postagem da cidade do vendedor; sem CPF, telefone ou endereco principal, informa o que falta e nao deixa confirmar; Acompanhar abre o rastreio; Ver detalhes mostra o pedido entregue so para leitura; troca de aba ou de periodo atualiza a lista; sem vendas, mostra o estado vazio com Criar anuncio.
+      **Fluxo alternativo:** se o Melhor Envio recusar a etiqueta, informa o motivo e o pedido continua Pago; passado o prazo de 48 h sem etiqueta, o pedido ganha o selo atrasado para o administrador; frete da Jadlog pede a agencia de postagem da cidade do vendedor; sem CPF, telefone ou endereco principal, informa o que falta e nao deixa confirmar; comprador sem CPF ou telefone, informa o que falta e nao compra a etiqueta; se um passo depois do pagamento da etiqueta falha, guarda a etiqueta paga, o pedido continua Pago e a nova tentativa retoma a mesma etiqueta sem pagar outra (recusada na geracao, a proxima tentativa compra uma nova); sem o codigo de rastreio na geracao, o pedido fica Enviado sem codigo e o e-mail sai sem o link, ate o aviso da postagem; Acompanhar abre o rastreio; Ver detalhes mostra o pedido entregue so para leitura; troca de aba ou de periodo atualiza a lista; sem vendas, mostra o estado vazio com Criar anuncio.
     '''
 
     vendedor -> appWeb '1. seleciona Pedidos e envios no grupo Vendedor do menu lateral'
