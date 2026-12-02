@@ -201,21 +201,21 @@ Nome da pasta: `CCDnnn-` + o nome do arquivo do caso de uso sem o número (`14-m
 | [CCD034](CCD034-buscar-categoria-do-album/spec.md) | Buscar Categoria do Álbum | MVP (era Futuro; o Figma ganhou o filtro em 22/11/2026) | Em implementação | #137 |
 | [CCD035](CCD035-resetar-progresso-do-album/spec.md) | Resetar Progresso do Álbum | MVP | Em implementação | #138 |
 | [CCD036](CCD036-adicionar-carta-ao-portfolio/spec.md) | Adicionar Carta ao Portfólio | MVP | Rascunho | #139 |
-| [CCD037](CCD037-buscar-categoria-do-card/spec.md) | Buscar Categoria do Card | MVP (puxada em 22/11/2026, ADR-069) | Rascunho | #140 |
-| [CCD038](CCD038-acessibilidade/spec.md) | Acessibilidade | MVP (puxada em 22/11/2026, ADR-069) | Aprovada | #141 |
-| [CCD039](CCD039-explorar-e-entrar-em-grupos/spec.md) | Explorar e Entrar em Grupos | MVP | Aprovada | #142 |
-| [CCD040](CCD040-denunciar-mensagem-no-grupo/spec.md) | Denunciar Mensagem no Grupo | MVP | Aprovada | #143 |
+| [CCD037](CCD037-buscar-categoria-do-card/spec.md) | Buscar Categoria do Card | MVP (puxada em 22/11/2026, ADR-069) | Em implementação | #140 |
+| [CCD038](CCD038-acessibilidade/spec.md) | Acessibilidade | MVP (puxada em 22/11/2026, ADR-069) | Em implementação | #141 |
+| [CCD039](CCD039-explorar-e-entrar-em-grupos/spec.md) | Explorar e Entrar em Grupos | MVP | Em implementação | #142 |
+| [CCD040](CCD040-denunciar-mensagem-no-grupo/spec.md) | Denunciar Mensagem no Grupo | MVP | Em implementação | #143 |
 | [CCD041](CCD041-silenciar-notificacoes-de-grupo/spec.md) | Silenciar Notificações de Grupo | MVP | Em implementação | #144 |
-| [CCD042](CCD042-pesquisar-no-historico-do-grupo/spec.md) | Pesquisar no Histórico do Grupo | MVP | Aprovada | #145 |
-| [CCD043](CCD043-criar-e-administrar-grupo/spec.md) | Criar e Administrar Grupo | MVP | Aprovada | #146 |
-| [CCD044](CCD044-interagir-no-chat-do-grupo/spec.md) | Interagir no Chat do Grupo | MVP | Aprovada | #147 |
+| [CCD042](CCD042-pesquisar-no-historico-do-grupo/spec.md) | Pesquisar no Histórico do Grupo | MVP | Em implementação | #145 |
+| [CCD043](CCD043-criar-e-administrar-grupo/spec.md) | Criar e Administrar Grupo | MVP | Em implementação | #146 |
+| [CCD044](CCD044-interagir-no-chat-do-grupo/spec.md) | Interagir no Chat do Grupo | MVP | Em implementação | #147 |
 | [CCD045](CCD045-responder-mensagem-especifica/spec.md) | Responder Mensagem Específica | MVP | Implementada | #1208 |
 | [CCD046](CCD046-visualizar-mensagens/spec.md) | Visualizar Mensagens | MVP | Implementada | #1217 |
 | [CCD047](CCD047-moderar-contatos-privados/spec.md) | Moderar Contatos Privados | MVP | Implementada | #1231 |
 | [CCD048](CCD048-editar-dados-do-perfil/spec.md) | Editar Dados do Perfil | MVP | Em implementação | #1242 |
 | [CCD049](CCD049-exibir-vitrine-de-conquistas/spec.md) | Exibir Vitrine de Conquistas | MVP | Rascunho | #1254 |
 | [CCD050](CCD050-denunciar-perfil/spec.md) | Denunciar Perfil | MVP | Rascunho | #1265 |
-| [CCD051](CCD051-configurar-privacidade-e-senha/spec.md) | Configurar Privacidade e Senha | MVP | Aprovada | #1273 |
+| [CCD051](CCD051-configurar-privacidade-e-senha/spec.md) | Configurar Privacidade e Senha | MVP | Em implementação | #1273 |
 | [CCD052](CCD052-exclusao-da-conta/spec.md) | Exclusão da Conta | MVP | Aprovada | #1284 |
 | [CCD053](CCD053-visualizar-notificacoes/spec.md) | Visualizar Notificações | MVP | Implementada | #1294 |
 | [CCD054](CCD054-limpar-central-de-notificacoes/spec.md) | Limpar Central de Notificações | MVP | Implementada | #1308 |
