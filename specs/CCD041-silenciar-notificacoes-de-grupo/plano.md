@@ -31,7 +31,7 @@ o sino cortado no topo do chat e no cartão do grupo, e o sino abre "Reativar No
 
 - **Períodos:** `ONE_HOUR` (agora + 1 h), `EIGHT_HOURS` (agora + 8 h), `ONE_WEEK` (agora + 7 dias) e
   `UNTIL_REACTIVATED` (L1).
-- **"Até eu reativar":** `muted_until = 9999-12-31T23:59:59Z`, sem coluna nova (L2, ADR-093 `Proposto`).
+- **"Até eu reativar":** `muted_until = 9999-12-31T23:59:59Z`, sem coluna nova (L2, ADR-096 `Proposto`).
 - **Silenciado:** `muted_until > now()`; o cálculo usa o relógio injetado (`now`) do service.
 - **O que pausa:** o aviso no sino (`notifications`) e o e-mail desse grupo (L5); o aviso só sai com a preferência geral
   ligada (L8), que a CCD044 combina com `notifiableMembers` (L13). As mensagens continuam chegando no chat.

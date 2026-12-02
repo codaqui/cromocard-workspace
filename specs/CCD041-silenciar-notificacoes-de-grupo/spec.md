@@ -51,7 +51,7 @@ Tipos: Tela · Campo · Ação · Regra · Permissão · Mensagem · Estado · F
   "Silenciar Notificações" e escolhe 8 horas, **então** `muted_until` fica em agora + 8 horas, o indicador de silenciado
   aparece e uma mensagem nova no grupo não gera aviso para ele em `notifications`.
 - **CA2** (R4) — **Dado** o modal aberto, **quando** o membro escolhe 1 semana, **então** `muted_until` fica em agora + 7
-  dias; **quando** escolhe "Até eu reativar", **então** `muted_until` fica em `9999-12-31T23:59:59Z` (ADR-093) e o grupo fica silenciado sem prazo.
+  dias; **quando** escolhe "Até eu reativar", **então** `muted_until` fica em `9999-12-31T23:59:59Z` (ADR-096) e o grupo fica silenciado sem prazo.
 - **CA3** (R6) — **Dado** um grupo silenciado por 8 horas, **quando** o prazo passa e chega uma mensagem nova, **então** o
   membro recebe o aviso e o indicador de silenciado some.
 - **CA4** (R8) — **Dado** um grupo silenciado, **quando** o membro seleciona "Reativar Notificações", **então**

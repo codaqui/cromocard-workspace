@@ -12,7 +12,7 @@
 | 2. O usuário seleciona a opção 'Silenciar Notificações'. |  |
 |  | 3. O sistema exibe as opções de período de silenciamento (1 hora, 8 horas, 1 semana, até eu reativar) num modal com "Cancelar" e "✕", que fecham sem mudar nada; o botão de confirmar acompanha o período ("Silenciar por 8 horas", "Silenciar por 1 semana", "Silenciar até eu reativar"). |
 | 4. O usuário escolhe o período desejado. |  |
-|  | 5. O sistema desativa as notificações do grupo pelo período selecionado e exibe um indicador visual de que o grupo está silenciado (o sino cortado). O silêncio pausa os avisos do sino e o e-mail daquele grupo; as mensagens continuam chegando no chat. "Até eu reativar" não tem prazo (ADR-093). |
+|  | 5. O sistema desativa as notificações do grupo pelo período selecionado e exibe um indicador visual de que o grupo está silenciado (o sino cortado). O silêncio pausa os avisos do sino e o e-mail daquele grupo; as mensagens continuam chegando no chat. "Até eu reativar" não tem prazo (ADR-096). |
 
 ### Fluxo Alternativo
 

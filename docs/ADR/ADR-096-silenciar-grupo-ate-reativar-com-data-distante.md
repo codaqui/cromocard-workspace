@@ -1,4 +1,4 @@
-# ADR-093 — "Até eu reativar" grava uma data distante fixa em `muted_until`
+# ADR-096 — "Até eu reativar" grava uma data distante fixa em `muted_until`
 
 - **Status:** Proposto
 - **Data:** 2026-12-01
