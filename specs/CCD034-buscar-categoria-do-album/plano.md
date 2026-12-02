@@ -63,6 +63,13 @@ Convenções do ADR-011: `/api/v1`, `{ data }` / `{ data, meta }`, erros `{ erro
 - **Sucesso:** `200` `{ data, meta }`; lista vazia quando a categoria não tem cartas (R5).
 - **Erros:** `400 VALIDATION_ERROR` (uuid inválido), `401`, `403` para `ADMIN` — R1.
 
+### `GET /api/v1/collections/me/albums/:albumId/cards` (da CCD013) — R3, R4, R7 (L6)
+
+- **Entrada (query):** a da CCD013 (`status`, `page`, `pageSize`) e o novo `categoryId` (uuid, opcional), com a mesma regra
+  de `/me/cards`: a categoria da carta (ou a do álbum) e as subcategorias dela.
+- **Resposta:** a da CCD013, sem mudança; `meta.total` vira o "Exibindo N de M itens" do filtro.
+- **Erros:** os da CCD013 e `400 VALIDATION_ERROR` para `categoryId` inválido.
+
 ### `GET /api/v1/collections/me/categories?albumId=<uuid>` (nova) — R1, R2, R7
 
 - **Acesso:** `authenticate` + `authorize('CUSTOMER', 'SELLER')`.
@@ -91,6 +98,7 @@ Convenções do ADR-011: `/api/v1`, `{ data }` / `{ data, meta }`, erros `{ erro
 | `collection.controller.ts` · `collection.routes.ts` · `collection.swagger.ts` | rota nova, `authorize('CUSTOMER', 'SELLER')` nas duas rotas | R1 |
 | `database/seeds/` | seleções como subcategorias da franquia de um álbum do seed, com cartas nelas | CA1–CA3 |
 | `tests/integration/collection-categories.spec.ts` | CAs com o banco | R1–R5, R7 |
+| `collection-album-detail.*` da CCD013 (branch `feature/137-filtro-selecao-detalhe-album`, empilhada sobre a CCD013 e a T0–T3) | `categoryId` na lista das cartas do álbum, com o filtro da hierarquia | R3, R4, R7 (L6) |
 
 ## Frontend — `apps/cromocard-frontend`
 
@@ -98,10 +106,10 @@ Feature `src/features/collection/`.
 
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `album-filter/album-filter.{types,api,queries,labels}.ts` | `useCollectionCategories(albumId)`, "Todas as seleções", "Nenhuma figurinha encontrada para esta categoria" | R2, R5, R7 |
-| `components/SelectionFilter/` | seletor "Seleção" com "Todas as seleções" e o `ownedCount` de cada opção (`1160-23696`, `1226-2361`) | R2, R6, R7 |
-| detalhe do álbum da coleção (CCD013) | aplica `categoryId`, atualiza "Exibindo N de M itens" e mostra o vazio (`1226-3003`, `1226-3625`) | R4–R7 |
-| grade do Início (CCD007) | botões da categoria raiz (`1122-17812`) com o mesmo `categoryId` | R2, R4, R6 |
+| `album-detail/album-filter/album-filter.{types,api,queries,labels}.ts` | `useCollectionCategories(albumId)`, "Todas as seleções", "Nenhuma figurinha encontrada para esta categoria" | R2, R5, R7 |
+| `album-detail/components/SelectionFilter/` (lista com `useDismiss` e `useMenuKeyboard`) | seletor "Seleção" com "Todas as seleções" e o `ownedCount` de cada opção (`1160-23696`, `1226-2361`) | R2, R6, R7 |
+| detalhe do álbum da coleção (CCD013) | passa `categoryId` para `/me/albums/:id/cards`, atualiza "Exibindo N de M itens" e mostra o vazio com a orientação (`1226-3003`, `1226-3625`) | R4–R7 |
+| grade do Início (CCD007) | os botões da categoria raiz (`1122-17812`) já vêm do `CategoryFilter` da CCD007 com o `categoryId`; a CCD034 só acrescenta o teste das subcategorias | R2, R4, R6 |
 
 - **Componentes reaproveitados:** `Select`/`Dropdown`, `EmptyState`, `LoadingState`, `ErrorState`.
 
@@ -121,3 +129,10 @@ Feature `src/features/collection/`.
 - Os descendentes saem de uma CTE recursiva em `$queryRaw`, porque o Prisma não percorre a hierarquia.
 - As opções vêm de uma rota da coleção filtrada pelo álbum, para não oferecer seleção sem carta.
 - O filtro existente muda de semântica sem quebrar o Início: a franquia raiz continua trazendo as cartas do álbum dela.
+
+## Desvios na implementação
+
+- O frontend (codaqui/cromocard-frontend#90) não criou o `SelectionFilter.spec.tsx`: os testes do filtro "Seleção"
+  (CCD034 R2, R7, CA1 e CA3) ficaram no `AlbumDetailPage.spec.tsx`, que renderiza o filtro dentro do detalhe do álbum.
+- O `CategoryFilter.spec.tsx` cobre a escolha da categoria raiz e a volta para "Todas". A inclusão das subcategorias vem da
+  API e está coberta no backend (T2, `tests/integration/collection-categories.spec.ts`), sem teste próprio no frontend.
