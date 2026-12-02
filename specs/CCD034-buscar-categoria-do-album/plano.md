@@ -129,3 +129,10 @@ Feature `src/features/collection/`.
 - Os descendentes saem de uma CTE recursiva em `$queryRaw`, porque o Prisma não percorre a hierarquia.
 - As opções vêm de uma rota da coleção filtrada pelo álbum, para não oferecer seleção sem carta.
 - O filtro existente muda de semântica sem quebrar o Início: a franquia raiz continua trazendo as cartas do álbum dela.
+
+## Desvios na implementação
+
+- O frontend (codaqui/cromocard-frontend#90) não criou o `SelectionFilter.spec.tsx`: os testes do filtro "Seleção"
+  (CCD034 R2, R7, CA1 e CA3) ficaram no `AlbumDetailPage.spec.tsx`, que renderiza o filtro dentro do detalhe do álbum.
+- O `CategoryFilter.spec.tsx` cobre a escolha da categoria raiz e a volta para "Todas". A inclusão das subcategorias vem da
+  API e está coberta no backend (T2, `tests/integration/collection-categories.spec.ts`), sem teste próprio no frontend.

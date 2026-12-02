@@ -28,8 +28,10 @@ Empilhada sobre a CCD007 (`feature/113-visualizar-resumo-da-colecao`) e a CCD013
 - [x] **T5** · Criar filtro de categoria raiz na grade do Início — R2, R4, R6 · CA2, CA6 · AB#1130
   - Feito pela CCD007: o `CategoryFilter` do Início já manda o `categoryId`, e a API traz as subcategorias (T2); validado no navegador (CA2).
   - Pronto quando: a grade do Início (CCD007) existe; `CategoryFilter.spec.tsx` cobre a categoria com subcategorias; print em 1280 px igual ao frame `1122-17812` e sem quebra de 320 a 1920 px.
+  - Desvio: o `CategoryFilter.spec.tsx` cobre a escolha da categoria; as subcategorias estão cobertas no backend (T2). Veja os desvios no `plano.md`.
 - [x] **T7** · Criar filtro Seleção no detalhe do álbum — R2–R7 · CA1, CA3, CA5, CA7 · AB#1131
   - Pronto quando: o detalhe do álbum (CCD013) existe; `SelectionFilter.spec.tsx` cobre a lista com as quantidades, o filtro aplicado e o vazio; print em 1280 px igual aos frames `1160-23696`, `1226-2361`, `1226-3003` e `1226-3625` e sem quebra de 320 a 1920 px.
+  - Desvio: esses testes ficaram no `AlbumDetailPage.spec.tsx` (CCD034 R2, R7, CA1 e CA3), e não num `SelectionFilter.spec.tsx`. Veja os desvios no `plano.md`.
 
 ## Fechamento — workspace
 
