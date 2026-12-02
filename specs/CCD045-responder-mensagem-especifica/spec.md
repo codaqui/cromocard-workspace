@@ -1,6 +1,6 @@
 # CCD045 — Responder Mensagem Específica
 
-- **Status:** Em implementação
+- **Status:** Implementada
 - **Fase:** MVP
 - **User story:** #1208 `CCD045 - Responder Mensagem Específica` (criada em 22/11/2026)
 - **Caso de uso:** [45-responder-mensagem-especifica.md](../../docs/Casos-De-Uso/45-responder-mensagem-especifica.md)

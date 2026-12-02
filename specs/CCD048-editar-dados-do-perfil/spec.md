@@ -1,6 +1,6 @@
 # CCD048 — Editar Dados do Perfil
 
-- **Status:** Planejada
+- **Status:** Em implementação
 - **Fase:** MVP
 - **User story:** #1242 `CCD048 - Editar Dados do Perfil` (criada em 22/11/2026)
 - **Caso de uso:** [48-editar-dados-do-perfil.md](../../docs/Casos-De-Uso/48-editar-dados-do-perfil.md)
@@ -10,7 +10,7 @@
 
 ## Objetivo
 
-> Como Cliente preciso editar minhas informações, alterar minha foto (avatar) e gerenciar meus endereços cadastrados.
+> Como Cliente ou Vendedor preciso editar minhas informações, alterar minha foto (avatar) e gerenciar meus endereços cadastrados.
 
 ## Fidelidade ao Figma (obrigatória)
 
@@ -33,7 +33,7 @@
 
 | ID | Requisito | Tipo | Origem |
 |---|---|---|---|
-| R1 | O perfil exige login (`401` sem token) e é do `CUSTOMER` e do `SELLER` (`403` para o `ADMIN`); o usuário só lê e altera os próprios dados e endereços (endereço de outra pessoa responde `404`) | Permissão | `48`, Atores e Pré-condições; ADR-005, item 4 (L2) |
+| R1 | O perfil exige login (`401` sem token) e é do `CUSTOMER` e do `SELLER`: alterar os dados, a foto e os endereços e buscar o CEP respondem `403` ao `ADMIN`, e só a leitura dos próprios dados (`GET /users/me`) continua aberta a todo papel; o usuário só lê e altera os próprios dados e endereços (endereço de outra pessoa responde `404`) | Permissão | `48`, Atores e Pré-condições; ADR-005, item 4 (L2, L24) |
 | R2 | Página "Perfil" (item "Perfil" no menu), já aberta em modo de edição, sem um botão "Editar perfil", com o topo "MINHA CONTA", "Perfil" e "Seus dados, sua foto, os endereços de entrega e a acessibilidade." | Tela | `48`, FP 1–2; Figma `1160-37708` (L1) |
 | R3 | O cartão do usuário mostra a foto (ou as iniciais), o nome, o @, o link "cromocard.com.br/u/<nome de usuário>", "Alterar Foto" e "Recomendado 500x500px (PNG, JPG ou WEBP até 4MB)", a lixeira (R19), "STATUS" com o papel ("Colecionador" para `CUSTOMER`, "Vendedor" para `SELLER`) e "MEMBRO Desde <ano de criação da conta>". Sem @ definido, o cartão esconde o @ e o link | Tela | `48`, FP 2; user story (foto); DBML `profiles.avatar_url`, `users.role`, `users.created_at`; Figma `1160-37708` (L5, L11, L17) |
 | R4 | "Informações pessoais" com os dados atuais: "Nome Completo *" (`users.name`, até 120), "Nome de usuário" (`users.username`), "E-mail" só para leitura, com o selo "Verificado" quando `email_verified`, "Celular" (`users.phone`, com DDD, como na CCD098) e "Conte um pouco sobre você" (`profiles.bio`, até 300) com o contador "<n> / 300 caracteres" | Campo | `48`, FP 2–3; `98`, FP 6; DBML `users`, `profiles`; Figma `1160-37708` (L3, L4) |
@@ -161,3 +161,6 @@ três observações: a troca do @ quebra os links antigos já compartilhados em 
 | L21 | Só no Figma: o modal de remover mostra o país "Brasil", e `addresses` não tem coluna de país. | "Brasil" fixo na tela (só há frete nacional), sem coluna. Decisão do Gabriel, 30/11/2026 | R11; Fora do escopo |
 | L22 | Conflito: o ADR-015, item 4, diz que `profiles` não tem `deleted_at`, e o DBML e o Prisma têm. Qual vale? | Não é conflito: o ADR-016 ampliou o ADR-015 e pôs `deleted_at` em todas as tabelas; vale o DBML. Sem ADR novo | Dados |
 | L23 | O diagrama de atividades (`ccd048_editar_dados_perfil`) só tem "Editar perfil" e os dados. | Atualizado com a página editável, a foto, o CEP e os endereços. 30/11/2026 | `Diagrama_Atividades.c4` |
+| L24 | O `403` do `ADMIN` (R1) vale também para o `GET /users/me`, que a sessão e o menu de todo papel usam? | Não: o `GET /users/me` continua aberto a todo papel; o `403` vale para alterar os dados, a foto e os endereços e para buscar o CEP. Decisão do Gabriel, 30/11/2026, no `/cromocard-desenvolver` | R1; `plano.md` (Regras) |
+| L25 | O `ZipCodeProvider` usa o serviço real ou o fake por padrão? O plano copiava o frete (fake por padrão), e o ADR-009 diz ViaCEP no desenvolvimento e fake só nos testes | Segue o ADR-009: `viacep` por padrão em todos os ambientes e `fake` só nos testes, sem ADR novo. Decisão do Gabriel, 30/11/2026, no `/cromocard-desenvolver` | R20; `plano.md` (Decisões técnicas) |
+| L26 | A narrativa da user story (`user-stories.md`) dizia só "Como Cliente", e o ator agora é Cliente e Vendedor (L2) | "Como Cliente ou Vendedor preciso…" no `user-stories.md` e no `resumo-user-stories.md`; o card #1242 no Azure não muda sem pedido. Decisão do Gabriel, 30/11/2026, no `/cromocard-desenvolver` | Objetivo; `user-stories.md` |

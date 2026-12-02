@@ -2,7 +2,7 @@
 
 > Plano feito com a spec em Rascunho, a pedido do Daniel (22/11/2026): revisar depois que o PO decidir as lacunas.
 
-- **Spec:** [spec.md](spec.md), em `Rascunho` (lacunas L1–L11 pendentes)
+- **Spec:** [spec.md](spec.md), aprovada em 01/12/2026 (revisto na implementação, veja "Revisão de 01/12/2026")
 - **Repositórios:** backend · frontend
 - **Data:** 2026-11-22 · **Autor:** Daniel Andrade
 
@@ -29,13 +29,24 @@ o sino cortado no topo do chat e no cartão do grupo, e o sino abre "Reativar No
 
 ## Regras
 
-- **Períodos:** `EIGHT_HOURS` (agora + 8 h), `ONE_WEEK` (agora + 7 dias) e `UNTIL_REACTIVATED`; `ONE_HOUR` só se a L1
-  aprovar (depende da L1).
-- **"Até eu reativar":** `muted_until = 9999-12-31T23:59:59Z`, sem coluna nova (depende da L2; vira ADR `Proposto`).
+- **Períodos:** `ONE_HOUR` (agora + 1 h), `EIGHT_HOURS` (agora + 8 h), `ONE_WEEK` (agora + 7 dias) e
+  `UNTIL_REACTIVATED` (L1).
+- **"Até eu reativar":** `muted_until = 9999-12-31T23:59:59Z`, sem coluna nova (L2, ADR-096 `Proposto`).
 - **Silenciado:** `muted_until > now()`; o cálculo usa o relógio injetado (`now`) do service.
-- **O que pausa:** só o aviso no sino (`notifications`) desse grupo; e-mail do tipo "grupos" também, quando a CCD053
-  existir (depende da L5, L8). As mensagens continuam chegando no chat.
-- **Reentrada:** restaurar a linha zera `muted_until` (depende da L11).
+- **O que pausa:** o aviso no sino (`notifications`) e o e-mail desse grupo (L5); o aviso só sai com a preferência geral
+  ligada (L8), que a CCD044 combina com `notifiableMembers` (L13). As mensagens continuam chegando no chat.
+- **Reentrada:** restaurar a linha zera `muted_until` (L11), pelo `clearOnRejoin` chamado no `upsert` da CCD039 (L13).
+
+## Revisão de 01/12/2026 (implementação)
+
+- Spec aprovada em 01/12/2026; L1–L11 decididas, L12–L14 registradas na implementação.
+- Backend: domínio `src/domains/community/groups/` (`group-mute.ts`, `.validator.ts`, `.repository.ts`, `.service.ts`,
+  `.controller.ts`, `.routes.ts`, `.swagger.ts`, `.errors.ts`, `.module.ts`, base `/groups`). Sem migration: `groups` e
+  `group_members` (com `muted_until`) já estão no `schema.prisma`.
+- Como `GET /groups` e `GET /groups/:id` ainda não existem (CCD039, CCD044), o estado sai de `GET /groups/:id/mute` (L12).
+- Frontend: `features/community/groups/` (`group-mute.api.ts`, `.queries.ts`, `.labels.ts`, `.types.ts`) e os componentes
+  `MuteGroupDialog`, `UnmuteGroupDialog` e `GroupMuteBell`, exportado pelo `index.ts` de `community` para a CCD044 e a
+  CCD039 montarem; os ícones `bell` e `bell-off` entram no `Icon`.
 
 ## Contrato da API
 
@@ -45,9 +56,9 @@ Acesso: `authenticate` + `authorize('CUSTOMER', 'SELLER')` + membro (`403 NOT_GR
 
 | Método e caminho | Entrada | Sucesso | Erros próprios | Requisitos |
 |---|---|---|---|---|
-| `PUT /api/v1/groups/:id/mute` | `{ period: 'EIGHT_HOURS' \| 'ONE_WEEK' \| 'UNTIL_REACTIVATED' }` | `200` `{ data: { mutedUntil, untilReactivated } }` | `400 VALIDATION_ERROR` | R1, R3, R4 |
+| `GET /api/v1/groups/:id/mute` | — | `200` `{ data: { mutedUntil, untilReactivated } }` (`mutedUntil` nulo se não silenciado ou já vencido) | — | R1, R6, R7 (L12) |
+| `PUT /api/v1/groups/:id/mute` | `{ period: 'ONE_HOUR' \| 'EIGHT_HOURS' \| 'ONE_WEEK' \| 'UNTIL_REACTIVATED' }` | `200` `{ data: { mutedUntil, untilReactivated } }` | `400 VALIDATION_ERROR` | R1, R3, R4 |
 | `DELETE /api/v1/groups/:id/mute` | — | `204` | — | R1, R8 |
-| `GET /api/v1/groups/:id` (CCD044) e `GET /api/v1/groups` (CCD039) | — | cada grupo ganha `mutedUntil` (nulo se não silenciado ou já vencido) e `untilReactivated` | — | R6, R7 |
 
 ## Backend — `apps/cromocard-backend`
 
