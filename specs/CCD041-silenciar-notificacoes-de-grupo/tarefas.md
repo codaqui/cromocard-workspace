@@ -18,15 +18,13 @@
 
 ## Frontend — `apps/cromocard-frontend`, branch `feature/144-silenciar-notificacoes-de-grupo`
 
-> Em 01/12/2026 não há branch nem PR desta story no `cromocard-frontend` (nem o `GroupMuteBell` no `develop`): as
-> tarefas do frontend ficam abertas até o PR existir.
 
-- [ ] **T4** [P] · Criar api e queries de silenciar e reativar — R3, R4, R8 · AB#1179
+- [x] **T4** [P] · Criar api e queries de silenciar e reativar — R3, R4, R8 · AB#1179
   - Pronto quando: o typecheck passa.
-- [ ] **T5** · Criar modal Silenciar grupo e o de reativar — R2–R4, R8, R9 · CA1, CA2, CA4, CA6 · AB#1180
+- [x] **T5** · Criar modal Silenciar grupo e o de reativar — R2–R4, R8, R9 · CA1, CA2, CA4, CA6 · AB#1180
   - Pronto quando: `MuteGroupDialog.spec.tsx` e `UnmuteGroupDialog.spec.tsx` cobrem os períodos e reativar; print em
     1280 px igual ao frame `675-15445` e sem quebra em 375/768/1024 px.
-- [ ] **T6** · Mostrar o sino silenciado no topo do chat e no cartão do grupo (como `GroupMuteBell`, a montar na CCD044 e CCD039, L12) — R7, R9 · CA3, CA7, CA8 · AB#1181
+- [x] **T6** · Mostrar o sino silenciado no topo do chat e no cartão do grupo (como `GroupMuteBell`, a montar na CCD044 e CCD039, L12) — R7, R9 · CA3, CA7, CA8 · AB#1181
   - Pronto quando: o sino muda com `mutedUntil`; print em 1280 px igual aos frames `675-14037` e `417-2915` e sem quebra
     em 375/768/1024 px.
 
