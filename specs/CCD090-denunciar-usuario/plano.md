@@ -1,5 +1,8 @@
 # Plano — CCD090 Denunciar Usuário
 
+> **Substituído pela decisão L2 da spec (30/11/2026):** a denúncia pela conversa foi feita pela CCD047 (`POST /api/v1/contact-reports`) e a pelo perfil fica na CCD050. O plano abaixo, de um `POST /reports` genérico, não será executado e fica só como histórico.
+
+
 > Plano feito com a spec em Rascunho, a pedido do Daniel (22/11/2026): revisar depois que o PO decidir as lacunas.
 
 - **Spec:** [spec.md](spec.md), em Rascunho (lacunas L1–L10 pendentes; a fase depende da L1)

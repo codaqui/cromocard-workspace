@@ -1,6 +1,6 @@
 # CCD076 — Visualizar Anúncios Ativos
 
-- **Status:** Em implementação
+- **Status:** Implementada
 - **Fase:** MVP (era Futuro Marketplace; puxada para o MVP em 22/11/2026 com as telas já no Figma, ADR-069)
 - **User story:** #1384 `CCD076 - Visualizar Anúncios Ativos` (criada em 22/11/2026)
 - **Caso de uso:** [76-visualizar-anuncios-ativos.md](../../docs/Casos-De-Uso/76-visualizar-anuncios-ativos.md)

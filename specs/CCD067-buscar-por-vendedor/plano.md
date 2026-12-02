@@ -1,16 +1,16 @@
 # Plano — CCD067 Buscar por Vendedor
 
-> Plano feito com a spec em Rascunho, a pedido do Daniel (22/11/2026): revisar depois que o PO decidir as lacunas.
+> Plano feito com a spec em Rascunho (22/11/2026) e revisto em 28/11/2026, com a spec aprovada: as decisões da L2, da L6 e da L7 já estavam previstas aqui (vendedor `ACTIVE` e endpoints públicos).
 
 > **Fase MVP** desde 22/11/2026: o filtro "Vendedor" foi desenhado no Figma (ADR-069).
 
-- **Spec:** [spec.md](spec.md), em Rascunho (L1, L3, L4 e L5 decididas em 22/11/2026; L2 e L6 pendentes)
+- **Spec:** [spec.md](spec.md), Aprovada em 28/11/2026 (L1–L7 decididas)
 - **Repositórios:** backend · frontend (lidos da branch `feature/336-remove-tipo-categoria` dos dois apps)
 - **Data:** 2026-11-22 · **Autor:** Daniel Andrade
 
 ## Solução
 
-Dois endpoints públicos: `GET /api/v1/sellers?q=` busca os vendedores (`SELLER`, `ACTIVE`, por trecho do nome de usuário)
+Dois endpoints públicos: `GET /api/v1/sellers?q=` busca os vendedores (`SELLER`, `ACTIVE`, com pelo menos um anúncio ativo com estoque, por trecho do nome de usuário)
 e `GET /api/v1/listings?sellerId=` (filtro novo na listagem da CCD078) traz os anúncios ativos do vendedor escolhido. No
 Explorar, a linha de filtros ganha o seletor "Vendedor" (L4, frame `1112-3281`). Ao abrir, ele mostra o campo do nome e a
 lista de vendedores com cidade e número de anúncios ativos (`1226-1280`), ou "Nenhum vendedor encontrado." (`1226-1576`).
@@ -32,7 +32,7 @@ Escolhido um vendedor, a grade mostra só os anúncios ativos dele, com o chip "
 
 ## Regras
 
-- **Vendedor** (R7, depende da L6): `role = SELLER`, `status = ACTIVE`, `deleted_at` nulo.
+- **Vendedor** (R7, L6): `role = SELLER`, `status = ACTIVE`, `deleted_at` nulo e pelo menos um anúncio `ACTIVE`, sem `deleted_at` e com `available_quantity > 0` (CA11, CA13).
 - **Termo** (R3, L5 decidida): trecho de `username`, sem diferenciar maiúsculas; o nome completo nunca é pesquisado nem
   devolvido (EA-080-01).
 - **Anúncios** (R4): os da listagem pública da CCD078 (ativos, não excluídos) com `seller_id` igual.
@@ -49,7 +49,8 @@ Convenções do ADR-011: `/api/v1`, `{ data }` / `{ data, meta }`, JSON camelCas
 - **Sucesso:** `200`
 
   ```json
-  { "data": [{ "id": "uuid", "username": "tiago_trocas", "avatarUrl": null, "activeListingsCount": 1 }],
+  { "data": [{ "id": "uuid", "username": "tiago_trocas", "avatarUrl": null,
+    "location": { "city": "São Paulo", "state": "SP" }, "activeListingsCount": 12 }],
     "meta": { "page": 1, "pageSize": 8, "total": 1, "totalPages": 1 } }
   ```
 
@@ -69,42 +70,43 @@ Convenções do ADR-011: `/api/v1`, `{ data }` / `{ data, meta }`, JSON camelCas
 
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `src/domains/users/sellers.validator.ts` · `sellers.repository.ts` · `sellers.service.ts` + `.spec.ts` · `sellers.controller.ts` · `sellers.routes.ts` · `sellers.swagger.ts` · `sellers.module.ts` | busca pública de vendedores, com a contagem de anúncios ativos pelo `listingsService` | R3, R5, R7 |
-| `src/domains/marketplace/listings/listings.validator.ts` · `listings.repository.ts` · `listings.swagger.ts` | filtro `sellerId` | R4, R6 |
-| `src/routes.ts` | registra `sellersModule` | R3 |
-| `tests/integration/sellers.spec.ts` · `listings-public.spec.ts` | CA1–CA4 | R3–R7 |
+| `src/domains/marketplace/listings/public-sellers.{validator,repository,service,controller,routes,swagger,module}.ts` + `.service.spec.ts` | busca pública de vendedores, com a cidade do endereço principal (`seller-location.ts`) e a contagem dos anúncios que a listagem pública mostra | R3, R5, R7 |
+| `src/domains/marketplace/listings/public-listings.validator.ts` · `public-listings.repository.ts` · `public-listings.swagger.ts` | filtro `sellerId` | R4, R6 |
+| `src/routes.ts` | registra `publicSellersModule` | R3 |
+| `tests/integration/marketplace/seller-search.spec.ts` | CA1–CA4, CA11–CA13 | R3–R7, R9 |
 
 ## Frontend — `apps/cromocard-frontend`
 
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `src/features/users/sellers.{types,api,queries}.ts` + `index.ts` | busca de vendedores | R3, R7 |
-| `src/features/marketplace/listings/listings.api.ts` · `listings.queries.ts` | `sellerId` na listagem | R4 |
-| `src/features/marketplace/listings/components/SellerFilter/` | seletor "Vendedor: Todos" na linha de filtros do Explorar (`1112-3281`, `1112-3674`); ao abrir, o campo do nome e a lista de vendedores com avatar, @usuário, cidade e "<n> anúncios ativos" (`1226-1280`) ou "Nenhum vendedor encontrado." (`1226-1576`) | R1–R3, R5, R7, R8 |
-| `src/features/marketplace/listings/components/ActiveFilters/` | chip "Vendedor: <nome> ✕" que desfaz o filtro (`1226-1862`) | R4, R8 |
-| `src/features/marketplace/listings/pages/ExploreMarketplacePage/` | `sellerId` na URL e na consulta; vazio "Este vendedor não possui anúncios ativos." (`1226-2142`) | R4, R6, R8 |
+| `src/features/public/explore/explore.{types,api,queries}.ts` | busca de vendedores (`exploreApi.sellers`, `useSellerSearch`) e `sellerId` na listagem, sem mandar o nome à API | R3, R4, R7 |
+| `src/features/public/explore/explore.{search-params,chips,labels}.ts` | `vendedorId` e `vendedor` na URL e o chip "Vendedor: <nome> ✕" que desfaz o filtro (`1226-1862`) | R4, R8 |
+| `src/features/public/explore/components/SellerFilter/` | seletor "Vendedor: Todos" na linha de filtros do Explorar (`1112-3281`, `1112-3674`); ao abrir, o campo do nome e a lista de vendedores com avatar, nome de usuário (sem "@", como no frame), cidade e "<n> anúncios ativos" (`1226-1280`) ou "Nenhum vendedor encontrado." (`1226-1576`) | R1–R3, R5, R7, R8 |
+| `src/features/public/explore/components/ExploreFilters/` | quinta coluna da linha de filtros | R1, R2, R8 |
+| `src/features/public/explore/components/ListingResults/` · `pages/ExploreMarketplacePage/` | vazio "Este vendedor não possui anúncios ativos." com a dica do frame (`1226-2142`) | R4, R6, R8 |
 
-- **Rotas:** nenhuma nova; o vendedor escolhido vai na query do Explorar (`/marketplace?vendedor=<username>`).
+- **Rotas:** nenhuma nova; o vendedor escolhido vai na query do Explorar (`/marketplace?vendedorId=<uuid>&vendedor=<username>`): o id para a API e o nome para o botão e o chip.
 - **Estados:** `LoadingState` e `ErrorState`, como no Explorar.
 
 ## Testes
 
 | Critério | O que o teste verifica | Onde |
 |---|---|---|
-| CA1 | "tiago" acha "tiago_trocas"; o Explorar mostra só o anúncio ativo dele | `sellers.service.spec.ts` · integração · `SellerFilter.spec.tsx` · `ExploreMarketplacePage.spec.tsx` |
+| CA1 | "tiago" acha "tiago_trocas"; o Explorar mostra só o anúncio ativo dele | `public-sellers.service.spec.ts` · integração · `SellerFilter.spec.tsx` · `ExploreMarketplacePage.spec.tsx` |
 | CA2 | "zzz" mostra “Nenhum vendedor encontrado.” | integração · `SellerFilter.spec.tsx` |
 | CA3 | vendedor só com pausados mostra “Este vendedor não possui anúncios ativos.” | integração · `ExploreMarketplacePage.spec.tsx` |
-| CA4 | `CUSTOMER` "tiago" não aparece | `sellers.service.spec.ts` · integração |
+| CA4 | `CUSTOMER` "tiago" não aparece | integração |
 | CA5, CA6, CA9 | print em 1280 px igual aos frames `1112-3281`, `1112-3674`, `1226-1280`, `1226-1576`, `1226-1862` e `1226-2142`; sem quebra em 375/768/1024 px | validação no navegador do `/cromocard-desenvolver` (ADR-060, item 5) |
 
 ## Dependências e riscos
 
-- Vendedor suspenso fora da lista segue a proposta da L6 (pendente).
-- A user story não existe no board (L2): as Tasks só podem ser criadas depois dela.
+- Nenhum: a L6 (vendedor `ACTIVE` com anúncio ativo) e a L2 (user story #1335) estão decididas.
 
 ## Decisões técnicas
 
-- A busca de vendedores fica no domínio `users` (dono de `users`), e a contagem de anúncios vem do `listingsService`
-  (ADR-001: um domínio fala com o outro pelo service).
+- A busca de vendedores fica em `marketplace/listings` (revisto em 30/11/2026): a regra "tem anúncio ativo com estoque" é a
+  mesma da listagem pública (anúncio ativo, com estoque, vendedor ativo, carta visível), e assim fica num lugar só, sem um
+  domínio repetir a regra do outro. A resposta ganhou `location` (cidade e UF do endereço principal), que o frame `1226-1280`
+  mostra e o contrato antigo não trazia.
 - Os anúncios do vendedor são um filtro da listagem pública, para o perfil público e o Explorar usarem o mesmo cartão e a
   mesma regra de "ativo".

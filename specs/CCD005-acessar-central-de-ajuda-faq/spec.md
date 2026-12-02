@@ -1,6 +1,6 @@
 # CCD005 — Acessar Central de Ajuda (FAQ)
 
-- **Status:** Em implementação
+- **Status:** Implementada
 - **Fase:** MVP
 - **User story:** #110 `CCD005-Central de Ajuda FAQ`
 - **Caso de uso:** [05-acessar-central-de-ajuda-faq.md](../../docs/Casos-De-Uso/05-acessar-central-de-ajuda-faq.md) · complementos: [escopo-adicional.md](../../docs/Casos-De-Uso/escopo-adicional.md) (EA-005-01, EA-001-02)

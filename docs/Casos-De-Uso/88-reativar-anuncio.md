@@ -8,12 +8,12 @@
 
 | Ações do Ator | Ações do Sistema |
 |---|---|
-| 1. O vendedor acessa seus anúncios inativos e clica em 'Reativar' |  |
-|  | 2. O sistema atualiza o status de 'Pausado' para 'Ativo' |
-|  | 3. O sistema recoloca o anúncio nas listas de busca do marketplace |
+| 1. O vendedor acessa seus anúncios pausados e clica em 'Reativar' |  |
+|  | 2. O sistema atualiza o status de 'Pausado' para 'Ativo', sem caixa de confirmação, e mostra o aviso "Anúncio reativado" |
+|  | 3. O sistema recoloca o anúncio nas listas de busca do marketplace; sem estoque, ele aparece como "Esgotado" até o vendedor repor o estoque |
 
 ### Fluxo Alternativo
 
 | Ações do Ator | Ações do Sistema |
 |---|---|
-|  | 1. Se houver alguma restrição na conta do vendedor (ex: bloqueio temporário), o sistema impede a reativação e exibe uma notificação de erro |
+|  | 1. Se a conta de recebimento (Stripe) do vendedor não estiver pronta, o sistema impede a reativação e exibe a notificação de erro "Não foi possível reativar: sua conta está com restrição" |
