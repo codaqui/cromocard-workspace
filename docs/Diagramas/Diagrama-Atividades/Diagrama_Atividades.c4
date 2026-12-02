@@ -1093,18 +1093,20 @@ views {
   dynamic view ccd049_vitrine_conquistas {
     title 'CCD049 - Exibir Vitrine de Conquistas'
     description '''
-      **Ator:** Cliente
+      **Ator:** Cliente; Visitante (so a vitrine do perfil publico)
       **Pre-condicao:** estar autenticado e possuir um perfil cadastrado.
-      **Fluxo alternativo:** sem conquistas, exibir "Nenhuma conquista obtida"; se a conquista
-      nao estiver mais disponivel, informar "Os detalhes desta conquista nao podem ser exibidos.";
-      uma vez por dia (job agendado, ADR-091), conceder as conquistas cujo criterio o usuario atingiu,
-      sem retirar as ja concedidas; no perfil publico, mostrar so as obtidas, sem o contador, e esconder
+      **Fluxo alternativo:** sem conquistas, exibir "Nenhuma conquista obtida" no lugar do contador,
+      com todas apagadas; se a conquista nao estiver mais disponivel, informar "Os detalhes desta
+      conquista nao podem ser exibidos."; uma vez por dia (job agendado, ADR-091), conceder a cada
+      usuario com a conta ativa (nao suspensa, bloqueada nem excluida) as conquistas cujo criterio ele
+      atingiu, contando so a colecao, os albuns, as cartas e os grupos que ainda existem ("100 cartas"
+      sao 100 cartas diferentes), sem retirar as ja concedidas; no perfil publico, mostrar so as obtidas, sem o contador, e esconder
       a secao quando nao houver nenhuma.
     '''
 
     cliente -> appWeb '1. acessa seu perfil'
     appWeb -> modPerfil '2. solicita as conquistas do usuario'
-    modPerfil -> bancoDados '2. identifica as conquistas obtidas entre as cinco da plataforma'
+    modPerfil -> bancoDados '2. identifica as conquistas obtidas entre as conquistas ainda disponiveis da plataforma'
     modPerfil -> appWeb '3. retorna a vitrine de conquistas'
     appWeb -> cliente '3. apresenta as obtidas em destaque, as nao obtidas apagadas e o contador'
     cliente -> appWeb '4. seleciona uma conquista'
