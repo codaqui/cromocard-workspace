@@ -6,13 +6,14 @@
 
 ## Backend — `apps/cromocard-backend`, branch `feature/145-pesquisar-no-historico-do-grupo`
 
-- [ ] **T1** · Criar endpoint GET /groups/:id/messages/search — R1, R3–R6, R8 · CA1, CA2, CA5, CA6 · AB#1183
-  - Pronto quando: a rota aparece no `/docs` e a integração cobre texto, nome da carta, excluída, `matches`, `total`,
-    `401` e `403`.
-- [ ] **T2** · Acrescentar a página ao redor de uma mensagem no histórico do grupo — R7 · CA3 · AB#1184
-  - Pronto quando: a integração cobre `around` com os dois cursores e o `404` da mensagem excluída.
-- [ ] **T3** [P] · Ampliar o seed com mensagens para a busca — R4, R5 · AB#1185
-  - Pronto quando: o grupo do frame tem mensagens com "Charizard", uma `CARD` e uma excluída.
+- [x] **T1** · Criar endpoint GET /groups/:id/messages/search — R1, R3–R6, R8 · CA1, CA4–CA6, CA8, CA9 · AB#1183
+  - Pronto quando: a rota aparece no `/docs` e a integração cobre texto sem diferenciar maiúsculas e acentos, autor,
+    excluída, `total`, cursor, `400`, `401` e `403` (revisto em 02/12/2026: só texto, L1; destaque no frontend).
+- [x] **T2** · Acrescentar a página ao redor de uma mensagem no histórico do grupo — R7 · CA3, CA10 · AB#1184
+  - Pronto quando: a integração cobre `GET /groups/:id/messages/:messageId/context` com os dois cursores (e sem eles
+    perto das pontas) e o `404` da mensagem excluída (rota própria, L12).
+- [x] **T3** [P] · Ampliar o seed com mensagens para a busca — R4, R5 · AB#1185
+  - Pronto quando: o grupo do frame tem mensagens com "Charizard" e uma com acento.
 
 ## Frontend — `apps/cromocard-frontend`, branch `feature/145-pesquisar-no-historico-do-grupo`
 

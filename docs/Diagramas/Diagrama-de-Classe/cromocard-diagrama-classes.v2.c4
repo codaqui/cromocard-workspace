@@ -546,6 +546,7 @@ model {
         - conteudo: String
         - anexoUrl: String
         - fixada: Boolean
+        - fixadaEm: DateTime
         - dataEnvio: DateTime
       """
       metodos """
@@ -1216,6 +1217,7 @@ model {
   // mensagemGrupo -> mensagemGrupo (0..1 -- N : responde a): ver observacoes de MensagemGrupo
   mensagemGrupo -> carta "0..1 -- N : referencia"
   mensagemGrupo -> anuncio "0..1 -- N : referencia"
+  mensagemGrupo -> usuario "N -- 0..1 : fixada por"
   enquete -> mensagemGrupo "1 -- 1 : compõe"
   opcaoEnquete -> enquete "N -- 1 : compõe"
   votoEnquete -> opcaoEnquete "N -- 1"

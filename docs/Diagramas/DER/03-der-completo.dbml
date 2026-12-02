@@ -514,7 +514,9 @@ Table group_messages [headercolor: #C2703D] {
   content_type   message_content_type [not null, default: 'TEXT']
   content        text
   attachment_url varchar(255)
-  pinned         boolean              [not null, default: false]
+  pinned         boolean              [not null, default: false, note: 'So uma fixada por grupo (CCD043, L15)']
+  pinned_by_id   uuid                 [note: 'Quem fixou (CCD043, L15)']
+  pinned_at      timestamptz
   created_at     timestamptz          [not null, default: `now()`]
   updated_at     timestamptz          [not null, default: `now()`]
   deleted_at     timestamptz
@@ -966,6 +968,7 @@ Ref: group_messages.author_id               > users.id
 Ref: group_messages.reply_to_id > group_messages.id
 Ref: group_messages.card_id               > cards.id
 Ref: group_messages.listing_id             > listings.id
+Ref: group_messages.pinned_by_id           > users.id
 Ref: polls.group_message_id             - group_messages.id
 Ref: poll_options.poll_id              > polls.id
 Ref: poll_votes.poll_option_id         > poll_options.id
