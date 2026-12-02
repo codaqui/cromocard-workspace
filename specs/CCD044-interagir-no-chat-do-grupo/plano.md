@@ -51,6 +51,8 @@ Seed: `data/group-messages.json` ganha mensagens suficientes num grupo para o CA
 
 ## Contrato da API
 
+> Revisto em 02/12/2026 (L14–L16): o cabeçalho do chat vem de `GET /api/v1/groups/:id/chat` (no lugar de `GET /groups/:id`, que a CCD039 usa e esconde o grupo suspenso); o histórico aceita `cursor` (mais antigas) ou `after` (posteriores, para a reconexão); `POST /api/v1/groups/:id/leave` (`204`, `422 LAST_GROUP_ADMIN`) faz o "Sair do grupo"; a notificação `GROUP_MESSAGE` sai uma por grupo enquanto não lida, sem quem silenciou.
+
 Convenções do ADR-011: `/api/v1`, `{ data }` / `{ data, meta }`, JSON camelCase, erros `{ error, message, details? }`.
 
 ### `GET /api/v1/groups/:id` — R1, R2, R8, R10

@@ -1,6 +1,6 @@
-# CCD044 — Interagir no Chat do Grupo
+| R9 | O envio com telefone, contato por aplicativo de mensagem (WhatsApp, "zap", Telegram) ou pagamento fora da plataforma (Pix, transferência, "por fora") é bloqueado com `MESSAGE_BLOCKED`, e a tela informa a violação | Regra | `44`, FA 2 (L2) || ~~R7~~ | removido com o R6 (L1) | — | — || ~~R6~~ | removido: só texto no MVP; imagens, cartas, anúncios e enquetes ficam para story própria (L1) | — | — |# CCD044 — Interagir no Chat do Grupo
 
-- **Status:** Aprovada
+- **Status:** Em implementação (backend; o frontend espera o da CCD039)
 - **Fase:** MVP
 - **User story:** #147 `CCD044 - Interagir no Chat do Grupo`
 - **Caso de uso:** [44-interagir-no-chat-do-grupo.md](../../docs/Casos-De-Uso/44-interagir-no-chat-do-grupo.md)
@@ -45,6 +45,10 @@
 | R10 | No grupo suspenso, os membros só leem: o envio é recusado. O grupo excluído some para todos | Regra | `62`, FP 8; ADR-015, item 6 |
 | R11 | Mensagens excluídas (inclusive as removidas pela moderação) não aparecem no histórico nem chegam em tempo real | Regra | ADR-015, item 5; `62`, FP 13 |
 | R12 | Cada tela desta user story fica igual ao seu frame do Figma (seção **Telas (Figma)**): layout, medidas, espaçamentos, cores, tipografia, ícones, imagens, textos e estados | Fidelidade | Figma (`675-14037`); ADR-060, itens 1 e 5; `CLAUDE.md`, Figma |
+| R13 | O texto tem até 2.000 caracteres | Campo | `44`, FP 3 (L9) |
+| R14 | Cada mensagem nova gera uma notificação por grupo para os outros membros (não repete enquanto houver uma não lida do mesmo grupo), sem avisar quem silenciou o grupo e respeitando as preferências | Regra | `44`, FP 5 (L10) |
+| R15 | O membro sai do grupo pelo menu "⋯"; o último administrador não sai | Ação | `44`, FP 6 e FA 5 (L11) |
+| R16 | Ao reconectar, o cliente busca as mensagens enviadas depois da última recebida (`?after=<id>`) | Regra | `44`, FA 4 (L12) |
 
 Tipos: Tela · Campo · Ação · Regra · Permissão · Mensagem · Estado · Fidelidade.
 
@@ -57,9 +61,7 @@ Tipos: Tela · Campo · Ação · Regra · Permissão · Mensagem · Estado · F
   na hora, sem recarregar.
 - **CA3** (R5) — **Dado** uma falha ao gravar, **quando** o membro envia, **então** nenhum `group-message:new` é emitido,
   o ack devolve o erro e a tela avisa que a mensagem não foi enviada.
-- **CA4** (R6, R7) — Para os tipos que a L1 aceitar: **dado** um membro, **quando** ele compartilha pelo ícone de ação,
-  **então** a mensagem é gravada com o `content_type` e a referência certos (`card_id`, `listing_id` ou `polls`) e aparece
-  formatada para todos.
+- ~~CA4~~ removido com o R6 (L1).
 - **CA5** (R8) — **Dado** um grupo com uma mensagem `pinned = true`, **quando** o membro abre o chat, **então** o topo
   mostra o indicador da fixada com o texto dela; **dado** nenhuma fixada, **então** o indicador não aparece.
 - **CA6** (R9) — **Dado** uma mensagem que viola as regras, como a L2 definir, **quando** o membro envia, **então** ela
@@ -75,6 +77,10 @@ Tipos: Tela · Campo · Ação · Regra · Permissão · Mensagem · Estado · F
   comparado lado a lado com o print do frame `675-14037`, **então** não há diferença de layout, medida, espaçamento, cor,
   fonte, texto, ícone ou imagem; e em 375, 768 e 1024 px o mesmo design se adapta sem quebra, corte nem rolagem
   horizontal.
+- **CA11** (R13) — **Dado** uma mensagem com 2.001 caracteres, **quando** o membro envia, **então** o ack devolve `VALIDATION_ERROR` e nada é gravado.
+- **CA12** (R14) — **Dado** três membros, um com o grupo silenciado, **quando** um envia duas mensagens, **então** só o outro recebe uma notificação do grupo, sem repetir.
+- **CA13** (R15) — **Dado** um membro, **quando** ele sai do grupo, **então** deixa de ser membro; **dado** o único administrador, **quando** tenta sair, **então** a API responde `422 LAST_GROUP_ADMIN`.
+- **CA14** (R16) — **Dado** um membro que recebeu a mensagem A, **quando** pede o histórico com `after=A`, **então** recebe só as mensagens posteriores, em ordem cronológica.
 
 ## Dados
 
@@ -126,6 +132,9 @@ Tipos: Tela · Campo · Ação · Regra · Permissão · Mensagem · Estado · F
 
 | ID | Pergunta | Decisão | Onde foi registrada |
 |---|---|---|---|
+| L14 | O `GET /groups/:id` da CCD039 esconde o grupo suspenso, mas o membro do grupo suspenso ainda lê o chat (R10). Onde fica o cabeçalho do chat? | Endpoint próprio `GET /groups/:id/chat` (nome, descrição, status, membros, função e a mensagem fixada), só para membros, que vale também com o grupo suspenso. Lucca Rocha, 02/12/2026 | plano.md |
+| L15 | Como paginar? | Pelo id (UUID v7, ordenado pelo tempo): `cursor` traz as mais antigas e `after`, as posteriores. Lucca Rocha, 02/12/2026 | plano.md; R3, R16 |
+| L16 | O frontend vive na página do grupo, frontend da CCD039. | O backend sai agora, empilhado na CCD043; o frontend depois, sobre o da CCD039. Lucca Rocha, 02/12/2026 | tarefas.md |
 | L1 | O que entra no MVP do `44` FP 5–6? "Compartilhar Cartas" e "Compartilhar Imagens" são `**` (Futuro) nas user stories e o `escopo-adicional.md`, seção 3, tira enviar carta e anexo no grupo; o anúncio no grupo não está na fatia mínima do marketplace (ADR-027), mas o EA-062-03 soma os anúncios compartilhados no grupo; a enquete tem tabelas e nenhum frame. O Figma não desenha nenhum ícone de ação. (proposta: só texto no MVP; anúncio e enquete viram story própria se o PO quiser) | Só texto no MVP; anúncio e enquete viram story própria se o PO quiser; só texto | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
 | L2 | Quais são as "regras do grupo" que bloqueiam o envio (`44` FA 2) e como detectá-las? As regras do Figma são texto livre (L6 da CCD043), e a mensagem "chama no zap… paga no Pix direto" aparece enviada no frame. (proposta: lista fixa da plataforma, como telefone e pagamento fora da plataforma; texto do aviso a desenhar) | Lista fixa da plataforma, como telefone e pagamento fora da plataforma; texto do aviso a desenhar | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
 | L3 | Reações com emoji (Figma): faz sentido implementar? O DBML não tem tabela de reação | Não, fora do MVP | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
