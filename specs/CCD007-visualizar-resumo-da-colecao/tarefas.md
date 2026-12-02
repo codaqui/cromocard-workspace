@@ -11,7 +11,7 @@
   nula. A revisão de código acrescentou a trava da exclusão de carta em coleções (T4) e a coleção excluída, que responde
   `404` em vez de voltar ao ser lida (ADR-015).
 - Em 01/12/2026 (Daniel Andrade, com o código de Lucca Rocha): T1–T8 marcadas, porque entraram no `develop` pelo
-  backend #48; a T13 (L21) entra no PR do backend desta story e a T9–T11 no do frontend. Só a T12 fica para o fechamento.
+  backend #48; a T13 (L22) entra no PR do backend desta story e a T9–T11 no do frontend. Só a T12 fica para o fechamento.
 
 ## Backend — `apps/cromocard-backend`, branch `feature/113-visualizar-resumo-da-colecao`
 
@@ -44,10 +44,10 @@
 - [x] **T8** · Criar teste de integração do resumo da coleção — R1, R3–R9 · CA1–CA6 · AB#978
   - Pronto quando: `tests/integration/collection-summary.spec.ts` e `catalog-card-usage.spec.ts` passam e a cobertura
     dos arquivos alterados é de 90% ou mais.
-- [x] **T13** · Filtrar o preço médio da coleção pelas vendas — R7, R8 · CA3 · L21 · AB#114
+- [x] **T13** · Filtrar o preço médio da coleção pelas vendas — R7, R8 · CA3 · L22 · AB#114
   - É a T10 da CCD008, que Lucca Rocha fez antes de abrir o PR dela e que entra aqui, porque corrige esta story.
   - Pronto quando: `averagePrices` e `averagePriceJoin` só usam `source = 'SALE'` e o teste de integração do resumo e da
-    grade continua verde com preços `LISTING` que não entram na média.
+    grade continua verde com preços `LISTING` que não entram na média; o `cardStats` das finanças do admin (CCD097, R9) também só usa `SALE`.
 
 ## Frontend — `apps/cromocard-frontend`, branch `feature/113-visualizar-resumo-da-colecao`
 

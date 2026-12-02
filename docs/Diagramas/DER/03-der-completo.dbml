@@ -397,6 +397,7 @@ Table cards [headercolor: #2E7D5B] {
     code [name: 'idx_cards_code_trgm', note: 'GIN gin_trgm_ops (pg_trgm), parcial WHERE deleted_at IS NULL: busca ILIKE (ADR-082)']
     category_id [name: 'idx_cards_category_id', note: 'Parcial WHERE deleted_at IS NULL: filtro e contagem por categoria (ADR-082)']
     rarity_id [name: 'idx_cards_rarity_id', note: 'Parcial WHERE deleted_at IS NULL: filtro por raridade (ADR-082)']
+    (status, created_at) [name: 'idx_cards_status_created_at', note: 'Parcial WHERE deleted_at IS NULL: contagens de cartas ativas do dashboard, com o status como coluna para servir ao plano generico (ADR-092)']
   }
 }
 
@@ -661,6 +662,7 @@ Table orders [headercolor: #A63D5F] {
   shipped_at          timestamptz
   delivered_at        timestamptz
   released_at         timestamptz   [note: 'Liberacao do pagamento ao vendedor (CCD110)']
+  release_failed_at   timestamptz   [note: 'Ultima falha do repasse ao vendedor; nula depois da liberacao (ADR-081)']
   created_at          timestamptz   [not null, default: `now()`]
   updated_at          timestamptz   [not null, default: `now()`]
   deleted_at          timestamptz

@@ -4,9 +4,9 @@
 > decisões do PO (L1–L11). Spec aprovada pelo PO em 23/11/2026. Atualizado em 26/11/2026 por Lucca Rocha com o que o
 > backend entregou (codaqui/cromocard-backend#48) e com as correções da revisão de código. Revisto em 01/12/2026 por
 > Daniel Andrade sobre o `develop` de hoje dos dois apps (backend #48 já mergeado; frontend da branch de Lucca Rocha,
-> trazida para `feature/113-visualizar-resumo-da-colecao`), com a L21 (preço médio só das vendas).
+> trazida para `feature/113-visualizar-resumo-da-colecao`), com a L22 (preço médio só das vendas).
 
-- **Spec:** [spec.md](spec.md), aprovada pelo PO em 23/11/2026 (lacunas L1–L11 decididas; L12–L14 em 27/11/2026; L15–L20 em 30/11/2026; L21 aprovada por Daniel Andrade em 01/12/2026)
+- **Spec:** [spec.md](spec.md), aprovada pelo PO em 23/11/2026 (lacunas L1–L11 decididas; L12–L14 em 27/11/2026; L15–L20 em 30/11/2026; L21 e L22 validadas pelo PO em 01/12/2026)
 - **Repositórios:** backend · frontend (relidos em 01/12/2026 no `develop` dos dois apps)
 - **Data:** 2026-11-22 (revisado em 2026-11-23, 2026-11-26 e 2026-12-01) · **Autor:** Daniel Andrade · **Revisão:** Lucca Rocha
 
@@ -60,14 +60,14 @@ e os anúncios ativos do "Menor anúncio".
 - **Álbuns ativos** (R3): `user_albums` sem `deleted_at`, de `albums` sem `deleted_at`.
 - **Cartas** (R4, L3): total = soma de `albums.total_cards` dos álbuns ativos; possuo = cartas desses álbuns
   com status `OWNED` ou `DUPLICATE`; faltantes = total − possuo; repetidas = soma de `quantity − 1` das `DUPLICATE` (`extraCopies`).
-- **Percentual médio** (R5, L4): média de `progress_percentage` dos álbuns ativos, com 2 casas; sem álbum, 0.
-- **Valor estimado** (R7, L5, L21): uma vez por carta possuída (`OWNED` ou `DUPLICATE`); preço médio = média de
+- **Percentual médio** (R5, L4): média do progresso dos álbuns ativos, com 2 casas; sem álbum, 0. Desde 29/11/2026 (L21 da spec), o progresso de cada álbum é calculado na hora (possuídas ÷ total × 100), e não mais lido de `progress_percentage`.
+- **Valor estimado** (R7, L5, L22): uma vez por carta possuída (`OWNED` ou `DUPLICATE`); preço médio = média de
   `price_history.price` com `source = 'SALE'` e `reference_date` nos últimos 30 dias; sem preço, zero. Variação = valor de hoje contra o
   valor com os preços de 30 a 60 dias atrás; sem valor anterior, `null`. Sem preço nenhum, `"0.00"` e `null`.
 - **Álbum em destaque** (R12, L7): o favorito (`is_favorite`); sem favorito, o álbum da `collection_cards` com o
   `updated_at` mais recente; sem marcação, o álbum adicionado por último; sem álbum, `null`.
 - **Principais itens** (R8, L6): cartas dos álbuns ativos; carta sem linha em `collection_cards` conta como
-  faltante; ordem "maior valor" (preço médio, só das vendas como no resumo (L21), e para faltante o menor anúncio, sem
+  faltante; ordem "maior valor" (preço médio, só das vendas como no resumo (L22), e para faltante o menor anúncio, sem
   preço no fim, desempate pelo nome);
   8 por página. As abas contam as cartas que a grade lista (L13, L14): "Repetidas" conta cartas `DUPLICATE`
   (`duplicateCards`), diferente do card do resumo, que soma as cópias extras.
@@ -144,15 +144,15 @@ Domínio `src/domains/collection/`, no modelo de `src/domains/users/` (ADR-004),
 | `database/seeds/collection.seed.ts` · `data/collection.json` | coleção de exemplo com os dados do frame, o histórico de preços e os anúncios ativos (T3) | CA1, CA3, CA8 |
 | `collection.repository.ts` | `findOrCreateByUserId` (lê e só cria quando não existe; a excluída responde `404`), álbuns ativos, marcações por álbum e cartas possuídas | R1, R3–R5, R7, R9 |
 | `collection-prices.ts` | interface `CollectionPrices` (`averagePrices(cardIds, range)`), em centavos | R7 (L5) |
-| `collection-prices.repository.ts` | implementação Prisma de `CollectionPrices`: preço médio por carta numa janela de datas (`$queryRaw` com `AVG` agrupado por `card_id`, só `source = 'SALE'`, L21) (T2, T13) | R7 |
-| `collection-cards.repository.ts` | página da grade ordenada pelo maior valor no banco, com filtros, preço médio (só `SALE`, L21) e menor anúncio `ACTIVE` da faltante (`findPage`), contagem por aba (L13, L14), categorias e as cartas marcadas em coleções (`findCardIdsInCollections`) | R8 (L6) |
+| `collection-prices.repository.ts` | implementação Prisma de `CollectionPrices`: preço médio por carta numa janela de datas (`$queryRaw` com `AVG` agrupado por `card_id`, só `source = 'SALE'`, L22) (T2, T13) | R7 |
+| `collection-cards.repository.ts` | página da grade ordenada pelo maior valor no banco, com filtros, preço médio (só `SALE`, L22) e menor anúncio `ACTIVE` da faltante (`findPage`), contagem por aba (L13, L14), categorias e as cartas marcadas em coleções (`findCardIdsInCollections`) | R8 (L6) |
 | `collection.service.ts` + `.spec.ts` | resumo, valor estimado e variação, álbum em destaque, saudação, lista paginada e `cardIdsInCollections` para o catálogo; a query da lista é tipada pelo `z.infer` do validator (ADR-006) | R3–R9 |
 | `collection.validator.ts` | query da lista; não há `collection.errors.ts`, porque o domínio não tem erro próprio (os `400`, `401` e `403` são os compartilhados) | R8 |
 | `collection.controller.ts` · `collection.routes.ts` · `collection.swagger.ts` · `collection.module.ts` | as 2 rotas, com `authenticate` + `authorize('CUSTOMER', 'SELLER')` | R1 |
 | `src/routes.ts` | registra `collectionModule` | R1 |
 | `catalog.module.ts` · `catalog.ports.ts` (CCD061) | o catálogo passa a receber o `collectionService` como `CardUsage`; sai o `noCollectionsYet` | CCD061 FA 5 |
 | `tests/integration/catalog-card-usage.spec.ts` | a carta marcada numa coleção não é excluída (`422 CARD_IN_USE`) e a exclusão em lote a pula | CCD105 CA9 |
-| `tests/integration/collection-summary.spec.ts` | rotas de ponta a ponta, com um preço `LISTING` que não entra na média (L21) | CA1–CA6 |
+| `tests/integration/collection-summary.spec.ts` | rotas de ponta a ponta, com um preço `LISTING` que não entra na média (L22) | CA1–CA6 |
 | `tests/integration/collection.repository.spec.ts` | `findOrCreateByUserId`: cria uma vez, a corrida no índice único e a coleção excluída com `404` | R1, R9 (L2) |
 
 ## Frontend — `apps/cromocard-frontend`
@@ -201,7 +201,7 @@ feature já existe no `develop` com a busca de cartas da CCD021 (`card-search/` 
 | CA9 | sem favorito, o destaque é o último álbum com carta marcada | `collection.service.spec.ts` |
 | CA10 | "Editar perfil" leva a `/profile` e "Compartilhar coleção" à página em construção | `CollectionHomePage.spec.tsx` |
 | CA11 | a busca sem carta mostra "Nenhuma carta encontrada" | `CollectionCardsGrid.spec.tsx` |
-| L21 | o preço `LISTING` não entra no valor estimado nem no "Preço médio" da grade | integração (`collection-summary.spec.ts`) |
+| L22 | o preço `LISTING` não entra no valor estimado nem no "Preço médio" da grade | integração (`collection-summary.spec.ts`) |
 
 Meta de 90% de cobertura nos arquivos alterados (ADR-060).
 
