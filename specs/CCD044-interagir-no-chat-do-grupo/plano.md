@@ -1,8 +1,9 @@
 # Plano — CCD044 Interagir no Chat do Grupo
 
-> Plano feito com a spec em Rascunho, a pedido do Daniel (22/11/2026): revisar depois que o PO decidir as lacunas.
+> Plano feito com a spec em Rascunho, a pedido do Daniel (22/11/2026). Revisto em 02/12/2026 com as decisões do PO
+> (L1–L13) e as da implementação (L14–L16); veja as notas em **Regras** e **Contrato da API**.
 
-- **Spec:** [spec.md](spec.md), em `Rascunho` (lacunas L1–L13 pendentes)
+- **Spec:** [spec.md](spec.md), em `Em implementação` (L1–L13 decididas pelo PO; L14–L16 aguardam a validação dele)
 - **Repositórios:** backend · frontend
 - **Data:** 2026-11-22 · **Autor:** Daniel Andrade
 
@@ -39,15 +40,18 @@ Seed: `data/group-messages.json` ganha mensagens suficientes num grupo para o CA
 - **Acesso:** `CUSTOMER` e `SELLER` membros ativos (`assertMember`); grupo excluído responde `404 GROUP_NOT_FOUND`.
 - **Envio:** só `TEXT`, `content` de 1 a 2.000 caracteres sem espaços nas pontas (depende da L1 e da L9).
 - **Grupo suspenso:** histórico liberado, envio recusado com `GROUP_SUSPENDED` (R10).
-- **Conteúdo bloqueado:** lista fixa da plataforma em `group-message-rules.ts` (telefone e pagamento fora da plataforma),
-  recusa com `MESSAGE_BLOCKED` e `details.rule` (depende da L2).
+- **Conteúdo bloqueado:** lista fixa da plataforma em `group-message.policy.ts` (telefone, aplicativo de mensagem e
+  pagamento fora da plataforma), recusa com `MESSAGE_BLOCKED` (L2).
 - **Histórico:** `deleted_at` nulo; ordem por `id` (UUID v7, ordem de criação), devolvido do mais antigo ao mais novo
   dentro da página; `nextCursor` aponta para a página anterior.
 - **Fixada:** a mais recente com `pinned = true` e não excluída vem no cabeçalho (`pinnedMessage`).
 - **Aviso de mensagem nova:** um aviso `type = GROUP_MESSAGE` por membro (menos o autor) e por grupo enquanto houver um
-  não lido do mesmo grupo; o filtro de silêncio entra na CCD041 (depende da L10).
-- **Reconexão:** ao reconectar, o cliente entra de novo nas rooms e recarrega a primeira página do histórico, juntando
-  pelo `id` (depende da L12).
+  não lido do mesmo grupo, respeitando as preferências (CCD053); quem silenciou fica de fora pelo `notifiableMembers` da
+  CCD041 (L10). Uma falha no aviso vai para o log e não desfaz o envio.
+- **Sair do grupo:** `POST /groups/:id/leave` grava `deleted_at` no membro (o último administrador não sai, L11) e, depois
+  do commit, tira os sockets dele da room `group:<id>` pelo emitter do ADR-075; remover (CCD043) faz o mesmo.
+- **Reconexão:** ao reconectar, o cliente entra de novo na room e busca as mensagens posteriores à última recebida com
+  `?after=<id>`, juntando pelo `id` (L12, L15).
 
 ## Contrato da API
 
@@ -170,8 +174,8 @@ Cobertura de 90% nos arquivos alterados (ADR-060).
   de `polls`, `poll_options` e `poll_votes` (copiadas do DBML), os ícones de ação e os formatos, e o Figma precisa do
   frame. Hoje o R6 e o R7 ficam atendidos pela proposta da L1 (só texto).
 - Regras de bloqueio (L2), limite de texto (L9) e aviso de mensagem nova (L10) seguem as propostas e podem mudar.
-- O processo `api` não emite eventos: tudo que precisa sair em tempo real nasce no processo `ws`. Se uma ação HTTP
-  (fixar, remover pela moderação) precisar emitir, isso vira ADR novo (adapter entre processos).
+- O processo `api` emite pelo `pg_notify` no formato do adapter (ADR-075): é por ele que sair do grupo e a remoção pela
+  CCD043 tiram os sockets da room `group:<id>`.
 
 ## Decisões técnicas
 
@@ -180,6 +184,6 @@ Cobertura de 90% nos arquivos alterados (ADR-060).
   registrarem os seus handlers.
 - Entrar na room é um evento explícito (`group:join`) com checagem de membro, porque a tela abre um grupo por vez e a
   lista de grupos do usuário pode ser grande.
-- Ao reconectar, recarregar a primeira página do histórico basta para recuperar o que se perdeu (L12): a página tem 50
-  mensagens e o cliente junta pelo `id`, sem parâmetro novo na API.
+- Ao reconectar, o cliente pede as posteriores à última recebida (`after`, L15): recupera o que se perdeu mesmo que a
+  queda passe de 50 mensagens.
 - Os testes de tempo real sobem o servidor numa porta livre e conectam dois `socket.io-client`, sem mock do Socket.IO.
