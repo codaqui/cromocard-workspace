@@ -8,20 +8,20 @@
 
 ## Backend — `apps/cromocard-backend`, branch `feature/140-buscar-categoria-do-card` (sobre `feature/137-filtro-selecao-detalhe-album`)
 
-- [ ] **T1** · Acrescentar validação dos filtros de elementos — R2, R3 · CA4 · AB#1147
+- [x] **T1** · Acrescentar validação dos filtros de elementos — R2, R3 · CA4 · AB#1147
   - Pronto quando: o validator aceita `q`, `number`, `rarityId` e `languageId` e recusa uuid malformado com `400`.
-- [ ] **T2** · Aplicar os filtros de elementos na lista de cartas do álbum — R3, R4 · CA1, CA8 · AB#1148
+- [x] **T2** · Aplicar os filtros de elementos na lista de cartas do álbum — R3, R4 · CA1, CA8 · AB#1148
   - Pronto quando: a service repassa os elementos e o repository os combina com a aba e a seleção.
-- [ ] **T3** · Testar os filtros da rota GET /collections/me/albums/:albumId/cards — R1 · CA1, CA4, CA5, CA8 · AB#1149
+- [x] **T3** · Testar os filtros da rota GET /collections/me/albums/:albumId/cards — R1 · CA1, CA4, CA5, CA8 · AB#1149
   - Pronto quando: os parâmetros aparecem no `/docs` e `tests/integration/collection-card-elements.spec.ts` cobre `200`, `400`, `401` e `403`.
 
 ## Frontend — `apps/cromocard-frontend`, branch `feature/140-buscar-categoria-do-card` (sobre `feature/137-buscar-categoria-do-album`)
 
-- [ ] **T4** [P] · Criar api, queries e textos dos filtros de elementos — R2, R5 · AB#1150
+- [x] **T4** [P] · Criar api, queries e textos dos filtros de elementos — R2, R5 · AB#1150
   - Pronto quando: o typecheck passa e as opções de raridade e idioma têm teste.
-- [ ] **T5** · Ligar os filtros de elementos do detalhe do álbum — R2, R4, R6 · CA1, CA6, CA8 · AB#1151
+- [x] **T5** · Ligar os filtros de elementos do detalhe do álbum — R2, R4, R6 · CA1, CA6, CA8 · AB#1151
   - Pronto quando: `AlbumDetailPage.spec.tsx` cobre busca, Nº, idioma e raridade; print em 1280 px igual ao frame `1160-23696` e sem quebra de 320 a 1920 px.
-- [ ] **T6** · Criar estado sem resultado com limpar filtros — R5 · CA3 · AB#1152
+- [x] **T6** · Criar estado sem resultado com limpar filtros — R5 · CA3 · AB#1152
   - Pronto quando: o teste cobre a mensagem e a limpeza, no estilo do vazio da CCD034.
 
 ## Fechamento — workspace
