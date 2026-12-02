@@ -88,7 +88,11 @@ release do backend antes do release do frontend.
 **Produção (release):**
 
 1. Com hml validada pelo QA, abra um PR da `develop` para a `main`, com título `release: <resumo>`.
-2. Espere o CI verde e 1 aprovação (exigidos pelo ruleset da `main`).
+2. Espere o CI verde e 1 aprovação (exigidos pelo ruleset da `main`). No release, o passo de cobertura dos arquivos
+   alterados aparece como pulado (ADR-060). Antes do merge, confira se cada variável e segredo que o `deploy.yml` e o
+   `src/config/env.ts` exigem com os drivers de produção estão no Environment `prod`: a API que não passa na validação
+   do ambiente não sobe e o deploy falha, e no primeiro deploy do ambiente não há versão anterior para voltar (ver
+   Rollback, Limites).
 3. Faça o merge com **Create a merge commit**; o ruleset da `main` não oferece outro método. O deploy usa o
    segundo pai do merge commit.
 4. Em *Actions → deploy*, a execução fica em *Waiting*. Um revisor do Environment `prod` clica em **Review
@@ -206,6 +210,32 @@ O token do sandbox do Melhor Envio é fixo e vale 30 dias (ADR-072). Ele é **se
 2. Troque o secret `MELHOR_ENVIO_TOKEN` no Environment do backend e refaça o deploy do backend.
 3. Confira no checkout de homologação que o frete aparece. Token vencido faz a cotação responder
    `502 SHIPPING_PROVIDER_ERROR`, e o log da `api` mostra a falha do Melhor Envio com o status `401`.
+
+### `MELHOR_ENVIO_WEBHOOK_SECRET` (avisos de postagem e entrega)
+
+O Melhor Envio avisa a postagem e a entrega da etiqueta por webhook (ADR-067, item 5), assinado com o *secret* do
+aplicativo (`X-ME-Signature`, HMAC-SHA256 do corpo, em base64). O webhook é cadastrado **por aplicativo** e só avisa
+das etiquetas compradas por aquele aplicativo: tem de ser o mesmo do `MELHOR_ENVIO_TOKEN` (no sandbox, o Client ID
+956).
+
+1. No painel do sandbox (`https://app-sandbox.melhorenvio.com.br/integracoes/area-dev`), em *Seus aplicativos*,
+   abra o aplicativo e cadastre o webhook com a URL `https://hml-api.cromocard.com.br/api/v1/shipping/webhook`.
+2. Copie o *Secret* desse aplicativo para o secret `MELHOR_ENVIO_WEBHOOK_SECRET` no Environment do backend e
+   refaça o deploy do backend.
+3. Confira: no sandbox, a etiqueta muda de status sozinha a cada 15 minutos até ser entregue; o pedido passa para
+   Enviado e depois Entregue. Sem o secret, a API responde `400` a todo aviso e o Melhor Envio desiste depois de 5
+   tentativas.
+
+### Stripe (`STRIPE_SECRET_KEY` e webhooks)
+
+1. Nas políticas de API do Dashboard, deixe ligado o **"Accounts v1 support"** (ADR-084), na mesma conta ou área
+   restrita das chaves do ambiente. Sem ele, "Conectar conta Stripe" falha com `502`.
+2. Os dois endpoints de webhook apontam para `https://hml-api.cromocard.com.br/api/v1/payments/webhook`: o da
+   plataforma, com `checkout.session.completed`, `checkout.session.expired` e os dois `async_payment`, e o do
+   Connect, com `account.updated`. O segredo de cada um vai em `STRIPE_WEBHOOK_SECRET` e
+   `STRIPE_CONNECT_WEBHOOK_SECRET`.
+3. Confira: o evento da compra de teste aparece com 0 entregas pendentes no Dashboard (ou `pending_webhooks: 0` em
+   `GET /v1/events`).
 
 ### `TS_AUTHKEY_OPS` (nó `cromocard-ops`)
 
