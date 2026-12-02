@@ -1,6 +1,6 @@
-# CCD040 — Denunciar Mensagem no Grupo
+| R8 | Depois de registrar, a tela mostra o aviso "Denúncia enviada" | Mensagem | `40`, FP 7 (L6) || R7 | A denúncia entra na fila de mensagens denunciadas da moderação da plataforma (CCD062), sem aviso extra à moderação | Regra | `40`, FP 6; `62`, FP 10–11 (L7) || R4 | O motivo é obrigatório (um só); a descrição tem até 500 caracteres e é obrigatória no `OTHER` | Campo | `40`, FP 4; DBML `reports` (L2) || R3 | A opção abre o formulário com os motivos do Figma, gravados como código em inglês: `SCAM_OR_OFF_PLATFORM_PAYMENT` (golpe ou pagamento fora da plataforma), `SPAM` (spam ou divulgação repetida), `HARASSMENT_OR_HATE` (ofensa, assédio ou discurso de ódio), `COUNTERFEIT_CARD` (carta falsificada ou réplica) e `OTHER` (outro motivo) | Tela | `40`, FP 3 (L1) |# CCD040 — Denunciar Mensagem no Grupo
 
-- **Status:** Aprovada
+- **Status:** Em implementação (backend; o frontend espera o da CCD039)
 - **Fase:** MVP
 - **User story:** #143 `CCD040 - Denunciar Mensagem no Grupo`
 - **Caso de uso:** [40-denunciar-mensagem-no-grupo.md](../../docs/Casos-De-Uso/40-denunciar-mensagem-no-grupo.md)
@@ -43,6 +43,8 @@
 | R8 | Depois de registrar, a tela confirma que a denúncia foi registrada com sucesso | Mensagem | `40`, FP 7 (L6) |
 | R9 | Cancelar antes de confirmar fecha o formulário, volta à tela do grupo e não grava nada | Ação | `40`, FA 1–2 |
 | R10 | Cada tela desta user story fica igual ao seu frame do Figma (seção **Telas (Figma)**): layout, medidas, espaçamentos, cores, tipografia, ícones, imagens, textos e estados | Fidelidade | Figma (`675-14942`, `675-16922`); ADR-060, itens 1 e 5; `CLAUDE.md`, Figma |
+| R11 | O membro não denuncia a própria mensagem (`422 CANNOT_REPORT_OWN_MESSAGE`) nem a mesma mensagem duas vezes (`409 ALREADY_REPORTED`); vários membros denunciam a mesma mensagem | Regra | `40`, FA 3–4 (L8) |
+| R12 | O autor da mensagem nunca vê quem a denunciou | Regra | `40`, FP 6 (L4) |
 
 Tipos: Tela · Campo · Ação · Regra · Permissão · Mensagem · Estado · Fidelidade.
 
@@ -67,10 +69,9 @@ Tipos: Tela · Campo · Ação · Regra · Permissão · Mensagem · Estado · F
   print dele é comparado lado a lado com o print do frame `675-14942`, **então** não há diferença de layout, medida,
   espaçamento, cor, fonte, texto, ícone ou imagem; e em 375, 768 e 1024 px o mesmo design se adapta sem quebra, corte
   nem rolagem horizontal.
-- **CA8** (R10) — Se a L9 decidir implementar a fila do grupo: **dado** a aba "Denúncias" aberta em 1280 px com os mesmos
-  dados do frame, **quando** o print dela é comparado lado a lado com o print do frame `675-16922`, **então** não há
-  diferença de layout, medida, espaçamento, cor, fonte, texto, ícone ou imagem; e em 375, 768 e 1024 px o mesmo design
-  se adapta sem quebra, corte nem rolagem horizontal.
+- ~~CA8~~ removido: a fila do grupo não entra (L9).
+- **CA9** (R11) — **Dado** um membro, **quando** denuncia a própria mensagem, **então** a API responde `422 CANNOT_REPORT_OWN_MESSAGE`; **quando** denuncia de novo a mesma mensagem, **então** responde `409 ALREADY_REPORTED`; **dado** outro membro, **quando** denuncia a mesma mensagem, **então** a denúncia é gravada.
+- **CA10** (R4) — **Dado** o motivo `OTHER` sem descrição, **quando** o membro confirma, **então** a API responde `400 VALIDATION_ERROR`.
 
 ## Dados
 
@@ -117,6 +118,8 @@ Tipos: Tela · Campo · Ação · Regra · Permissão · Mensagem · Estado · F
 
 | ID | Pergunta | Decisão | Onde foi registrada |
 |---|---|---|---|
+| L11 | Rota da denúncia e aviso aos administradores do grupo? | `POST /api/v1/groups/:id/messages/:messageId/reports` (`201`); aviso `GROUP_MESSAGE_REPORTED` a cada `ADMIN` do grupo, sem dizer quem denunciou. Lucca Rocha, 02/12/2026 | plano.md |
+| L12 | O frontend vive no chat do grupo, frontend da CCD039/CCD044. | O backend sai agora, empilhado na CCD044; o frontend depois. Lucca Rocha, 02/12/2026 | tarefas.md |
 | L1 | Quais motivos valem: os cinco do `40` FP 3 (spam, conteúdo ofensivo, golpe, assédio, outro) ou os cinco do Figma (golpe ou pagamento fora da plataforma; spam ou divulgação repetida; ofensa, assédio ou discurso de ódio; carta falsificada ou réplica; outro motivo)? O `reports.reason` guarda um código estável ou o texto? (proposta: os do Figma, com o caso de uso ajustado, gravando um código em inglês) | Os do Figma, com o caso de uso ajustado, gravando um código em inglês | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
 | L2 | "Outro motivo" exige descrição? (proposta: sim) | Sim | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
 | L3 | "Ocultar esta mensagem para mim" (Figma): faz sentido implementar? O DBML não tem onde guardar a mensagem oculta por usuário | Não | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
