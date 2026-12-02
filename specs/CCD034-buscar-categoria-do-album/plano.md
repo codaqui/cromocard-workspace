@@ -106,8 +106,8 @@ Feature `src/features/collection/`.
 
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `album-filter/album-filter.{types,api,queries,labels}.ts` | `useCollectionCategories(albumId)`, "Todas as seleções", "Nenhuma figurinha encontrada para esta categoria" | R2, R5, R7 |
-| `components/SelectionFilter/` | seletor "Seleção" com "Todas as seleções" e o `ownedCount` de cada opção (`1160-23696`, `1226-2361`) | R2, R6, R7 |
+| `album-detail/album-filter/album-filter.{types,api,queries,labels}.ts` | `useCollectionCategories(albumId)`, "Todas as seleções", "Nenhuma figurinha encontrada para esta categoria" | R2, R5, R7 |
+| `album-detail/components/SelectionFilter/` (lista com `useDismiss` e `useMenuKeyboard`) | seletor "Seleção" com "Todas as seleções" e o `ownedCount` de cada opção (`1160-23696`, `1226-2361`) | R2, R6, R7 |
 | detalhe do álbum da coleção (CCD013) | passa `categoryId` para `/me/albums/:id/cards`, atualiza "Exibindo N de M itens" e mostra o vazio com a orientação (`1226-3003`, `1226-3625`) | R4–R7 |
 | grade do Início (CCD007) | os botões da categoria raiz (`1122-17812`) já vêm do `CategoryFilter` da CCD007 com o `categoryId`; a CCD034 só acrescenta o teste das subcategorias | R2, R4, R6 |
 

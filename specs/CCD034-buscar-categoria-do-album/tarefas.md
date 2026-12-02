@@ -15,7 +15,7 @@
 - [x] **T3** · Criar endpoint GET /collections/me/categories — R1, R2, R7 · CA4 · AB#1128
   - Pronto quando: a rota aparece no `/docs` e `tests/integration/collection-categories.spec.ts` cobre `200`, `400`, `401`, `403` e `404`; o seed tem seleções com cartas.
 
-- [ ] **T8** · Filtrar as cartas do detalhe do álbum por categoria — R3, R4, R7 · CA1, CA3 (L6)
+- [x] **T8** · Filtrar as cartas do detalhe do álbum por categoria — R3, R4, R7 · CA1, CA3 (L6)
   - Branch `feature/137-filtro-selecao-detalhe-album`, empilhada sobre a CCD013 (`feature/119-visualizar-cartas`) e a T0–T3.
   - Pronto quando: `GET /collections/me/albums/:albumId/cards?categoryId=` traz a seleção com as subcategorias, coberto no service e na integração.
 
@@ -23,11 +23,12 @@
 
 Empilhada sobre a CCD007 (`feature/113-visualizar-resumo-da-colecao`) e a CCD013 (`feature/119-visualizar-cartas`).
 
-- [ ] **T4** [P] · Criar api, queries e textos do filtro por seleção — R2, R5, R7 · AB#1129
+- [x] **T4** [P] · Criar api, queries e textos do filtro por seleção — R2, R5, R7 · AB#1129
   - Pronto quando: o typecheck passa e `album-filter.api.spec.ts` cobre a chamada.
-- [ ] **T5** · Criar filtro de categoria raiz na grade do Início — R2, R4, R6 · CA2, CA6 · AB#1130
+- [x] **T5** · Criar filtro de categoria raiz na grade do Início — R2, R4, R6 · CA2, CA6 · AB#1130
+  - Feito pela CCD007: o `CategoryFilter` do Início já manda o `categoryId`, e a API traz as subcategorias (T2); validado no navegador (CA2).
   - Pronto quando: a grade do Início (CCD007) existe; `CategoryFilter.spec.tsx` cobre a categoria com subcategorias; print em 1280 px igual ao frame `1122-17812` e sem quebra de 320 a 1920 px.
-- [ ] **T7** · Criar filtro Seleção no detalhe do álbum — R2–R7 · CA1, CA3, CA5, CA7 · AB#1131
+- [x] **T7** · Criar filtro Seleção no detalhe do álbum — R2–R7 · CA1, CA3, CA5, CA7 · AB#1131
   - Pronto quando: o detalhe do álbum (CCD013) existe; `SelectionFilter.spec.tsx` cobre a lista com as quantidades, o filtro aplicado e o vazio; print em 1280 px igual aos frames `1160-23696`, `1226-2361`, `1226-3003` e `1226-3625` e sem quebra de 320 a 1920 px.
 
 ## Fechamento — workspace
