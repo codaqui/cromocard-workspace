@@ -1,12 +1,12 @@
 # CCD008 — Listar Álbum
 
-- **Status:** Rascunho (era `Aprovada`: o caso de uso 08 mudou depois da validação do PO, e as decisões L12–L19 aguardam a validação dele; o plano e as tarefas foram revistos em 30/11/2026)
+- **Status:** Em implementação (planejada em 01/12/2026)
 - **Fase:** MVP
 - **User story:** #114 `CCD008-Listar Álbum`
 - **Caso de uso:** [08-listar-album.md](../../docs/Casos-De-Uso/08-listar-album.md) · complementos EA-007-01 e EA-008-01 a EA-008-04 em [escopo-adicional.md](../../docs/Casos-De-Uso/escopo-adicional.md)
 - **Atores:** Cliente · **Pré-condições:** autenticado e com a opção "Álbuns" selecionada no menu
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** Lucca Rocha, 2026-11-30 (decisões L1–L11); validada pelo PO (Felipe Consulim, 30/11/2026) na revisão de codaqui/cromocard-workspace#102; decisões L12–L19 tomadas por Lucca Rocha em 30/11/2026, aguardando a validação do PO
+- **Aprovação:** Lucca Rocha, 2026-11-30 (decisões L1–L11); validada pelo PO (Felipe Consulim, 30/11/2026) na revisão de codaqui/cromocard-workspace#102; Daniel Andrade, em 01/12/2026, com as decisões de Lucca Rocha; sem a validação do PO, por falta de tempo (L12–L19)
 
 ## Objetivo
 
@@ -134,3 +134,4 @@
 | L17 | O EA-061-05 define o preço médio só com `source = SALE`, e o backend da CCD007 não filtrava a fonte. | Só `SALE`; a consulta de preços compartilhada passa a filtrar a fonte, em commit próprio de correção, o que vale também para a CCD007. Lucca Rocha, 30/11/2026, no início do desenvolvimento | R5, CA15 |
 | L18 | O caso de uso 08 (FP 3) listava os indicadores como "total, possuo, faltantes e marcadas nos últimos 7 dias", diferente da R10 e do frame. | O FP 3 passa a citar os quatro indicadores do frame ("Álbuns", "Cartas que possuo" com o total e o "+<n> esta semana", "Cartas faltantes" e "Repetidas"). Lucca Rocha, 30/11/2026, no início do desenvolvimento | `08`, FP 3 |
 | L19 | Como desempatar "Maior progresso", como comparar "Nome", e o "+<n> esta semana" conta qualquer mudança da carta possuída? | "Maior progresso" empata pelo nome; "Nome" sem diferenciar maiúsculas e acentos; "+<n>" = cartas possuídas com `updated_at` nos últimos 7 dias corridos, como a L5. Lucca Rocha, 30/11/2026, no início do desenvolvimento | R12 |
+| L20 | No frame do vazio (`1160-29088`), o indicador "Cartas que possuo" mostra "0 cartas", sem "+<n> esta semana"; a R10 só descreve "<n> de <total>" com o "+<n> esta semana". Qual vale com a coleção vazia? | Pendente. Proposta: como no frame, porque o CA9 pede a tela vazia igual ao `1160-29088` (sem cartas, "0 cartas" e sem a contagem da semana; com cartas, a R10). Até a decisão, vale a R10, e a tela vazia difere do frame nesse ponto. Levantada por Daniel Andrade em 01/12/2026, na comparação com o Figma | R10, CA9 (a decidir) |

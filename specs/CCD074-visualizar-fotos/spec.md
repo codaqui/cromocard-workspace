@@ -1,6 +1,6 @@
 # CCD074 — Visualizar Fotos
 
-- **Status:** Aprovada
+- **Status:** Em implementação
 - **Fase:** MVP (fatia mínima do marketplace, ADR-027)
 - **User story:** #1373 `CCD074 - Visualizar Fotos` (criada em 22/11/2026)
 - **Caso de uso:** [74-visualizar-fotos.md](../../docs/Casos-De-Uso/74-visualizar-fotos.md)

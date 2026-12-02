@@ -34,3 +34,6 @@
 | 9. O vendedor troca de aba ou de período (últimos 7, 30 ou 90 dias). |  |
 |  | 10. O sistema atualiza a lista. Os cartões não mudam com o período. |
 |  | 11. Caso o vendedor ainda não tenha vendas, o sistema mostra "Você ainda não tem vendas. Quando alguém comprar uma carta sua, o pedido aparece aqui." com o botão "Criar anúncio"; caso a aba não tenha pedidos no período, mostra "Nenhum pedido nesta aba nos últimos <7, 30 ou 90> dias." |
+|  | 12. Caso falte o CPF ou o telefone do comprador, exigidos pelo Melhor Envio para o destinatário, o sistema informa o que falta, não compra a etiqueta e mantém o pedido como Pago. |
+|  | 13. Caso um passo depois do pagamento da etiqueta falhe (a geração ou o rastreio), o sistema guarda a etiqueta já paga e mantém o pedido como Pago; na nova tentativa, retoma a mesma etiqueta, com a agência da primeira compra, sem pagar outra. Se o Melhor Envio recusar a geração, vale o passo 1, e a próxima tentativa compra uma etiqueta nova. |
+|  | 14. Caso o Melhor Envio não devolva o código de rastreio na geração, o pedido fica Enviado sem o código e o link de rastreio, e o e-mail ao comprador sai sem o link; o código chega com o aviso da postagem (passo 10 do fluxo principal). |
