@@ -6,7 +6,7 @@
 
 ## Backend — `apps/cromocard-backend`, branch `feature/137-buscar-categoria-do-album`
 
-- [x] **T0** · Aceitar subcategoria da franquia do álbum na carta do catálogo — ADR-093
+- [x] **T0** · Aceitar subcategoria da franquia do álbum na carta do catálogo — ADR-095
   - Pronto quando: `catalog.service.spec.ts` e `catalog-import.service.spec.ts` cobrem a subcategoria aceita, a categoria fora da árvore com `422` e a troca de franquia do álbum levando a árvore antiga.
 - [x] **T1** · Criar repository da hierarquia de categorias da coleção — R2–R4, R7 · AB#1126
   - Pronto quando: traz os descendentes de uma categoria e as opções de um álbum com `ownedCount`, coberto em integração.

@@ -1,4 +1,4 @@
-# ADR-093 — A carta com álbum aceita uma subcategoria da franquia do álbum
+# ADR-095 — A carta com álbum aceita uma subcategoria da franquia do álbum
 
 - **Status:** Aceito (validado pelo PO, Felipe Consulim, em 2026-12-01)
 - **Data:** 2026-12-01

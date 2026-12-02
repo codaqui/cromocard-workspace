@@ -8,11 +8,11 @@
 
 A lista das cartas da coleção (`GET /api/v1/collections/me/cards`, que já existe no `develop` com o filtro `categoryId`)
 passa a filtrar pela **categoria da carta** (`cards.category_id`, ou a do álbum quando a carta não tem) e pelas
-**subcategorias** dela, em vez de comparar só a categoria do álbum (R3, ADR-093). Uma rota nova,
+**subcategorias** dela, em vez de comparar só a categoria do álbum (R3, ADR-095). Uma rota nova,
 `GET /api/v1/collections/me/categories`, devolve as opções do seletor "Seleção" de um álbum, cada uma com quantas
 figurinhas o cliente tem (R7).
 
-No catálogo (CCD061), a carta com álbum passa a aceitar uma subcategoria da franquia do álbum (ADR-093). Sem isso, nenhuma
+No catálogo (CCD061), a carta com álbum passa a aceitar uma subcategoria da franquia do álbum (ADR-095). Sem isso, nenhuma
 carta teria seleção para o filtro encontrar.
 
 No frontend, o seletor "Seleção" entra na linha de filtros do detalhe do álbum (`1160-23696`, `1226-2361`) e restringe a
@@ -48,7 +48,7 @@ Nenhuma coluna nova.
 - **Opções** (R7): só as categorias com pelo menos uma carta no álbum, com `ownedCount` = cartas `OWNED`/`DUPLICATE`
   daquela categoria (e descendentes) na coleção.
 - **Quem filtra** (R1, L5): `CUSTOMER` e `SELLER`; `ADMIN` recebe `403`.
-- **Catálogo** (ADR-093): a carta com álbum aceita a franquia do álbum ou uma descendente dela; fora disso,
+- **Catálogo** (ADR-095): a carta com álbum aceita a franquia do álbum ou uma descendente dela; fora disso,
   `422 CARD_CATEGORY_MISMATCH` no cadastro, na edição e na importação CSV. Trocar a franquia do álbum leva as cartas da
   árvore antiga para a nova franquia.
 
@@ -75,7 +75,7 @@ Convenções do ADR-011: `/api/v1`, `{ data }` / `{ data, meta }`, erros `{ erro
 - **Erros:** `400 VALIDATION_ERROR` (`albumId` ausente ou inválido), `401 UNAUTHORIZED`, `403 FORBIDDEN`,
   `404 ALBUM_NOT_FOUND`.
 
-### Catálogo (existente) — ADR-093
+### Catálogo (existente) — ADR-095
 
 - `POST`/`PATCH` das cartas e importação CSV: subcategoria da franquia do álbum deixa de responder `422`.
 
@@ -83,8 +83,8 @@ Convenções do ADR-011: `/api/v1`, `{ data }` / `{ data, meta }`, erros `{ erro
 
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `src/domains/catalog/catalog.service.ts` · `catalog.repository.ts` + `.spec.ts` | `ensureSameCategoryAsAlbum` aceita descendente; troca de franquia do álbum leva a árvore antiga | ADR-093 |
-| `src/domains/catalog/catalog-import.rows.ts` + `.spec.ts` | mesma regra na importação | ADR-093 |
+| `src/domains/catalog/catalog.service.ts` · `catalog.repository.ts` + `.spec.ts` | `ensureSameCategoryAsAlbum` aceita descendente; troca de franquia do álbum leva a árvore antiga | ADR-095 |
+| `src/domains/catalog/catalog-import.rows.ts` + `.spec.ts` | mesma regra na importação | ADR-095 |
 | `src/domains/collection/collection-cards.repository.ts` | `categoryId` com CTE recursiva e `COALESCE(c.category_id, a.category_id)`; filtro `albumId` | R3, R4, R7 |
 | `src/domains/collection/collection-categories.repository.ts` | opções do álbum com `ownedCount` | R2, R7 |
 | `src/domains/collection/collection.service.ts` + `.spec.ts` · `collection.validator.ts` | `listCategories(userId, albumId)`, schema de `albumId` | R2, R7 |
@@ -113,7 +113,7 @@ Feature `src/features/collection/`.
 | CA2 | "Futebol": cartas de Futebol e das subcategorias | integração |
 | CA3 | time sem cartas: lista vazia e a mensagem | integração · detalhe do álbum |
 | CA4 | `401` sem token; `403` para `ADMIN` | integração |
-| ADR-093 | subcategoria da franquia aceita; categoria fora da árvore `422`; troca de franquia leva a árvore | `catalog.service.spec.ts` · `catalog-import.service.spec.ts` · integração do catálogo |
+| ADR-095 | subcategoria da franquia aceita; categoria fora da árvore `422`; troca de franquia leva a árvore | `catalog.service.spec.ts` · `catalog-import.service.spec.ts` · integração do catálogo |
 | CA5–CA7 | prints em 1280 px iguais aos frames, sem quebra de 320 a 1920 px | navegador (`/cromocard-desenvolver`) |
 
 ## Decisões técnicas
