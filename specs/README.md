@@ -186,7 +186,7 @@ Nome da pasta: `CCDnnn-` + o nome do arquivo do caso de uso sem o número (`14-m
 | [CCD011](CCD011-remover-album/spec.md) | Remover Álbum | MVP | Em implementação | #117 |
 | [CCD012](CCD012-compartilhar-colecao/spec.md) | Compartilhar Coleção | MVP | Em implementação | #118 |
 | [CCD013](CCD013-visualizar-cartas/spec.md) | Visualizar Cartas | MVP | Em implementação | #119 |
-| [CCD014](CCD014-marcar-carta-como-possuo/spec.md) | Marcar Carta como Possuo (agrupa CCD015, CCD015, CCD016, CCD016) | MVP | Rascunho | #120 #121 #122 |
+| [CCD014](CCD014-marcar-carta-como-possuo/spec.md) | Marcar Carta como Possuo (agrupa CCD015, CCD016) | MVP | Em implementação | #120 #121 #122 |
 | [CCD017](CCD017-adicionar-quantidade/spec.md) | Adicionar Quantidade | MVP | Rascunho | #123 |
 | [CCD018](CCD018-remover-carta/spec.md) | Remover Carta | MVP | Rascunho | #124 |
 | [CCD019](CCD019-visualizar-progresso/spec.md) | Visualizar Progresso | MVP | Rascunho | #125 |
