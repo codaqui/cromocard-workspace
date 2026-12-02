@@ -27,7 +27,8 @@
 
 ## Fechamento — workspace
 
-- [ ] **T8** · Atualizar os ponteiros `apps/*` e marcar a spec como `Implementada` · AB#1216
+- [x] **T8** · Atualizar os ponteiros `apps/*` e marcar a spec como `Implementada` · AB#1216
+  - **Feita em 30/11/2026:** codaqui/cromocard-backend#52 (`cd4f870`) e codaqui/cromocard-frontend#38 (`eae0d71`), mergeados no `develop` em 28 e 29/11/2026.
   - Pronto quando: os PRs dos apps estão mergeados em `develop` e o índice de `specs/README.md` foi atualizado.
 
 ## Cobertura

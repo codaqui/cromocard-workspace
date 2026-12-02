@@ -1,6 +1,6 @@
 # CCD002 — Buscar Global
 
-- **Status:** Em implementação
+- **Status:** Implementada
 - **Fase:** MVP
 - **User story:** #107 `CCD002-Buscar Global`
 - **Caso de uso:** [02-buscar-global.md](../../docs/Casos-De-Uso/02-buscar-global.md) · complemento: [escopo-adicional.md](../../docs/Casos-De-Uso/escopo-adicional.md) (EA-002-01)
@@ -129,7 +129,7 @@
 - Entrar no grupo ou solicitar entrada (cliente logado) — CCD039.
 - Perfil público do usuário — CCD080 (EA-080-01).
 - Perfil da carta — CCD030.
-- "Adicionar à minha coleção" e "Favoritar" para o cliente logado — Minha Coleção (CCD008/CCD022) e CCD055.
+- "Adicionar à minha coleção" e "Favoritar" para o cliente logado — Minha Coleção (CCD008/CCD022) e CCD055 (a página só monta o `FavoriteButton` da CCD055, L22).
 - Login e cadastro a partir de "Entre para continuar" — CCD004 e CCD003.
 - Explorar marketplace com filtros e ordenação — CCD078 e CCD068.
 - As regras dos filtros da aba "Cartas" (nome, número, coleção, categoria, raridade e idioma) — CCD024 a CCD029, feitas junto
@@ -160,3 +160,4 @@
 | L19 | O modal do Figma tem o separador "ou", o "✕" e "Ao continuar, você aceita os Termos de Uso e a Política de Privacidade.", que o R14 não listava. Faz sentido implementar? | Sim, como no Figma, reaproveitando o modal da CCD030. Felipe Consulim (PO), 30/11/2026 | R14 |
 | L20 | A trilha da página do álbum é "Início / Busca / <álbum>" (EA-002-01) ou "Início / Busca / Álbum <título>" (Figma `1160-1845`)? | Seguir o Figma: "Álbum <título>". Felipe Consulim (PO), 30/11/2026 | R12 |
 | L21 | O R8 dizia que a carta do resultado abre o perfil da carta, mas a aba "Tudo" mostra anúncios (L16), e o `ListingCard` leva ao detalhe do anúncio. Para onde vai o anúncio? | Para o detalhe do anúncio, como na Home e no Explorar; a carta da aba "Cartas" abre o perfil da carta. Felipe Consulim (PO), 30/11/2026 | `02`, FP 5; R8; CA3 |
+| L22 | Quem faz o "Favoritar" da página pública do álbum (`1160-1845`)? | A CCD055 entrega o `FavoriteButton` genérico (alvo + id), exportado por `@/features/notifications`, com o favoritar, o estado "♥ Favoritado", os avisos e o "Entre para continuar" do visitante; esta página só o monta no `CatalogAlbumPage`, com o alvo álbum e o id do álbum, e os CA1 e CA5 da CCD055 são validados aqui quando a página entrar (Daniel, 29/11/2026, L10 da CCD055); validada pelo PO (Felipe Consulim, 01/12/2026) na revisão de codaqui/cromocard-workspace#90 | spec da CCD055 (L10, R2); plano.md (Dependências) |
