@@ -32,7 +32,7 @@
 | 9. O usuário com a conta excluída entra de novo (login normal ou Google) e escolhe "Reativar conta". |  |
 |  | 10. O sistema reativa a conta e o usuário já entra logado. |
 
-### Regras de Negócio
+### Regras
 
 - A exclusão é um soft delete (ADR-015): a conta, o perfil público, os anúncios e a coleção somem das consultas públicas, e nada é apagado de vez.
 - As mensagens do usuário em conversas e grupos ficam com o autor "Usuário excluído".
