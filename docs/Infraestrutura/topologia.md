@@ -17,7 +17,7 @@ ficam no registro interno da infraestrutura.
 | Área | Situação |
 |---|---|
 | Homologação | **No ar completa desde 05/11**: `postgres`, `api`, `ws`, `web`, `cloudflared` e `ts-hml-db`. Últimos deploys: backend `de50bd3` (PR #18) e frontend `2aefd84` (PR #8 do frontend), em 05/11 ✅ |
-| Produção | **Nunca publicada.** A `main` do backend (`f1eeae3`) e a do frontend (`e63021c`) só têm o commit inicial ✅ |
+| Produção | **No ar desde 02/12/2026**: release do backend #98 (merge `00edd6d`, imagem `6d5b3ce`) e do frontend #74 (merge `2034864`, imagem `09abf6b`). `https://api.cromocard.com.br/health` responde `ok` e `https://cromocard.com.br` responde 200. Webhook do Melhor Envio cadastrado só em prod. Banco sem o seed ✅ |
 | CI | Verde nos dois apps; todos os jobs hospedados em `ubuntu-24.04` ✅ |
 | Deploy | Dois runners no servidor, um por repositório (ADR-056), com trava `flock` comum por ambiente ✅ |
 | Proteção de branch | Rulesets no backend, no frontend e no workspace ✅ |
@@ -103,7 +103,7 @@ rede, banco e `.env` próprios. Limites de memória: [ADR-055, orçamento](../AD
 | `.env` de hml | Regravado a cada deploy do backend com `umask 077` (600, dono `deploy`); o do frontend só troca a linha `FRONTEND_TAG` ✅. **Não edite à mão:** o próximo deploy apaga a mudança |
 | Trava de deploy | `/srv/cromocard/<env>/.deploy.lock` (`flock`, espera até 900 s), usada pelos dois deploys ao mexer no `.env` e nos containers ✅ |
 | Tags no ar | `.deployed-tag` e `.previous-tag` (backend); `.deployed-web-tag` e `.previous-web-tag` (frontend) ✅ |
-| `.env` de prod | Nasce no primeiro deploy de produção |
+| `.env` de prod | Criado no primeiro deploy de produção, em 02/12/2026 ✅ |
 | `.env` do ops | `/srv/cromocard/ops/.env` (600, dono `deploy`), com `TS_AUTHKEY_OPS` e `TAILSCALE_VERSION` 🟡 |
 | Volumes que **nunca** podem ser apagados | `pgdata` de hml, `cromocard-hml_ts-hml-db-state`, `cromocard-ops_ts-ops-state`, `cromocard-ops_kuma-data` |
 | Limpeza | O deploy apaga imagens sem uso há mais de 7 dias |
