@@ -384,6 +384,12 @@ Table cards [headercolor: #2E7D5B] {
   indexes {
     (album_id, number) [unique]
     code [unique, note: 'So entre as nao excluidas (ADR-063)']
+    name [name: 'idx_cards_name_trgm', note: 'GIN gin_trgm_ops, so entre as nao excluidas: busca (ADR-082)']
+    number [name: 'idx_cards_number_trgm', note: 'GIN gin_trgm_ops, so entre as nao excluidas: busca (ADR-082)']
+    code [name: 'idx_cards_code_trgm', note: 'GIN gin_trgm_ops, so entre as nao excluidas: busca (ADR-082)']
+    category_id [name: 'idx_cards_category_id', note: 'So entre as nao excluidas: filtro e contagem por categoria (ADR-082)']
+    rarity_id [name: 'idx_cards_rarity_id', note: 'So entre as nao excluidas: filtro por raridade (ADR-082)']
+    (status, created_at) [name: 'idx_cards_status_created_at', note: 'So entre as nao excluidas: contagens do dashboard (ADR-092)']
   }
 }
 
@@ -425,14 +431,15 @@ Table collections [headercolor: #7B4F9D] {
 }
 
 Table user_albums [headercolor: #7B4F9D] {
-  id                  uuid         [pk, default: `uuidv7()`]
-  collection_id       uuid         [not null, note: 'FK -> collections.id']
-  album_id            uuid         [not null, note: 'FK -> albums.id']
-  is_favorite         boolean      [not null, default: false]
-  progress_percentage decimal(5,2) [not null, default: 0]
-  created_at          timestamptz  [not null]
-  updated_at          timestamptz  [not null]
-  deleted_at          timestamptz
+  id                    uuid         [pk, default: `uuidv7()`]
+  collection_id         uuid         [not null, note: 'FK -> collections.id']
+  album_id              uuid         [not null, note: 'FK -> albums.id']
+  is_favorite           boolean      [not null, default: false]
+  progress_percentage   decimal(5,2) [not null, default: 0]
+  show_missing_on_share boolean      [not null, default: true, note: 'Mostra as cartas faltantes na pagina do link do album (CCD020, ADR-088)']
+  created_at            timestamptz  [not null]
+  updated_at            timestamptz  [not null]
+  deleted_at            timestamptz
   indexes {
     (collection_id, album_id) [unique]
   }
@@ -647,6 +654,7 @@ Table orders [headercolor: #A63D5F] {
   shipped_at          timestamptz
   delivered_at        timestamptz
   released_at         timestamptz
+  release_failed_at   timestamptz
   created_at          timestamptz   [not null]
   updated_at          timestamptz   [not null]
   deleted_at          timestamptz

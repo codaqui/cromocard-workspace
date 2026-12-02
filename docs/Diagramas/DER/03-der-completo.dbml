@@ -392,6 +392,12 @@ Table cards [headercolor: #2E7D5B] {
   indexes {
     (album_id, number) [unique]
     code [unique, note: 'Indice parcial: WHERE deleted_at IS NULL (ADR-063)']
+    name [name: 'idx_cards_name_trgm', note: 'GIN gin_trgm_ops (pg_trgm), parcial WHERE deleted_at IS NULL: busca ILIKE (ADR-082)']
+    number [name: 'idx_cards_number_trgm', note: 'GIN gin_trgm_ops (pg_trgm), parcial WHERE deleted_at IS NULL: busca ILIKE (ADR-082)']
+    code [name: 'idx_cards_code_trgm', note: 'GIN gin_trgm_ops (pg_trgm), parcial WHERE deleted_at IS NULL: busca ILIKE (ADR-082)']
+    category_id [name: 'idx_cards_category_id', note: 'Parcial WHERE deleted_at IS NULL: filtro e contagem por categoria (ADR-082)']
+    rarity_id [name: 'idx_cards_rarity_id', note: 'Parcial WHERE deleted_at IS NULL: filtro por raridade (ADR-082)']
+    (status, created_at) [name: 'idx_cards_status_created_at', note: 'Parcial WHERE deleted_at IS NULL: contagens de cartas ativas do dashboard, com o status como coluna para servir ao plano generico (ADR-092)']
   }
 }
 
@@ -433,14 +439,15 @@ Table collections [headercolor: #7B4F9D] {
 }
 
 Table user_albums [headercolor: #7B4F9D] {
-  id                  uuid         [pk, default: `uuidv7()`]
-  collection_id       uuid         [not null]
-  album_id            uuid         [not null]
-  is_favorite         boolean      [not null, default: false]
-  progress_percentage decimal(5,2) [not null, default: 0]
-  created_at          timestamptz  [not null, default: `now()`]
-  updated_at          timestamptz  [not null, default: `now()`]
-  deleted_at          timestamptz
+  id                    uuid         [pk, default: `uuidv7()`]
+  collection_id         uuid         [not null]
+  album_id              uuid         [not null]
+  is_favorite           boolean      [not null, default: false]
+  progress_percentage   decimal(5,2) [not null, default: 0]
+  show_missing_on_share boolean      [not null, default: true, note: 'Mostra as cartas faltantes na pagina do link do album (CCD020, ADR-088)']
+  created_at            timestamptz  [not null, default: `now()`]
+  updated_at            timestamptz  [not null, default: `now()`]
+  deleted_at            timestamptz
   indexes {
     (collection_id, album_id) [unique]
   }
@@ -655,6 +662,7 @@ Table orders [headercolor: #A63D5F] {
   shipped_at          timestamptz
   delivered_at        timestamptz
   released_at         timestamptz   [note: 'Liberacao do pagamento ao vendedor (CCD110)']
+  release_failed_at   timestamptz   [note: 'Ultima falha do repasse ao vendedor; nula depois da liberacao (ADR-081)']
   created_at          timestamptz   [not null, default: `now()`]
   updated_at          timestamptz   [not null, default: `now()`]
   deleted_at          timestamptz
