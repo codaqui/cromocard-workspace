@@ -1,9 +1,9 @@
 # Plano — CCD049 Exibir Vitrine de Conquistas
 
 Plano feito com a spec em Rascunho, a pedido do Daniel (22/11/2026), e revisto em 01/12/2026 com as decisões das lacunas
-L1 a L13 (Gabriel) e a aprovação do PR #139.
+L1 a L13 (Gabriel), que aguardam a validação do PO.
 
-- **Spec:** [spec.md](spec.md), em `Em implementação`
+- **Spec:** [spec.md](spec.md), em `Rascunho` (aguarda a validação do PO)
 - **Base do código:** `origin/develop`. A CCD048 (Perfil) e a CCD080 (perfil público) ainda não estão no `develop`: o
   backend e os componentes do frontend saem agora; a T8 e a T9 entram depois do merge delas.
 - **Repositórios:** backend · frontend
