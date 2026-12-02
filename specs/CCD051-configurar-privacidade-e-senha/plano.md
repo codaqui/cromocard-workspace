@@ -31,7 +31,7 @@ helper `isCollectionVisibleTo(ownerId, viewerId)` fica pronto para as consultas 
 | Tabela | Já no `schema.prisma`? | Migration | Observação | Requisitos |
 |---|---|---|---|---|
 | `collections` | sim | — | `is_public` (default `false`, do DBML) é a única coluna da privacidade (L1); `upsert` por `user_id` | R3–R5 |
-| `profiles` | sim | `drop_profiles_portfolio_privacy` | sai `portfolio_privacy` e o enum `privacy`, que nada usava (L1, ADR-094) | R3 |
+| `profiles` | sim | `drop_profiles_portfolio_privacy` | sai `portfolio_privacy` e o enum `privacy`, que nada usava (L1, ADR-097) | R3 |
 | `users` | sim | — | `password_hash` trocado; `null` = conta só Google (L7) | R7, R9 |
 | `refresh_tokens` | sim | — | `revoked_at` dos outros tokens do usuário (L6) | R9 |
 

@@ -1,4 +1,4 @@
-# ADR-094 — Privacidade da coleção só em `collections.is_public`
+# ADR-097 — Privacidade da coleção só em `collections.is_public`
 
 - **Status:** Proposto
 - **Data:** 2026-12-01

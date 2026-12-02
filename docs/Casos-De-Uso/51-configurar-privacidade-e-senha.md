@@ -31,7 +31,7 @@
 ### Regras
 
 - A privacidade é a chave "Coleção pública" e grava na hora em que muda, sem botão de salvar; ela vale para a coleção
-  inteira (`collections.is_public`, ADR-094). A coleção nasce privada.
+  inteira (`collections.is_public`, ADR-097). A coleção nasce privada.
 - Com a coleção privada, outras pessoas não veem os álbuns, as cartas nem o link de compartilhar no perfil público; o
   perfil continua aparecendo na busca.
 - A nova senha segue a regra do cadastro (no mínimo 8 caracteres, com letra, número e símbolo), precisa ser igual à
