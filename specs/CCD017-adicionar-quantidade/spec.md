@@ -1,12 +1,12 @@
 # CCD017 — Adicionar Quantidade
 
-- **Status:** Rascunho
+- **Status:** Em implementação
 - **Fase:** MVP
 - **User story:** #123 `CCD017 -Adicionar Quantidade`
 - **Caso de uso:** [17-adicionar-quantidade.md](../../docs/Casos-De-Uso/17-adicionar-quantidade.md)
 - **Atores:** Cliente · **Pré-condições:** autenticado e na tela de cartas de um álbum da sua coleção, com a carta possuída ou repetida
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** —
+- **Aprovação:** Daniel Andrade, em 01/12/2026, com as decisões de Lucca Rocha; sem a validação do PO, por falta de tempo
 
 ## Objetivo
 
@@ -62,7 +62,7 @@
 
 | Tela | Frame | Requisitos | Veredito |
 |---|---|---|---|
-| Álbuns - detalhe do álbum | [1160-23696](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-23696) | R2, R4, R7, R8 | ✅ Bate no "+" e no número ("Qtd:", "−", valor, "+"); a entrada manual do FA não está desenhada (L4) |
+| Álbuns - detalhe do álbum | [1160-23696](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-23696) | R2, R4, R7, R8 | ✅ Bate no "+" e no número ("Qtd:", "−", valor, "+"); a entrada manual do FA não está desenhada (L4). Revisto em 01/12/2026 pelo Playwright (1280 × 2343 px): sem mudança no controle "Qtd:"; o "+" e o "−" da carta faltante aparecem apagados (L3) |
 
 - **Diferenças com o Figma** (decisão em Lacunas e decisões): o caso de uso fala em valor manual (FA 1); no frame, o número entre "−" e "+" não parece editável (L4).
 - **Só no Figma**: nada.
@@ -85,3 +85,4 @@
 | L3 | O "+" funciona numa carta faltante (quantidade 0)? No frame, o "+" da carta faltante parece apagado. (proposta: desabilitado em carta faltante; o cliente marca "Possuo" antes) | O "+" fica desabilitado na carta faltante; o cliente marca "Possuo" antes. Lucca Rocha, 30/11/2026 | `17`, Pré-condições e FA 3; R8 |
 | L4 | O número é editável? O que é um valor inválido (negativo, zero, decimal, texto, acima de um máximo)? Qual é o texto do alerta? (proposta: campo numérico editável ao clicar no número; inteiro de 1 a 999; alerta "Informe um número inteiro de 1 a 999." abaixo do controle; o Gabriel desenha o estado de erro) | O número é editável ao clicar nele; vale inteiro de 1 a 999; o alerta "Informe um número inteiro de 1 a 999." aparece abaixo do controle; o Gabriel desenha o estado de erro. Lucca Rocha, 30/11/2026 | `17`, FA 1 e FA 2; R5 |
 | L5 | "Gerenciamento da sua coleção": o controle de quantidade fica só no detalhe do álbum? (proposta: sim, como no Figma) | Só no detalhe do álbum, como no Figma (igual à CCD014, L10). Lucca Rocha, 30/11/2026 | `17`, Pré-condições; R2 |
+| L6 | O CA6 escreve o selo "1 REPETIDAS", mas o selo é da CCD013, que mostra "1 REPETIDA" no singular (CCD013, L14, aguardando o PO). Qual texto vale aqui? | O selo segue a CCD013: com uma cópia a mais, "1 REPETIDA"; de 2 em diante, "<n> REPETIDAS". O CA6 vale com o texto que a L14 da CCD013 decidir (igual à CCD014, L14). Proposta de Daniel Andrade, 01/12/2026, aguardando o PO | CA6 |
