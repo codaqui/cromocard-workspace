@@ -1,12 +1,12 @@
 # CCD106 — Salvar Rascunho de Carta
 
-- **Status:** Rascunho
+- **Status:** Implementada
 - **Fase:** Escopo Adicional
 - **User story:** #610 `CCD106-Salvar Rascunho de Carta` · responsável Lucas Oliveira Lima · Sprint 06
 - **Caso de uso:** [106-salvar-rascunho-de-carta.md](../../docs/Casos-De-Uso/106-salvar-rascunho-de-carta.md) · índice: [escopo-adicional.md](../../docs/Casos-De-Uso/escopo-adicional.md)
 - **Atores:** Administrador · **Pré-condições:** autenticado com papel `ADMIN`
 - **Data:** 2026-10-22 · **Autor:** Daniel Andrade · revista em 2026-11-28 e 2026-11-29 por Lucas Oliveira Lima (L7–L13) e em 2026-11-30 com as decisões da revisão do código (L14–L28)
-- **Aprovação:** 2026-10-22, Daniel Andrade (PO); reaprovada em 2026-11-12, depois da revisão do Figma do painel admin; volta a Rascunho em 2026-11-30: as decisões L7–L13 (propostas por Lucas Oliveira Lima em 28 e 29/11/2026) e L14–L28 (tomadas na revisão do código dos PRs codaqui/cromocard-backend#59 e codaqui/cromocard-frontend#45) aguardam a validação do PO, Felipe Consulim
+- **Aprovação:** 2026-10-22, Daniel Andrade (PO); reaprovada em 2026-11-12, depois da revisão do Figma do painel admin; volta a Rascunho em 2026-11-30: as decisões L7–L13 (propostas por Lucas Oliveira Lima em 28 e 29/11/2026) e L14–L28 (tomadas na revisão do código dos PRs codaqui/cromocard-backend#59 e codaqui/cromocard-frontend#45) foram validadas pelo PO, Felipe Consulim, em 01/12/2026 (registrada por Lucas Oliveira Lima a pedido do PO)
 
 ## Objetivo
 

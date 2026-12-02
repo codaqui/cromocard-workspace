@@ -1,12 +1,12 @@
 # CCD043 — Criar e Administrar Grupo
 
-- **Status:** Rascunho
+- **Status:** Aprovada
 - **Fase:** MVP
 - **User story:** #146 `CCD043 - Criar e Administrar Grupo`
 - **Caso de uso:** [43-criar-e-administrar-grupo.md](../../docs/Casos-De-Uso/43-criar-e-administrar-grupo.md)
 - **Atores:** Cliente (Administrador do Grupo) · **Pré-condições:** usuário autenticado; para administrar, ser administrador do grupo
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** —
+- **Aprovação:** Felipe Consulim (PO), 01/12/2026, com as decisões das lacunas; aprovação repassada por Gabriel Nascimento
 
 ## Objetivo
 
@@ -141,24 +141,24 @@ Tipos: Tela · Campo · Ação · Regra · Permissão · Mensagem · Estado · F
 
 | ID | Pergunta | Decisão | Onde foi registrada |
 |---|---|---|---|
-| L1 | O Figma mostra as etapas "Identificação", "Privacidade" e "Diretrizes", mas todos os campos numa tela só com "Criar grupo →". É um passo a passo ou um formulário único? (proposta: formulário único, com as etapas só como guia visual, como no frame) | pendente | — |
-| L2 | O `43` FP 2 pede descrição e o formulário do Figma não tem o campo. O Gabriel acrescenta o campo ao frame? | pendente | — |
-| L3 | "Foto do grupo" (ícone, "PNG, SVG (512x512)") além da capa: faz sentido implementar? O DBML só tem `cover_image_url`, e o ADR-050 não aceita SVG | pendente | — |
-| L4 | Limites da capa: "JPG ou WebP até 5MB" (Figma) ou PNG, JPG ou WEBP até 4 MB (ADR-050)? (proposta: o ADR-050, com o texto do frame ajustado) | pendente | — |
-| L5 | "Tag de Localidade / Cidade (Opcional)": faz sentido implementar? O DBML `groups` não tem cidade; liga à busca por cidade da CCD039 (L2 de lá). Se sim, coluna nova (PR de docs no DER e ADR) | pendente | — |
-| L6 | "Regras do grupo" (texto com regras padrão): faz sentido implementar? O DBML não tem a coluna; as regras aparecem também em "Regras" no chat (CCD044) e no fundo de `675-17336`, e a FA 2 da CCD044 fala em "regras do grupo" | pendente | — |
-| L7 | O tipo de acesso começa marcado em "Pública" (Figma) ou vazio, para a validação da FA 1 ter efeito? | pendente | — |
-| L8 | Papel "Moderador" (Figma: seletor de função e "2 admins, 3 moderadores"): faz sentido implementar? O `member_role` só tem `MEMBER` e `ADMIN`; o que o moderador pode fazer? | pendente | — |
-| L9 | "Banir" ao lado de "Remover" (Figma): faz sentido implementar? O DBML não tem banimento de grupo; banido não pode voltar nem pedir entrada? | pendente | — |
-| L10 | "Convidar membros" (Figma): faz sentido implementar? Não há caso de uso nem tabela de convite; liga ao convite da CCD039 (L13 de lá) | pendente | — |
-| L11 | Texto de apresentação do solicitante (“Coleciono slabs Pokémon há 6 anos…”) no Figma: o `group_join_requests` não tem a coluna e o pedido da CCD039 não pede texto. Faz sentido implementar? | pendente | — |
-| L12 | O administrador pode remover outro administrador ou o criador? O grupo pode ficar sem administrador? O administrador pode sair do grupo? (proposta: o grupo sempre mantém pelo menos um `ADMIN`; o criador não é removido) | pendente | — |
-| L13 | O seletor de função também permite rebaixar um administrador a membro; o `43` só fala em promover. Pode rebaixar? | pendente | — |
-| L14 | A tela de editar o grupo e a confirmação de exclusão (`43` FP 5 e FA 2) não estão desenhadas. Pedir os frames ao Gabriel? | pendente | — |
-| L15 | Fixar mensagem: o `43` não tem o passo (só a narrativa). Onde o administrador fixa (menu de ações da mensagem, que não está desenhado, L5 da CCD040)? Quantas podem ficar fixadas ("Ver fixadas (3)")? O "FIXADA POR @ADMIN_SP" do chat exige guardar quem fixou, e `pinned` é só booleano. A aba "Mensagens fixadas (3)" não tem frame próprio | pendente | — |
-| L16 | Cabeçalho da administração: "28 online" (presença, L7 da CCD044), "2 admins, 3 moderadores" (L8), "criado em 03/2025", "Você é Admin" e "Abrir chat". Faz sentido implementar o que não depende de outra lacuna? (proposta: sim, com os dados de `groups.created_at` e `group_members`) | pendente | — |
-| L17 | Coluna Membro com "Online", "Visto há 10 min" e "3 denúncias" (Figma): presença e último acesso não estão no DBML; a contagem de denúncias vem de `reports`. Faz sentido implementar? | pendente | — |
-| L18 | "Buscar membro..." (Figma): faz sentido implementar? A lista de membros é paginada? | pendente | — |
-| L19 | O solicitante é avisado da aprovação ou da recusa (`notifications`, CCD053 cita "convites para grupos")? O membro removido é avisado? | pendente | — |
-| L20 | Mensagem de sucesso ao criar, editar e excluir não está documentada nem desenhada (proposta: aviso no padrão do app) | pendente | — |
-| L21 | O `43` FA 2 diz "exclusão definitiva"; o ADR-015 manda soft delete. (proposta: definitiva para o usuário, que não vê mais o grupo; no banco, `deleted_at`, sem restaurar pela tela) | pendente | — |
+| L1 | O Figma mostra as etapas "Identificação", "Privacidade" e "Diretrizes", mas todos os campos numa tela só com "Criar grupo →". É um passo a passo ou um formulário único? (proposta: formulário único, com as etapas só como guia visual, como no frame) | Formulário único, com as etapas só como guia visual, como no frame | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L2 | O `43` FP 2 pede descrição e o formulário do Figma não tem o campo. O Gabriel acrescenta o campo ao frame? | Sim; acrescentar o campo de descrição | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L3 | "Foto do grupo" (ícone, "PNG, SVG (512x512)") além da capa: faz sentido implementar? O DBML só tem `cover_image_url`, e o ADR-050 não aceita SVG | Não, só a capa | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L4 | Limites da capa: "JPG ou WebP até 5MB" (Figma) ou PNG, JPG ou WEBP até 4 MB (ADR-050)? (proposta: o ADR-050, com o texto do frame ajustado) | O ADR-050, com o texto do frame ajustado | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L5 | "Tag de Localidade / Cidade (Opcional)": faz sentido implementar? O DBML `groups` não tem cidade; liga à busca por cidade da CCD039 (L2 de lá). Se sim, coluna nova (PR de docs no DER e ADR) | Não (vale junto com a L2 da CCD039) | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L6 | "Regras do grupo" (texto com regras padrão): faz sentido implementar? O DBML não tem a coluna; as regras aparecem também em "Regras" no chat (CCD044) e no fundo de `675-17336`, e a FA 2 da CCD044 fala em "regras do grupo" | Não: as regras do grupo ficam fora do MVP, sem coluna nova e sem mexer no DER; o campo sai do frame (revisto pelo PO em 01/12/2026) | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L7 | O tipo de acesso começa marcado em "Pública" (Figma) ou vazio, para a validação da FA 1 ter efeito? | Já vem "Pública" | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L8 | Papel "Moderador" (Figma: seletor de função e "2 admins, 3 moderadores"): faz sentido implementar? O `member_role` só tem `MEMBER` e `ADMIN`; o que o moderador pode fazer? | Não; ficam só MEMBER e ADMIN | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L9 | "Banir" ao lado de "Remover" (Figma): faz sentido implementar? O DBML não tem banimento de grupo; banido não pode voltar nem pedir entrada? | Não; "Remover" basta, e o removido pode pedir de novo | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L10 | "Convidar membros" (Figma): faz sentido implementar? Não há caso de uso nem tabela de convite; liga ao convite da CCD039 (L13 de lá) | Não | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L11 | Texto de apresentação do solicitante (“Coleciono slabs Pokémon há 6 anos…”) no Figma: o `group_join_requests` não tem a coluna e o pedido da CCD039 não pede texto. Faz sentido implementar? | Não | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L12 | O administrador pode remover outro administrador ou o criador? O grupo pode ficar sem administrador? O administrador pode sair do grupo? (proposta: o grupo sempre mantém pelo menos um `ADMIN`; o criador não é removido) | O grupo sempre mantém pelo menos um `ADMIN`; o criador não é removido | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L13 | O seletor de função também permite rebaixar um administrador a membro; o `43` só fala em promover. Pode rebaixar? | Sim, desde que o grupo continue com pelo menos um admin | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L14 | A tela de editar o grupo e a confirmação de exclusão (`43` FP 5 e FA 2) não estão desenhadas. Pedir os frames ao Gabriel? | Sim; pedir os frames | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L15 | Fixar mensagem: o `43` não tem o passo (só a narrativa). Onde o administrador fixa (menu de ações da mensagem, que não está desenhado, L5 da CCD040)? Quantas podem ficar fixadas ("Ver fixadas (3)")? O "FIXADA POR @ADMIN_SP" do chat exige guardar quem fixou, e `pinned` é só booleano. A aba "Mensagens fixadas (3)" não tem frame próprio | Fixa pelo menu da mensagem; uma mensagem fixada por grupo; guarda quem fixou | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L16 | Cabeçalho da administração: "28 online" (presença, L7 da CCD044), "2 admins, 3 moderadores" (L8), "criado em 03/2025", "Você é Admin" e "Abrir chat". Faz sentido implementar o que não depende de outra lacuna? (proposta: sim, com os dados de `groups.created_at` e `group_members`) | Sim, com os dados de `groups.created_at` e `group_members`; sem o "online" | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L17 | Coluna Membro com "Online", "Visto há 10 min" e "3 denúncias" (Figma): presença e último acesso não estão no DBML; a contagem de denúncias vem de `reports`. Faz sentido implementar? | Não | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L18 | "Buscar membro..." (Figma): faz sentido implementar? A lista de membros é paginada? | Sim, com paginação | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L19 | O solicitante é avisado da aprovação ou da recusa (`notifications`, CCD053 cita "convites para grupos")? O membro removido é avisado? | Sim: aviso na aprovação, na recusa e na remoção | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L20 | Mensagem de sucesso ao criar, editar e excluir não está documentada nem desenhada (proposta: aviso no padrão do app) | Aviso no padrão do app | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L21 | O `43` FA 2 diz "exclusão definitiva"; o ADR-015 manda soft delete. (proposta: definitiva para o usuário, que não vê mais o grupo; no banco, `deleted_at`, sem restaurar pela tela) | Definitiva para o usuário, que não vê mais o grupo; no banco, `deleted_at`, sem restaurar pela tela | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
