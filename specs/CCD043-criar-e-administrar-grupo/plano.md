@@ -1,8 +1,10 @@
 # Plano — CCD043 Criar e Administrar Grupo
 
-> Plano feito com a spec em Rascunho, a pedido do Daniel (22/11/2026): revisar depois que o PO decidir as lacunas.
+> Plano feito com a spec em Rascunho, a pedido do Daniel (22/11/2026). Revisto em 02/12/2026 com as decisões do PO
+> (L1–L21) e as da implementação (L22–L23): uma fixada por grupo com quem fixou (ADR-098), rebaixar admin, avisos ao
+> solicitante e ao removido, busca de membros e a saída da room do chat ao remover ou excluir.
 
-- **Spec:** [spec.md](spec.md), em `Rascunho` (lacunas L1–L21 pendentes)
+- **Spec:** [spec.md](spec.md), em `Em implementação` (L1–L21 decididas pelo PO; L22–L23 aguardam a validação dele)
 - **Repositórios:** backend · frontend
 - **Data:** 2026-11-22 · **Autor:** Daniel Andrade
 
@@ -28,23 +30,28 @@ administrador sobre a mensagem, no chat.
 | `groups` | sim | — | criada, editada e excluída (soft delete) |
 | `group_members` | sim | — | criador `ADMIN`; aprovar faz `upsert` (ADR-015, item 7); remover grava `deleted_at` |
 | `group_join_requests` | sim, pela CCD039 | — | `status`, `reviewed_by_id`, `reviewed_at` |
-| `group_messages` | sim | — | `pinned` |
+| `group_messages` | sim | `add_group_messages_pinned_by` (L22, ADR-098) | `pinned`, `pinned_by_id`, `pinned_at` |
 | `profiles`, `users` | sim | — | nome, `username`, cidade e avatar na lista de solicitações |
 
 ## Regras
 
-- **Criar:** `CUSTOMER` e `SELLER` (L1 da CCD039); `name` 1–120 sem espaços nas pontas, `description` opcional (depende
-  da L2), `coverImageUrl` opcional, `accessType` obrigatório e sem valor inicial no formulário (depende da L7). Formulário
-  único, etapas só como guia visual (depende da L1).
-- **Administrar:** `assertGroupAdmin`; grupo excluído responde `404`, suspenso permite administrar.
-- **Aprovar/recusar:** só `PENDING`; aprovar faz `upsert` do membro (`deleted_at = null`, `role = MEMBER`,
-  `muted_until = null`) na mesma transação.
-- **Remover:** não remove o criador nem o último `ADMIN` (depende da L12); o removido sai da room no próximo `group:join`
-  (o acesso é checado em cada evento, CCD044).
-- **Função:** só promover `MEMBER` → `ADMIN`; rebaixar depende da L13.
-- **Excluir:** `deleted_at` no grupo, sem restaurar pela tela (depende da L21).
-- **Fixar:** sem limite de fixadas e sem guardar quem fixou (depende da L15); mensagem excluída responde `404`.
-- **Avisos:** sem aviso ao solicitante nem ao removido até a L19; sucesso com `Toast` (depende da L20).
+- **Criar:** `CUSTOMER` e `SELLER` (L1 da CCD039); `name` 1–120 sem espaços nas pontas, `description` opcional até 1.000
+  (L2), `coverImageUrl` opcional, `accessType` obrigatório (o formulário já vem "aberto", L7). Formulário único, etapas
+  só como guia visual (L1). O grupo e o criador `ADMIN` são gravados juntos.
+- **Administrar:** `assertGroupAdmin`; grupo inexistente, excluído ou suspenso responde `404 GROUP_NOT_FOUND`, como o
+  `GET /groups/:id` da CCD039 (o suspenso é só leitura, CCD044 R10). Desvio do plano de 22/11, que deixava administrar o
+  suspenso.
+- **Aprovar/recusar:** só `PENDING`, com o grupo travado (`SELECT … FOR UPDATE`); aprovar faz o `upsert` do membro da
+  CCD039 (`deleted_at = null`, `role = MEMBER`, `muted_until = null`) na mesma transação e avisa o solicitante (L19).
+- **Membros:** lista paginada com os administradores primeiro e busca por nome ou @ (L18), com os curingas escapados.
+- **Remover:** não remove o criador nem o último `ADMIN` (L12); avisa o removido (L19) e, depois do commit, tira os
+  sockets dele da room `group:<id>` pelo emitter do ADR-075, para ele parar de receber o chat na hora (CA5).
+- **Função:** promover e rebaixar, desde que o grupo continue com pelo menos um `ADMIN` (L13).
+- **Excluir:** `deleted_at` no grupo, sem restaurar pela tela (L21); todos os sockets saem da room `group:<id>`.
+- **Fixar:** uma fixada por grupo; fixar outra desafixa a anterior na mesma transação, com o grupo travado, gravando
+  `pinned_by_id` e `pinned_at` (L15, L22, ADR-098); mensagem excluída responde `404`.
+- **Avisos:** `GROUP_JOIN_APPROVED`, `GROUP_JOIN_REJECTED` e `GROUP_MEMBER_REMOVED` na mesma transação (L19); sucesso com
+  `Toast` (L20).
 
 ## Contrato da API
 
@@ -60,11 +67,15 @@ Acesso: `authenticate` + `authorize('CUSTOMER', 'SELLER')`; as rotas `/:id/...` 
 | `GET /api/v1/groups/:id/join-requests` | `page`, `pageSize` | `200` `{ data: JoinRequest[], meta }`, da mais antiga à mais nova | — | R9, R15 |
 | `POST /api/v1/groups/:id/join-requests/:requestId/approve` | — | `200` `{ data: JoinRequest }` | `404 JOIN_REQUEST_NOT_FOUND`, `409 JOIN_REQUEST_ALREADY_REVIEWED` | R9 |
 | `POST /api/v1/groups/:id/join-requests/:requestId/reject` | — | `200` `{ data: JoinRequest }` | os mesmos | R9 |
-| `GET /api/v1/groups/:id/members` | `page`, `pageSize` | `200` `{ data: Member[], meta }` | — | R15 |
-| `PATCH /api/v1/groups/:id/members/:userId` | `{ role: 'ADMIN' }` | `200` `{ data: Member }` | `404 MEMBER_NOT_FOUND` | R11 |
-| `DELETE /api/v1/groups/:id/members/:userId` | — | `204` | `404 MEMBER_NOT_FOUND`, `422 CANNOT_REMOVE_CREATOR`, `422 LAST_GROUP_ADMIN` (depende da L12) | R10 |
-| `PUT /api/v1/groups/:id/messages/:messageId/pin` | `{ pinned: boolean }` | `200` `{ data: { id, pinned } }` | `404 GROUP_MESSAGE_NOT_FOUND` | R14 |
+| `GET /api/v1/groups/:id/members` | `page`, `pageSize`, `search?` (nome ou @, L18) | `200` `{ data: Member[], meta }` | — | R15 |
+| `PATCH /api/v1/groups/:id/members/:userId` | `{ role: 'ADMIN' | 'MEMBER' }` | `200` `{ data: Member }` | `404 MEMBER_NOT_FOUND`, `422 LAST_GROUP_ADMIN` | R11 |
+| `DELETE /api/v1/groups/:id/members/:userId` | — | `204` | `404 MEMBER_NOT_FOUND`, `422 CANNOT_REMOVE_CREATOR`, `422 LAST_GROUP_ADMIN` (L12); avisa o removido (L19) | R10, R17 |
+| `PUT /api/v1/groups/:id/messages/:messageId/pin` | `{ pinned: boolean }` | `200` `{ data: { id, pinned, pinnedAt, pinnedBy: { id, name } | null } }`; fixar desafixa a anterior do grupo (L15) | `404 GROUP_MESSAGE_NOT_FOUND` | R14 |
 | `POST /api/v1/uploads` (existente) | pasta nova `groups` | `201` | `403` para `CUSTOMER`/`SELLER` em outra pasta | R5 |
+
+Aprovar e recusar avisam o solicitante (`GROUP_JOIN_APPROVED`, `GROUP_JOIN_REJECTED`); remover avisa o membro (`GROUP_MEMBER_REMOVED`), na mesma transação (L19).
+
+Migration: `group_messages.pinned_by_id` (FK `users`) e `pinned_at` (L22).
 
 ```ts
 Group = { id, name, description, coverImageUrl, accessType, status, createdAt }
@@ -81,11 +92,13 @@ Domínio `src/domains/community/groups/` (da CCD039).
 
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `groups.validator.ts` | `createGroupSchema`, `updateGroupSchema`, `changeMemberRoleSchema`, `pinMessageSchema` | R3–R7, R11, R12, R14 |
-| `groups.repository.ts` | criar com o membro `ADMIN` numa transação, editar, excluir | R8, R12, R13 |
-| `groups.service.ts` | `create`, `update`, `remove` | R1, R8, R12, R13 |
-| `group-administration.repository.ts` · `group-administration.service.ts` | solicitações, membros, função, remoção, fixar | R9–R11, R14, R15 |
-| `groups.controller.ts` · `groups.routes.ts` · `groups.swagger.ts` · `groups.errors.ts` | as rotas e os erros novos | R1 |
+| `groups.validator.ts` | `createGroupSchema`, `updateGroupSchema`, `changeMemberRoleSchema`, `pinMessageSchema`, `listMembersQuerySchema` | R3–R7, R11, R12, R14, R15 |
+| `group-management.repository.ts` · `group-management.service.ts` | criar com o membro `ADMIN`, editar, excluir | R8, R12, R13 |
+| `group-admin-guard.ts` | grupo visível e `assertGroupAdmin` | R1 |
+| `group-administration.repository.ts` · `group-administration.service.ts` · `group-administration.notification.ts` | solicitações, membros, função, remoção, fixar e avisos; trava do grupo e `upsertMember` do `groups.repository.ts` da CCD039 | R9–R11, R14, R15, R17 |
+| `group-chat-rooms.ts` · `src/lib/socket-emitter.ts` · `src/socket/socket-rooms.ts` | tirar os sockets da room `group:<id>` ao remover, sair e excluir (ADR-075) | R10, R13 |
+| `group-administration.controller.ts` · `groups.routes.ts` · `group-administration.swagger.ts` · `groups.errors.ts` | as rotas e os erros novos | R1 |
+| `database/schema.prisma` · migration `add_group_messages_pinned_by` | `pinned_by_id` e `pinned_at` (L22, ADR-098) | R14 |
 | `src/domains/uploads/uploads.validator.ts` · `uploads.routes.ts` · `uploads.service.ts` | pasta `groups` liberada para `CUSTOMER` e `SELLER`; as outras continuam só `ADMIN` | R5 |
 | `database/seeds/community.seed.ts` | membros e solicitações do frame `675-16465` | R9, R15 |
 
@@ -108,31 +121,36 @@ Feature `src/features/community/groups/` (da CCD039).
 - **Estados:** carregando, erro e vazio (sem solicitações, sem membros) com `LoadingState`, `ErrorState` e `EmptyState`.
 - **Componentes reaproveitados de `src/components/`:** `FormField`, `TextField`, `Textarea`, `FileUpload`, `Tabs`,
   `DataTable`, `Select`, `ConfirmDialog`, `Pagination`, `Toast`, `Button`, `Badge`.
-- Fora do frame até decisão: "Moderador" (L8), "Banir" (L9), "Convidar membros" (L10), texto do solicitante (L11),
-  cabeçalho com online e contagens (L16), online e denúncias na coluna Membro (L17), "Buscar membro..." (L18), abas
-  "Denúncias" e "Mensagens fixadas" (L15; L9 da CCD040).
+- Fora do MVP (decisões do PO): "Moderador" (L8), "Banir" (L9), "Convidar membros" (L10), texto do solicitante (L11),
+  "online" no cabeçalho (L16), online e denúncias na coluna Membro (L17) e as abas "Denúncias" (L9 da CCD040) e
+  "Mensagens fixadas" (uma fixada por grupo, L15). Entram o cabeçalho com o total de membros, de administradores e a
+  data de criação (L16) e o "Buscar membro..." com paginação (L18).
 
 ## Testes
 
 | Critério | O que o teste verifica | Onde |
 |---|---|---|
-| CA1 | grava grupo `CLOSED`/`ACTIVE` e o criador `ADMIN`; abre a tela do grupo | `groups.service.spec.ts` · `tests/integration/groups.spec.ts` · `CreateGroupPage.spec.tsx` |
-| CA2 | sem nome ou sem acesso: erro no campo; a API responde `400` | `groups.validator.spec.ts` · integração · `GroupForm.spec.tsx` |
+| CA1 | grava grupo `CLOSED`/`ACTIVE` e o criador `ADMIN`; abre a tela do grupo | `group-management.service.spec.ts` · `tests/integration/group-administration.spec.ts` · `CreateGroupPage.spec.tsx` |
+| CA2 | sem nome ou sem acesso: erro no campo; a API responde `400` | integração · `GroupForm.spec.tsx` |
 | CA3, CA4 | aprovar vira `MEMBER` (restaurando a linha), recusar não; `reviewed_*` gravados | `group-administration.service.spec.ts` · integração · `JoinRequestsList.spec.tsx` |
-| CA5 | remover grava `deleted_at`; criador e último admin recusados | `group-administration.service.spec.ts` · integração |
+| CA5 | remover grava `deleted_at`, avisa e tira o membro da room do chat | `group-administration.service.spec.ts` · integração · `tests/integration/group-chat.spec.ts` |
 | CA6 | promover a `ADMIN` | `group-administration.service.spec.ts` · `MembersTable.spec.tsx` |
 | CA7 | editar nome e acesso | integração · `EditGroupPage.spec.tsx` |
 | CA8 | excluir com confirmação; cancelar não muda nada; o grupo some da lista | integração · `DeleteGroupDialog.spec.tsx` |
 | CA9 | fixar e desafixar | integração · `MessageBubble.spec.tsx` |
 | CA10 | `401` sem token; `403` para `MEMBER` em cada rota de administração | integração |
+| CA14 | último admin não se rebaixa nem sai; criador não é removido (`422`) | `group-administration.service.spec.ts` · integração |
+| CA15 | fixar outra desafixa a anterior, com quem fixou e quando | integração |
+| CA16 | busca "bru" acha só o Bruno, com os administradores primeiro na lista | integração |
+| CA17 | aviso na aprovação, na recusa e na remoção | `group-administration.service.spec.ts` · integração |
 | CA11–CA13 | print em 1280 px igual aos frames `417-2581`, `675-16465` e `417-2915`; 375/768/1024 px sem quebra | revisão visual (`/cromocard-revisor`) |
 
 Cobertura de 90% nos arquivos alterados (ADR-060).
 
 ## Dependências e riscos
 
-- Foto do grupo (L3), cidade (L5), regras (L6), moderador (L8), banimento (L9), convite (L10), texto do solicitante
-  (L11) e quem fixou (L15) exigem PR de docs no DBML antes do código, se aceitos.
+- Foto do grupo (L3), cidade (L5), regras (L6), moderador (L8), banimento (L9), convite (L10) e texto do solicitante
+  (L11) ficaram fora do MVP; quem fixou (L15) entrou no DER pelo ADR-098.
 - A tela de editar e a confirmação de exclusão não têm frame (L14): seguem o estilo do `417-2581` até o Gabriel desenhar.
 - Fixar depende do menu de ações da mensagem (L5 da CCD040), que esta story e a CCD040 usam.
 
