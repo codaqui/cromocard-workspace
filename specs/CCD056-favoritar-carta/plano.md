@@ -1,6 +1,7 @@
 # Plano — CCD056 Favoritar Carta
 
-- **Spec:** [spec.md](spec.md), aprovada em 28/11/2026 (decisões L1–L7); L8 e L9 em 29/11/2026, vindas da CCD055
+- **Spec:** [spec.md](spec.md), aprovada em 28/11/2026 (decisões L1–L7); L8 e L9 em 29/11/2026, vindas da CCD055; L10 do PO
+  em 30/11/2026, na revisão de codaqui/cromocard-frontend#44
 - **Repositórios:** backend (de `origin/develop`) · frontend (empilhado sobre a CCD053, `feature/1294-visualizar-notificacoes`, e a CCD072, `feature/1352-comprar`)
 - **Data:** 2026-11-28 (refeito depois das decisões; o plano de 22/11 dependia da base da CCD055; rotas e "Carregar mais" em 29/11) · **Autor:** Daniel Andrade
 
@@ -52,11 +53,11 @@ FavoritesSummary = { cards: number; albums: number; groups: number; total: numbe
 
 | Método e caminho | Sucesso | Erros | Requisitos |
 |---|---|---|---|
-| `GET /api/v1/me/favorites/:type/:id` | `200` `{ data: FavoriteState }` | `400 VALIDATION_ERROR`, `401` | R5 |
-| `PUT /api/v1/me/favorites/:type/:id` | `200` `{ data: FavoriteState }` | `400 VALIDATION_ERROR`, `401`, `404 CARD_NOT_FOUND` | R1, R4, R7, R8 |
-| `DELETE /api/v1/me/favorites/:type/:id` | `204` | `400 VALIDATION_ERROR`, `401` | R6 |
-| `GET /api/v1/me/favorites/:type?q=&page=&pageSize=` | `200` `{ data: FavoriteCardItem[], meta }` | `400 VALIDATION_ERROR`, `401` | R9, R12, R14, R16 |
-| `GET /api/v1/me/favorites/summary` | `200` `{ data: FavoritesSummary }` | `401` | R13 |
+| `GET /api/v1/me/favorites/:type/:id` | `200` `{ data: FavoriteState }` | `400 VALIDATION_ERROR`, `401`, `403 FORBIDDEN` (administrador, L10) | R5, R17 |
+| `PUT /api/v1/me/favorites/:type/:id` | `200` `{ data: FavoriteState }` | `400 VALIDATION_ERROR`, `401`, `403 FORBIDDEN` (administrador, L10), `404 CARD_NOT_FOUND` | R1, R4, R7, R8, R17 |
+| `DELETE /api/v1/me/favorites/:type/:id` | `204` | `400 VALIDATION_ERROR`, `401`, `403 FORBIDDEN` (administrador, L10) | R6, R17 |
+| `GET /api/v1/me/favorites/:type?q=&page=&pageSize=` | `200` `{ data: FavoriteCardItem[], meta }` | `400 VALIDATION_ERROR`, `401`, `403 FORBIDDEN` (administrador, L10) | R9, R12, R14, R16, R17 |
+| `GET /api/v1/me/favorites/summary` | `200` `{ data: FavoritesSummary }` | `401`, `403 FORBIDDEN` (administrador, L10) | R13, R17 |
 
 ## Backend — `apps/cromocard-backend`
 
