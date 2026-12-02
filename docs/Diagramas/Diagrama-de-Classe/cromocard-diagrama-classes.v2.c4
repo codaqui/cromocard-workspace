@@ -6,7 +6,7 @@
 //  ADR-037 em docs/ADR/ para o racional de cada decisao de modelagem.
 //
 //  49 classes (uma por tabela do DER, menos refresh_tokens) + 3 subclasses de
-//  Usuario + 27 enumeracoes, organizados nos mesmos 8 modulos do DER.
+//  Usuario + 26 enumeracoes, organizados nos mesmos 8 modulos do DER.
 //  Identificadores sao UUID v7 (ADR-014). As colunas de tempo created_at,
 //  updated_at e deleted_at existem em toda tabela (ADR-015/ADR-016) e so
 //  aparecem nas classes quando tem significado de negocio (ex.: dataCriacao).
@@ -133,12 +133,10 @@ model {
         - bio: String
         - avatarUrl: String
         - cidade: String
-        - privacidadePortfolio: Privacidade
       """
       metodos """
         + editarBio()
         + atualizarAvatar()
-        + definirPrivacidade()
       """
     }
   }
@@ -245,12 +243,6 @@ model {
   statusContaStripe = enumeracao "StatusContaStripe" {
     metadata {
       valores """PENDENTE, VERIFICANDO, PRONTA"""
-    }
-  }
-
-  privacidade = enumeracao "Privacidade" {
-    metadata {
-      valores """PUBLICO, PRIVADO"""
     }
   }
 
@@ -1313,7 +1305,7 @@ views {
     title "Módulo 1 - Usuários, Perfil e Acesso"
     include usuario, cliente, vendedor, administrador, perfil, endereco,
       tokenRecuperacaoSenha, conquista, usuarioConquista, assinatura,
-      tipoUsuario, statusUsuario, statusContaStripe, privacidade, statusPlano, metodoPagamento
+      tipoUsuario, statusUsuario, statusContaStripe, statusPlano, metodoPagamento
     autoLayout LeftRight
   }
 
