@@ -1,6 +1,7 @@
 # Plano — CCD055 Favoritar Álbum
 
-- **Spec:** [spec.md](spec.md), aprovada em 29/11/2026 (decisões L1–L12)
+- **Spec:** [spec.md](spec.md), aprovada em 29/11/2026 (decisões L1–L14) e validada pelo PO (Felipe Consulim, 01/12/2026)
+  na revisão de codaqui/cromocard-workspace#90
 - **Repositórios:** backend, branch `feature/1315-favoritar-album` sobre a `feature/1325-favoritar-carta` · frontend, branch
   `feature/1315-favoritar-album` sobre a `feature/1308-limpar-central-de-notificacoes` (que já contém a 1325 e traz o
   `Toast` com ação). Código lido de `origin/feature/1325-favoritar-carta` nos dois apps e, no frontend, também de
@@ -80,11 +81,11 @@ FavoritesSummary = { cards: number; albums: number; groups: number; total: numbe
 
 | Método e caminho | Sucesso | Erros | Requisitos |
 |---|---|---|---|
-| `GET /api/v1/me/favorites/albums/:id` | `200` `{ data: FavoriteState }` | `400 VALIDATION_ERROR`, `401` | R4 |
-| `PUT /api/v1/me/favorites/albums/:id` | `200` `{ data: FavoriteState }` (`favorited: true`, também quando já existia) | `400 VALIDATION_ERROR`, `401`, `404 ALBUM_NOT_FOUND` | R1, R3, R6, R7, R11 |
-| `DELETE /api/v1/me/favorites/albums/:id` | `204` | `400 VALIDATION_ERROR`, `401` | R5, R11 |
-| `GET /api/v1/me/favorites/albums?q=&page=&pageSize=` | `200` `{ data: FavoriteAlbumItem[], meta }` | `400 VALIDATION_ERROR`, `401` | R8, R10, R13–R15 |
-| `GET /api/v1/me/favorites/summary` | `200` `{ data: FavoritesSummary }` | `401` | R12 |
+| `GET /api/v1/me/favorites/albums/:id` | `200` `{ data: FavoriteState }` | `400 VALIDATION_ERROR`, `401`, `403 FORBIDDEN` (administrador, L14) | R2, R4 |
+| `PUT /api/v1/me/favorites/albums/:id` | `200` `{ data: FavoriteState }` (`favorited: true`, também quando já existia) | `400 VALIDATION_ERROR`, `401`, `403 FORBIDDEN` (administrador, L14), `404 ALBUM_NOT_FOUND` | R1, R2, R3, R6, R7, R11 |
+| `DELETE /api/v1/me/favorites/albums/:id` | `204` | `400 VALIDATION_ERROR`, `401`, `403 FORBIDDEN` (administrador, L14) | R2, R5, R11 |
+| `GET /api/v1/me/favorites/albums?q=&page=&pageSize=` | `200` `{ data: FavoriteAlbumItem[], meta }` | `400 VALIDATION_ERROR`, `401`, `403 FORBIDDEN` (administrador, L14) | R2, R8, R10, R13–R15 |
+| `GET /api/v1/me/favorites/summary` | `200` `{ data: FavoritesSummary }` | `401`, `403 FORBIDDEN` (administrador, L14) | R2, R12 |
 
 ## Backend — `apps/cromocard-backend`
 

@@ -2,7 +2,7 @@
 |---|---|
 | Finalidade/Objetivo | Permitir que o usuário favorite um álbum para facilitar seu acesso e acompanhamento dentro da plataforma. |
 | Atores | Cliente |
-| Pré Condições | O usuário deve estar autenticado e o álbum deve estar disponível para visualização. |
+| Pré Condições | O usuário deve estar autenticado como cliente ou vendedor e o álbum deve estar disponível para visualização. O administrador não vê a opção "Favoritar". |
 
 ### Fluxo Principal
 
