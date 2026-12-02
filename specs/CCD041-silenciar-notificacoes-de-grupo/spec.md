@@ -1,12 +1,12 @@
 # CCD041 — Silenciar Notificações de Grupo
 
-- **Status:** Em implementação (aprovada por Felipe Consulim, PO, em 01/12/2026, repassado pelo Gabriel)
+- **Status:** Em implementação
 - **Fase:** MVP
 - **User story:** #144 `CCD041 - Silenciar Notificações de Grupo`
 - **Caso de uso:** [41-silenciar-notificacoes-de-grupo.md](../../docs/Casos-De-Uso/41-silenciar-notificacoes-de-grupo.md)
 - **Atores:** Cliente · **Pré-condições:** usuário autenticado e membro do grupo que deseja silenciar
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** —
+- **Aprovação:** Felipe Consulim (PO), 01/12/2026, com as decisões das lacunas; aprovação repassada por Gabriel Nascimento
 
 ## Objetivo
 

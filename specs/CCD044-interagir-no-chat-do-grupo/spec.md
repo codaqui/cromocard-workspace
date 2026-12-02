@@ -1,12 +1,12 @@
 # CCD044 — Interagir no Chat do Grupo
 
-- **Status:** Aprovada (Felipe Consulim, PO, em 01/12/2026, repassado pelo Gabriel)
+- **Status:** Aprovada
 - **Fase:** MVP
 - **User story:** #147 `CCD044 - Interagir no Chat do Grupo`
 - **Caso de uso:** [44-interagir-no-chat-do-grupo.md](../../docs/Casos-De-Uso/44-interagir-no-chat-do-grupo.md)
 - **Atores:** Cliente · **Pré-condições:** usuário autenticado e membro do grupo
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** —
+- **Aprovação:** Felipe Consulim (PO), 01/12/2026, com as decisões das lacunas; aprovação repassada por Gabriel Nascimento
 
 ## Objetivo
 

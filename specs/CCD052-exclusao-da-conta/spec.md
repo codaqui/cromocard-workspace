@@ -1,12 +1,12 @@
 # CCD052 — Exclusão da Conta
 
-- **Status:** Aprovada (Felipe Consulim, PO, em 01/12/2026, repassado pelo Gabriel)
+- **Status:** Aprovada
 - **Fase:** MVP
 - **User story:** #1284 `CCD052 - Exclusão da Conta` (criada em 22/11/2026)
 - **Caso de uso:** [52-exclusao-da-conta.md](../../docs/Casos-De-Uso/52-exclusao-da-conta.md)
 - **Atores:** Cliente · **Pré-condições:** autenticado e com conta ativa (para excluir); conta excluída (para reativar)
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** —
+- **Aprovação:** Felipe Consulim (PO), 01/12/2026, com as decisões das lacunas; aprovação repassada por Gabriel Nascimento
 
 ## Objetivo
 

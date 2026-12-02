@@ -1,12 +1,12 @@
 # CCD039 — Explorar e Entrar em Grupos
 
-- **Status:** Aprovada (Felipe Consulim, PO, em 01/12/2026, repassado pelo Gabriel)
+- **Status:** Aprovada
 - **Fase:** MVP
 - **User story:** #142 `CCD039 - Explorar e Entrar em Grupos`
 - **Caso de uso:** [39-explorar-e-entrar-em-grupos.md](../../docs/Casos-De-Uso/39-explorar-e-entrar-em-grupos.md)
 - **Atores:** Cliente · **Pré-condições:** usuário autenticado
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** —
+- **Aprovação:** Felipe Consulim (PO), 01/12/2026, com as decisões das lacunas; aprovação repassada por Gabriel Nascimento
 
 ## Objetivo
 

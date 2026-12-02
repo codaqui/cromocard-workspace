@@ -1,12 +1,12 @@
 # CCD040 — Denunciar Mensagem no Grupo
 
-- **Status:** Aprovada (Felipe Consulim, PO, em 01/12/2026, repassado pelo Gabriel)
+- **Status:** Aprovada
 - **Fase:** MVP
 - **User story:** #143 `CCD040 - Denunciar Mensagem no Grupo`
 - **Caso de uso:** [40-denunciar-mensagem-no-grupo.md](../../docs/Casos-De-Uso/40-denunciar-mensagem-no-grupo.md)
 - **Atores:** Cliente · **Pré-condições:** usuário autenticado e membro do grupo onde a mensagem foi enviada
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** —
+- **Aprovação:** Felipe Consulim (PO), 01/12/2026, com as decisões das lacunas; aprovação repassada por Gabriel Nascimento
 
 ## Objetivo
 
