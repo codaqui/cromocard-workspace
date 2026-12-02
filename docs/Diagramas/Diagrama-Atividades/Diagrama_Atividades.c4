@@ -1166,11 +1166,16 @@ views {
   dynamic view ccd052_exclusao_conta {
     title 'CCD052 - Exclusao da Conta'
     description '''
-      **Ator:** Cliente
+      **Ator:** Cliente (inclusive o Vendedor, com as mesmas regras); o Administrador nao exclui a propria conta
       **Pre-condicao:** estar autenticado e possuir uma conta ativa.
       **Fluxo alternativo:** ao cancelar, o sistema cancela a operacao e mantem a conta ativa;
       sem a confirmacao de seguranca, o sistema impede a exclusao e informa que a confirmacao
-      e necessaria.
+      e necessaria; com pedido em andamento (pago, enviado ou entregue sem confirmacao), como
+      comprador ou vendedor, ou sendo o unico administrador de um grupo com outros membros, o
+      sistema impede a exclusao e informa o que resolver antes; a conta excluida volta ao entrar
+      de novo (login normal ou Google) e escolher Reativar conta, ja logada.
+      **Regras:** soft delete (ADR-015): nada e apagado de vez; as mensagens ficam com o autor
+      "Usuario excluido"; a conta de recebimento no Stripe fica intocada.
     '''
 
     cliente -> appWeb '1. acessa as configuracoes da conta'
@@ -1178,12 +1183,12 @@ views {
     cliente -> appWeb '3. seleciona Excluir conta'
     appWeb -> cliente '4. apresenta mensagem de confirmacao informando as consequencias da exclusao'
     cliente -> appWeb '5. confirma a exclusao da conta'
-    appWeb -> modAutenticacao '6. solicita a autenticacao ou confirmacao de seguranca necessaria'
+    appWeb -> cliente '6. solicita a confirmacao de seguranca: a senha atual ou, na conta criada pelo Google, digitar EXCLUIR'
     cliente -> appWeb '7. realiza a confirmacao'
     appWeb -> modPerfil '7. envia a confirmacao de exclusao'
-    modPerfil -> bancoDados '8. exclui ou desativa a conta conforme as regras definidas'
-    modPerfil -> appWeb '8. encerra a sessao'
-    appWeb -> cliente '8. confirma o encerramento da sessao'
+    modPerfil -> bancoDados '8. desativa a conta (soft delete), encerra os anuncios ativos e registra a exclusao no log de auditoria'
+    modPerfil -> appWeb '8. revoga todas as sessoes'
+    appWeb -> cliente '8. leva o usuario a tela de login com um aviso'
   }
 
   // ---------------------------------------------------------------
