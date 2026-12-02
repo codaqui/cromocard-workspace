@@ -7,13 +7,13 @@
 ## Backend — `apps/cromocard-backend`, branch `feature/147-interagir-no-chat-do-grupo`
 
 - ~~**T1**~~ · ~~Criar servidor Socket.IO autenticado por JWT no processo ws~~ — movida para a CCD046 (T12) (divisão por módulo de 22/11/2026: a base do tempo real fica com o Daniel, dono de Mensagens e Notificações). Esta story usa o servidor de lá.
-- [ ] **T2** · Criar endpoints GET /groups/:id e GET /groups/:id/messages — R1–R3, R8, R10, R11 · CA1, CA5, CA7–CA9 · AB#1201
+- [x] **T2** · Criar endpoints GET /groups/:id e GET /groups/:id/messages — R1–R3, R8, R10, R11 · CA1, CA5, CA7–CA9 · AB#1201
   - Pronto quando: as rotas aparecem no `/docs` e a integração cobre cursor, fixada, suspenso, excluída, `401` e `403`.
-- [ ] **T3** · Criar envio de mensagem do grupo pelo Socket.IO com persistência primeiro — R1, R4–R6, R9, R10 · CA2–CA4, CA6, CA7, CA9 · AB#1202
+- [x] **T3** · Criar envio de mensagem do grupo pelo Socket.IO com persistência primeiro — R1, R4–R6, R9, R10 · CA2–CA4, CA6, CA7, CA9 · AB#1202
   - Pronto quando: o teste com dois clientes cobre o envio, a falha sem emissão, o bloqueio, o suspenso e o não membro.
-- [ ] **T4** · Criar aviso de mensagem nova agrupado por grupo — R5 · AB#1203
+- [x] **T4** · Criar aviso de mensagem nova agrupado por grupo — R5 · AB#1203
   - Pronto quando: `notifications.service.spec.ts` cobre um aviso por membro e grupo, sem aviso para o autor (depende da L10).
-- [ ] **T5** [P] · Ampliar o seed de mensagens do grupo — R3, R8 · AB#1204
+- [x] **T5** [P] · Ampliar o seed de mensagens do grupo — R3, R8 · AB#1204
   - Pronto quando: um grupo do seed tem mais de 50 mensagens e uma fixada.
 
 ## Frontend — `apps/cromocard-frontend`, branch `feature/147-interagir-no-chat-do-grupo`
