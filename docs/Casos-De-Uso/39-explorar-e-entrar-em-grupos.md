@@ -23,4 +23,5 @@
 |  | 1. Caso o grupo seja fechado, o sistema envia uma solicitação de entrada, avisa cada administrador do grupo por notificação e informa ao usuário que a solicitação está "Aguardando aprovação". Enquanto houver uma solicitação aguardando, o usuário não pode enviar outra; se ela for recusada, pode pedir de novo. |
 |  | 2. Caso a busca não retorne resultados, o sistema exibe uma mensagem informando que nenhum grupo foi encontrado e sugere a criação de um novo grupo. |
 |  | 3. Caso o usuário já seja membro do grupo, o sistema informa isso e não cria nova entrada. |
-| 4. O membro de um grupo seleciona "Compartilhar". | 5. O sistema exibe o link fixo do grupo e a opção "Copiar link", que copia o link para a área de transferência. |
+| 4. O membro de um grupo seleciona "Compartilhar". |  |
+|  | 5. O sistema exibe o link fixo do grupo e a opção "Copiar link", que copia o link para a área de transferência. |
