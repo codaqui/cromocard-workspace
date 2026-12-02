@@ -47,10 +47,10 @@ O `03-der-completo.dbml` e a fonte da verdade; o 01 e o 02 sao recortes dele e m
 | Entidade | Casos de uso |
 |---|---|
 | `users`, `password_reset_tokens`, `refresh_tokens` | 03 Criar Conta, 04 Login, 06 Recuperar Senha, 52 Exclusao da Conta, 59 Gestao de Usuarios, 98 Dados Complementares do Usuario, 99 Aplicar Sancao |
-| `profiles`, `addresses`, `achievements`/`user_achievements` | 48 Editar Perfil, 49 Vitrine de Conquistas, 51 Privacidade e Senha |
+| `profiles`, `addresses`, `achievements`/`user_achievements` | 48 Editar Perfil, 49 Vitrine de Conquistas |
 | `subscriptions` | Gerenciar Plano PRO (futuro) |
 | `albums`, `cards`, `categories`, `rarities`, `languages`, `card_conditions`, `card_photos` | 08-10 Albuns, 13 Visualizar Cartas, 24-32 Buscas/Filtros, 30-31 Detalhes, 61 Gestao de Catalogo, 104 Ordenar Categorias Padrao, 105 Duplicar Carta, 106 Rascunho de Carta |
-| `collections`, `user_albums`, `collection_cards` | 07 Resumo, 12 Compartilhar Colecao, 14-18 Marcar/Quantidade/Remover, 19 Progresso, 20 Compartilhar Progresso (`user_albums.show_missing_on_share`, ADR-088), 22 Adicionar Carta, 35 Resetar Progresso, 36 Portfolio |
+| `collections`, `user_albums`, `collection_cards` | 07 Resumo, 12 Compartilhar Colecao, 14-18 Marcar/Quantidade/Remover, 19 Progresso, 20 Compartilhar Progresso (`user_albums.show_missing_on_share`, ADR-088), 22 Adicionar Carta, 35 Resetar Progresso, 36 Portfolio, 51 Privacidade e Senha (`collections.is_public`, ADR-097) |
 | `price_history` | 75 Historico de Precos |
 | `groups`, `group_members`, `group_join_requests` | 39 Explorar/Entrar em Grupos, 43 Criar e Administrar Grupo, 57 Favoritar Grupo, 62 Gestao de Comunidade |
 | `group_messages`, `polls`, `poll_options`, `poll_votes` | 42 Historico do Grupo, 44 Chat do Grupo, 41 Silenciar, 62 Gestao de Comunidade |
