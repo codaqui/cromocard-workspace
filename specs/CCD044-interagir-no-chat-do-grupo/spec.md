@@ -115,7 +115,7 @@ Tipos: Tela · Campo · Ação · Regra · Permissão · Mensagem · Estado · F
   - R9 — o aviso de conteúdo bloqueado (L2).
   - R10 — o aviso de grupo suspenso, só leitura.
   - Estados sem mensagens, carregando, erro de envio e reconexão (L13).
-  - O botão "Favoritar" / "♥ Favoritado" da CCD057 no topo, ao lado do menu "⋯", só para membros (L14; R2 da CCD057).
+  - O botão "Favoritar" / "♥ Favoritado" da CCD057 no topo, ao lado do menu "⋯", só para membros (L17; R2 da CCD057).
 
 ## Fora do escopo
 
@@ -149,4 +149,4 @@ Tipos: Tela · Campo · Ação · Regra · Permissão · Mensagem · Estado · F
 | L11 | O que tem o menu "⋯" do topo? Sair do grupo não está em nenhum caso de uso. (proposta: as opções do grupo da CCD041, como silenciar e reativar, e sair do grupo, se o PO aprovar) | As opções do grupo da CCD041, como silenciar e reativar, e sair do grupo, se o PO aprovar; aprovado o "Sair do grupo" | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
 | L12 | Como o cliente recebe as mensagens de quem entra depois da página aberta e depois de reconectar (mensagens perdidas na queda)? (proposta técnica: ao reconectar, buscar pelo histórico a partir da última mensagem recebida; decidir no plano) | Ao reconectar, buscar pelo histórico a partir da última mensagem recebida; decidir no plano | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
 | L13 | Estados sem mensagens, carregando, erro de envio e reconexão não estão desenhados (proposta: os componentes padrão do app, no estilo do chat) | Os componentes padrão do app, no estilo do chat | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
-| L14 | O chat do grupo mostra a opção de favoritar o grupo (CCD057)? | Sim: o topo do chat, ao lado do menu "⋯", monta o `FavoriteButton` de grupo da CCD057, só para os membros; o frame `675-14037` ganha o botão no ajuste do Figma. A Task do botão (T2 da CCD057) fica bloqueada até esta tela existir (Daniel, 29/11/2026, L1 da CCD057) | `57`, FP 1–2; spec da CCD057 (L1, R2, CA1, CA16, T2) |
+| L17 | O chat do grupo mostra a opção de favoritar o grupo (CCD057)? | Sim: o topo do chat, ao lado do menu "⋯", monta o `FavoriteButton` de grupo da CCD057, só para os membros; o frame `675-14037` ganha o botão no ajuste do Figma. A Task do botão (T2 da CCD057) fica bloqueada até esta tela existir (Daniel, 29/11/2026, L1 da CCD057) | `57`, FP 1–2; spec da CCD057 (L1, R2, CA1, CA16, T2) |
