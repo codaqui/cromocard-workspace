@@ -118,7 +118,7 @@
 | Exibir Vitrine de Conquistas | Como Cliente preciso que as medalhas/badges que eu ganhei (ex: "Colecionador Veterano") fiquem em destaque na página pública do meu perfil. |
 | Denunciar Perfil | Como Cliente preciso poder reportar um perfil inteiro na plataforma caso suspeite que seja um bot ou golpista. |
 | Configurar Privacidade e Senha | Como Cliente preciso alterar minha senha e configurar as opções de privacidade do meu portfólio (público/privado). |
-| Exclusão da Conta | Como Cliente preciso poder solicitar a exclusão definitiva da minha conta e dados da plataforma. |
+| Exclusão da Conta | Como Cliente preciso poder excluir a minha conta, que some da plataforma e pode ser reativada depois, para deixar de usar o CromoCard. |
 | Compartilhar Conquista Externa | Como Cliente preciso um botão para compartilhar uma nova conquista alcançada (ex: "Álbum Completo!") diretamente nos meus stories do Instagram ou WhatsApp.** |
 | Gerenciar Plano PRO | Como Cliente preciso acessar minhas configurações para assinar planos e cadastrar métodos de pagamento da assinatura premium.** |
 
