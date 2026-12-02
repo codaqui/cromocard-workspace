@@ -115,6 +115,7 @@ ou no texto): isso não muda a decisão e mantém os links funcionando.
 | [092](ADR-092-indice-das-contagens-do-dashboard.md) | Dados | Índice `idx_cards_status_created_at` em `cards (status, created_at)`, parcial com `deleted_at IS NULL`, para as contagens de cartas ativas do dashboard, com o `status` como coluna para servir ao plano genérico (resultado do teste de carga, 065; complementa o 082) | Aceito |
 | [093](ADR-093-retomada-da-etiqueta-paga-do-melhor-envio.md) | Backend | Etiqueta paga cujo passo seguinte falha fica guardada no pedido Pago e é retomada sem pagar outra; a recusa da geração solta a etiqueta e a registra em log (complementa os itens 1 e 3 do 080) | Aceito |
 | [095](ADR-095-carta-do-album-aceita-subcategoria-da-franquia.md) | Dados | A carta com álbum aceita a franquia do álbum ou uma subcategoria dela (seleção, time), para o filtro por seleção da CCD034 (complementa o item 2 do 064) | Aceito |
+| [096](ADR-096-silenciar-grupo-ate-reativar-com-data-distante.md) | Dados | "Até eu reativar" do silêncio de grupo grava a data fixa `9999-12-31T23:59:59Z` em `group_members.muted_until`, sem coluna nova; silenciado é `muted_until > now()` (CCD041) | Proposto |
 ## Modelo
 
 ```markdown

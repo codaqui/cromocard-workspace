@@ -859,23 +859,29 @@ views {
   dynamic view ccd039_explorar_entrar_grupos {
     title 'CCD039 - Explorar e Entrar em Grupos'
     description '''
-      **Ator:** Cliente
+      **Ator:** Cliente (papeis CUSTOMER e SELLER; o administrador da plataforma modera grupos pela CCD062)
       **Pre-condicao:** estar autenticado no sistema.
-      **Fluxo alternativo:** se o grupo for fechado, o sistema envia solicitacao de entrada ao
-      administrador e informa que esta pendente de aprovacao; se a busca nao retornar
-      resultados, informa que nenhum grupo foi encontrado e sugere criar um novo grupo.
+      **Fluxo alternativo:** se o grupo for fechado, o sistema envia a solicitacao de entrada, avisa
+      cada administrador do grupo e informa "Aguardando aprovacao"; com uma solicitacao aguardando,
+      nao aceita outra, e a recusada pode ser pedida de novo; se a busca nao retornar resultados,
+      informa que nenhum grupo foi encontrado e sugere criar um novo grupo; quem ja e membro e
+      avisado e nenhuma entrada nova e criada; o membro seleciona Compartilhar e o sistema exibe o
+      link fixo do grupo com Copiar link.
     '''
 
-    cliente -> appWeb '1. acessa a tela Listagem de Grupos'
-    cliente -> appWeb '2. pesquisa grupos por nome ou tema no campo de busca'
-    appWeb -> modComunidade '2. envia o termo pesquisado'
-    modComunidade -> bancoDados '3. consulta os grupos correspondentes'
-    modComunidade -> appWeb '3. retorna nome, descricao, quantidade de membros e tipo (aberto ou fechado)'
-    cliente -> appWeb '4. seleciona um grupo de interesse'
-    appWeb -> modComunidade '4. envia a solicitacao de entrada'
-    modComunidade -> bancoDados '5. adiciona o usuario ao grupo imediatamente, quando o grupo e aberto'
-    appWeb -> cliente '5. exibe a tela do grupo'
-    cliente -> appWeb '6. passa a participar do grupo'
+    cliente -> appWeb '1. acessa a tela Comunidades'
+    appWeb -> modComunidade '2. solicita os grupos'
+    modComunidade -> bancoDados '2. consulta os grupos das abas, sem os excluidos e os suspensos'
+    appWeb -> cliente '2. exibe as abas Todos os Grupos, Meus Grupos e Grupos que Administro, por Mais ativos ou por nome, e as Diretrizes de Seguranca'
+    cliente -> appWeb '3. pesquisa grupos por nome ou descricao no campo de busca'
+    appWeb -> modComunidade '3. envia o termo pesquisado'
+    modComunidade -> bancoDados '4. consulta os grupos correspondentes'
+    modComunidade -> appWeb '4. retorna nome, descricao, quantidade de membros e tipo (aberto ou fechado)'
+    cliente -> appWeb '5. seleciona Entrar no grupo ou abre a pagina do grupo para ver a descricao e os administradores'
+    appWeb -> modComunidade '5. envia a solicitacao de entrada'
+    modComunidade -> bancoDados '6. adiciona o usuario ao grupo como Membro, quando o grupo e aberto (quem ja saiu volta a ser membro)'
+    appWeb -> cliente '6. exibe a tela do grupo'
+    cliente -> appWeb '7. passa a participar do grupo'
   }
 
   dynamic view ccd040_denunciar_mensagem_grupo {
@@ -904,18 +910,22 @@ views {
     description '''
       **Ator:** Cliente
       **Pre-condicao:** estar autenticado e ser membro do grupo que deseja silenciar.
-      **Fluxo alternativo:** ao selecionar "Reativar Notificacoes", o sistema reativa as
-      notificacoes imediatamente e remove o indicador de silenciamento.
+      **Fluxo alternativo:** ao selecionar o sino cortado e "Reativar Notificacoes", o sistema
+      reativa as notificacoes imediatamente e remove o indicador de silenciamento; "Cancelar" e
+      "X" fecham o modal sem mudar nada.
+      **Regras:** o aviso do grupo so e gerado se a preferencia geral de avisos de grupos (CCD053)
+      estiver ligada e o grupo nao estiver silenciado; passado o periodo, os avisos voltam sozinhos;
+      quem sai do grupo e volta comeca sem silencio.
     '''
 
-    cliente -> appWeb '1. acessa a tela do Grupo e seleciona as configuracoes do grupo'
+    cliente -> appWeb '1. acessa a tela do Grupo e seleciona o sino no topo do chat do grupo'
     cliente -> appWeb '2. seleciona a opcao Silenciar Notificacoes'
-    appWeb -> cliente '3. exibe as opcoes de periodo (8 horas, 1 semana, ate eu reativar)'
+    appWeb -> cliente '3. exibe as opcoes de periodo (1 hora, 8 horas, 1 semana, ate eu reativar) num modal com Cancelar e X'
     cliente -> appWeb '4. escolhe o periodo desejado'
     appWeb -> modNotificacoes '4. envia a preferencia de silenciamento'
-    modNotificacoes -> bancoDados '5. desativa as notificacoes do grupo pelo periodo selecionado'
+    modNotificacoes -> bancoDados '5. desativa os avisos do sino e o e-mail do grupo pelo periodo selecionado (ate eu reativar, sem prazo, ADR-096); as mensagens continuam no chat'
     modNotificacoes -> appWeb '5. confirma a alteracao'
-    appWeb -> cliente '5. exibe indicador visual de que o grupo esta silenciado'
+    appWeb -> cliente '5. exibe o sino cortado, indicando que o grupo esta silenciado'
   }
 
   dynamic view ccd042_pesquisar_historico_grupo {
@@ -1162,11 +1172,16 @@ views {
   dynamic view ccd052_exclusao_conta {
     title 'CCD052 - Exclusao da Conta'
     description '''
-      **Ator:** Cliente
+      **Ator:** Cliente (inclusive o Vendedor, com as mesmas regras); o Administrador nao exclui a propria conta
       **Pre-condicao:** estar autenticado e possuir uma conta ativa.
       **Fluxo alternativo:** ao cancelar, o sistema cancela a operacao e mantem a conta ativa;
       sem a confirmacao de seguranca, o sistema impede a exclusao e informa que a confirmacao
-      e necessaria.
+      e necessaria; com pedido em andamento (pago, enviado ou entregue sem confirmacao), como
+      comprador ou vendedor, ou sendo o unico administrador de um grupo com outros membros, o
+      sistema impede a exclusao e informa o que resolver antes; a conta excluida volta ao entrar
+      de novo (login normal ou Google) e escolher Reativar conta, ja logada.
+      **Regras:** soft delete (ADR-015): nada e apagado de vez; as mensagens ficam com o autor
+      "Usuario excluido"; a conta de recebimento no Stripe fica intocada.
     '''
 
     cliente -> appWeb '1. acessa as configuracoes da conta'
@@ -1174,12 +1189,12 @@ views {
     cliente -> appWeb '3. seleciona Excluir conta'
     appWeb -> cliente '4. apresenta mensagem de confirmacao informando as consequencias da exclusao'
     cliente -> appWeb '5. confirma a exclusao da conta'
-    appWeb -> modAutenticacao '6. solicita a autenticacao ou confirmacao de seguranca necessaria'
+    appWeb -> cliente '6. solicita a confirmacao de seguranca: a senha atual ou, na conta criada pelo Google, digitar EXCLUIR'
     cliente -> appWeb '7. realiza a confirmacao'
     appWeb -> modPerfil '7. envia a confirmacao de exclusao'
-    modPerfil -> bancoDados '8. exclui ou desativa a conta conforme as regras definidas'
-    modPerfil -> appWeb '8. encerra a sessao'
-    appWeb -> cliente '8. confirma o encerramento da sessao'
+    modPerfil -> bancoDados '8. desativa a conta (soft delete), encerra os anuncios ativos e registra a exclusao no log de auditoria'
+    modPerfil -> appWeb '8. revoga todas as sessoes'
+    appWeb -> cliente '8. leva o usuario a tela de login com um aviso'
   }
 
   // ---------------------------------------------------------------
