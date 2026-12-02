@@ -507,6 +507,8 @@ Table group_messages [headercolor: #C2703D] {
   content        text
   attachment_url varchar(255)
   pinned         boolean              [not null, default: false]
+  pinned_by_id   uuid                 [note: 'FK -> users.id']
+  pinned_at      timestamptz
   created_at     timestamptz          [not null]
   updated_at     timestamptz          [not null]
   deleted_at     timestamptz

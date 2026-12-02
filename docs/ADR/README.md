@@ -118,6 +118,7 @@ ou no texto): isso não muda a decisão e mantém os links funcionando.
 | [095](ADR-095-carta-do-album-aceita-subcategoria-da-franquia.md) | Dados | A carta com álbum aceita a franquia do álbum ou uma subcategoria dela (seleção, time), para o filtro por seleção da CCD034 (complementa o item 2 do 064) | Aceito |
 | [096](ADR-096-silenciar-grupo-ate-reativar-com-data-distante.md) | Dados | "Até eu reativar" do silêncio de grupo grava a data fixa `9999-12-31T23:59:59Z` em `group_members.muted_until`, sem coluna nova; silenciado é `muted_until > now()` (CCD041) | Proposto |
 | [097](ADR-097-privacidade-da-colecao-so-em-collections-is-public.md) | Dados | A privacidade da coleção fica só em `collections.is_public` (default `false`); saem `profiles.portfolio_privacy` e o enum `privacy`, e as consultas públicas usam `isCollectionVisibleTo` (CCD051, L1 e L2) | Proposto |
+| [098](ADR-098-quem-fixou-a-mensagem-do-grupo-em-colunas-proprias.md) | Dados | Quem fixou a mensagem do grupo fica em `group_messages.pinned_by_id` (FK `users`) e `pinned_at`; uma fixada por grupo, trocada na mesma transação com o grupo travado (CCD043, L15 e L22) | Proposto |
 ## Modelo
 
 ```markdown

@@ -6,20 +6,20 @@
 
 ## Backend — `apps/cromocard-backend`, branch `feature/146-criar-e-administrar-grupo`
 
-- [ ] **T1** · Liberar o upload da capa do grupo para o cliente — R5 · AB#1190
+- [x] **T1** · Liberar o upload da capa do grupo para o cliente — R5 · AB#1190
   - Pronto quando: `uploads.service.spec.ts` cobre `groups` aceito para `CUSTOMER` e `SELLER` e `403` nas outras pastas.
-- [ ] **T2** · Criar endpoints de criar, editar e excluir grupo — R1, R3–R8, R12, R13 · CA1, CA2, CA7, CA8, CA10 · AB#1191
+- [x] **T2** · Criar endpoints de criar, editar e excluir grupo — R1, R3–R8, R12, R13 · CA1, CA2, CA7, CA8, CA10 · AB#1191
   - Pronto quando: a integração cobre a criação com o `ADMIN`, o `400`, a edição, a exclusão e o `403` para `MEMBER`.
-- [ ] **T3** · Criar aprovação e recusa das solicitações de entrada — R9, R15 · CA3, CA4, CA10 · AB#1192
+- [x] **T3** · Criar aprovação e recusa das solicitações de entrada — R9, R15 · CA3, CA4, CA10 · AB#1192
   - Pronto quando: `group-administration.service.spec.ts` cobre aprovar com linha restaurada, recusar e o `409`.
-- [ ] **T4** · Criar listagem, promoção e remoção de membros — R10, R11, R15 · CA5, CA6, CA10 · AB#1193
+- [x] **T4** · Criar listagem, promoção e remoção de membros — R10, R11, R15 · CA5, CA6, CA10 · AB#1193
   - Pronto quando: os testes cobrem promover, remover e os `422` do criador e do último admin.
-- [ ] **T5** · Criar endpoint PUT /groups/:id/messages/:messageId/pin — R14 · CA9, CA10 · AB#1194
+- [x] **T5** · Criar endpoint PUT /groups/:id/messages/:messageId/pin — R14 · CA9, CA10 · AB#1194
   - Pronto quando: a integração cobre fixar, desafixar, `404` e `403`.
-- [ ] **T6** [P] · Ampliar o seed com membros e solicitações — R9, R15 · AB#1195
+- [x] **T6** [P] · Ampliar o seed com membros e solicitações — R9, R15 · AB#1195
   - Pronto quando: o grupo do frame `675-16465` tem solicitações pendentes e membros com as duas funções.
 
-## Frontend — `apps/cromocard-frontend`, branch `feature/146-criar-e-administrar-grupo`
+## Frontend — `apps/cromocard-frontend`, branch `feature/146-criar-e-administrar-grupo` (empilhada no frontend da CCD039, L23)
 
 - [ ] **T7** [P] · Criar api, queries e schemas da administração do grupo — R3–R15 · AB#1196
   - Pronto quando: o typecheck passa e `group-admin.api.spec.ts` cobre os endpoints.
