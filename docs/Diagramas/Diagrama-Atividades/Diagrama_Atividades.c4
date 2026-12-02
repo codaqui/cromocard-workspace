@@ -768,7 +768,8 @@ views {
       **Ator:** Cliente (papeis CUSTOMER e SELLER; o administrador nao usa a colecao)
       **Pre-condicao:** estar autenticado e no detalhe de um album da sua colecao.
       **Fluxo alternativo:** caso nao possua figurinhas na categoria selecionada, exibir
-      "Nenhuma figurinha encontrada para esta categoria".
+      "Nenhuma figurinha encontrada para esta categoria", com a orientacao
+      "Escolha outra selecao ou volte para Todas as selecoes".
     '''
 
     cliente -> appWeb '1. abre o filtro Selecao no detalhe do album e escolhe uma selecao ou time'
