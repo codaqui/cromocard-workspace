@@ -10,7 +10,7 @@
 - [ ] **T1** · Criar validator e erros da denúncia de perfil — R3–R6 · AB#1266
   - Pronto quando: o schema recusa motivo ausente ou fora da lista e detalhe com mais de 500 caracteres.
 - [ ] **T2** · Criar service de denúncia de perfil — R6, R9, R11, R12 · CA1, CA6, CA9, CA10 · AB#1267
-  - Pronto quando: `profiles.service.spec.ts` cobre CA1, CA6, CA9 e o `CANNOT_REPORT_SELF`.
+  - Pronto quando: `profile-reports.service.spec.ts` cobre CA1, CA6, CA9 e o `CANNOT_REPORT_SELF`.
 - [ ] **T3** · Criar endpoint POST /profiles/:userId/reports — R1, R4–R6, R9, R11–R13 · CA1–CA3, CA5, CA6, CA9–CA11 · AB#1268
   - Pronto quando: a rota aparece no `/docs` e `profile-reports.spec.ts` cobre CA1–CA3, CA5, CA6 e CA9–CA11.
 
