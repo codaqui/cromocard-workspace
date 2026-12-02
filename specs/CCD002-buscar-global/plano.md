@@ -162,3 +162,10 @@ Feature nova `src/features/search/` (ADR-040); a página do álbum fica em `src/
 - Um pedido só devolve as contagens e a aba "Tudo", para as abas mostrarem os números sem quatro chamadas.
 - A página do álbum fica em `/catalogo/albuns/:id`, porque `/albuns` é a Minha Coleção, atrás do login.
 - O anúncio da aba "Tudo" abre o detalhe do anúncio, pelo próprio `ListingCard` (L21).
+
+## Desvios na implementação
+
+- O cabeçalho e as abas usam direto o `PageIntro` e o `Tabs` (`pills`) dentro da `SearchPage`, sem os componentes
+  `SearchHeader/` e `SearchTabs/`, que só os embrulhariam.
+- A aba "Cartas" da CCD024 ficou na própria feature `search` (`components/CatalogCard*`, com `search.api.ts` e
+  `search.queries.ts`), e não numa pasta `catalog-cards/` (ver o desvio no plano da CCD024).

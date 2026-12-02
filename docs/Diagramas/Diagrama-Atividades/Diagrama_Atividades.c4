@@ -1843,19 +1843,21 @@ views {
     title 'CCD091 - Editar Perfil (Vendedor)'
     description '''
       **Ator:** Vendedor
-      **Pre-condicao:** estar autenticado e na tela Meu Perfil.
-      **Fluxo alternativo:** e-mail ou documento pertencente a outra conta gera o erro
-      "Esta informacao ja esta em uso por outro usuario".
+      **Pre-condicao:** estar autenticado como vendedor e na Visao geral do Painel do vendedor.
+      **Fluxo alternativo:** com o nome da loja vazio, um campo acima do limite (nome ate 160,
+      bio ate 300) ou o logo fora do formato (PNG, JPG ou WEBP ate 4 MB), o sistema mostra o erro
+      no campo e nao salva; ao cancelar, fecha o modal sem alterar o perfil. Dados pessoais,
+      e-mail, CPF e nome de usuario ficam na CCD048, e a conta de recebimento na CCD108.
     '''
 
-    vendedor -> appWeb '1. clica na opcao de Editar Perfil'
-    appWeb -> modPerfil '2. solicita os dados do vendedor'
-    modPerfil -> bancoDados '2. consulta dados pessoais, foto e meios de recebimento'
-    appWeb -> vendedor '2. habilita os campos de dados pessoais, foto e meios de recebimento'
-    vendedor -> appWeb '3. altera as informacoes necessarias e clica em Salvar'
+    vendedor -> appWeb '1. clica em Editar perfil da loja'
+    appWeb -> modPerfil '2. solicita o perfil da loja'
+    modPerfil -> bancoDados '2. consulta o nome da loja, o logo e a bio'
+    appWeb -> vendedor '2. abre o modal Editar Perfil do Vendedor com nome da loja, logo, bio e o endereco da loja so para leitura'
+    vendedor -> appWeb '3. altera as informacoes e clica em Salvar Perfil'
     appWeb -> modPerfil '3. envia as alteracoes'
-    modPerfil -> bancoDados '4. valida os dados e atualiza o cadastro'
-    appWeb -> vendedor '4. confirma a atualizacao'
+    modPerfil -> bancoDados '4. valida os dados e atualiza o perfil da loja'
+    appWeb -> vendedor '4. fecha o modal e exibe Perfil da loja atualizado'
   }
 
   dynamic view ccd092_total_vendas {
@@ -2258,7 +2260,7 @@ views {
     description '''
       **Ator:** Vendedor
       **Pre-condicao:** estar autenticado e ter um pedido Pago, ainda nao enviado.
-      **Fluxo alternativo:** se o Melhor Envio recusar a etiqueta, informa o motivo e o pedido continua Pago; passado o prazo de 48 h sem etiqueta, o pedido ganha o selo atrasado para o administrador; frete da Jadlog pede a agencia de postagem da cidade do vendedor; sem CPF, telefone ou endereco principal, informa o que falta e nao deixa confirmar; Acompanhar abre o rastreio; Ver detalhes mostra o pedido entregue so para leitura; troca de aba ou de periodo atualiza a lista; sem vendas, mostra o estado vazio com Criar anuncio.
+      **Fluxo alternativo:** se o Melhor Envio recusar a etiqueta, informa o motivo e o pedido continua Pago; passado o prazo de 48 h sem etiqueta, o pedido ganha o selo atrasado para o administrador; frete da Jadlog pede a agencia de postagem da cidade do vendedor; sem CPF, telefone ou endereco principal, informa o que falta e nao deixa confirmar; comprador sem CPF ou telefone, informa o que falta e nao compra a etiqueta; se um passo depois do pagamento da etiqueta falha, guarda a etiqueta paga, o pedido continua Pago e a nova tentativa retoma a mesma etiqueta sem pagar outra (recusada na geracao, a proxima tentativa compra uma nova); sem o codigo de rastreio na geracao, o pedido fica Enviado sem codigo e o e-mail sai sem o link, ate o aviso da postagem; Acompanhar abre o rastreio; Ver detalhes mostra o pedido entregue so para leitura; troca de aba ou de periodo atualiza a lista; sem vendas, mostra o estado vazio com Criar anuncio.
     '''
 
     vendedor -> appWeb '1. seleciona Pedidos e envios no grupo Vendedor do menu lateral'
