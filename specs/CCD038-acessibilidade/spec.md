@@ -1,12 +1,12 @@
 # CCD038 — Acessibilidade
 
-- **Status:** Em implementação (Aprovada por Lucca Rocha em 01/12/2026, com as decisões L1–L9 do PO e L10–L15 do desenvolvimento)
+- **Status:** Em implementação
 - **Fase:** MVP (era Futuro; puxada para o MVP em 22/11/2026 com as telas já no Figma, ADR-069)
 - **User story:** #141 `CCD038 - Acessibilidade`
 - **Caso de uso:** [38-acessibilidade.md](../../docs/Casos-De-Uso/38-acessibilidade.md) · complementos EA-038-01 e EA-038-02 em [escopo-adicional.md](../../docs/Casos-De-Uso/escopo-adicional.md)
 - **Atores:** Cliente · **Pré-condições:** o cliente está logado e abre a página Perfil
 - **Data:** 2026-12-01 · **Autor:** Lucca Rocha (revisão da spec de 21/11/2026 de Daniel Andrade, assumida do Gabriel Nascimento)
-- **Aprovação:** decisões L1–L9 do PO (Felipe Consulim, 01/12/2026, codaqui/cromocard-workspace#150); L10–L15 e a spec aprovadas por Lucca Rocha em 01/12/2026, com a validação do PO pendente
+- **Aprovação:** Felipe Consulim (PO), 01/12/2026, com as decisões L1–L9 (codaqui/cromocard-workspace#150; aprovação repassada por Gabriel Nascimento). As L10–L15, decididas por Lucca Rocha em 01/12/2026, aguardam a validação do PO
 
 ## Objetivo
 
@@ -16,11 +16,20 @@ A narrativa vem da Finalidade do caso de uso, revista em 01/12/2026: o narrador 
 
 ## Fidelidade ao Figma (obrigatória)
 
-> ⚠️ **A tela implementada tem que ficar IGUAL ao Figma.** O frame `1160-37708` é o contrato visual do bloco
-> "Acessibilidade": layout, medidas, espaçamentos, cores, tipografia, raios, ícones, textos (letra por letra) e estados.
-> A tela só está pronta quando o print em 1280 px, lado a lado com o frame, não mostra diferença; em 375, 768 e 1024 px o
-> mesmo design se adapta sem quebra, corte nem rolagem horizontal. A revisão (`/cromocard-revisor`) reprova o PR que não
-> estiver igual ao Figma.
+> ⚠️ **A tela implementada tem que ficar IGUAL ao Figma.** Os frames listados em **Telas (Figma)** são o contrato visual
+> desta user story: não são referência, sugestão nem inspiração. Layout, ordem dos blocos, medidas, espaçamentos,
+> alinhamentos, cores, tipografia (fonte, peso, tamanho e altura de linha), raios, bordas, sombras, ícones, imagens, textos
+> (letra por letra) e estados (vazio, erro, carregando, hover, foco, desabilitado) seguem o frame. Medidas e cores saem do
+> Figma, nunca "a olho".
+>
+> - Nada é inventado, trocado ou "melhorado" fora do frame. Diferença entre o Figma e a documentação vira lacuna em
+>   **Lacunas e decisões** e é decidida antes do código (ADR-060). Até a decisão, vale a documentação.
+> - O que o Figma não desenha (R marcado em "O que falta no Figma") segue o estilo da própria tela: os mesmos componentes,
+>   tokens e espaçamentos.
+> - A tela só está pronta quando o print dela em 1280 px, lado a lado com o print do frame, não mostra diferença. Em
+>   celular (375 px), tablet (768 px) e laptop (1024 px), mantém o mesmo design adaptado, sem quebra, corte nem rolagem
+>   horizontal.
+> - A revisão (`/cromocard-revisor`) reprova o PR que não estiver igual ao Figma.
 
 ## Requisitos
 
@@ -34,7 +43,7 @@ A narrativa vem da Finalidade do caso de uso, revista em 01/12/2026: o narrador 
 | ~~R6~~ | removido: sem narrador próprio; basta funcionar com os leitores de tela do sistema, critério de qualidade de todas as telas (L3, L5, L12) | — | — |
 | R7 | Desativar todos os recursos volta ao tema padrão: escala "Padrão (100%)", filtro "Nenhum (Visão Padrão)", sem alto contraste e com as animações | Ação | `38`, FA 1–2 (L7, L8) |
 | R8 | As escolhas ficam no navegador e continuam valendo nas próximas visitas naquele aparelho, inclusive depois de sair da conta | Regra | `38`, FP 5 (L6, L10) |
-| R9 | O bloco fica igual ao frame `1160-37708`: layout, medidas, espaçamentos, cores, tipografia, ícones, textos e estados | Fidelidade | Figma `1160-37708`; ADR-060, itens 1 e 5 |
+| R9 | O bloco fica igual ao frame `1160-37708`: layout, medidas, espaçamentos, cores, tipografia, ícones, textos e estados | Fidelidade | Figma `1160-37708`; ADR-060, itens 1 e 5; `CLAUDE.md`, Figma |
 | R10 | "Ajuste de Escala Tipográfica" oferece "Pequeno (85%)", "Padrão (100%)", "Grande (115%)" e "Extra Grande (130%)", começa em "Padrão (100%)", mostra a escolha à direita do título e muda o tamanho do texto | Regra | EA-038-01; Figma `1160-37708` (L7) |
 | R11 | "Redução de Animações" ("Desativa os efeitos animados das cartas.") desliga as animações e transições; sem escolha salva, começa igual ao `prefers-reduced-motion` do sistema, e depois vale a escolha do cliente | Regra | EA-038-02; `38`, FA 3–4 (L8, L11) |
 | R12 | Os recursos valem na área pública e na do cliente; o BackOffice (`/backoffice`) fica sempre no tema padrão | Regra | `38`, FP 4 (L2, L14) |
@@ -81,16 +90,16 @@ A narrativa vem da Finalidade do caso de uso, revista em 01/12/2026: o narrador 
 |---|---|---|---|
 | L1 | O FP 1 põe "Acessibilidade" no menu de configurações; o Figma põe o bloco na página Perfil. Onde fica? | Na página Perfil, como no Figma. PO (Felipe Consulim), 01/12/2026 | `38`, FP 1; R1 |
 | L2 | O visitante também ativa os recursos? E o administrador no BackOffice? | O visitante também ativa (salvo no navegador); o BackOffice fica de fora. PO, 01/12/2026; o lugar do visitante foi revisto na L10 | `38`, FP 4; R12 |
-| L3 | Narrador próprio ou compatibilidade com os leitores de tela do sistema? | Basta funcionar com os leitores de tela do sistema; sem narrador próprio. PO, 01/12/2026 | `38`, Observações; R6 removido |
+| L3 | Narrador próprio ou compatibilidade com os leitores de tela do sistema? | Basta funcionar com os leitores de tela do sistema; sem narrador próprio. PO, 01/12/2026 | `38`, Regras; R6 removido |
 | L4 | Quais filtros e onde valem? | Protanopia, deuteranopia e tritanopia, na interface toda. PO, 01/12/2026 | `38`, FP 2; R4 |
 | L5 | O que o narrador lê além do elemento focado? | Cai com a L3. PO, 01/12/2026 | R6 removido |
 | L6 | Onde guardar as preferências? | No navegador (localStorage), sem coluna nova. PO, 01/12/2026 | `38`, FP 5; R8 |
 | L7 | "Ajuste de Escala Tipográfica" só existe no Figma: implementar? | Sim. PO, 01/12/2026 | EA-038-01; R10 |
 | L8 | "Redução de Animações" só existe no Figma: implementar? Respeita o sistema? | Sim, e respeita o prefers-reduced-motion. PO, 01/12/2026 | EA-038-02; R11 |
 | L9 | As mudanças valem na hora ou depois de "Salvar alterações"? | Na hora, sem botão. PO, 01/12/2026 | `38`, FP 4; R3 |
-| L10 | O bloco fica no Perfil (exige login), mas a L2 inclui o visitante. Onde ele acessa? | Só logado no MVP; as escolhas já salvas no navegador continuam valendo depois do logout. Lucca Rocha, 01/12/2026 | `38`, Pré-condições e Observações; R1, R8 |
+| L10 | O bloco fica no Perfil (exige login), mas a L2 inclui o visitante. Onde ele acessa? | Só logado no MVP; as escolhas já salvas no navegador continuam valendo depois do logout. Lucca Rocha, 01/12/2026 | `38`, Pré-condições e Regras; R1, R8 |
 | L11 | Redução de animações: qual vale quando o sistema e o site divergem? | Sem escolha salva, o interruptor começa igual ao sistema; depois vale a escolha do cliente. Lucca Rocha, 01/12/2026 | `38`, FA 3–4; R11 |
 | L12 | O que substitui o FP 5 (narrador)? | Nada a mais: R6 e CA4 saem, e a compatibilidade com leitores segue como qualidade de todas as telas. Lucca Rocha, 01/12/2026 | Fora do escopo |
-| L13 | O filtro vale para tudo, mas o texto do Figma cita só os selos de raridade. Qual texto? | Mantém o texto do Figma. Lucca Rocha, 01/12/2026 | R4; `38`, Observações |
+| L13 | O filtro vale para tudo, mas o texto do Figma cita só os selos de raridade. Qual texto? | Mantém o texto do Figma. Lucca Rocha, 01/12/2026 | R4; `38`, Regras |
 | L14 | A escala tipográfica vale onde? | Na área pública e na do cliente; o BackOffice fica no padrão. Lucca Rocha, 01/12/2026 | EA-038-01; R10, R12 |
 | L15 | A página Perfil está sendo refeita no PR frontend #63 (CCD048). Sobre o que nasce a branch? | Sobre `feature/1242-editar-dados-do-perfil`; o PR da CCD038 entra depois do #63. Lucca Rocha, 01/12/2026 | plano.md |

@@ -2,7 +2,7 @@
 
 > **Fase MVP** desde 22/11/2026 (ADR-069).
 
-- **Spec:** [spec.md](spec.md), Aprovada (L1–L15)
+- **Spec:** [spec.md](spec.md), Em implementação (L1–L9 do PO; L10–L15 aguardam a validação do PO)
 - **Repositórios:** só o frontend, na branch `feature/141-acessibilidade`, criada sobre `feature/1242-editar-dados-do-perfil` (PR frontend #63, L15)
 - **Data:** 2026-12-01 · **Autor:** Lucca Rocha (revisão do plano de 22/11/2026 de Daniel Andrade)
 
@@ -14,6 +14,18 @@ cliente (`SiteShell` e `AuthLayout`) chamam `useApplyAccessibility`, que põe as
 enquanto estão montadas e os tira ao sair; por isso o BackOffice (`AdminLayout`) fica no padrão (R12). O CSS global lê os
 atributos: tamanho de fonte da raiz (as medidas são em `rem`), filtro SVG de cor, tokens de alto contraste e animações
 zeradas. O bloco "Acessibilidade" entra na página Perfil, depois dos endereços.
+
+## Dependências
+
+- **CCD048** — a página Perfil (frame `1160-37708`), refeita no PR frontend #63: o bloco entra nela, e a branch desta story
+  sai da `feature/1242-editar-dados-do-perfil` (L15).
+- **ADR-042 / tokens** — `src/styles/tokens.css`, de onde o alto contraste muda as cores.
+
+## Dados
+
+| Tabela | Já no `schema.prisma`? | Migration | Observação |
+|---|---|---|---|
+| — | — | — | as preferências ficam no `localStorage` do navegador, sem coluna nova (L6) |
 
 ## Regras
 
@@ -58,3 +70,18 @@ Nova feature `src/features/accessibility/` (ADR-040).
 | CA8 | escala: `data-font-scale="large"` e o rótulo "Grande (115%)" | `AccessibilitySettings.spec.tsx` |
 | CA9 | sistema com movimento reduzido: interruptor ligado; desligar grava `false` | `AccessibilitySettings.spec.tsx` |
 | CA10 | layout do BackOffice não aplica os atributos; sair da área do cliente os remove | `useApplyAccessibility.spec.tsx` |
+
+## Decisões técnicas
+
+- As preferências ficam no navegador, e não no banco (L6): é preferência local, não dado do usuário. O `localStorage` aqui
+  não guarda credencial (o ADR-043 só proíbe o token).
+- O alto contraste, o filtro e a escala mudam por atributo no `<html>`, sem tema novo em cada componente: as telas que já
+  usam os tokens e o `rem` mudam juntas.
+- Quem aplica os atributos são as layouts da área pública e do cliente, e não o provider: assim o BackOffice fica no padrão
+  sem regra própria (R12).
+
+## Desvios na implementação
+
+- O frontend #87 não criou o `AccessibilityProvider.spec.tsx`: o provider é coberto pelo `useApplyAccessibility.spec.tsx`
+  (inclusive o erro de `useAccessibility` fora do provider) e pelo `AccessibilitySettings.spec.tsx`, e a leitura do
+  armazenamento (CA6) pelo `accessibility.storage.spec.ts`.
