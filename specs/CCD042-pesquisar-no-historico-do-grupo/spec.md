@@ -6,7 +6,7 @@
 - **Caso de uso:** [42-pesquisar-no-historico-do-grupo.md](../../docs/Casos-De-Uso/42-pesquisar-no-historico-do-grupo.md)
 - **Atores:** Cliente · **Pré-condições:** usuário autenticado e membro do grupo onde deseja pesquisar
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** Felipe Consulim (PO), 01/12/2026, com as decisões das lacunas; aprovação repassada por Gabriel Nascimento
+- **Aprovação:** Felipe Consulim (PO), 01/12/2026, com as decisões das lacunas; aprovação repassada por Gabriel Nascimento. As decisões L11–L13, de Lucca Rocha (02/12/2026), aguardam a validação do PO
 
 ## Objetivo
 

@@ -6,7 +6,7 @@
 - **Caso de uso:** [43-criar-e-administrar-grupo.md](../../docs/Casos-De-Uso/43-criar-e-administrar-grupo.md)
 - **Atores:** Cliente (Administrador do Grupo) · **Pré-condições:** usuário autenticado; para administrar, ser administrador do grupo
 - **Data:** 2026-12-02 · **Autor:** Lucca Rocha (revisão da spec de 21/11/2026 de Daniel Andrade, assumida do Gabriel Nascimento)
-- **Aprovação:** Felipe Consulim (PO), 01/12/2026, com as decisões das lacunas; aprovação repassada por Gabriel Nascimento
+- **Aprovação:** Felipe Consulim (PO), 01/12/2026, com as decisões das lacunas; aprovação repassada por Gabriel Nascimento. As decisões L22–L23, de Lucca Rocha (02/12/2026), aguardam a validação do PO
 
 ## Objetivo
 

@@ -6,7 +6,7 @@
 - **Caso de uso:** [44-interagir-no-chat-do-grupo.md](../../docs/Casos-De-Uso/44-interagir-no-chat-do-grupo.md)
 - **Atores:** Cliente · **Pré-condições:** usuário autenticado e membro do grupo
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** Felipe Consulim (PO), 01/12/2026, com as decisões das lacunas; aprovação repassada por Gabriel Nascimento
+- **Aprovação:** Felipe Consulim (PO), 01/12/2026, com as decisões das lacunas; aprovação repassada por Gabriel Nascimento. As decisões L14–L16, de Lucca Rocha (02/12/2026), aguardam a validação do PO
 
 ## Objetivo
 
