@@ -6,7 +6,7 @@
 - **Caso de uso:** [56-favoritar-carta.md](../../docs/Casos-De-Uso/56-favoritar-carta.md) · relacionado: [30-visualizar-detalhes.md](../../docs/Casos-De-Uso/30-visualizar-detalhes.md) (FA 1–2) · escopo adicional: EA-056-01 a EA-056-03 ([escopo-adicional.md](../../docs/Casos-De-Uso/escopo-adicional.md))
 - **Atores:** Cliente · **Pré-condições:** autenticado; carta disponível para visualização
 - **Data:** 2026-11-21 (decisões em 2026-11-28 e 2026-11-29) · **Autor:** Daniel Andrade
-- **Aprovação:** Daniel Andrade, 2026-11-28 (decisões L1–L7) e 2026-11-29 (L8 e L9, vindas da CCD055); validada pelo PO (Felipe Consulim, 30/11/2026), com o ADR-078, na revisão de codaqui/cromocard-workspace#78
+- **Aprovação:** Daniel Andrade, 2026-11-28 (decisões L1–L7) e 2026-11-29 (L8 e L9, vindas da CCD055); validada pelo PO (Felipe Consulim, 30/11/2026), com o ADR-078, na revisão de codaqui/cromocard-workspace#78; L10 decidida pelo PO (Felipe Consulim, 30/11/2026) na revisão de codaqui/cromocard-frontend#44
 
 ## Objetivo
 
