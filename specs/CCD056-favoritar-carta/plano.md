@@ -1,6 +1,7 @@
 # Plano — CCD056 Favoritar Carta
 
-- **Spec:** [spec.md](spec.md), aprovada em 28/11/2026 (decisões L1–L7); L8 e L9 em 29/11/2026, vindas da CCD055
+- **Spec:** [spec.md](spec.md), aprovada em 28/11/2026 (decisões L1–L7); L8 e L9 em 29/11/2026, vindas da CCD055; L10 do PO
+  em 30/11/2026, na revisão de codaqui/cromocard-frontend#44
 - **Repositórios:** backend (de `origin/develop`) · frontend (empilhado sobre a CCD053, `feature/1294-visualizar-notificacoes`, e a CCD072, `feature/1352-comprar`)
 - **Data:** 2026-11-28 (refeito depois das decisões; o plano de 22/11 dependia da base da CCD055; rotas e "Carregar mais" em 29/11) · **Autor:** Daniel Andrade
 
