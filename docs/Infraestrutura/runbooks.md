@@ -20,6 +20,7 @@ mudou. Estado atual: [topologia.md](topologia.md).
 6. [Adicionar um serviço](#adicionar-um-serviço)
 7. [Atualizar imagens e versões](#atualizar-imagens-e-versões)
 8. [Banco de homologação](#banco-de-homologação)
+   - [Seed de demonstração](#seed-de-demonstração)
 9. [Backup e restauração](#backup-e-restauração)
 10. [Runner self-hosted](#runner-self-hosted)
 11. [Projeto ops (Dozzle e Uptime Kuma)](#projeto-ops-dozzle-e-uptime-kuma)
@@ -340,6 +341,19 @@ psql -h cromocard-hml-db -p 5432 -U cromocard_hml cromocard_hml
 - Só dados fictícios (LGPD). Nunca restaurar dump de produção em hml.
 - **Nunca `docker compose down -v` em hml:** apaga o banco e a identidade do `cromocard-hml-db` no Tailscale.
 - O banco de produção não tem acesso pela VPN.
+
+### Seed de demonstração
+
+O banco de produção só recebe o seed pelo workflow `seed` do backend (ADR-099), que roda no próprio servidor. O seed
+grava por upsert: rodar de novo atualiza os dados do seed e a senha dos usuários do seed, sem apagar nada.
+
+1. No Environment do ambiente (`hml` ou `prod`) do backend, cadastre o secret `SEED_USER_PASSWORD`. Ele precisa
+   seguir as regras de senha do cadastro e não pode ser a senha do README. Guarde a senha no Bitwarden e nunca a
+   escreva em PR, issue, log ou vídeo.
+2. Em *Actions → seed → Run workflow*, escolha a branch `main`, o ambiente e digite `carregar seed` na confirmação.
+3. Em `prod`, outro revisor do Environment aprova (quem disparou não aprova).
+4. Confira: entre com `admin@cromocard.dev` e a senha do secret, e abra a vitrine, a coleção e o marketplace.
+5. Depois da apresentação, troque a senha ou desative as contas do seed em produção: os e-mails delas são públicos.
 
 ## Backup e restauração
 
