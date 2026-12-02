@@ -215,7 +215,7 @@ Nome da pasta: `CCDnnn-` + o nome do arquivo do caso de uso sem o número (`14-m
 | [CCD048](CCD048-editar-dados-do-perfil/spec.md) | Editar Dados do Perfil | MVP | Em implementação | #1242 |
 | [CCD049](CCD049-exibir-vitrine-de-conquistas/spec.md) | Exibir Vitrine de Conquistas | MVP | Rascunho | #1254 |
 | [CCD050](CCD050-denunciar-perfil/spec.md) | Denunciar Perfil | MVP | Rascunho | #1265 |
-| [CCD051](CCD051-configurar-privacidade-e-senha/spec.md) | Configurar Privacidade e Senha | MVP | Aprovada | #1273 |
+| [CCD051](CCD051-configurar-privacidade-e-senha/spec.md) | Configurar Privacidade e Senha | MVP | Em implementação | #1273 |
 | [CCD052](CCD052-exclusao-da-conta/spec.md) | Exclusão da Conta | MVP | Aprovada | #1284 |
 | [CCD053](CCD053-visualizar-notificacoes/spec.md) | Visualizar Notificações | MVP | Em implementação | #1294 |
 | [CCD054](CCD054-limpar-central-de-notificacoes/spec.md) | Limpar Central de Notificações | MVP | Em implementação | #1308 |
