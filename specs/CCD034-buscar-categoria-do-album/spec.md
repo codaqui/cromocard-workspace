@@ -6,7 +6,7 @@
 - **Caso de uso:** [34-buscar-categoria-do-album.md](../../docs/Casos-De-Uso/34-buscar-categoria-do-album.md)
 - **Atores:** Cliente · **Pré-condições:** cliente autenticado, no detalhe de um álbum da sua coleção (filtro "Seleção") ou no Início (categoria raiz)
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** Felipe Consulim (PO), em 01/12/2026, com as decisões L2–L5
+- **Aprovação:** Felipe Consulim (PO), em 01/12/2026, com as decisões L2–L5 e, no frontend, L6–L8
 
 ## Objetivo
 
@@ -41,7 +41,7 @@ das Observações de `user-stories.md` ("Categoria do album, seleção, times").
 | R3 | Categoria, seleção e time são níveis da hierarquia de `categories` (`parent_category_id`); a figurinha pertence à seleção pela própria categoria (`cards.category_id`), que pode ser uma subcategoria da franquia do álbum, e escolher uma categoria inclui as subcategorias dela | Regra | `34`, FP 2; DBML `categories.parent_category_id`; ADR-095 (L3) |
 | R7 | O filtro restringe a mesma lista do detalhe do álbum (possuídas, faltantes e repetidas, junto com os outros filtros) e atualiza "Exibindo N de M itens"; cada opção da lista mostra quantas figurinhas `OWNED`/`DUPLICATE` o cliente tem dela | Regra | `34`, FP 1–3; Figma `1226-2361`, `1226-3003` (L4) |
 | R4 | O filtro mostra só as figurinhas da coleção do cliente que pertencem ao item selecionado | Regra | `34`, FP 2–3 (L4) |
-| R5 | Sem figurinhas no item selecionado, a tela mostra "Nenhuma figurinha encontrada para esta categoria" | Mensagem | `34`, FA 1 |
+| R5 | Sem figurinhas no item selecionado, a tela mostra "Nenhuma figurinha encontrada para esta categoria" e, abaixo, "Escolha outra seleção ou volte para \"Todas as seleções\"." | Mensagem | `34`, FA 1 (L8) |
 | R6 | Cada tela desta user story fica igual ao seu frame do Figma (seção **Telas (Figma)**), quando o frame do filtro existir: layout, medidas, espaçamentos, cores, tipografia, ícones, imagens, textos e estados | Fidelidade | Figma (frames da seção Telas); ADR-060, itens 1 e 5; `CLAUDE.md`, Figma (L1) |
 
 ## Critérios de aceite
@@ -51,7 +51,7 @@ das Observações de `user-stories.md` ("Categoria do album, seleção, times").
 - **CA2** (R3, R4) — **Dado** a categoria "Futebol" com as seleções e times como subcategorias, **quando** o cliente
   seleciona "Futebol", **então** aparecem as cartas de Futebol e das subcategorias dela.
 - **CA3** (R5) — **Dado** nenhuma carta da coleção no time escolhido, **quando** o cliente o seleciona, **então** vê
-  "Nenhuma figurinha encontrada para esta categoria".
+  "Nenhuma figurinha encontrada para esta categoria" e "Escolha outra seleção ou volte para \"Todas as seleções\"." (L8).
 - **CA4** (R1) — **Dado** um visitante sem login, **quando** chama a rota da coleção com o filtro, **então** recebe `401`; um `ADMIN` recebe `403`.
 - **CA5** (R6) — **Dado** a tela implementada aberta em 1280 px com os mesmos dados do frame, **quando** o print do detalhe
   do álbum com a lista do filtro "Seleção" aberta é comparado lado a lado com o frame `1226-2361`, **então** não há diferença
@@ -88,7 +88,8 @@ O filtro "Seleção" foi desenhado na linha de filtros do detalhe do álbum em 2
 
 - Telas vistas que não implementam esta story: "Álbuns - Meus álbuns"
   ([1160-23080](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-23080)), cujos botões de categoria filtram álbuns, não figurinhas (L2).
-- **Diferenças com o Figma:** nenhuma.
+- **Diferenças com o Figma:** o frame `1226-2361` lista "Uruguai · 0 figurinhas" também para a seleção sem cartas no
+  álbum; a lista mostra só as seleções e times com cartas no álbum, e o "0" fica para a que não tem nenhuma possuída (L7).
 - **De outra story:** os botões com a contagem por categoria em "Meus álbuns" ("Todos (4)", "Futebol / Esportes (1)"…), que filtram álbuns, ficam com a CCD008/CCD009 (L2).
 
 ## Fora do escopo
@@ -97,6 +98,7 @@ O filtro "Seleção" foi desenhado na linha de filtros do detalhe do álbum em 2
 - Filtrar por nome, raridade ou idioma dentro da coleção — CCD037.
 - Ordenar as categorias — CCD104.
 - Filtrar álbuns por categoria em "Meus álbuns" (`1160-23080`) — CCD008/CCD009 (L2).
+- Listar no filtro "Seleção" a seleção ou o time sem cartas no álbum (`1226-2361`) — L7.
 
 ## Lacunas e decisões
 
@@ -107,3 +109,6 @@ O filtro "Seleção" foi desenhado na linha de filtros do detalhe do álbum em 2
 | L3 | A figurinha pertence à seleção pela própria categoria (`cards.category_id` = "Argentina") ou pela do álbum? O ADR-063 (Proposto, ainda fora da `development`) faz a carta com álbum ter a franquia do álbum e responde `422` para outra categoria: uma subcategoria (seleção, time) conta como "outra"? Sem resolver, a carta de álbum não pode ter seleção | A carta com álbum aceita a franquia do álbum ou uma descendente dela (seleção, time); o filtro usa `cards.category_id` e inclui as subcategorias (PO, 01/12/2026) | ADR-095; `34`, FP 2; `61`, FP 5–6 |
 | L4 | O filtro mostra só as cartas `OWNED`/`DUPLICATE` ou também as `MISSING`? | Restringe a mesma lista do detalhe do álbum (possuídas, faltantes e repetidas, junto com os outros filtros); a quantidade ao lado de cada seleção conta as que o cliente tem (`OWNED`/`DUPLICATE`) (PO, 01/12/2026) | `34`, FP 2; R7 |
 | L5 | "Cliente" são os papéis `CUSTOMER` e `SELLER`? E o `ADMIN`? (proposta: `CUSTOMER` e `SELLER`; `ADMIN` recebe `403`, como na CCD103, L8) | `CUSTOMER` e `SELLER`; `ADMIN` recebe `403` (PO, 01/12/2026) | `34`, Atores; R1 |
+| L6 | O detalhe do álbum da CCD013 lista as cartas por `GET /collections/me/albums/:albumId/cards`, e não por `/me/cards?albumId=`. Onde entra o `categoryId`? | Na rota da CCD013, com as subcategorias (ADR-095); o frontend filtra a mesma lista do detalhe. A mudança vai numa branch do backend empilhada sobre a CCD013 e a CCD034 (PO, 01/12/2026) | `plano.md`, Contrato da API; tarefa T8 |
+| L7 | O frame `1226-2361` mostra "Uruguai · 0 figurinhas". Listar também a seleção sem nenhuma carta no álbum? | Não: a lista mostra só as seleções e times com cartas no álbum; o "0" aparece para a que tem carta no álbum e nenhuma possuída (PO, 01/12/2026) | R7 (sem mudança); Telas; Fora do escopo |
+| L8 | O frame `1226-3625` mostra, abaixo do título do vazio, "Escolha outra seleção ou volte para \"Todas as seleções\".", que a documentação não tinha. Implementar? | Sim, como no Figma (PO, 01/12/2026) | `34`, FA 1; R5; CA3 |
