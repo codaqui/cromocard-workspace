@@ -1,6 +1,6 @@
 # CCD046 — Visualizar Mensagens
 
-- **Status:** Planejada
+- **Status:** Implementada
 - **Fase:** MVP
 - **User story:** #1217 `CCD046 - Visualizar Mensagens` (criada em 22/11/2026)
 - **Caso de uso:** [46-visualizar-mensagens.md](../../docs/Casos-De-Uso/46-visualizar-mensagens.md)

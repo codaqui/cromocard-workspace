@@ -1,6 +1,6 @@
 # Plano — CCD109 Gerar Etiqueta de Envio
 
-- **Spec:** [spec.md](spec.md), Aprovada em 2026-11-29 (L1–L21 decididas)
+- **Spec:** [spec.md](spec.md), Aprovada em 2026-11-29 (L1–L21 decididas; L22 a L28 depois, na spec)
 - **Repositórios:** backend · frontend, empilhados na CCD077 (`feature/1390-visualizar-pedidos`), que está sobre a CCD072
 - **Data:** 2026-11-22, refeito em 2026-11-29 · **Autor:** Daniel Andrade
 
@@ -57,7 +57,7 @@ assina o webhook), opcional no `env.ts` e exigida pela fábrica só com `SHIPPIN
   pelo endereço principal. Na compra, `agencyId` é obrigatório quando `requiresAgency` (`400 VALIDATION_ERROR`) e
   ignorado nos Correios.
 - **Compra** (R5, R6, R11, R25; ADR-080): numa transação, `SELECT … FOR UPDATE` do pedido do vendedor; não `PAID` ou já
-  com etiqueta → `422 INVALID_ORDER_STATUS`; chama `provider.purchaseLabel` com o serviço `shipping_service`, a agência, o
+  com etiqueta já gerada → `422 INVALID_ORDER_STATUS`; Pago com etiqueta paga e não gerada → retomada (R27); chama `provider.purchaseLabel` com o serviço `shipping_service`, a agência, o
   remetente, o destinatário (nome, CPF, telefone e endereço do pedido), o pacote `SINGLE_CARD_PACKAGE`, o valor declarado
   `items_amount` e a carta como item da declaração; grava `SHIPPED`, `shipping_label_id`, `tracking_code`, `tracking_url` e
   `shipped_at = now`.
@@ -84,7 +84,7 @@ erros `{ error, message, details? }`. Rotas de `/sales`: `authenticate` + `autho
 | `GET /api/v1/sales` | `tab` (`PAID` \| `SHIPPED` \| `DELIVERED` \| `CANCELED`, padrão `PAID`), `period` (`7` \| `30` \| `90`, padrão `30`), `page`, `pageSize` (padrão 20) | `200` `{ data: SaleListItem[], meta: { page, pageSize, total, totalPages, counts: { PAID, SHIPPED, DELIVERED, CANCELED }, summary: SalesSummary } }` | `400 VALIDATION_ERROR` | R2, R3, R14, R15, R23 |
 | `GET /api/v1/sales/:id` | — | `200` `{ data: SaleDetail }` | `404 ORDER_NOT_FOUND` | R1, R4, R16, R17, R19, R20 |
 | `GET /api/v1/sales/:id/agencies` | — | `200` `{ data: Agency[] }` (vazio fora da Jadlog ou sem agência na cidade) | `404 ORDER_NOT_FOUND`, `422 SENDER_DATA_REQUIRED` (sem endereço principal), `502 SHIPPING_PROVIDER_ERROR` | R19 |
-| `POST /api/v1/sales/:id/shipping-label` | `{ agencyId?: string }` | `200` `{ data: { trackingCode, trackingUrl, shippingMethod, shippedAt, postBy } }` | `400 VALIDATION_ERROR` (agência da Jadlog), `404 ORDER_NOT_FOUND`, `422 INVALID_ORDER_STATUS`, `422 SENDER_DATA_REQUIRED` (`details.missing`), `422 SHIPPING_LABEL_REJECTED` (`details.reason`), `502 SHIPPING_PROVIDER_ERROR` | R5–R9, R11, R18, R19, R20, R25 |
+| `POST /api/v1/sales/:id/shipping-label` | `{ agencyId?: string }` | `200` `{ data: { trackingCode, trackingUrl, shippingMethod, shippedAt, postBy } }` | `400 VALIDATION_ERROR` (agência da Jadlog), `404 ORDER_NOT_FOUND`, `422 INVALID_ORDER_STATUS`, `422 SENDER_DATA_REQUIRED` (`details.missing`), `422 BUYER_DATA_REQUIRED` (R26), `422 SHIPPING_LABEL_REJECTED` (`details.reason`), `502 SHIPPING_PROVIDER_ERROR` | R5–R9, R11, R18, R19, R20, R25 |
 | `GET /api/v1/sales/:id/shipping-label` | — | `200` `{ data: { url } }` | `404 ORDER_NOT_FOUND` (também sem etiqueta), `502 SHIPPING_PROVIDER_ERROR` | R8 |
 | `POST /api/v1/shipping/webhook` | corpo do Melhor Envio, cabeçalho `X-ME-Signature` | `200` `{ received: true }` | `400 INVALID_SIGNATURE` | R21 |
 
@@ -171,12 +171,20 @@ liberado"); `shipBy` só existe com `paidAt`.
   spec antes do código).
 - **Página de exemplo da etiqueta falsa:** com `SHIPPING_DRIVER=fake`, a API serve `GET /api/v1/shipping/fake-labels/:id`,
   para "Imprimir etiqueta" abrir algo no PC de cada pessoa; com o Melhor Envio a rota não existe.
-- **`MELHOR_ENVIO_WEBHOOK_SECRET` opcional**, mesmo com `SHIPPING_DRIVER=melhor-envio`: sem ele o webhook recusa tudo,
-  mas a API sobe, para o deploy de homologação não quebrar antes de o segredo ser configurado.
+- **`MELHOR_ENVIO_WEBHOOK_SECRET` obrigatório com `SHIPPING_DRIVER=melhor-envio`** (revisão do #64, 01/12/2026): a API
+  não sobe sem ele, como o token. Homologação já tem o segredo; produção precisa dele antes do primeiro deploy.
 - **Interface do frete separada** em `ShippingQuoteProvider` (cotação, usada pelo checkout) e `ShippingLabelProvider`
   (etiqueta, agências e webhook), com `ShippingProvider` = as duas (ISP). O cliente HTTP do Melhor Envio saiu do provider
   para `melhor-envio.client.ts`, e a cotação para `melhor-envio.quote.ts`.
-- **`runInTransaction` aceita `{ timeout }`**, para a compra da etiqueta usar 60 s (ADR-080, item 4).
+- **`runInTransaction` aceita `{ timeout }`**, e o tempo-limite da compra da etiqueta vem do pior caso do Melhor Envio
+  (`/cart`, `/checkout` e `/generate` mais as consultas do rastreio, com as pausas), calculado no provider e passado
+  pelo módulo, no lugar dos 60 s fixos (ADR-080, item 4; revisão do #64).
+- **Retomada da etiqueta paga** (R27, L23, ADR-093): `ShippingLabelProvider.resumeLabel(labelId)` gera e rastreia uma
+  etiqueta já paga. O provider lança `LabelPaidError` com o id quando um passo depois do pagamento falha, e o service
+  grava o id com o pedido ainda Pago. A recusa da geração apaga o id e registra a etiqueta em log.
+- **Serviços da cotação do checkout** (L25): `services=1,2,3,4,17` na cotação da CCD072, em commit próprio.
+- **Comprador sem CPF ou telefone** (R26): `422 BUYER_DATA_REQUIRED`, como o `SENDER_DATA_REQUIRED`.
+- **Rastreio nulo** (R28): sem `tracking` nem `self_tracking`, o código e o link ficam nulos até o `order.posted`.
 - **E-mail "Você vendeu" da CCD072:** o link passou de `/pedidos/:id` (detalhe do comprador, que responde 404 ao vendedor)
   para `/vendedor/pedidos`, em commit próprio.
 - **Seed:** os pedidos ganharam `shippingService` (pelo nome do frete, com os ids do frete falso) e, nos enviados,

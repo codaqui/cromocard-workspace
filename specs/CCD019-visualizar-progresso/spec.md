@@ -1,12 +1,12 @@
 # CCD019 — Visualizar Progresso
 
-- **Status:** Rascunho
+- **Status:** Em implementação
 - **Fase:** MVP
 - **User story:** #125 `CCD019 -Visualizar Progresso`
 - **Caso de uso:** [19-visualizar-progresso.md](../../docs/Casos-De-Uso/19-visualizar-progresso.md)
 - **Atores:** Cliente · **Pré-condições:** cliente autenticado, com o álbum na sua coleção
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** —
+- **Aprovação:** Daniel Andrade, em 01/12/2026, com as decisões de Lucca Rocha; sem a validação do PO, por falta de tempo
 
 ## Objetivo
 
@@ -108,7 +108,7 @@ do álbum e poder compartilhá-lo externamente"); o compartilhamento é da CCD02
 ## Fora do escopo
 
 - Escolher qual álbum aparece em destaque no Início e os demais indicadores do Início — CCD007.
-- "VALOR ESTIMADO" do álbum — CCD007 (EA-007-01).
+- A regra do "VALOR ESTIMADO" do álbum — CCD007 (EA-007-01); esta story só mostra o valor no cabeçalho do detalhe (L10).
 - Marcar cartas (possuo, faltante, repetida, quantidade) — CCD014–CCD018; a CCD019 só exibe o resultado.
 - Compartilhar o progresso — CCD020. Resetar o progresso — CCD035.
 - Listar, filtrar e ordenar os álbuns em "Meus álbuns" — CCD008 e CCD009.
@@ -126,3 +126,6 @@ do álbum e poder compartilhá-lo externamente"); o compartilhamento é da CCD02
 | L7 | O cartão do álbum diz "6 prontas p/ troca", mas trocas estão fora do MVP (`escopo-adicional.md`, seção 3). Trocar o texto (proposta: "6 a mais", como no detalhe do álbum)? | Sim: "6 prontas p/ troca" vira "6 a mais", como no detalhe do álbum (igual à CCD008, L6). Lucca Rocha, 30/11/2026 | `08`, FP 3; R12; Telas |
 | L8 | O Figma não desenha o estado "Progresso indisponível" (FA 1). Pedir o desenho ou seguir o estilo da tela? | Segue o estilo da tela: o texto no lugar da barra e do percentual, sem esperar frame. Lucca Rocha, 30/11/2026 | R6; Telas |
 | L9 | "Cliente" são os papéis `CUSTOMER` e `SELLER`? E o `ADMIN`? (proposta: `CUSTOMER` e `SELLER`; `ADMIN` recebe `403`, como na CCD103, L8) | `CUSTOMER` e `SELLER`; o `ADMIN` recebe `403`, como na CCD103 (L8). Lucca Rocha, 30/11/2026 | R1 |
+| L10 | (Aberta no plano de 01/12/2026.) O R10 diz que o "VALOR ESTIMADO" do cabeçalho do detalhe "segue a regra da CCD007", e o Fora do escopo diz que o valor do álbum é da CCD007. O indicador aparece no detalhe? | Aparece, como no frame `1160-23696`: o valor do álbum é a soma do preço médio de venda das cartas possuídas do álbum nos últimos 30 dias, calculada pela mesma função do valor da coleção da CCD007 (`CollectionPrices.averagePrices`, EA-007-01). A regra continua da CCD007; a CCD019 só leva o número ao cabeçalho. Daniel Andrade, 01/12/2026, pela L5 e pelo EA-007-01 | R10; `plano.md` |
+| L11 | (Aberta no plano de 01/12/2026.) "Meus álbuns" e o Início (R4, R5, R11, R12) já mostram o progresso nos PRs da CCD008 e da CCD007 (frontend #66 e #64), que estão numa pilha de branches separada da do detalhe do álbum (CCD013 e CCD014, frontend #68 e #73). Lá falta o "Progresso indisponível" (R6, CA4) e, depois de marcar uma carta, as duas telas só leem o progresso novo quando a consulta delas expira (R8). Onde isso entra? | Proposta, pendente de quem juntar as pilhas: na pilha da CCD008, o `CollectionAlbumCard` e o `FeaturedAlbum` mostram "Progresso indisponível" no lugar da barra e do percentual quando `totalCards` = 0, e as marcações e o reset do detalhe invalidam `collectionKeys.all`. O PR do detalhe registra a pendência. Daniel Andrade, 01/12/2026 | R4, R5, R6, R8; `tarefas.md` (T11, T13) |
+| L12 | (Aberta no plano de 01/12/2026.) Com o progresso indisponível (R6), o que mostram os indicadores do detalhe? "NO ÁLBUM" leva o percentual entre parênteses e "FALTANTES" é o total menos as possuídas, que não existe sem total | Proposta, no estilo da tela: "NO ÁLBUM" mostra só "<x> cartas", sem o percentual, e "FALTANTES" mostra "—"; "REPETIDAS" e "VALOR ESTIMADO" não mudam. Daniel Andrade, 01/12/2026; a confirmar na revisão do PR | R6, R10 |

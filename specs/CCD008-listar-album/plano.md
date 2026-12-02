@@ -1,9 +1,12 @@
 # Plano — CCD008 Listar Álbum
 
-- **Spec:** [spec.md](spec.md), Rascunho (L1–L11 validadas pelo PO no #102; L12–L19 do início do desenvolvimento, aguardando a validação do PO)
-- **Repositórios:** backend (`origin/develop`, com o domínio `collection` da CCD007) · frontend (branch
-  `feature/113-visualizar-resumo-da-colecao` da CCD007, ainda não mergeada)
-- **Data:** 2026-11-30 · **Autor:** Lucca Rocha (revisão do plano de 22/11/2026 de Daniel Andrade)
+- **Spec:** [spec.md](spec.md), Aprovada (L1–L11 validadas pelo PO no #102; L12–L19 aprovadas por Daniel Andrade em
+  01/12/2026, sem a validação do PO)
+- **Repositórios:** backend e frontend, os dois na branch `feature/114-listar-album` empilhada sobre a
+  `feature/113-visualizar-resumo-da-colecao` da CCD007 (codaqui/cromocard-backend#86 e codaqui/cromocard-frontend#64,
+  ainda não mergeados), relidos em 01/12/2026
+- **Data:** 2026-11-30 (revisado em 2026-12-01) · **Autor:** Lucca Rocha (revisão do plano de 22/11/2026 de Daniel
+  Andrade) · **Revisão:** Daniel Andrade, em 01/12/2026, sobre o código de Lucca Rocha
 
 ## Solução
 
@@ -15,8 +18,9 @@ e tem o menu "⋮" (R13). Os botões de outras stories levam a páginas em const
 
 ## Dependências
 
-- **CCD007**: domínio `collection` (backend no `develop`, #48) e a feature `collection` do frontend (branch
-  `feature/113-visualizar-resumo-da-colecao`). O frontend desta story sai dessa branch e só entra no `develop` depois dela.
+- **CCD007**: domínio `collection` (backend no `develop`, #48), a correção do preço só das vendas (L17 desta story,
+  que virou a T13 da CCD007, codaqui/cromocard-backend#86) e a feature `collection` do frontend (codaqui/cromocard-frontend#64).
+  Os dois apps desta story saem das branches da CCD007 e só entram no `develop` depois delas.
 - **CCD013**: a rota `/albuns/:id` já existe em construção (`albumDetailPathFor`, CCD007).
 - **CCD010, CCD011, CCD012, CCD035**: destinos de "Solicitar álbum", "Remover da minha coleção", "Compartilhar coleção"
   e "Resetar progresso", todos em construção até essas stories entrarem (L12, L14).
@@ -40,9 +44,10 @@ Nenhuma coluna nova. Os selos e a série do rodapé do cartão não têm coluna 
   `total_cards` − possuídas (mínimo 0); repetidas ("a mais") = soma de `quantity − 1` das `DUPLICATE`. São os mesmos de
   `countMarksByAlbum` da CCD007.
 - **Valor estimado do álbum** (R5): soma, por carta possuída do álbum, da média de `price_history.price` com
-  `source = SALE` nos últimos 30 dias; carta sem preço vale zero (CCD007, L5; L17).
+  `source = SALE` nos últimos 30 dias; carta sem preço vale zero (CCD007, L5; L17). Só entram as cartas visíveis do
+  catálogo (`visibleCardSql`: sem `deleted_at` e fora de rascunho, CCD106), como na contagem do cartão.
 - **Preço só de vendas** (L17): `averagePrices` e `averagePriceJoin` da CCD007 passam a filtrar `source = 'SALE'`, como o
-  perfil da carta (CCD030) já faz.
+  perfil da carta (CCD030) já faz. A correção entra no PR do backend da CCD007 (T13 de lá), e esta story só a herda.
 - **Ordem** (R12): `recent` (`user_albums.created_at` desc, padrão), `progress` (`progress_percentage` desc, empate
   pelo nome), `name` (título sem diferenciar maiúsculas e acentos, `localeCompare` `pt-BR` com `sensitivity: 'base'`),
   feita no service sobre a lista inteira.
@@ -89,15 +94,15 @@ Domínio `src/domains/collection/` (CCD007).
 
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `collection-prices.repository.ts` · `collection-cards.repository.ts` | `source = 'SALE'` na média de preço; `averagePricesByAlbum(collectionId, range)` com o valor por álbum | R5 (L17) |
-| `collection-prices.ts` | a interface ganha `averagePricesByAlbum` | R5 |
+| `collection-prices.repository.ts` | `averagePricesByAlbum(collectionId, range)`: o valor por álbum numa consulta agrupada, só com vendas e cartas visíveis (o `source = 'SALE'` das consultas da CCD007 vem do codaqui/cromocard-backend#86) | R5 (L17) |
+| `collection-prices.ts` | a interface ganha `averagePricesByAlbum`, e a janela de 30 dias (`recentPriceWindow`) passa para cá, usada pelo resumo e pela lista | R5 |
 | `collection-albums.repository.ts` (coberto pela integração) | álbuns ativos da coleção com categoria, editora, descrição, ano e progresso | R1, R3, R11 |
 | `collection.repository.ts` | `countOwnedSince(collectionId, since)` | R10 |
 | `collection-albums.service.ts` + `.spec.ts` | lista com contadores, valor estimado e as três ordens | R3–R5, R11, R12 |
 | `collection.service.ts` + `.spec.ts` | `ownedLast7Days` no resumo | R10 |
 | `collection.validator.ts` · `collection.controller.ts` · `collection.routes.ts` · `collection.swagger.ts` · `collection.module.ts` | query `sort` e a rota `GET /me/albums` | R1, R12 |
-| `database/seeds/data/*.json` | editora e descrição nos álbuns de exemplo; preços do seed com `source` `SALE` | R5, R11 |
-| `tests/integration/collection-albums.spec.ts` | rota de ponta a ponta | CA1–CA3, CA6, CA10, CA11, CA15 |
+| `database/seeds/data/albums.json` | descrição nos três álbuns da cliente do seed que não tinham (os preços do seed já são `SALE`) | R11 |
+| `tests/integration/collection-albums.spec.ts` | rota de ponta a ponta, com a carta em rascunho fora do valor | CA1–CA3, CA6, CA10, CA11, CA15 |
 
 ## Frontend — `apps/cromocard-frontend`, branch `feature/114-listar-album` (a partir da `feature/113-…`)
 
@@ -105,14 +110,15 @@ Feature `src/features/collection/` (CCD007).
 
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `collection.types.ts` · `collection.api.ts` · `collection.queries.ts` · `collection.labels.ts` | `CollectionAlbum`, `AlbumsSort`, `listMyAlbums(sort)`, `useMyAlbums(sort)`, `ownedLast7Days`, rótulos das ordens e dos textos da página | R3–R5, R10–R12 |
+| `collection.types.ts` · `collection.api.ts` · `collection.queries.ts` · `collection.labels.ts` | `CollectionAlbum`, `AlbumsSort`, `listMyAlbums(sort)`, `useMyAlbums(sort)` (mantém a lista anterior enquanto a nova ordem carrega), `ownedLast7Days`, rótulos das ordens e dos textos da página | R3–R5, R10–R12 |
 | `collection.albums.ts` + `.spec.ts` | funções puras: abas por categoria com contagem, filtro, selo de quase completo e aviso de faltantes | R15, R16 |
-| `components/AlbumsIndicators/` | os quatro indicadores com o `KpiCard` | R10 |
+| `components/AlbumsIndicators/` | os quatro indicadores com o `KpiCard`, que ganha o ícone, a unidade ao lado do valor, o tom de alerta do valor e o tom de destaque da dica | R10 |
 | `components/CollectionAlbumCard/` | capa com o selo e o rodapé (ano e valor), categoria, título, subtítulo, "<n> de <total> cartas", barra, "<n>% concluído", faltantes, repetidas "a mais", "Abrir álbum" e o menu | R4–R6, R11, R16 |
 | `components/AlbumOptionsMenu/` | menu "⋮" com "Resetar progresso" e "Remover da minha coleção" (links em construção) | R13 |
-| `components/RequestAlbumBlock/` · `components/MyAlbumsEmptyState/` | o bloco "Não encontrou a coleção que você coleciona?" e o vazio com "Ver catálogo" e "Solicitar álbum" | R7, R14 |
+| `components/AlbumsPrompt/` | o bloco com ícone, título, mensagem e botões, usado no "Não encontrou a coleção que você coleciona?" e no vazio com "Ver catálogo" e "Solicitar álbum" | R7, R14 |
 | `pages/MyAlbumsPage/` | cabeçalho com "Compartilhar coleção" e "Solicitar álbum", indicadores, abas, "Ordenar por", grade, bloco final, `LoadingState` e `ErrorState` | R2, R7–R9, R12, R14, R15 |
-| `collection.routes.ts` · `src/routes/paths.ts` | `/albuns` vira a `MyAlbumsPage` (lazy); `albumRequest`, `albumReset` e `albumRemove` em construção (CCD010, CCD035, CCD011) | R2, R7, R13, R14 |
+| `collection.routes.ts` · `src/routes/paths.ts` | `/albuns` vira a `MyAlbumsPage` (lazy); `albumRequest` (`/albuns/solicitar`), `albumReset` (`/albuns/:id/resetar`) e `albumRemove` (`/albuns/:id/remover`) em construção (CCD010, CCD035, CCD011), com `albumActionPathFor` | R2, R7, R13, R14 |
+| `components/Icon/icon-paths.ts` | ícones do Figma que faltavam (`share`, `hourglass`, `checklist`, `libraryBooks`) | R11, R14 |
 
 - **Rotas:** `/albuns` dentro do `RequireRole` de `CUSTOMER` e `SELLER` (CCD007); o item "Álbuns" do menu já aponta
   para ele (L11).

@@ -1,12 +1,12 @@
 # CCD022 — Adicionar Carta
 
-- **Status:** Rascunho
+- **Status:** Em implementação
 - **Fase:** MVP
 - **User story:** #128 `CCD022 -Adicionar Carta`
 - **Caso de uso:** [22-adicionar-carta.md](../../docs/Casos-De-Uso/22-adicionar-carta.md)
 - **Atores:** Cliente · **Pré-condições:** cliente autenticado, que localizou a carta na plataforma
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** —
+- **Aprovação:** Daniel Andrade, em 01/12/2026, com as decisões de Lucca Rocha; sem a validação do PO, por falta de tempo
 
 ## Objetivo
 
@@ -91,9 +91,9 @@
 
 | Tela | Frame | Requisitos | Veredito |
 |---|---|---|---|
-| Álbuns - adicionar carta | [1160-28449](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-28449) | R2, R5 | ⚠️ Bate com as decisões de 30/11/2026, mas o selo "JÁ ESTÁ NA COLEÇÃO" ainda não tem "Atualizar quantidade" (L2): o Gabriel ajusta o frame (o mesmo ajuste da CCD036, L5) |
-| Público - Perfil da carta | [1112-4615](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1112-4615) | R2, R12 | ⚠️ Só a versão do visitante tem frame; para o cliente logado, o botão vira "Na coleção", desabilitado, no estilo da tela (L7) |
-| Álbuns - detalhe do álbum | [1160-23696](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-23696) | R4 | ✅ Bate |
+| Álbuns - adicionar carta | [1160-28449](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-28449) | R2, R5 | ⚠️ Bate com as decisões de 30/11/2026, mas o selo "JÁ ESTÁ NA COLEÇÃO" ainda não tem "Atualizar quantidade" (L2): o Gabriel ajusta o frame (o mesmo ajuste da CCD036, L5). Implementado em 01/12/2026: o selo fica em cima e "Atualizar quantidade" embaixo, alinhados à direita, e o resto bate com o frame em 1280 px |
+| Público - Perfil da carta | [1112-4615](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1112-4615) | R2, R12 | ⚠️ Só a versão do visitante tem frame; para o cliente logado, o botão vira "Na coleção", desabilitado, no estilo da tela (L7). A versão do visitante bate em 1280 px |
+| Álbuns - detalhe do álbum | [1160-23696](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-23696) | R4 | ✅ Bate no que esta story muda (a carta e as contagens das abas); a barra de progresso e os indicadores do frame são da CCD019 (L10) |
 
 - **Diferenças com o Figma** (decisão em Lacunas e decisões): modal — carta já na coleção: o Figma mostra o selo "JÁ ESTÁ
   NA COLEÇÃO" sem botão; o FA 1–2 antigo pedia incrementar a quantidade. Decidido: o selo com "Atualizar quantidade" (L2).
@@ -121,3 +121,7 @@
 | L6 | Textos da mensagem de sucesso e do aviso de quantidade atualizada (FA 2), que o Figma não desenha | Avisos padrão (`Toast`): "Carta adicionada à sua coleção" e, na CCD036, "Quantidade atualizada para <n>". Lucca Rocha, 30/11/2026 | `22`, FP 3; R11 |
 | L7 | O perfil da carta só tem frame para o visitante. Para o cliente logado, o que o botão mostra depois de adicionar (ex.: "Na coleção") e a tela usa o menu do cliente? | Para o cliente logado, o botão vira "Na coleção", desabilitado, depois de adicionar ou quando a carta já está na coleção; a tela usa o menu do cliente. Lucca Rocha, 30/11/2026 | `22`, FA 2; R12 |
 | L8 | "Cliente" são os papéis `CUSTOMER` e `SELLER`? E o `ADMIN`? (proposta: `CUSTOMER` e `SELLER`; `ADMIN` recebe `403`, como na CCD103, L8) | `CUSTOMER` e `SELLER`; o `ADMIN` recebe `403`, como na CCD103 (L8). Lucca Rocha, 30/11/2026 | R1 |
+| L9 | Carta de álbum inativo ou excluído (ou de categoria excluída) pode ser adicionada? O R7 cita só a carta inexistente, excluída ou em rascunho. | Não: responde `404 CARD_NOT_FOUND`, a mesma regra que tira a carta da busca do modal (CCD021, R4), e a tela nunca a oferece. Proposta de Daniel Andrade, 01/12/2026, aguardando o PO | R7 |
+| L10 | O CA1 e o CA9 dizem que o progresso do álbum sobe na tela, mas a barra de progresso do detalhe do álbum é da CCD019 e ainda não aparece (CCD014, L13). O que muda na tela nesta story? | Mudam na hora a carta (selo, marcadores e "Qtd:") e as contagens das abas; a API grava o `progress_percentage` e o devolve na resposta, e o detalhe do álbum é recarregado, então a barra da CCD019 sobe junto quando chegar. Proposta de Daniel Andrade, 01/12/2026, aguardando o PO | CA1, CA9; R4 |
+| L11 | O `ADMIN` recebe `403` (L8). No perfil da carta ele continua vendo "Adicionar à coleção", que hoje (CCD030) mostra "Disponível em breve"? | Não: o botão não aparece para o `ADMIN`, como o "Favoritar" da mesma página. Proposta de Daniel Andrade, 01/12/2026, aguardando o PO | R1, R12 |
+| L12 | Que aviso a tela mostra quando adicionar falha (sem conexão, carta indisponível ou já adicionada em outra aba)? Nenhum documento diz, e o Figma não desenha. | `Toast` de erro "Não foi possível adicionar a carta. Verifique a conexão e tente novamente.", no padrão da L9 da CCD014; com o `409`, a carta passa a mostrar o selo "JÁ ESTÁ NA COLEÇÃO". Proposta de Daniel Andrade, 01/12/2026, aguardando o PO | R5, R11 |
