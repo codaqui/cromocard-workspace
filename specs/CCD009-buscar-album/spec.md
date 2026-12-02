@@ -1,12 +1,12 @@
 # CCD009 — Buscar Álbum
 
-- **Status:** Rascunho
+- **Status:** Em implementação
 - **Fase:** MVP
 - **User story:** #115 `CCD009-Buscar Álbum`
 - **Caso de uso:** [09-buscar-album.md](../../docs/Casos-De-Uso/09-buscar-album.md)
 - **Atores:** Cliente · **Pré-condições:** na tela "Meus álbuns", com a barra de pesquisa interna visível
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** —
+- **Aprovação:** Daniel Andrade, em 01/12/2026, com as decisões de Lucca Rocha; sem a validação do PO, por falta de tempo
 
 ## Objetivo
 

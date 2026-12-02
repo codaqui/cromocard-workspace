@@ -1,6 +1,6 @@
 # ADR-008 — Qualidade: ESLint, Prettier, `tsc` e testes `.spec` com cobertura
 
-- **Status:** Aceito
+- **Status:** Aceito (limite de cobertura substituído parcialmente pelo ADR-060)
 - **Data:** 2026-09-28
 - **Decisores:** Equipe CromoCard
 

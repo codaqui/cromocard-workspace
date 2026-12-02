@@ -47,7 +47,7 @@ Nenhuma migration e nenhuma coluna nova.
   `400 VALIDATION_ERROR`.
 - **Só da coleção do cliente** (R1): a mesma carta válida e a mesma trava da CCD014 (`404 COLLECTION_CARD_NOT_FOUND`).
 - **Na tela** (R4, R6): sem previsão otimista; enquanto a resposta não chega, o controle da carta fica desabilitado; com
-  a resposta, a carta e as contagens mudam e as listas das abas são recarregadas (como na CCD014, L14); no erro, o aviso
+  a resposta, a carta e as contagens mudam e as listas das abas são recarregadas (como na CCD014, L15); no erro, o aviso
   mostra a mensagem da API e a quantidade continua a de antes. O campo confirma com Enter ou ao sair dele, e Esc
   desiste sem salvar.
 

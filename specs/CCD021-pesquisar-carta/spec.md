@@ -1,6 +1,6 @@
 # CCD021 — Pesquisar Carta
 
-- **Status:** Em implementação
+- **Status:** Implementada
 - **Fase:** MVP
 - **User story:** #127 `CCD021 -Pesquisar Carta`
 - **Caso de uso:** [21-pesquisar-carta.md](../../docs/Casos-De-Uso/21-pesquisar-carta.md)

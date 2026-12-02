@@ -2,7 +2,7 @@
 
 - **Status:** Proposto (aguardando validação do PO)
 - **Data:** 2026-11-30
-- **Decisores:** Lucca Rocha (proposta, na CCD010, L6, e na CCD023, L4); validação do PO pendente
+- **Decisores:** Lucca Rocha (proposta, na CCD010, L6, e na CCD023, L4); Daniel Andrade (item 4, na CCD023, L21); validação do PO pendente
 
 ## Contexto
 
@@ -17,6 +17,10 @@ do verso da carta (CCD023) e a capa opcional do álbum (CCD010). O Figma das dua
 2. A tela de solicitação envia a imagem por essa rota e grava só a URL devolvida nos dados da solicitação
    (`catalog_requests.data`), como o BackOffice já faz com a capa sugerida (CCD103).
 3. O texto "até 15 MB" do Figma passa a "até 4 MB" nas duas telas.
+4. As imagens das solicitações vão para a pasta `requests`, separada por usuário (`requests/<id do usuário>/`), que
+   aceita `CUSTOMER` e `SELLER` (o vendedor também é cliente, CCD023, L13) e não exige o tamanho mínimo das imagens de
+   carta do catálogo (1200×1600 px, CCD106): a foto serve para o administrador conferir a carta. As pastas do catálogo
+   (`cards`, `albums`, `banners`) continuam só do `ADMIN`, e `listings` do `SELLER`.
 
 ## Alternativas consideradas
 
@@ -29,6 +33,8 @@ do verso da carta (CCD023) e a capa opcional do álbum (CCD010). O Figma das dua
 
 - Qualquer cliente autenticado pode subir imagens; o limite de tamanho e de tipo segura o abuso, e a imagem só aparece
   no catálogo depois da aprovação do administrador (CCD064).
+- Uma imagem aprovada entra no catálogo como veio, mesmo abaixo de 1200×1600 px; o administrador troca na Gestão de
+  Catálogo se precisar.
 - Imagens de solicitações recusadas ficam no armazenamento; a limpeza delas fica para uma decisão futura.
 
 ## Referências
