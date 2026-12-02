@@ -9,7 +9,7 @@
 O DER tinha duas colunas para a mesma escolha do cliente: `profiles.portfolio_privacy` (enum `privacy`, default
 `PUBLIC`) e `collections.is_public` (default `false`). A chave "Coleção pública" da página Configurações (CCD051) e o
 interruptor do modal de compartilhar (CCD012) mudam a mesma coisa. Duas colunas deixam a regra ambígua (qual vale
-quando divergem?) e obrigam toda consulta pública a ler as duas. Nenhum código usava `portfolio_privacy`.
+quando divergem?) e obrigam toda consulta pública a ler as duas. Nenhuma regra usava `portfolio_privacy` (só o seed gravava o campo).
 
 ## Decisão
 
