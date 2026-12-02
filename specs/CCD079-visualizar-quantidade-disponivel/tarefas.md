@@ -26,7 +26,7 @@
 - [x] **T8** · Criar página do detalhe do anúncio e a rota /anuncios/:id — R1, R7, R8 · CA1, CA2, CA5, CA6 · AB#1419
   - Pronto quando: `ListingDetailPage.spec.tsx` cobre visitante, cliente logado, carregando, erro e `404`; print em 1280 px igual ao frame `1112-5772` e sem quebra em 375/768/1024 px.
 
-> T1 a T8 atendidas pelo código da CCD072 (detalhe do anúncio, bloco de compra e outros anúncios), com as decisões L1 a L6 de 01/12/2026; a validação desta story é a conferência com o Figma, a responsividade e os testes que já existem.
+> T1 a T8 atendidas pelo código da CCD072 (detalhe do anúncio, bloco de compra e outros anúncios), com as decisões L1 a L6 de 01/12/2026; a validação desta story é a conferência com o Figma, a responsividade e os testes que já existem: `listing-detail.service.spec.ts` e `tests/integration/marketplace/listing-detail.spec.ts` no backend e `ListingDetailPage.spec.tsx` (disponível, indisponível e outros anúncios) no frontend, no lugar dos arquivos citados no "Pronto quando".
 
 ## Fechamento — workspace
 
