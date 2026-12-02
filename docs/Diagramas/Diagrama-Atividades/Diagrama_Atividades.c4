@@ -859,23 +859,29 @@ views {
   dynamic view ccd039_explorar_entrar_grupos {
     title 'CCD039 - Explorar e Entrar em Grupos'
     description '''
-      **Ator:** Cliente
+      **Ator:** Cliente (papeis CUSTOMER e SELLER; o administrador da plataforma modera grupos pela CCD062)
       **Pre-condicao:** estar autenticado no sistema.
-      **Fluxo alternativo:** se o grupo for fechado, o sistema envia solicitacao de entrada ao
-      administrador e informa que esta pendente de aprovacao; se a busca nao retornar
-      resultados, informa que nenhum grupo foi encontrado e sugere criar um novo grupo.
+      **Fluxo alternativo:** se o grupo for fechado, o sistema envia a solicitacao de entrada, avisa
+      cada administrador do grupo e informa "Aguardando aprovacao"; com uma solicitacao aguardando,
+      nao aceita outra, e a recusada pode ser pedida de novo; se a busca nao retornar resultados,
+      informa que nenhum grupo foi encontrado e sugere criar um novo grupo; quem ja e membro e
+      avisado e nenhuma entrada nova e criada; o membro seleciona Compartilhar e o sistema exibe o
+      link fixo do grupo com Copiar link.
     '''
 
-    cliente -> appWeb '1. acessa a tela Listagem de Grupos'
-    cliente -> appWeb '2. pesquisa grupos por nome ou tema no campo de busca'
-    appWeb -> modComunidade '2. envia o termo pesquisado'
-    modComunidade -> bancoDados '3. consulta os grupos correspondentes'
-    modComunidade -> appWeb '3. retorna nome, descricao, quantidade de membros e tipo (aberto ou fechado)'
-    cliente -> appWeb '4. seleciona um grupo de interesse'
-    appWeb -> modComunidade '4. envia a solicitacao de entrada'
-    modComunidade -> bancoDados '5. adiciona o usuario ao grupo imediatamente, quando o grupo e aberto'
-    appWeb -> cliente '5. exibe a tela do grupo'
-    cliente -> appWeb '6. passa a participar do grupo'
+    cliente -> appWeb '1. acessa a tela Comunidades'
+    appWeb -> modComunidade '2. solicita os grupos'
+    modComunidade -> bancoDados '2. consulta os grupos das abas, sem os excluidos e os suspensos'
+    appWeb -> cliente '2. exibe as abas Todos os Grupos, Meus Grupos e Grupos que Administro, por Mais ativos ou por nome, e as Diretrizes de Seguranca'
+    cliente -> appWeb '3. pesquisa grupos por nome ou descricao no campo de busca'
+    appWeb -> modComunidade '3. envia o termo pesquisado'
+    modComunidade -> bancoDados '4. consulta os grupos correspondentes'
+    modComunidade -> appWeb '4. retorna nome, descricao, quantidade de membros e tipo (aberto ou fechado)'
+    cliente -> appWeb '5. seleciona Entrar no grupo ou abre a pagina do grupo para ver a descricao e os administradores'
+    appWeb -> modComunidade '5. envia a solicitacao de entrada'
+    modComunidade -> bancoDados '6. adiciona o usuario ao grupo como Membro, quando o grupo e aberto (quem ja saiu volta a ser membro)'
+    appWeb -> cliente '6. exibe a tela do grupo'
+    cliente -> appWeb '7. passa a participar do grupo'
   }
 
   dynamic view ccd040_denunciar_mensagem_grupo {
