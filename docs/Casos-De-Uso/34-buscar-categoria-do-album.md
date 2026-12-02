@@ -16,4 +16,4 @@
 
 | Ações do Ator | Ações do Sistema |
 |---|---|
-|  | 1. Caso o cliente não possua figurinhas na categoria selecionada, o sistema exibe a mensagem 'Nenhuma figurinha encontrada para esta categoria' |
+|  | 1. Caso o cliente não possua figurinhas na categoria selecionada, o sistema exibe a mensagem 'Nenhuma figurinha encontrada para esta categoria', com a orientação 'Escolha outra seleção ou volte para "Todas as seleções".' |

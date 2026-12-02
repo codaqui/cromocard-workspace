@@ -2,7 +2,7 @@
 
 - **Plano:** [plano.md](plano.md) · **User story:** AB#137
 - Ordem de execução de cima para baixo. `[P]` = pode ser feita em paralelo com a anterior.
-- T5 e T7 esperam a tela do detalhe do álbum da coleção (CCD013) e a grade do Início (CCD007) no frontend.
+- T5, T7 e T8 se apoiam nas branches da CCD007 e da CCD013, ainda em PR: só entram depois delas.
 
 ## Backend — `apps/cromocard-backend`, branch `feature/137-buscar-categoria-do-album`
 
@@ -15,7 +15,13 @@
 - [x] **T3** · Criar endpoint GET /collections/me/categories — R1, R2, R7 · CA4 · AB#1128
   - Pronto quando: a rota aparece no `/docs` e `tests/integration/collection-categories.spec.ts` cobre `200`, `400`, `401`, `403` e `404`; o seed tem seleções com cartas.
 
+- [ ] **T8** · Filtrar as cartas do detalhe do álbum por categoria — R3, R4, R7 · CA1, CA3 (L6)
+  - Branch `feature/137-filtro-selecao-detalhe-album`, empilhada sobre a CCD013 (`feature/119-visualizar-cartas`) e a T0–T3.
+  - Pronto quando: `GET /collections/me/albums/:albumId/cards?categoryId=` traz a seleção com as subcategorias, coberto no service e na integração.
+
 ## Frontend — `apps/cromocard-frontend`, branch `feature/137-buscar-categoria-do-album`
+
+Empilhada sobre a CCD007 (`feature/113-visualizar-resumo-da-colecao`) e a CCD013 (`feature/119-visualizar-cartas`).
 
 - [ ] **T4** [P] · Criar api, queries e textos do filtro por seleção — R2, R5, R7 · AB#1129
   - Pronto quando: o typecheck passa e `album-filter.api.spec.ts` cobre a chamada.
@@ -35,8 +41,8 @@
 |---|---|
 | R1 | T3 |
 | R2 | T1, T3, T4, T5, T7 |
-| R3 | T0, T1, T2, T7 |
-| R4 | T1, T2, T5, T7 |
+| R3 | T0, T1, T2, T7, T8 |
+| R4 | T1, T2, T5, T7, T8 |
 | R5 | T4, T7 |
 | R6 | T5, T7 |
-| R7 | T1, T3, T4, T7 |
+| R7 | T1, T3, T4, T7, T8 |
