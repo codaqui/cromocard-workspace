@@ -1,6 +1,6 @@
 # ADR-060 — Fluxo de desenvolvimento e revisão: decisão sobre o Figma, cobertura de 90% e skills únicas
 
-- **Status:** Proposto (aguardando validação do PO)
+- **Status:** Aceito (validado pelo PO, Felipe Consulim, em 2026-12-01)
 - **Data:** 2026-11-09
 - **Decisores:** Daniel Andrade (proposta); validação: Felipe Consulim (PO)
 - **Substitui parcialmente:** ADR-008 (limite de cobertura), ADR-046 (ausência de limite de cobertura) e ADR-047 (regra de
