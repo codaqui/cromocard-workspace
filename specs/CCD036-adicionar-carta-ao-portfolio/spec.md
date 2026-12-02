@@ -1,12 +1,12 @@
 # CCD036 — Adicionar Carta ao Portfólio
 
-- **Status:** Rascunho
+- **Status:** Em implementação
 - **Fase:** MVP
 - **User story:** #139 `CCD036 - Adicionar Carta ao Portfólio`
 - **Caso de uso:** [36-adicionar-carta-ao-portfolio.md](../../docs/Casos-De-Uso/36-adicionar-carta-ao-portfolio.md)
 - **Atores:** Cliente · **Pré-condições:** cliente autenticado (a exigência de ter um álbum saiu: L1)
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** —
+- **Aprovação:** Daniel Andrade, em 01/12/2026, com as decisões de Lucca Rocha; sem a validação do PO, por falta de tempo
 
 ## Objetivo
 
@@ -86,8 +86,8 @@
 
 | Tela | Frame | Requisitos | Veredito |
 |---|---|---|---|
-| Álbuns - detalhe do álbum ("+ Adicionar carta") | [1160-23696](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-23696) | R2, R7 | ✅ Bate |
-| Álbuns - adicionar carta | [1160-28449](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-28449) | R3, R4, R5, R8, R9 | ⚠️ Bate com as decisões de 30/11/2026, mas o frame ainda não tem o campo de quantidade ao lado de "Adicionar" nem o "Atualizar quantidade" no selo (L4, L5): o Gabriel ajusta o frame; até lá, seguem o estilo da tela |
+| Álbuns - detalhe do álbum ("+ Adicionar carta") | [1160-23696](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-23696) | R2, R7 | ✅ Bate no que esta story muda (a carta entra com a quantidade e as contagens das abas mudam); a barra de progresso é da CCD019 (CCD022, L10) |
+| Álbuns - adicionar carta | [1160-28449](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1160-28449) | R3, R4, R5, R8, R9 | ⚠️ Bate com as decisões de 30/11/2026, mas o frame ainda não tem o campo de quantidade ao lado de "Adicionar" nem o "Atualizar quantidade" no selo (L4, L5): o Gabriel ajusta o frame; até lá, seguem o estilo da tela. Implementado em 01/12/2026: o campo de quantidade tem a cor e a borda do campo de busca do modal, e "Salvar" e "Cancelar" ficam ao lado dele; o resto bate com o frame em 1280 px |
 
 - **Diferenças com o Figma** (decisão em Lacunas e decisões): modal — o FP 4 antigo pedia "Adicionar ao
   Portfólio" e a quantidade; o Figma tem só "Adicionar" (L3, L4). O FA 1 pede oferecer atualizar a quantidade; o Figma
@@ -118,3 +118,6 @@
 | L7 | O link "Solicitar cadastro da carta →" aparece sempre (Figma) ou só quando a busca não encontra nada (FA 2)? | Sempre, no rodapé do modal, como no Figma; sem resultado, aparece também junto da mensagem de vazio. Lucca Rocha, 30/11/2026 | `36`, FA 2; R9 |
 | L8 | Adicionar uma carta de outro álbum (o modal mostra "Copa do Mundo 2022 • Nº 21") põe esse álbum na coleção? (mesma pergunta da L5 da CCD022) | Sim: o álbum da carta entra (ou é restaurado) na coleção; a carta avulsa entra sem progresso (CCD022, L5). Lucca Rocha, 30/11/2026 | `36`, FP 5; R12 |
 | L9 | "Cliente" são os papéis `CUSTOMER` e `SELLER`? E o `ADMIN`? (proposta: `CUSTOMER` e `SELLER`; `ADMIN` recebe `403`, como na CCD103, L8) | `CUSTOMER` e `SELLER`; o `ADMIN` recebe `403`, como na CCD103 (L8). Lucca Rocha, 30/11/2026 | R1 |
+| L10 | Como o cliente informa a nova quantidade depois de "Atualizar quantidade", e que aviso aparece se salvar ou adicionar falha? O FA 1 só diz "ao salvar", e o Figma não desenha. | O selo dá lugar ao campo de quantidade (com a quantidade atual) e aos botões "Salvar" e "Cancelar", no estilo do "Adicionar"; se a API falha, `Toast` de erro "Não foi possível atualizar a quantidade. Verifique a conexão e tente novamente." (ou o de adicionar da CCD022, L12). Proposta de Daniel Andrade, 01/12/2026, aguardando o PO | R5, R8 |
+| L11 | A carta avulsa (sem álbum) na coleção tem "Atualizar quantidade"? O `PATCH` da CCD014/CCD017 só aceita carta de álbum da coleção (CCD014, L11) e responde `404` para a avulsa. | Não, por enquanto: a carta avulsa já na coleção mostra só o selo "JÁ ESTÁ NA COLEÇÃO", até a quantidade da carta avulsa ganhar uma rota. Proposta de Daniel Andrade, 01/12/2026, aguardando o PO | R8 |
+| L12 | O CA1 diz que o progresso do álbum sobe, mas a barra é da CCD019 e ainda não aparece no detalhe (CCD022, L10). | O mesmo da CCD022, L10: mudam na hora a carta e as contagens das abas, e a API grava e devolve o `progress_percentage`. Proposta de Daniel Andrade, 01/12/2026, aguardando o PO | CA1; R7 |

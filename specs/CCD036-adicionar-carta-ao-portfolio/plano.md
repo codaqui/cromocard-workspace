@@ -1,114 +1,109 @@
 # Plano — CCD036 Adicionar Carta ao Portfólio
 
-> Plano feito com a spec em Rascunho, a pedido do Daniel (22/11/2026): revisar depois que o PO decidir as lacunas.
-
-- **Spec:** [spec.md](spec.md), em Rascunho (lacunas L1–L9 pendentes)
-- **Repositórios:** backend · frontend (lidos da branch `feature/336-remove-tipo-categoria` dos dois apps)
-- **Data:** 2026-11-22 · **Autor:** Daniel Andrade
+- **Spec:** [spec.md](spec.md), aprovada em 2026-12-01 (Daniel Andrade, com as decisões de Lucca Rocha)
+- **Repositórios:** backend · frontend (lidos da `feature/128-adicionar-carta` dos dois apps em 01/12/2026, a CCD022 em
+  revisão sobre a CCD014; a CCD017, que cria o `PATCH` com `quantity`, está em `feature/123-adicionar-quantidade`,
+  codaqui/cromocard-backend#103)
+- **Data:** 2026-12-01 · **Autor:** Daniel Andrade (refeito sobre o código atual; o plano de 22/11 previa o `409` com
+  `details.quantity`, o `422 INVALID_QUANTITY` e um `PATCH` próprio, que a CCD022 e a CCD017 já resolvem de outro jeito)
 
 ## Solução
 
-O fluxo é o da CCD021 e da CCD022 com a quantidade: no modal "Adicionar carta", "Adicionar" abre o campo de quantidade
-(L4) e confirma com `POST /api/v1/collections/me/cards` e `{ cardId, quantity }`. A carta entra `OWNED` com a quantidade
-informada (ou restaura o registro excluído), e o progresso do álbum é recalculado. Se a carta já está ativa na coleção, a
-API responde `409` com a quantidade atual e a tela oferece atualizar, que chama `PATCH /collections/me/cards/:cardId`.
-Sem resultado na busca, o modal oferece "Solicitar cadastro da carta" (CCD023).
+O modal "Adicionar carta" (CCD021), aberto pelo "+ Adicionar carta" do detalhe do álbum (CCD013), já adiciona com 1
+unidade e mostra o selo "JÁ ESTÁ NA COLEÇÃO" (CCD022). Esta story põe ao lado do "Adicionar" de cada resultado um campo
+de quantidade (padrão 1, inteiro de 1 a 999) e manda a quantidade no mesmo `POST /api/v1/collections/me/cards`: a carta
+entra como `OWNED` com 1 ou `DUPLICATE` com 2 ou mais. No selo, "Atualizar quantidade" abre o mesmo campo com a quantidade
+atual e salva pelo `PATCH /api/v1/collections/me/cards/:cardId` com `{ quantity }` da CCD017, com o aviso "Quantidade
+atualizada para <n>". O link "Solicitar cadastro da carta" do rodapé e do vazio já vem da CCD021.
 
 ## Dependências
 
-- **CCD022** — `POST /collections/me/cards`, a service e a mutação; esta story acrescenta `quantity` e o `409`. A regra final
-  entre as duas depende da L3.
-- **CCD021** — modal e busca; **CCD023** — formulário de solicitar; **CCD019** — recálculo do progresso.
-- **CCD017** — mudar a quantidade na grade do álbum: se ela criar antes o `PATCH /collections/me/cards/:cardId`, esta
-  story o reaproveita; senão, cria aqui.
-- **CCD007** — domínio `collection` e tabelas.
+- **CCD022** (`feature/128-adicionar-carta`, em revisão; esta story empilha sobre ela): o `POST /collections/me/cards`, a
+  service `collection-card-adding`, o `inCollection` da busca, o `AddCardAction`, o `AddCardToCollectionModal`, a
+  mutação `useAddCardToCollection` e o aviso de sucesso.
+- **CCD017** (`feature/123-adicionar-quantidade`, codaqui/cromocard-backend#103, em revisão): o `PATCH
+  /collections/me/cards/:cardId` com `{ quantity }` e a regra `withQuantity` (1 = `OWNED`, 2 ou mais = `DUPLICATE`). O
+  "Atualizar quantidade" chama essa rota; sem o #103 no `develop`, ela responde `400`.
+- **CCD021** (no `develop`): o modal, a busca e o link "Solicitar cadastro da carta →" no rodapé e no vazio (R9, L11 da
+  CCD021); **CCD023**: o formulário de solicitar (rota `/cartas/solicitar`).
+- **CCD013** e **CCD014**: o "+ Adicionar carta" do detalhe do álbum, as abas e o `writeMarking`.
+- **CCD019**: a barra de progresso do detalhe (CCD022, L10).
 
 ## Dados
 
 | Tabela | Já no `schema.prisma`? | Migration | Observação |
 |---|---|---|---|
-| `collection_cards` | não | da CCD007 | `status = OWNED`, `quantity` informada (R6); restaura `deleted_at` (R10) |
-| `user_albums` | não | da CCD007 | progresso recalculado (R7); álbum de outra carta na L8 (mesma regra da L5 da CCD022) |
-| `cards` · `albums` | sim | — | só leitura |
+| `collection_cards` | sim | — | `status` `OWNED` com 1 ou `DUPLICATE` com 2 ou mais, e a `quantity` informada (R6); a linha excluída volta com o status e a quantidade novos (R10) |
+| `user_albums` | sim | — | o mesmo da CCD022 (R7, R12) |
 
-Nenhuma coluna nova. "Portfólio" = a coleção inteira (`collection_cards`), não só as avulsas (depende da L1).
+Nenhuma migration e nenhuma coluna nova.
 
 ## Regras
 
-- **Quantidade** (R5): inteiro de 1 a 999; 0 ou negativa → `422 INVALID_QUANTITY` (CA5).
-- **Nova ou excluída** (R6, R10): `OWNED` com a quantidade; excluída volta pelo mesmo registro.
-- **Já ativa** (R8): com `quantity` no corpo, `409 CARD_ALREADY_IN_COLLECTION` com `details.quantity` atual; sem
-  `quantity`, vale a regra da CCD022 (soma 1). A escolha entre as duas depende da L3 e da L5.
-- **Atualizar** (R8): o `PATCH` grava a quantidade nova; com 2 ou mais, `DUPLICATE` (regra da L4 da CCD022).
-- **Solicitar** (R9): o link aparece quando a busca não tem resultado (depende da L7).
-- **Quem adiciona** (R1): `CUSTOMER` e `SELLER`; `ADMIN` recebe `403` (depende da L9).
+- **Quantidade** (R5, L4): inteiro de 1 a 999, padrão 1; fora disso, a tela recusa com "Informe um número inteiro de 1 a
+  999." e a API responde `400 VALIDATION_ERROR` (CA5), a mesma validação do `PATCH` da CCD017.
+- **Status** (R6): 1 unidade = `OWNED`; 2 ou mais = `DUPLICATE` (CCD014, L4).
+- **Já na coleção** (R8, L5): o `POST` continua `409 CARD_ALREADY_IN_COLLECTION` (CCD022, L2); a tela oferece "Atualizar
+  quantidade", que grava pelo `PATCH` da CCD017. A carta avulsa fica só com o selo (L11).
+- O resto (coleção, álbum da carta, carta inválida, restauração e recálculo) é o da CCD022.
 
 ## Contrato da API
 
-Convenções do ADR-011: `/api/v1`, `{ data }`, JSON camelCase, erros `{ error, message, details? }`.
+Convenções do ADR-011.
 
-### `POST /api/v1/collections/me/cards` (CCD022) — R1, R5–R7, R10
+### `POST /api/v1/collections/me/cards` (CCD022) — R1, R5, R6, R10
 
-- **Entrada:** `{ "cardId": "uuid", "quantity": 2 }` (`quantity` opcional; com ela, a regra desta story).
-- **Sucesso:** `201` `{ data: { cardId, status: "OWNED", quantity: 2, result: "created" | "restored", albumProgress } }`
-- **Erros (novos):**
+- **Entrada:** `{ "cardId": "uuid", "quantity": 2 }`; `quantity` é opcional (padrão 1), inteiro de 1 a 999.
+- **Sucesso:** `201` com o mesmo corpo da CCD022: `{ "data": { "card": { "cardId", "status": "DUPLICATE", "quantity": 2 }, "album": { … } | null } }`.
+- **Erro novo:** `400 VALIDATION_ERROR` com "Informe um número inteiro de 1 a 999." quando a quantidade não é inteiro de 1 a
+  999 (R5, CA5). Os da CCD022 continuam (`401`, `403`, `404 CARD_NOT_FOUND`, `409 CARD_ALREADY_IN_COLLECTION`).
 
-  | Status | `error` | Quando | Requisito |
-  |---|---|---|---|
-  | 409 | `CARD_ALREADY_IN_COLLECTION` | carta já ativa na coleção; `details: { quantity }` | R8 |
-  | 422 | `INVALID_QUANTITY` | quantidade 0, negativa ou acima de 999 | R5 |
+### `PATCH /api/v1/collections/me/cards/:cardId` (CCD017) — R8
 
-  Os da CCD022 continuam (`400`, `401`, `403`, `404 CARD_NOT_FOUND`).
-
-### `PATCH /api/v1/collections/me/cards/:cardId` — R8
-
-- **Acesso:** `authenticate` + `authorize('CUSTOMER', 'SELLER')` (depende da L9)
-- **Entrada:** `{ "quantity": 3 }`
-- **Sucesso:** `200` `{ data: { cardId, status, quantity: 3, albumProgress } }`
-- **Erros:** `400 VALIDATION_ERROR`, `401`, `404 COLLECTION_CARD_NOT_FOUND` (carta fora da coleção), `422 INVALID_QUANTITY` — R5, R8.
+Sem mudança: `{ "quantity": 3 }` → `200` com a carta e o álbum (o mesmo corpo da CCD014); `400`, `401`, `403`,
+`404 COLLECTION_CARD_NOT_FOUND` e `422 CARD_NOT_OWNED` como no plano da CCD017.
 
 ## Backend — `apps/cromocard-backend`
 
-Domínio `src/domains/collection/` (CCD007 e CCD022).
-
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `collection-cards.validator.ts` | `quantity` opcional no `addCardBody`; `updateQuantityBody`; `cardIdParams` | R5, R8 |
-| `collection-cards.errors.ts` | `CardAlreadyInCollectionError` (`409`), `InvalidQuantityError` (`422`), `CollectionCardNotFoundError` (`404`) | R5, R8 |
-| `collection-cards.repository.ts` | `create`/`restore` com quantidade; `updateQuantity` | R6, R8, R10 |
-| `collection-cards.service.ts` + `.spec.ts` | as Regras, numa transação, com `recalculate` (CCD019) | R5–R8, R10 |
-| `collection-cards.controller.ts` · `.routes.ts` · `.swagger.ts` | corpo novo do `POST` e o `PATCH` | R1, R8 |
+| `collection-card-adding.validator.ts` + `.spec.ts` | `quantity` opcional (padrão 1, inteiro de 1 a 999, com a mensagem da L4) | R5 |
+| `collection-card-adding.service.ts` + `.spec.ts` | a carta entra com a quantidade informada e o status dela | R6, R10 |
+| `collection-card-adding.controller.ts` · `.swagger.ts` | passa a quantidade e a documenta | R5 |
+| `tests/integration/collection-card-adding.spec.ts` | CA1, CA4, CA5, CA9 | R5, R6, R10 |
 
 ## Frontend — `apps/cromocard-frontend`
 
-Feature `src/features/collection/`.
-
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `collection-cards.api.ts` · `.queries.ts` · `.schemas.ts` · `.labels.ts` | `quantity` na mutação, `useUpdateCollectionCardQuantity`, Zod da quantidade, textos de sucesso (L6) e de "já existe" | R5–R8 |
-| `components/AddQuantityForm/` | campo de quantidade e confirmação do "Adicionar" (L4), no estilo do modal — frame `1160-28449` | R5, R11 |
-| `components/CardAlreadyInCollection/` | aviso de que a carta já existe e a opção de atualizar a quantidade, no lugar do selo "JÁ ESTÁ NA COLEÇÃO" (L5) — frame `1160-28449` | R8, R11 |
-| `components/AddCardModal/` (CCD021) | resultados com nome, número, álbum e imagem; sem resultado, "Solicitar cadastro da carta" (CCD023, L7) — frame `1160-28449` | R3, R4, R9, R11 |
-| `pages/AlbumDetailPage/` (CCD013) | "+ Adicionar carta" abre o modal; depois de adicionar, a barra sobe e o `Toast` de sucesso aparece — frame `1160-23696` | R2, R7, R11 |
+| `collection-cards/collection-cards.schemas.ts` + `.spec.ts` | `cardQuantitySchema` (inteiro de 1 a 999), espelho do validator | R5 |
+| `collection-cards/collection-cards.api.ts` · `.queries.ts` · `.labels.ts` | `add` com a quantidade, `updateQuantity` (`PATCH` da CCD017) e `useUpdateCardQuantity`, que grava a carta como o `useAddCardToCollection`; os textos | R5–R8 |
+| `collection-cards/components/CardQuantityField/` | o campo de quantidade com o erro, no estilo do campo de busca do modal — frame `1160-28449` | R5, R11 |
+| `collection-cards/components/AddCardAction/` | o campo ao lado de "Adicionar"; no selo, "Atualizar quantidade" abre o campo com a quantidade atual, "Salvar" e "Cancelar" (L10); a carta avulsa fica só com o selo (L11) | R5, R8, R11 |
+| `collection-cards/hooks/useCardAdding.ts` · `components/AddCardToCollectionModal/` | adicionar com a quantidade e atualizar, com o aviso "Quantidade atualizada para <n>" (L5, L6) | R7, R8 |
 
-- **Estados:** carregando no botão de confirmar; erro com `Toast` `danger`; `422` mostrado no campo de quantidade.
-- **Componentes reaproveitados de `src/components/`:** `Modal`, `TextField`, `Button`, `Toast`, `FormError`.
+- **Estados:** o botão fica desabilitado enquanto grava; erro de validação no próprio campo; erro da API com `Toast`
+  `danger` (L10).
+- **Componentes reaproveitados:** `Button`, `Toast`; da feature: `AddCardModal`, `writeMarking`.
 
 ## Testes
 
 | Critério | O que o teste verifica | Onde |
 |---|---|---|
-| CA1 | busca "mbappé", quantidade 2: `OWNED` 2, progresso sobe, sucesso | `collection-cards.service.spec.ts` · `tests/integration/collection-cards.spec.ts` · `AddCardModal.spec.tsx` |
-| CA2 | já com 1: aviso e atualizar para 3, sem outro registro | `collection-cards.service.spec.ts` · integração (`409` + `PATCH`) · `CardAlreadyInCollection.spec.tsx` |
-| CA3 | sem resultado: "Solicitar cadastro da carta" abre a CCD023 | `AddCardModal.spec.tsx` |
-| CA4 | excluída antes: restaurada `OWNED` com 1 | `collection-cards.service.spec.ts` · integração |
-| CA5 | 0 ou negativa: tela recusa e API `422` | `AddQuantityForm.spec.tsx` · integração |
-| CA6 | sem token `401` | integração |
-| CA7, CA8 | print em 1280 px igual aos frames `1160-23696` e `1160-28449`; sem quebra em 375/768/1024 px | validação no navegador do `/cromocard-desenvolver` (ADR-060, item 5) |
+| CA1 | quantidade 2: `DUPLICATE` com 2, progresso sobe e o aviso | `collection-card-adding.service.spec.ts` · integração · `AddCardToCollectionModal.spec.tsx` |
+| CA2, CA10 | já com 1: "Atualizar quantidade" salva 3 (ou 2) pelo `PATCH` e avisa "Quantidade atualizada para <n>" | `AddCardAction.spec.tsx` · `AddCardToCollectionModal.spec.tsx` · `collection-cards.queries.spec.tsx` |
+| CA3 | sem resultado: "Solicitar cadastro da carta" leva a `/cartas/solicitar` | `AddCardToCollectionModal.spec.tsx` |
+| CA4 | linha excluída: volta como `OWNED` com 1 | service · integração |
+| CA5 | 0 ou negativa: a tela recusa com a mensagem e a API responde `400` | `CardQuantityField.spec.tsx` · `collection-cards.schemas.spec.ts` · validator · integração |
+| CA6 | sem token `401` | integração (CCD022) |
+| CA7, CA8 | print em 1280 px igual aos frames `1160-23696` e `1160-28449`; sem quebra em 320/360/768/1024/1366/1920 px | validação no navegador do `/cromocard-desenvolver` (ADR-060, item 5) |
+| CA9 | 3 unidades: entra com 3 e o selo "2 REPETIDAS" no álbum; 0 não salva | service · integração · `AddCardToCollectionModal.spec.tsx` |
 
 ## Decisões técnicas
 
-- A quantidade fora da faixa responde `422` (CA5), e não `400`: o Zod só confere que é inteiro, e a service aplica a faixa,
-  como regra de negócio.
-- Com `quantity` no corpo, a carta já ativa responde `409` em vez de somar: o cliente informou uma quantidade e decide se
-  troca (FA 1). Sem `quantity`, vale o incremento da CCD022. Se a L3 juntar as duas stories, fica uma regra só.
+- **A quantidade vai no mesmo `POST`** da CCD022, opcional e com o padrão 1: as duas stories dividem a rota (L3), e a
+  CCD022 continua mandando só o `cardId`.
+- **Quantidade fora da faixa é `400 VALIDATION_ERROR`**, como o CA5 pede e como o `PATCH` da CCD017 já faz; o plano de
+  22/11 previa `422 INVALID_QUANTITY`.
+- **"Atualizar quantidade" reaproveita o `PATCH` da CCD017**, em vez de um `409` com a quantidade atual: a busca já traz a
+  quantidade em `inCollection`, e a regra de status por quantidade fica num lugar só (`withQuantity`).
