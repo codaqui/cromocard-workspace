@@ -1,12 +1,12 @@
 # CCD108 — Conectar Conta de Recebimento
 
-- **Status:** Em implementação
+- **Status:** Implementada
 - **Fase:** MVP (fatia mínima do marketplace desde 18/11/2026: legenda de `user-stories.md` e ADR-027)
 - **User story:** #920 `CCD108-Conectar Conta de Recebimento`
 - **Caso de uso:** [108-conectar-conta-de-recebimento.md](../../docs/Casos-De-Uso/108-conectar-conta-de-recebimento.md)
 - **Atores:** Vendedor · **Pré-condições:** autenticado como `SELLER`
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** 2026-11-25, Felipe Consulim (PO), na revisão do backend codaqui/cromocard-backend#45: L1–L5 e L7 validadas como estão, e a L6 revista (ADR-071)
+- **Aprovação:** 2026-11-25, Felipe Consulim (PO), na revisão do backend codaqui/cromocard-backend#45: L1–L5 e L7 validadas como estão, e a L6 revista (ADR-071); a L9 validada com o ADR-084 (Aceito pelo PO em 30/11/2026)
 
 ## Objetivo
 

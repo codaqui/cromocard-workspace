@@ -108,3 +108,9 @@ Na feature `src/features/search/` da CCD002.
 - A pesquisa pública do catálogo é `GET /search/cards` (domínio `search`), e não `GET /cards`, que é o picker autenticado do
   anúncio (CCD084), nem `GET /cards/search`, que é a busca só de cliente do modal (CCD021).
 - A regra da consulta fica no módulo `catalog/cards`, dono das cartas; o domínio `search` só a expõe.
+
+## Desvios na implementação
+
+- O frontend não tem a pasta `catalog-cards/`: a aba "Cartas" fica na feature `search` da CCD002, com os componentes
+  `CatalogCardFilters/`, `CatalogCardResult/` e `CatalogCardsTab/` em `src/features/search/components/` e a api, as queries
+  e os parâmetros da URL nos arquivos `search.*` da feature.

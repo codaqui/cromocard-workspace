@@ -1,12 +1,12 @@
 # CCD020 — Compartilhar Progresso
 
-- **Status:** Rascunho
+- **Status:** Em implementação
 - **Fase:** MVP
 - **User story:** #126 `CCD020 -Compartilhar Progresso`
 - **Caso de uso:** [20-compartilhar-progresso.md](../../docs/Casos-De-Uso/20-compartilhar-progresso.md) · complemento: [escopo-adicional.md](../../docs/Casos-De-Uso/escopo-adicional.md), EA-020-01
 - **Atores:** Cliente · **Pré-condições:** cliente autenticado, com um álbum com progresso registrado
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** —
+- **Aprovação:** Daniel Andrade, em 01/12/2026, com as decisões de Lucca Rocha; sem a validação do PO, por falta de tempo
 
 ## Objetivo
 
@@ -127,6 +127,9 @@ O link do álbum usa o id do álbum, sem coluna nova (L6); a opção "Mostrar as
 - **O que falta no Figma** (implementar mesmo assim, no estilo da tela): R5 e R12 os botões das redes e "Baixar imagem"
   (L1, L2); R6 a mensagem de sucesso (L9); R9 a página pública que o link abre (L10); R13 o QR ampliado (L3); R16 o estado
   da coleção privada e o pedido de nome de usuário (L7).
+- **Onde ficou no código (01/12/2026), no estilo da tela:** WhatsApp, X, Facebook e "Baixar imagem" no rodapé do modal,
+  à esquerda de "Fechar"; o aviso da coleção privada ou do nome de usuário entre o cartão e o link, com o botão para
+  Configurações ou para o Perfil; a página do link usa o cartão do modal e, abaixo, a grade das faltantes (L10, L16).
 
 ## Fora do escopo
 
@@ -150,3 +153,8 @@ O link do álbum usa o id do álbum, sem coluna nova (L6); a opção "Mostrar as
 | L9 | Texto e forma da mensagem de sucesso (FP 4), que o Figma não desenha | O botão troca para "Link copiado" por 2 segundos; nas redes, a janela da rede abrindo já confirma (como na CCD012, L8). Lucca Rocha, 30/11/2026 | `20`, FP 4; R6 |
 | L10 | A página pública que o link abre não tem frame no Figma: pedir o desenho? O que ela mostra (o cartão do modal e, com a opção ligada, as faltantes)? | Sem login, no estilo do site: o cartão do modal e, com a opção ligada, as faltantes; o Gabriel desenha a página. Lucca Rocha, 30/11/2026 | `20`, FP 5; R9 |
 | L11 | "Cliente" são os papéis `CUSTOMER` e `SELLER`? E o `ADMIN`? (proposta: `CUSTOMER` e `SELLER`; `ADMIN` recebe `403`, como na CCD103, L8) | `CUSTOMER` e `SELLER`; o `ADMIN` recebe `403`, como na CCD103 (L8). Lucca Rocha, 30/11/2026 | R1 |
+| L12 | (Aberta no plano de 01/12/2026.) Com a coleção privada, o que vê quem abre o link do álbum? O R16 e o CA13 dizem `404` ("não encontrado"), mas a decisão de Daniel Andrade para a L12 da CCD012 (01/12/2026) faz `/u/<nome de usuário>` mostrar o perfil público sem os álbuns; ela não cobre `/u/<nome de usuário>/albuns/<id>`. E se a conta do dono estiver suspensa ou bloqueada (`users.status`), que a documentação não cita? | O link do álbum continua respondendo "não encontrado" com a coleção privada, como no R16 (o álbum é parte da coleção, e a página do álbum não tem perfil para mostrar), e também com o dono `SUSPENDED` ou `BLOCKED` (como "usuário inexistente"). Decisão de Daniel Andrade, 01/12/2026 | R16, CA13; plano, Regras |
+| L13 | (Aberta no plano de 01/12/2026.) O cartão não tem estado para o álbum sem total (`albums.total_cards = 0`, "Progresso indisponível" na CCD019, L8 e L12) nem para os destaques sem nenhuma carta possuída com venda nos últimos 30 dias. E o alerta de álbum vazio (R7) diz "ainda está em 0%", o que não vale sem total | Proposta, no estilo da tela: sem total, o cartão mostra "Progresso indisponível" no lugar do percentual e da barra, "<x> no álbum" sem o percentual, "—" em "faltantes" e no "Faltam", e o alerta do R7 não abre (só abre com total e nenhuma possuída); sem destaque, o bloco "DESTAQUES DA COLEÇÃO NO CARD" não aparece, e com menos de três mostra os que houver. Daniel Andrade, 01/12/2026; a confirmar na revisão do PR | R3, R7, R14; plano, Regras |
+| L14 | (Aberta no plano de 01/12/2026.) O R15 (L5) usa `user_albums.updated_at` como "a última mudança do progresso", mas a coluna também muda ao gravar a opção das faltantes (R8, ADR-088) e ao favoritar o álbum, e só muda na marcação porque a CCD014 grava `progress_percentage`, gravação que a CCD019 (plano, Decisões técnicas) quer tirar. Usar outra fonte? | Fica o `user_albums.updated_at` do R15 (L5), aceitando que a opção das faltantes e o favoritar também o movem, e a gravação de `progress_percentage` na marcação não sai sem rever esta lacuna. Proposta para o PO, que muda o R15 e não o DER: "Atualizado" passa a ser o `updated_at` mais recente das `collection_cards` do álbum (marcar, mudar a quantidade e remover mudam a linha), ou `user_albums.created_at` sem nenhuma marcação. Daniel Andrade, 01/12/2026; a confirmar na revisão do PR | R15; plano, Regras |
+| L15 | (Aberta no código de 01/12/2026.) O cartão do frame `1160-25301` tem o selo "ÁLBUM OFICIAL" e "✓ CromoCard" acima do título, que a documentação não cita. Mostrar? | Proposta, como no frame: o selo aparece em todo cartão (os álbuns são todos do catálogo global, cadastrados pelo administrador), no modal, na página do link e no PNG. Daniel Andrade, 01/12/2026; a confirmar na revisão do PR | R3; Telas |
+| L16 | (Aberta no código de 01/12/2026.) Textos dos estados que o Figma não desenha (L7, L10): o aviso da coleção privada e do nome de usuário levam a "Ir para Configurações" e "Ir para o Perfil"; a página do link tem "PROGRESSO DO ÁLBUM", "CARTAS FALTANTES", "<n> cartas para completar", "Nenhuma carta faltando: o álbum está completo." e, no `404`, "Álbum não encontrado" com "O link não existe ou a coleção não está pública."; os erros dizem "Não foi possível copiar o link. Copie direto do campo.", "Não foi possível gerar a imagem. Tente novamente." e "Não foi possível salvar. Tente novamente."; o "Atualizado" de outro ano leva o ano ("em 28/11/2025 às 10:05"); o PNG traz os destaques em texto, sem as imagens das cartas | Proposta, no estilo da tela, como está no código. Daniel Andrade, 01/12/2026; a confirmar na revisão do PR | R5, R6, R9, R12, R15, R16 |

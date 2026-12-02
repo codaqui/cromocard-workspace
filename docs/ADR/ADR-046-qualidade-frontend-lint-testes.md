@@ -1,6 +1,6 @@
 # ADR-046 — Qualidade do frontend: ESLint, Prettier, `tsc` e Vitest + Testing Library
 
-- **Status:** Aceito
+- **Status:** Aceito (ausência de limite de cobertura substituída pelo ADR-060)
 - **Data:** 2026-10-17
 - **Decisores:** Equipe CromoCard
 
