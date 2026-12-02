@@ -7,8 +7,8 @@
 ## Backend — `apps/cromocard-backend`, branch `feature/143-denunciar-mensagem-no-grupo`
 
 - [x] **T1** · Criar motivos de denúncia de mensagem e ligar a fila da moderação a eles — R3, R7 · CA4 · AB#1169
-  - Pronto quando: a fila da CCD062 filtra a gravidade pelos códigos, o seed e as denúncias antigas usam códigos e
-    `community-admin.service.spec.ts` continua verde.
+  - Pronto quando: a fila da CCD062 filtra a gravidade pelos códigos e `community-admin.service.spec.ts` continua verde
+    (revisto em 02/12/2026: o seed e as denúncias antigas mantêm os motivos em texto, que continuam na gravidade).
 - [x] **T2** · Criar service de denúncia de mensagem com aviso aos administradores do grupo — R1, R4–R6 · CA1–CA3 · AB#1170
   - Pronto quando: `group-message-reports.service.spec.ts` cobre gravar, avisar, `null` sem descrição e os `409`/`422`.
 - [x] **T3** · Criar endpoint POST /groups/:id/messages/:messageId/reports — R1, R5 · CA1, CA2, CA6 · AB#1171
