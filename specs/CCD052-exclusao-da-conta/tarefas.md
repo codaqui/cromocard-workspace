@@ -10,11 +10,11 @@
 - [ ] **T1** · Criar validator e erro da confirmação de exclusão — R4, R7 · CA3 · AB#1285
   - Pronto quando: o schema aceita `password` ou `confirmation = "EXCLUIR"` e recusa os outros casos.
 - [ ] **T2** · Excluir a conta com confirmação e revogar todas as sessões — R1, R4, R5, R7 · CA1, CA3, CA7, CA8 · AB#1286
-  - Pronto quando: `users.service.spec.ts` cobre CA1 e CA3, e `users.spec.ts`/`auth.spec.ts` cobrem o `401`, a transação e o refresh recusado depois.
+  - Pronto quando: `account-deletion.service.spec.ts` cobre CA1 e CA3, e `tests/integration/account-deletion.spec.ts` cobre o `401`, a transação e o refresh recusado depois.
 - [ ] **T3** · Filtrar o dono excluído nas consultas públicas de perfil — R6 · CA5 · AB#1287
   - Pronto quando: anúncios e vendedores do dono excluído não aparecem nas consultas públicas num teste de integração (o `/profiles` da CCD049 ainda não está em `develop`).
 - [ ] **T4** · Criar endpoint POST /auth/restore — R9, R10 · CA6 · AB#1288
-  - Pronto quando: a rota aparece no `/docs` e `auth.service.spec.ts`/`auth.spec.ts` cobrem a reativação, o `401` e o `409`.
+  - Pronto quando: a rota aparece no `/docs` e `auth.service.spec.ts` e `tests/integration/account-deletion.spec.ts` cobrem a reativação, o `401` e o `409`.
 
 ## Frontend — `apps/cromocard-frontend`, branch `feature/1284-exclusao-da-conta`
 
