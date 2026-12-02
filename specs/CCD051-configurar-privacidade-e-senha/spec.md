@@ -1,6 +1,6 @@
 # CCD051 — Configurar Privacidade e Senha
 
-- **Status:** Aprovada
+- **Status:** Em implementação
 - **Fase:** MVP
 - **User story:** #1273 `CCD051 - Configurar Privacidade e Senha` (criada em 22/11/2026)
 - **Caso de uso:** [51-configurar-privacidade-e-senha.md](../../docs/Casos-De-Uso/51-configurar-privacidade-e-senha.md)
@@ -50,7 +50,7 @@
 
 ## Critérios de aceite
 
-- **CA1** (R2–R4) — **Dado** Gabriel com a coleção pública, **quando** desliga "Coleção pública" e salva, **então** `collections.is_public` passa a `false` e a tela confirma.
+- **CA1** (R2–R4) — **Dado** Gabriel com a coleção pública, **quando** desliga "Coleção pública" (grava na hora, sem salvar, L5), **então** `collections.is_public` passa a `false` e a tela confirma.
 - **CA2** (R5) — **Dado** a coleção de Gabriel privada, **quando** outra pessoa tenta ver os álbuns dele, **então** não os vê.
 - **CA3** (R6–R9) — **Dado** o modal "Alterar senha", **quando** Gabriel informa a senha atual certa e uma nova senha válida igual à confirmação, e seleciona "Alterar senha", **então** o hash é trocado, o modal fecha e aparece "Senha alterada" com "Use a senha nova no próximo login."; o login seguinte só funciona com a senha nova.
 - **CA4** (R10) — **Dado** uma senha atual errada, **quando** Gabriel seleciona "Alterar senha", **então** a senha não muda, a API recusa e o rótulo mostra "Senha atual • senha atual incorreta" em vermelho.
@@ -98,17 +98,17 @@
 
 | ID | Pergunta | Decisão | Onde foi registrada |
 |---|---|---|---|
-| L1 | O DBML tem duas colunas para a mesma coisa: `profiles.portfolio_privacy` (default `PUBLIC`) e `collections.is_public` (default `false`). Qual a chave "Coleção pública" grava? (proposta: uma só, com ajuste no DER e ADR) | Uma só, com ajuste no DER e ADR | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
-| L2 | O que a coleção privada esconde: álbuns e cartas no perfil público, a busca e o link de compartilhar ("o link de compartilhar funciona", só no Figma)? Isso muda a CCD012 | Esconde os álbuns e as cartas no perfil público e o link de compartilhar; o perfil continua na busca. Ajustar a CCD012 | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
-| L3 | Só no Figma: "Mostrar a cidade no perfil público". O DBML não tem coluna para isso. Faz sentido implementar? | Não, fora do MVP | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
-| L4 | Só no Figma: "Alterar e-mail" (aqui e em "Canais de aviso"). Nenhum caso de uso trata a troca de e-mail (nova confirmação, ADR-048). Faz sentido implementar? Em qual story? | Não nesta story; a troca de e-mail fica como futuro | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
-| L5 | A privacidade grava na hora da chave ou só em "Salvar Preferências" (o rodapé "Cancelar" / "Salvar Preferências" parece ser das preferências de aviso, CCD053)? | Grava na hora em que a chave muda; sai o "Salvar Preferências" da privacidade | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
-| L6 | Trocar a senha encerra as outras sessões (como a CCD006, FP 7) e manda e-mail avisando? | Encerra as outras sessões (revoga os refresh tokens); sem e-mail no MVP | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
-| L7 | Conta criada pelo Google, sem senha: o que "Alterar senha" faz? (a CCD006, FA 4, cria a senha pelo link) | Mostra "Conta vinculada ao Google" e não deixa alterar a senha | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
-| L8 | Só no Figma: "Alterada há 3 meses". O DBML não guarda a data da troca de senha. Faz sentido implementar (coluna nova)? | Não; sai do frame | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
-| L9 | Só no Figma: o medidor "Senha forte" no modal. O EA-003-01 trouxe o medidor só para o cadastro. Faz sentido aqui também (só visual)? | Sim, reaproveitando o medidor do cadastro | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
-| L10 | A nova senha pode ser igual à atual? | Não pode; responde 422 | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
-| L11 | O ator é Cliente: `SELLER` e `ADMIN` também usam esta página? (proposta: `CUSTOMER` e `SELLER`) | `CUSTOMER` e `SELLER` | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L1 | O DBML tem duas colunas para a mesma coisa: `profiles.portfolio_privacy` (default `PUBLIC`) e `collections.is_public` (default `false`). Qual a chave "Coleção pública" grava? (proposta: uma só, com ajuste no DER e ADR) | Uma só, com ajuste no DER e ADR | Decisão do PO (Felipe Consulim, 01/12/2026); `51`, Regras; ADR-097; DER (`collections.is_public`) |
+| L2 | O que a coleção privada esconde: álbuns e cartas no perfil público, a busca e o link de compartilhar ("o link de compartilhar funciona", só no Figma)? Isso muda a CCD012 | Esconde os álbuns e as cartas no perfil público e o link de compartilhar; o perfil continua na busca. Ajustar a CCD012 | Decisão do PO (Felipe Consulim, 01/12/2026); `51`, Regras; caso `12`, FA 3, pelo PR da CCD012 (#154) |
+| L3 | Só no Figma: "Mostrar a cidade no perfil público". O DBML não tem coluna para isso. Faz sentido implementar? | Não, fora do MVP | Decisão do PO (Felipe Consulim, 01/12/2026); `51`, Regras |
+| L4 | Só no Figma: "Alterar e-mail" (aqui e em "Canais de aviso"). Nenhum caso de uso trata a troca de e-mail (nova confirmação, ADR-048). Faz sentido implementar? Em qual story? | Não nesta story; a troca de e-mail fica como futuro | Decisão do PO (Felipe Consulim, 01/12/2026); `51`, Regras |
+| L5 | A privacidade grava na hora da chave ou só em "Salvar Preferências" (o rodapé "Cancelar" / "Salvar Preferências" parece ser das preferências de aviso, CCD053)? | Grava na hora em que a chave muda; sai o "Salvar Preferências" da privacidade | Decisão do PO (Felipe Consulim, 01/12/2026); `51`, Regras |
+| L6 | Trocar a senha encerra as outras sessões (como a CCD006, FP 7) e manda e-mail avisando? | Encerra as outras sessões (revoga os refresh tokens); sem e-mail no MVP | Decisão do PO (Felipe Consulim, 01/12/2026); `51`, Regras |
+| L7 | Conta criada pelo Google, sem senha: o que "Alterar senha" faz? (a CCD006, FA 4, cria a senha pelo link) | Mostra "Conta vinculada ao Google" e não deixa alterar a senha | Decisão do PO (Felipe Consulim, 01/12/2026); `51`, Regras |
+| L8 | Só no Figma: "Alterada há 3 meses". O DBML não guarda a data da troca de senha. Faz sentido implementar (coluna nova)? | Não; sai do frame | Decisão do PO (Felipe Consulim, 01/12/2026); `51`, Regras |
+| L9 | Só no Figma: o medidor "Senha forte" no modal. O EA-003-01 trouxe o medidor só para o cadastro. Faz sentido aqui também (só visual)? | Sim, reaproveitando o medidor do cadastro | Decisão do PO (Felipe Consulim, 01/12/2026); `51`, Regras |
+| L10 | A nova senha pode ser igual à atual? | Não pode; responde 422 | Decisão do PO (Felipe Consulim, 01/12/2026); `51`, Regras |
+| L11 | O ator é Cliente: `SELLER` e `ADMIN` também usam esta página? (proposta: `CUSTOMER` e `SELLER`) | `CUSTOMER` e `SELLER` | Decisão do PO (Felipe Consulim, 01/12/2026); `51`, Regras |
 
 ### Escolhas feitas no desenvolvimento (01/12/2026)
 
