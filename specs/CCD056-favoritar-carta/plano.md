@@ -52,11 +52,11 @@ FavoritesSummary = { cards: number; albums: number; groups: number; total: numbe
 
 | Método e caminho | Sucesso | Erros | Requisitos |
 |---|---|---|---|
-| `GET /api/v1/me/favorites/:type/:id` | `200` `{ data: FavoriteState }` | `400 VALIDATION_ERROR`, `401` | R5 |
-| `PUT /api/v1/me/favorites/:type/:id` | `200` `{ data: FavoriteState }` | `400 VALIDATION_ERROR`, `401`, `404 CARD_NOT_FOUND` | R1, R4, R7, R8 |
-| `DELETE /api/v1/me/favorites/:type/:id` | `204` | `400 VALIDATION_ERROR`, `401` | R6 |
-| `GET /api/v1/me/favorites/:type?q=&page=&pageSize=` | `200` `{ data: FavoriteCardItem[], meta }` | `400 VALIDATION_ERROR`, `401` | R9, R12, R14, R16 |
-| `GET /api/v1/me/favorites/summary` | `200` `{ data: FavoritesSummary }` | `401` | R13 |
+| `GET /api/v1/me/favorites/:type/:id` | `200` `{ data: FavoriteState }` | `400 VALIDATION_ERROR`, `401`, `403 FORBIDDEN` (administrador, L10) | R5, R17 |
+| `PUT /api/v1/me/favorites/:type/:id` | `200` `{ data: FavoriteState }` | `400 VALIDATION_ERROR`, `401`, `403 FORBIDDEN` (administrador, L10), `404 CARD_NOT_FOUND` | R1, R4, R7, R8, R17 |
+| `DELETE /api/v1/me/favorites/:type/:id` | `204` | `400 VALIDATION_ERROR`, `401`, `403 FORBIDDEN` (administrador, L10) | R6, R17 |
+| `GET /api/v1/me/favorites/:type?q=&page=&pageSize=` | `200` `{ data: FavoriteCardItem[], meta }` | `400 VALIDATION_ERROR`, `401`, `403 FORBIDDEN` (administrador, L10) | R9, R12, R14, R16, R17 |
+| `GET /api/v1/me/favorites/summary` | `200` `{ data: FavoritesSummary }` | `401`, `403 FORBIDDEN` (administrador, L10) | R13, R17 |
 
 ## Backend — `apps/cromocard-backend`
 
