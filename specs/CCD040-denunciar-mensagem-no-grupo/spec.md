@@ -1,4 +1,4 @@
-| R8 | Depois de registrar, a tela mostra o aviso "Denúncia enviada" | Mensagem | `40`, FP 7 (L6) || R7 | A denúncia entra na fila de mensagens denunciadas da moderação da plataforma (CCD062), sem aviso extra à moderação | Regra | `40`, FP 6; `62`, FP 10–11 (L7) || R4 | O motivo é obrigatório (um só); a descrição tem até 500 caracteres e é obrigatória no `OTHER` | Campo | `40`, FP 4; DBML `reports` (L2) || R3 | A opção abre o formulário com os motivos do Figma, gravados como código em inglês: `SCAM_OR_OFF_PLATFORM_PAYMENT` (golpe ou pagamento fora da plataforma), `SPAM` (spam ou divulgação repetida), `HARASSMENT_OR_HATE` (ofensa, assédio ou discurso de ódio), `COUNTERFEIT_CARD` (carta falsificada ou réplica) e `OTHER` (outro motivo) | Tela | `40`, FP 3 (L1) |# CCD040 — Denunciar Mensagem no Grupo
+# CCD040 — Denunciar Mensagem no Grupo
 
 - **Status:** Em implementação (backend; o frontend espera o da CCD039)
 - **Fase:** MVP
@@ -35,12 +35,12 @@
 |---|---|---|---|
 | R1 | Denunciar exige login e ser membro do grupo da mensagem: sem token, `401`; quem não é membro, `403` | Permissão | `40`, Pré-condições; ADR-005, item 4; ADR-011 |
 | R2 | O menu de ações de cada mensagem do grupo tem a opção "Denunciar Mensagem" | Ação | `40`, FP 1–2 |
-| R3 | A opção abre o formulário de denúncia com os motivos spam, conteúdo ofensivo, golpe, assédio e outro | Tela | `40`, FP 3 (L1) |
-| R4 | O motivo é obrigatório (um só) e a descrição é opcional, com até 500 caracteres | Campo | `40`, FP 4; DBML `reports.reason` (obrigatório), `reports.description` (`varchar(500)`) |
+| R3 | A opção abre o formulário com os motivos do Figma, gravados como código em inglês: `SCAM_OR_OFF_PLATFORM_PAYMENT` (golpe ou pagamento fora da plataforma), `SPAM` (spam ou divulgação repetida), `HARASSMENT_OR_HATE` (ofensa, assédio ou discurso de ódio), `COUNTERFEIT_CARD` (carta falsificada ou réplica) e `OTHER` (outro motivo) | Tela | `40`, FP 3 (L1) |
+| R4 | O motivo é obrigatório (um só); a descrição tem até 500 caracteres e é obrigatória no `OTHER` | Campo | `40`, FP 4; DBML `reports` (L2) |
 | R5 | Confirmar grava a denúncia em `reports` com `target_type = GROUP_MESSAGE`, `group_message_id`, `reporter_id`, `reason`, `description` e `status = PENDING` | Ação | `40`, FP 5–6; DBML `reports`; ADR-032 |
 | R6 | Ao registrar, os administradores do grupo (`group_members.role = ADMIN`) recebem um aviso em `notifications` | Regra | `40`, FP 6; DBML `notifications` |
-| R7 | A denúncia entra na fila de mensagens denunciadas da moderação da plataforma (CCD062), e a moderação é avisada | Regra | `40`, FP 6; `62`, FP 10–11 (L7) |
-| R8 | Depois de registrar, a tela confirma que a denúncia foi registrada com sucesso | Mensagem | `40`, FP 7 (L6) |
+| R7 | A denúncia entra na fila de mensagens denunciadas da moderação da plataforma (CCD062), sem aviso extra à moderação | Regra | `40`, FP 6; `62`, FP 10–11 (L7) |
+| R8 | Depois de registrar, a tela mostra o aviso "Denúncia enviada" | Mensagem | `40`, FP 7 (L6) |
 | R9 | Cancelar antes de confirmar fecha o formulário, volta à tela do grupo e não grava nada | Ação | `40`, FA 1–2 |
 | R10 | Cada tela desta user story fica igual ao seu frame do Figma (seção **Telas (Figma)**): layout, medidas, espaçamentos, cores, tipografia, ícones, imagens, textos e estados | Fidelidade | Figma (`675-14942`, `675-16922`); ADR-060, itens 1 e 5; `CLAUDE.md`, Figma |
 | R11 | O membro não denuncia a própria mensagem (`422 CANNOT_REPORT_OWN_MESSAGE`) nem a mesma mensagem duas vezes (`409 ALREADY_REPORTED`); vários membros denunciam a mesma mensagem | Regra | `40`, FA 3–4 (L8) |

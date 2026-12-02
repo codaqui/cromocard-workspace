@@ -1,4 +1,4 @@
-| R15 | A página de administração mostra o total de membros e de administradores e a data de criação (`groups.created_at`), as solicitações de entrada com "Aprovar" e "Recusar" e a lista paginada de membros, com busca por nome ou @, função, data de entrada e "Remover" | Tela | `43`, FP 5 (L16, L18) || R14 | O administrador fixa e desafixa a mensagem importante do grupo: uma fixada por grupo (fixar outra desafixa a anterior), guardando quem fixou e quando (`group_messages.pinned`, `pinned_by_id`, `pinned_at`) | Ação | `user-stories.md`, seção 4; `43`, FA 5–6; DBML `group_messages` (L15) || R11 | O administrador muda a função de um membro: promove a administrador (`ADMIN`) ou rebaixa a membro (`MEMBER`), desde que o grupo continue com pelo menos um `ADMIN` | Ação | `43`, FP 5 e FA 3–4 (L8, L13) || R10 | O administrador remove um membro: a linha de `group_members` recebe `deleted_at`; o criador não é removido, e o grupo sempre mantém pelo menos um `ADMIN` | Ação | `43`, FP 5 e FA 3–4; ADR-015, item 1 (L9, L12) |# CCD043 — Criar e Administrar Grupo
+# CCD043 — Criar e Administrar Grupo
 
 - **Status:** Em implementação (backend; o frontend espera o da CCD039)
 - **Fase:** MVP
@@ -42,12 +42,12 @@
 | R7 | Sem nome ou sem tipo de acesso, a tela mostra as mensagens de validação e não cria o grupo até a correção | Mensagem | `43`, FA 1 |
 | R8 | Confirmar cria o grupo (`creator_id` = quem criou, `status = ACTIVE`), grava o criador em `group_members` com `role = ADMIN` e abre a tela do grupo criado | Ação | `43`, FP 3–4; DBML `groups`, `group_members` |
 | R9 | O administrador vê as solicitações de entrada pendentes e aprova ou recusa cada uma: grava `status` (`APPROVED` ou `REJECTED`), `reviewed_by_id` e `reviewed_at`; aprovar torna o solicitante membro (`MEMBER`), restaurando a linha se ele já foi membro | Ação | `43`, FP 5; DBML `group_join_requests`; ADR-015, item 7 |
-| R10 | O administrador remove um membro: a linha de `group_members` recebe `deleted_at` | Ação | `43`, FP 5; ADR-015, item 1 (L12) |
-| R11 | O administrador promove um membro a administrador (`role = ADMIN`) | Ação | `43`, FP 5 (L13) |
+| R10 | O administrador remove um membro: a linha de `group_members` recebe `deleted_at`; o criador não é removido, e o grupo sempre mantém pelo menos um `ADMIN` | Ação | `43`, FP 5 e FA 3–4; ADR-015, item 1 (L9, L12) |
+| R11 | O administrador muda a função de um membro: promove a administrador (`ADMIN`) ou rebaixa a membro (`MEMBER`), desde que o grupo continue com pelo menos um `ADMIN` | Ação | `43`, FP 5 e FA 3–4 (L8, L13) |
 | R12 | O administrador edita as informações do grupo: nome, descrição, capa e tipo de acesso, com as mesmas validações da criação | Ação | `43`, FP 5 (L14) |
 | R13 | O administrador exclui o grupo depois de confirmar: `groups.deleted_at` é preenchido e o grupo some para todos | Ação | `43`, FP 5 e FA 2; ADR-015, itens 1 e 6; `62`, FP 8 (L21) |
-| R14 | O administrador fixa e desafixa mensagens importantes do grupo (`group_messages.pinned`) | Ação | `user-stories.md`, seção 4, "Criar e Administrar Grupo"; DBML `group_messages.pinned` (L15) |
-| R15 | As opções de administração ficam na página de administração do grupo: solicitações de entrada com "Aprovar" e "Recusar" e a lista de membros com função, data de entrada e "Remover" | Tela | `43`, FP 5 |
+| R14 | O administrador fixa e desafixa a mensagem importante do grupo: uma fixada por grupo (fixar outra desafixa a anterior), guardando quem fixou e quando (`group_messages.pinned`, `pinned_by_id`, `pinned_at`) | Ação | `user-stories.md`, seção 4; `43`, FA 5–6; DBML `group_messages` (L15) |
+| R15 | A página de administração mostra o total de membros e de administradores e a data de criação (`groups.created_at`), as solicitações de entrada com "Aprovar" e "Recusar" e a lista paginada de membros, com busca por nome ou @, função, data de entrada e "Remover" | Tela | `43`, FP 5 (L16, L18) |
 | R16 | Cada tela desta user story fica igual ao seu frame do Figma (seção **Telas (Figma)**): layout, medidas, espaçamentos, cores, tipografia, ícones, imagens, textos e estados | Fidelidade | Figma (`417-2581`, `675-16465`, `417-2915`); ADR-060, itens 1 e 5; `CLAUDE.md`, Figma |
 | R17 | O solicitante recebe uma notificação quando a solicitação é aprovada ou recusada, e o membro, quando é removido | Regra | `43`, FP 6 (L19) |
 | R18 | Criar, editar e excluir o grupo mostram o aviso de sucesso no padrão do app | Mensagem | `43`, FP 4 (L20) |

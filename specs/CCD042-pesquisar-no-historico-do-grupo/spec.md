@@ -1,4 +1,4 @@
-| R7 | Selecionar um resultado (ou navegar com "↑" e "↓", "Resultado 1 de 12") carrega as mensagens ao redor, rola até a mensagem e a destaca; o "✕" fecha o painel e tira o destaque | Ação | `42`, FP 5–8 (L4, L7, L10) || R6 | Cada resultado mostra o trecho com o termo destacado, a data, o autor e o selo "Mensagem fixada" quando for o caso; a lista mostra o total e é paginada por cursor | Tela | `42`, FP 4 (L5, L8) || R4 | A busca procura no texto das mensagens do grupo, sem diferenciar maiúsculas nem acentos | Regra | `42`, FP 3; DBML `group_messages.content` (L1, L6) || R3 | Campo para digitar o termo de busca, a partir de 2 caracteres, e o filtro por autor | Campo | `42`, FP 2 (L3, L6) |# CCD042 — Pesquisar no Histórico do Grupo
+# CCD042 — Pesquisar no Histórico do Grupo
 
 - **Status:** Em implementação (backend; o frontend espera o da CCD039)
 - **Fase:** MVP
@@ -35,11 +35,11 @@
 |---|---|---|---|
 | R1 | Pesquisar exige login e ser membro do grupo: sem token, `401`; quem não é membro, `403` | Permissão | `42`, Pré-condições; ADR-005, item 4; ADR-011 |
 | R2 | A tela do grupo tem a opção "Pesquisar", que abre a busca no grupo | Ação | `42`, FP 1 |
-| R3 | Campo para digitar o termo de busca | Campo | `42`, FP 2 (L6) |
-| R4 | A busca procura no histórico do grupo: no texto das mensagens, no nome das cartas compartilhadas e nos anúncios compartilhados | Regra | `42`, FP 3; DBML `group_messages.content`, `card_id` → `cards.name`, `listing_id` (L1) |
+| R3 | Campo para digitar o termo de busca, a partir de 2 caracteres, e o filtro por autor | Campo | `42`, FP 2 (L3, L6) |
+| R4 | A busca procura no texto das mensagens do grupo, sem diferenciar maiúsculas nem acentos | Regra | `42`, FP 3; DBML `group_messages.content` (L1, L6) |
 | R5 | A busca só considera mensagens não excluídas, inclusive as removidas pela moderação | Regra | ADR-015, itens 5 e 6; `62`, FP 13 |
-| R6 | Cada resultado mostra o trecho com o termo destacado, a data e o autor da mensagem | Tela | `42`, FP 4 |
-| R7 | Selecionar um resultado rola a conversa até a mensagem, no contexto, e a destaca | Ação | `42`, FP 5–6 (L7) |
+| R6 | Cada resultado mostra o trecho com o termo destacado, a data, o autor e o selo "Mensagem fixada" quando for o caso; a lista mostra o total e é paginada por cursor | Tela | `42`, FP 4 (L5, L8) |
+| R7 | Selecionar um resultado (ou navegar com "↑" e "↓", "Resultado 1 de 12") carrega as mensagens ao redor, rola até a mensagem e a destaca; o "✕" fecha o painel e tira o destaque | Ação | `42`, FP 5–8 (L4, L7, L10) |
 | R8 | Sem resultado, a tela informa que nenhum conteúdo correspondente foi encontrado no histórico do grupo | Estado | `42`, FA 1 |
 | R9 | Cada tela desta user story fica igual ao seu frame do Figma (seção **Telas (Figma)**): layout, medidas, espaçamentos, cores, tipografia, ícones, imagens, textos e estados | Fidelidade | Figma (`675-14484`); ADR-060, itens 1 e 5; `CLAUDE.md`, Figma |
 

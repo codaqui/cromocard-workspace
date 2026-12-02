@@ -1,4 +1,4 @@
-| R9 | O envio com telefone, contato por aplicativo de mensagem (WhatsApp, "zap", Telegram) ou pagamento fora da plataforma (Pix, transferência, "por fora") é bloqueado com `MESSAGE_BLOCKED`, e a tela informa a violação | Regra | `44`, FA 2 (L2) || ~~R7~~ | removido com o R6 (L1) | — | — || ~~R6~~ | removido: só texto no MVP; imagens, cartas, anúncios e enquetes ficam para story própria (L1) | — | — |# CCD044 — Interagir no Chat do Grupo
+# CCD044 — Interagir no Chat do Grupo
 
 - **Status:** Em implementação (backend; o frontend espera o da CCD039)
 - **Fase:** MVP
@@ -41,7 +41,7 @@
 | R6 | Pelos ícones de ação do chat, o membro compartilha imagens, cartas da coleção e anúncios do marketplace e cria enquetes | Ação | `44`, FP 5; DBML `group_messages.content_type`, `card_id`, `listing_id`, `attachment_url`; `polls`, `poll_options` (L1) |
 | R7 | Cada tipo aparece formatado na conversa: preview de carta, card de anúncio e enquete | Tela | `44`, FP 6; DBML `message_content_type` (L1) |
 | R8 | Se o grupo tem mensagem fixada, o topo do chat mostra o indicador de mensagem fixada | Estado | `44`, FA 1; DBML `group_messages.pinned` |
-| R9 | Conteúdo que viola as regras do grupo é bloqueado e a tela informa a violação | Regra | `44`, FA 2 (L2) |
+| R9 | O envio com telefone, contato por aplicativo de mensagem (WhatsApp, "zap", Telegram) ou pagamento fora da plataforma (Pix, transferência, "por fora") é bloqueado com `MESSAGE_BLOCKED`, e a tela informa a violação | Regra | `44`, FA 2 (L2) || ~~R7~~ | removido com o R6 (L1) | — | — || ~~R6~~ | removido: só texto no MVP; imagens, cartas, anúncios e enquetes ficam para story própria (L1) | — | — |
 | R10 | No grupo suspenso, os membros só leem: o envio é recusado. O grupo excluído some para todos | Regra | `62`, FP 8; ADR-015, item 6 |
 | R11 | Mensagens excluídas (inclusive as removidas pela moderação) não aparecem no histórico nem chegam em tempo real | Regra | ADR-015, item 5; `62`, FP 13 |
 | R12 | Cada tela desta user story fica igual ao seu frame do Figma (seção **Telas (Figma)**): layout, medidas, espaçamentos, cores, tipografia, ícones, imagens, textos e estados | Fidelidade | Figma (`675-14037`); ADR-060, itens 1 e 5; `CLAUDE.md`, Figma |
