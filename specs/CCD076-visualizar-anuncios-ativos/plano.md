@@ -1,89 +1,142 @@
 # Plano — CCD076 Visualizar Anúncios Ativos
 
-> Plano feito com a spec em Rascunho, a pedido do Daniel (22/11/2026): revisar depois que o PO decidir as lacunas.
-
-> **Fase MVP** desde 22/11/2026 (ADR-069).
-
-- **Spec:** [spec.md](spec.md), em Rascunho (lacunas L1–L6 pendentes)
-- **Repositórios:** backend · frontend (lidos da branch `feature/336-remove-tipo-categoria` dos dois apps)
-- **Data:** 2026-11-22 · **Autor:** Daniel Andrade
+- **Spec:** [spec.md](spec.md), aprovada em 2026-11-29
+- **Repositórios:** backend (lido de `origin/develop`, `cd4f870`) · frontend (lido de `origin/develop`, `eae0d71`)
+- **Data:** 2026-11-29 · **Autor:** Felipe Consulim (revisão do plano do Daniel, de 22/11/2026, com as decisões do PO)
 
 ## Solução
 
-O usuário logado abre a seção "Anúncios Ativos" e vê os próprios anúncios `ACTIVE` e não excluídos, por
-`GET /api/v1/me/listings?status=ACTIVE`. A lista é um componente (`ActiveListingsTable`) com a carta, a condição, o preço e
-o estoque; onde ele fica (seção do Dashboard, aba "Ativos" de "Meus Anúncios" ou indicador da Visão geral) depende da L2 e
-da L3. Sem anúncios ativos, mostra "Não existem anúncios ativos no momento.".
+O vendedor abre "Meus Anúncios" (`/vendedor/anuncios`) pelo menu ou pelo indicador "Anúncios Ativos" da Visão geral. A
+tela chama `GET /api/v1/me/listings` com a aba (`status`), a busca (`q`), a ordenação (`sort`) e a página, e mostra os
+cartões e as abas com os totais de `meta.counts`. O backend lê `listings` do próprio vendedor, calcula "Esgotado" como
+`ACTIVE` com `available_quantity = 0` e não muda o banco. A aba "Ativos" é a desta story; as outras abas usam o mesmo
+endpoint, e os botões de ação de cada linha entram com a CCD085.
 
 ## Dependências
 
-- **CCD097** (ADR-054): tabela `listings` no banco; **CCD084**: `card_conditions` e a criação de anúncios.
-- **CCD085–CCD088**: a tela "Meus Anúncios" (`675-1452`), se a L3 decidir que esta lista é a aba "Ativos" dela.
-- **CCD092 / CCD093**: a Visão geral do vendedor (`492-2007`), dona do indicador "Anúncios Ativos".
+- **CCD084** (implementada): `listings`, `listing_photos`, `card_conditions` e o domínio `seller-listings`, com o router
+  `/me/listings` já protegido por `authenticate` + `authorize('SELLER')`.
+- **CCD108** (em implementação): a Visão geral do vendedor (`SellerOverviewPage`), onde entra o indicador "Anúncios
+  Ativos".
+- **CCD085**: reaproveita este endpoint e esta tela. O contrato abaixo é o do plano da CCD085, só com os campos que a
+  CCD076 usa; a CCD085 acrescenta `coverUrl` e `updatedAt` quando precisar.
 
 ## Dados
 
 | Tabela | Já no `schema.prisma`? | Migration | Observação |
 |---|---|---|---|
-| `listings` | da CCD097 | — | `seller_id`, `status = ACTIVE`, `deleted_at` nulo, `price`, `available_quantity`, `created_at` (R3, R4) |
-| `cards` · `card_conditions` | sim · da CCD084 | — | `name`, `front_image_url`; `name` (R4) |
+| `listings` | sim | — | `seller_id`, `status`, `available_quantity`, `price`, `created_at`, `deleted_at` (R3, R7, R8, R10) |
+| `cards` · `albums` · `card_conditions` | sim | — | `cards.name`, `front_image_url`; `albums.title` (coleção, nula na carta avulsa); `card_conditions.name` (R4, R9) |
+
+Nenhuma migration. O único índice de `listings` é `(card_id, status, price)`; a consulta por vendedor usa a FK
+`seller_id`, e o volume do MVP não pede índice novo.
 
 ## Regras
 
-- **Dono** (R3): sempre `seller_id = usuário do token` (depende da L1: os anúncios do próprio usuário).
-- **Ativo** (R3): `status = ACTIVE` e `deleted_at` nulo, com qualquer `available_quantity`; se o esgotado sai da lista
-  depende da L5.
-- **Ordem**: mais recentes primeiro (`created_at` decrescente), 20 por página (ADR-011). Busca, ordenação escolhida,
-  "Visitas" e "+6 esta semana" ficam fora até a L6 e a L5.
+- **Dono** (R3): sempre `seller_id` = usuário do token e `deleted_at` nulo; anúncio de outro vendedor nunca aparece.
+- **Abas** (R8):
+
+  | `status` | Filtro |
+  |---|---|
+  | `ACTIVE` | `status = ACTIVE` e `available_quantity > 0` |
+  | `PAUSED` | `status = PAUSED` |
+  | `SOLD_OUT` | `status = ACTIVE` e `available_quantity = 0` |
+  | sem `status` (Todos) | `status` em `ACTIVE` ou `PAUSED` |
+
+  `CLOSED` não aparece em nenhuma aba.
+- **Contagens** (R7, R8): `meta.counts` traz `active`, `paused`, `soldOut` e `activeThisWeek` (ativos com `created_at`
+  nos últimos 7 dias), sempre do vendedor inteiro, sem a busca. "Todos" = `active + paused + soldOut`.
+- **Busca** (R9): `q` (até 100 caracteres) filtra por `cards.name` ou `albums.title`, sem diferenciar maiúsculas
+  (`contains`, `mode: 'insensitive'`).
+- **Ordenação** (R10): `-createdAt` (padrão, "Mais recentes"), `price` ("Menor preço"), `-price` ("Maior preço"); o
+  desempate é sempre `id`.
+- **Paginação** (R4): 20 por página (ADR-011), com `paginationQuerySchema`.
 
 ## Contrato da API
 
-### `GET /api/v1/me/listings` — R1, R3, R4
+### `GET /api/v1/me/listings` — R1, R3, R4, R7–R10
 
-- **Acesso:** `authenticate`
-- **Entrada:** `status=ACTIVE` (único valor nesta story), `page`, `pageSize`
+- **Acesso:** `authenticate` + `authorize('SELLER')` (router existente)
+- **Entrada (query):** `status` (`ACTIVE` | `PAUSED` | `SOLD_OUT`, opcional), `q` (opcional), `sort` (`-createdAt` |
+  `price` | `-price`, padrão `-createdAt`), `page`, `pageSize`
 - **Sucesso:** `200`
 
   ```json
-  { "data": [{ "id": "uuid", "price": "1750.00", "availableQuantity": 2, "status": "ACTIVE", "createdAt": "…",
-    "card": { "id": "uuid", "name": "Lionel Messi", "frontImageUrl": "https://…" }, "condition": { "name": "Bom" } }],
-    "meta": { "page": 1, "pageSize": 20, "total": 3 } }
+  {
+    "data": [{
+      "id": "uuid",
+      "card": { "id": "uuid", "name": "Charizard VMAX Shiny", "frontImageUrl": "https://…", "album": { "title": "Destinos Brilhantes" } },
+      "condition": { "id": "uuid", "name": "Mint" },
+      "price": "1850.00",
+      "availableQuantity": 1,
+      "status": "ACTIVE",
+      "soldOut": false,
+      "createdAt": "2026-11-29T12:00:00.000Z"
+    }],
+    "meta": {
+      "page": 1, "pageSize": 20, "total": 86, "totalPages": 5,
+      "counts": { "active": 86, "paused": 14, "soldOut": 3, "activeThisWeek": 6 }
+    }
+  }
   ```
 
-- **Erros:** `400 VALIDATION_ERROR` (status ou paginação inválidos), `401` — R1
+  `card.album` é `null` na carta avulsa.
+- **Erros:** `400 VALIDATION_ERROR` (`status`, `sort` ou paginação inválidos) · `401 UNAUTHORIZED` sem token · `403 FORBIDDEN`
+  para quem não é `SELLER` — R1
 
 ## Backend — `apps/cromocard-backend`
 
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `src/domains/marketplace/listings/my-listings.validator.ts` | `status`, paginação | R3 |
-| `listings.repository.ts` (CCD079) | `listBySeller(sellerId, status, page)` com carta e condição | R3, R4 |
-| `my-listings.service.ts` + `.spec.ts` | só do usuário, só ativos | R3, R4 |
-| `my-listings.controller.ts` · `.routes.ts` · `.swagger.ts` | rota em `/me/listings` | R1 |
+| `src/domains/marketplace/listings/seller-listings.validator.ts` | `listSellerListingsQuerySchema` (`status`, `q`, `sort` + `paginationQuerySchema`) | R4, R8–R10 |
+| `seller-listings.repository.ts` | `sellerListingSelect` (carta com `frontImageUrl` e `album.title`, condição, `createdAt`); `findPageBySeller(sellerId, filter, query)` e `countBySeller(sellerId, since)` no `SellerListingsRepository` | R3, R4, R7–R10 |
+| `seller-listings.tabs.ts` · `seller-listings.service.ts` + `seller-listings.list.spec.ts` | `filterForTab` e `isSoldOut`; `list(sellerId, query)`: filtro por aba, `soldOut` calculado, `meta` com `counts` | R3, R4, R7, R8 |
+| `seller-listings.controller.ts` | `list` com `okWithMeta` | R1, R4 |
+| `seller-listings.routes.ts` | `router.get('/', controller.list)` | R1 |
+| `seller-listings.swagger.ts` | `GET /me/listings` com a query, a resposta e os erros | R1, R4 |
+| `tests/integration/marketplace/seller-listings-list.spec.ts` | casos do `GET` | CA1–CA4, CA8–CA10 |
 
 ## Frontend — `apps/cromocard-frontend`
 
 | Arquivo | O que muda | Requisitos |
 |---|---|---|
-| `src/features/marketplace/listings/my-listings.{types,api,queries}.ts` | contrato e query | R3, R4 |
-| `components/ActiveListingsTable/` | colunas Carta, Condição, Preço, Estoque e Status do frame `675-1452`, com o cartão "Anúncios ativos"; `EmptyState` "Não existem anúncios ativos no momento.", `LoadingState`, `ErrorState` | R4–R6 |
-| tela escolhida na L2/L3 | monta a seção "Anúncios Ativos"; o indicador do frame `492-2007` mostra o total (`meta.total`) | R2, R6 |
+| `src/routes/paths.ts` | `paths.seller.listings: '/vendedor/anuncios'` | R2 |
+| `src/features/marketplace/listings/listings.types.ts` | `SellerListing`, `SellerListingsParams`, `SellerListingsMeta` (`counts`) | R4, R7, R8 |
+| `listings.labels.ts` | rótulos das abas, dos status ("Ativo", "Pausado", "Esgotado"), da ordenação e o vazio "Não existem anúncios ativos no momento." | R5, R8, R10 |
+| `listings.api.ts` · `listings.queries.ts` | `listMine(params)` e `listingsKeys.mine(params)` / `useSellerListings` | R3, R4 |
+| `components/SellerListingsSummary/` | os três cartões (`KpiCard`) com "+N esta semana", "Fora do marketplace" e "Sem estoque" | R7 |
+| `components/SellerListingsTable/` | `DataTable` com Carta (imagem, nome e coleção), Condição, Preço (`formatReais`), Estoque e Status (`Badge`); `LoadingState`, `ErrorState` e `EmptyState` | R4, R5 |
+| `pages/MyListingsPage/` | cabeçalho (selo "VENDEDOR • N ativos • N pausados", título, descrição, `CreateListingTrigger` da CCD084), cartões, `Tabs` com totais, `SearchBar`, `Select` de ordenação, tabela, "Mostrando N de T anúncios" e `Pagination`; aba "Ativos" ao abrir pelo indicador | R2, R4, R6–R10 |
+| `listings.routes.ts` (novo) · `marketplace.routes.ts` | rota lazy `paths.seller.listings` em `sellerRoutes` | R2 |
+| `src/app/layouts/SiteShell/siteMenu.ts` | item "Meus anúncios" (ícone do frame) no grupo Vendedor | R2 |
+| `components/ActiveListingsIndicator/` + `SellerOverviewPage` | indicador "Anúncios Ativos" ("N cartas", "N pausados • N esgotados"), com `useSellerListings({ status: 'ACTIVE', pageSize: 1 })`, levando a `/vendedor/anuncios?aba=ativos` | R2, R11 |
 
-- **Rotas:** a da tela escolhida na L2, com `RequireAuth`.
-- **Componentes reaproveitados:** `DataTable`, `Badge`, `KpiCard`, `Pagination`, `EmptyState`, `LoadingState`, `ErrorState`.
+- **Rotas:** `/vendedor/anuncios` entra em `sellerRoutes`, que já ficam atrás do guard do papel `SELLER`. A aba fica na URL (`?aba=ativos`), para o indicador abrir direto na aba "Ativos"; a busca, a ordenação e a página
+  ficam no estado da página, como na lista de usuários.
+- **Componentes reaproveitados:** `KpiCard`, `Tabs`, `SearchBar`, `Select`, `DataTable`, `Badge`, `Pagination`,
+  `EmptyState`, `LoadingState`, `ErrorState` e o `CreateListingTrigger` da CCD084.
+- **Diferenças aceitas** (spec, Telas): sem "Visitas", sem "Exportar CSV" e sem a coluna "Ações", que entra com a CCD085.
 
 ## Testes
 
 | Critério | O que o teste verifica | Onde |
 |---|---|---|
-| CA1 | 3 ativos, sem o pausado e o excluído | `my-listings.service.spec.ts` · `tests/integration/my-listings.spec.ts` |
-| CA2 | anúncios de outros não aparecem | integração |
-| CA3 | lista vazia com a mensagem | `ActiveListingsTable.spec.tsx` |
-| CA4 | `401` sem token | integração |
-| CA5 | carregando e erro, sem a mensagem de vazio | `ActiveListingsTable.spec.tsx` |
-| CA6, CA7 | print em 1280 px igual aos frames `675-1452` e `492-2007`; sem quebra em 375/768/1024 px | validação no navegador do `/cromocard-desenvolver` (ADR-060, item 5) |
+| CA1 | 3 ativos com estoque; ficam fora o esgotado, o pausado e o excluído | `seller-listings.list.spec.ts` · integração |
+| CA2 | anúncios de outro vendedor não aparecem nem entram nas contagens | integração |
+| CA3 | aba "Ativos" vazia mostra "Não existem anúncios ativos no momento." | `SellerListingsTable.spec.tsx` |
+| CA4 | `401` sem token e `403` com `CUSTOMER` | integração |
+| CA5 | carregando e erro não mostram o vazio | `SellerListingsTable.spec.tsx` |
+| CA6, CA7 | print em 1280 px igual a `675-1452` e ao indicador de `492-2007`; 375, 768 e 1024 px sem quebra | validação no navegador (`/cromocard-desenvolver`, fases 6 e 7) |
+| CA8 | cartões 2 (+1 esta semana), 1, 1 e abas "Todos (4)", "Ativos (2)", "Pausados (1)", "Esgotados (1)" | `seller-listings.list.spec.ts` · integração · `MyListingsPage.spec.tsx` |
+| CA9 | busca "chari" deixa só o Charizard, também pelo título do álbum | integração · `MyListingsPage.spec.tsx` (parâmetro `q`) |
+| CA10 | "Menor preço" ordena do menor para o maior | integração · `MyListingsPage.spec.tsx` (parâmetro `sort`) |
+| CA11 | indicador e item do menu abrem "Meus Anúncios", com o item destacado | `ActiveListingsIndicator.spec.tsx` · `SiteShell.spec.tsx` |
 
 ## Decisões técnicas
 
-- O recurso fica em `/me/listings`, separado do `/listings` público da CCD079, porque o filtro pelo dono vem do token e
-  não de um parâmetro.
+- As contagens vêm em `meta.counts` do mesmo `GET`, sem endpoint de resumo: a tela e o indicador fazem uma chamada só, e
+  o formato segue o plano da CCD085.
+- "Esgotado" é calculado (`soldOut`) e filtrado como `ACTIVE` + `available_quantity = 0`, sem enum novo (spec, L5).
+- Só a aba fica na URL, para o indicador da Visão geral abrir em "Ativos"; a busca, a ordenação e a página ficam no estado da página, como em `useUsersListFilters`.
+
+Nenhuma decisão de arquitetura nova: não há ADR a propor.

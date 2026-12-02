@@ -453,6 +453,7 @@ model {
         - id: UUID
         - favorito: Boolean
         - progressoPercentual: Decimal
+        - mostrarFaltantesNoLink: Boolean
         - dataInicio: DateTime
       """
       metodos """
@@ -766,6 +767,7 @@ model {
         - enviadoEm: DateTime
         - entregueEm: DateTime
         - liberadoEm: DateTime
+        - falhaRepasseEm: DateTime
       """
       metodos """
         + calcularTotal()

@@ -51,8 +51,8 @@
 | Visualizar Fotos | Como Cliente preciso visualizar fotos da carta para verificar visualmente o item antes da compra. |
 | Ampliar Carta | Como Cliente preciso ampliar as imagens da carta para analisar seus detalhes e estado de conservação.** |
 | Visualizar Histórico de Preços | Como Cliente preciso visualizar o histórico de preços para acompanhar a variação do valor da carta. |
-| Visualizar Anúncios Ativos | Como Cliente preciso visualizar meus anúncios ativos para acompanhar os itens que estão atualmente disponíveis para venda. |
-| Visualizar Pedidos | Como Cliente preciso visualizar meus pedidos para acompanhar as compras e vendas realizadas na plataforma. |
+| Visualizar Anúncios Ativos | Como Vendedor preciso visualizar meus anúncios ativos para acompanhar os itens que estão atualmente disponíveis para venda. |
+| Visualizar Pedidos | Como Cliente preciso visualizar meus pedidos para acompanhar as compras realizadas na plataforma. |
 | Confirmar Entrega e Liberar Pagamento | Como Cliente quero que o pagamento só seja liberado ao vendedor depois que a carta for entregue para comprar com segurança. |
 | Escanear Carta por Imagem | Como Cliente preciso escanear uma carta por imagem para identificar o item de forma automática.** |
 | Escanear Código | Como Cliente preciso escanear o código de uma carta para localizar suas informações de forma rápida.** |
@@ -108,11 +108,11 @@
 
 | User Story | Narrativa |
 |---|---|
-| Editar Dados do Perfil | Como Cliente preciso editar minhas informações, alterar minha foto (avatar) e gerenciar meus endereços cadastrados. |
+| Editar Dados do Perfil | Como Cliente ou Vendedor preciso editar minhas informações, alterar minha foto (avatar) e gerenciar meus endereços cadastrados. |
 | Exibir Vitrine de Conquistas | Como Cliente preciso que as medalhas/badges que eu ganhei (ex: "Colecionador Veterano") fiquem em destaque na página pública do meu perfil. |
 | Denunciar Perfil | Como Cliente preciso poder reportar um perfil inteiro na plataforma caso suspeite que seja um bot ou golpista. |
 | Configurar Privacidade e Senha | Como Cliente preciso alterar minha senha e configurar as opções de privacidade do meu portfólio (público/privado). |
-| Exclusão da Conta | Como Cliente preciso poder solicitar a exclusão definitiva da minha conta e dados da plataforma. |
+| Exclusão da Conta | Como Cliente preciso poder excluir a minha conta, que some da plataforma e pode ser reativada depois, para deixar de usar o CromoCard. |
 | Compartilhar Conquista Externa | Como Cliente preciso um botão para compartilhar uma nova conquista alcançada (ex: "Álbum Completo!") diretamente nos meus stories do Instagram ou WhatsApp.** |
 | Gerenciar Plano PRO | Como Cliente preciso acessar minhas configurações para assinar planos e cadastrar métodos de pagamento da assinatura premium.** |
 

@@ -37,16 +37,17 @@
 | R2 | A tela inicial do Painel Cliente (Dashboard, item "Início" do menu) mostra o resumo da coleção assim que o cliente a abre | Tela | `07`, FP 1 |
 | R3 | O resumo mostra o total de álbuns ativos: os álbuns da coleção do cliente (`user_albums` sem `deleted_at`, de álbuns sem `deleted_at`) | Regra | `07`, FP 2 |
 | R4 | O resumo mostra, em cards, o total de cartas (soma de `albums.total_cards` dos álbuns ativos), "Possuo" (cartas desses álbuns com `OWNED` ou `DUPLICATE`), "Faltantes" (total − possuo) e "Repetidas" (unidades além da primeira) | Regra | `07`, FP 2 (L3) |
-| R5 | O resumo mostra o percentual médio de completude, a média de `user_albums.progress_percentage` dos álbuns ativos, ao lado de "<n> álbuns ativos" no subtítulo | Regra | `07`, FP 2 (L4) |
+| R5 | O resumo mostra o percentual médio de completude, a média do progresso dos álbuns ativos (calculado na hora pelas cartas marcadas, L21; antes, `user_albums.progress_percentage`), ao lado de "<n> álbuns ativos" no subtítulo | Regra | `07`, FP 2 (L4, L18, L21) |
 | R6 | Os indicadores aparecem em cards visuais | Tela | `07`, FP 3 |
 | R7 | O resumo mostra o valor estimado da coleção, a soma do preço médio de cada carta possuída (uma vez por carta, sem as repetidas), com a variação em 30 dias (hoje contra os preços de 30 a 60 dias atrás). Preço médio = média de `price_history` nos últimos 30 dias; sem preço, a carta conta zero. Até `price_history` existir, valor e variação ficam zerados | Campo | EA-007-01; EA-061-05 (L5) |
-| R8 | O resumo mostra a grade de cartas da coleção, como no Figma: abas por status com contagem, busca, ordenação "Maior valor", filtros por categoria e 8 cartas por página. Cada cartão mostra "Preço médio" ou, na faltante, "Menor anúncio" (menor `listings.price` ativo; sem anúncio, "—") | Tela | `user-stories.md`, narrativa da CCD007 (L6, L13, L14) |
-| R9 | Sem nenhum álbum nem carta na coleção, os contadores aparecem zerados, com o botão de atalho "Adicionar Primeiro Álbum", que leva à CCD022. O Início vazio segue o estilo de `1160-29088` | Estado | `07`, FA 1 (L8) |
+| R8 | O resumo mostra a grade de cartas da coleção, como no Figma: abas por status com contagem, busca, ordenação "Maior valor", filtros por categoria e 8 cartas por página. Cada cartão mostra "Preço médio" ou, na faltante, "Menor anúncio" (menor `listings.price` ativo; sem anúncio, "—"). Sem carta no filtro ou na busca, a grade mostra "Nenhuma carta encontrada" | Tela | `user-stories.md`, narrativa da CCD007 (L6, L13, L14, L20) |
+| R9 | Sem nenhum álbum nem carta na coleção, os contadores aparecem zerados, com o botão de atalho "Adicionar Primeiro Álbum", que leva ao catálogo em `/pesquisar`, onde começa a CCD022. O Início vazio segue o estilo de `1160-29088` | Estado | `07`, FA 1 (L8, L17, L18) |
 | R10 | Enquanto os dados carregam, a tela mostra o estado de carregando; se a API falha, mostra o estado de erro com a mensagem da API | Estado | ADR-041, Erros e Consequências (`LoadingState`, `ErrorState`) |
 | R11 | Cada tela desta user story fica igual ao seu frame do Figma (seção **Telas (Figma)**): layout, medidas, espaçamentos, cores, tipografia, ícones, imagens, textos e estados | Fidelidade | Figma (frames da seção Telas: `1122-17812`); ADR-060, itens 1 e 5; `CLAUDE.md`, Figma |
-| R12 | O Início mostra o "Álbum em destaque": o álbum favorito (`user_albums.is_favorite`) ou, sem favorito, o último em que o cliente marcou carta, com a barra de progresso, "<n> de <total> cartas • <n>% completo" e "Abrir álbum" | Tela | Figma `1122-17812` (L7) |
+| R12 | O Início mostra o "Álbum em destaque": o álbum favorito (`user_albums.is_favorite`) ou, sem favorito, o último em que o cliente marcou carta, com a barra de progresso, "<n> de <total> cartas • <n>% completo" e "Abrir álbum", que leva ao detalhe do álbum em `/albuns/:id` (`underConstructionRoute` até a CCD013) | Tela | Figma `1122-17812` (L7, L19) |
 | R13 | O Início mostra a saudação "Olá, <primeiro nome>" (de `users.name`) e "Colecionador desde <mês> de <ano>" (de `users.created_at`) | Tela | Figma `1122-17812` (L9) |
-| R14 | Os cartões têm "Ver carta" (CCD030), "Anunciar repetida" (CCD084, só para `SELLER`; o `CUSTOMER` vê "Ver carta") e "Comprar no marketplace"; "Ver carta", "Anunciar repetida" e "Comprar no marketplace" (CCD078 e CCD072) usam `underConstructionRoute` até essas stories entrarem | Ação | Figma `1122-17812` (L10) |
+| R14 | Cada cartão tem uma ação, conforme o status: "Ver carta" (possuo; repetida para o `CUSTOMER`) leva ao perfil da carta `/cartas/:id` (CCD030); "Anunciar repetida" (repetida, só para `SELLER`) e "Comprar no marketplace" (faltante) levam à seção de anúncios do perfil da carta, `/cartas/:id#anuncios` (CCD084, CCD078 e CCD072) | Ação | Figma `1122-17812` (L10, L16) |
+| R15 | O topo do Início tem os botões "Compartilhar coleção" (`underConstructionRoute` até a CCD012 entrar) e "Editar perfil" (leva ao perfil, `/profile`, CCD048) | Ação | Figma `1122-17812` (L15) |
 
 ## Critérios de aceite
 
@@ -59,6 +60,8 @@
 - **CA7** (R10) — **Dado** a API do resumo fora do ar, **quando** o cliente abre o Início, **então** vê o estado de erro com a mensagem da API, e enquanto a resposta não chega vê o estado de carregando.
 - **CA8** (R11; o card "Valor estimado" só fica igual ao frame depois que `price_history` entrar no `develop`) — **Dado** a tela implementada aberta em 1280 px com os mesmos dados do frame, **quando** o print dela é comparado lado a lado com o print do frame `1122-17812`, **então** não há diferença de layout, medida, espaçamento, cor, fonte, texto, ícone ou imagem; e em 375, 768 e 1024 px o mesmo design se adapta sem quebra, corte nem rolagem horizontal.
 - **CA9** (R12) — **Dado** um cliente sem álbum favorito, **quando** abre o Início, **então** o álbum em destaque é o último em que ele marcou carta.
+- **CA10** (R15) — **Dado** um cliente no Início, **quando** seleciona "Editar perfil", **então** vai para `/profile`; **quando** seleciona "Compartilhar coleção", **então** vê a página em construção.
+- **CA11** (R8) — **Dado** uma busca ou um filtro sem carta na coleção, **quando** a grade atualiza, **então** mostra "Nenhuma carta encontrada".
 
 ## Dados
 
@@ -77,7 +80,7 @@
 
 | Tela | Frame | Requisitos | Veredito |
 |---|---|---|---|
-| Cliente - Início (minha coleção) | [1122-17812](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1122-17812) | R2–R14 | ✅ Bate, com duas inclusões decididas que o frame não desenha: o percentual médio no subtítulo (R5) e o Início vazio (R9), no estilo da tela (L4, L8, 23/11/2026) |
+| Cliente - Início (minha coleção) | [1122-17812](https://www.figma.com/proto/43K7rTPJQNIOroQ4j09YTP/CromoCard?node-id=1122-17812) | R2–R15 | ✅ Bate, com duas inclusões decididas que o frame não desenha: o percentual médio no subtítulo (R5) e o Início vazio (R9), no estilo da tela (L4, L8, 23/11/2026) |
 
 - **Diferenças com o Figma** (decisão em Lacunas e decisões):
   - Início — os cards são "Valor estimado", "Total de cartas", "Possuo", "Faltantes" e "Repetidas"; o caso de uso pede álbuns ativos, cartas registradas e percentual médio de completude (L3, L4). O total de álbuns aparece só no subtítulo "Colecionador desde out. de 2026 • 4 álbuns ativos".
@@ -87,11 +90,13 @@
   - Início — cards "Possuo", "Faltantes" e "Repetidas" (L3).
   - Início — "Álbum em destaque: <álbum>", com a barra de progresso, "<n> de <total> cartas • <n>% completo" e o botão "Abrir álbum" (L7).
   - Início — grade de cartas com as abas "Todas (n)", "Possuo (n)", "Faltantes (n)", "Repetidas (n)", a busca "Buscar carta na coleção", "Ordenar: Maior valor" e os filtros por categoria ("Todas", "Pokémon", "Magic", "Futebol", "One Piece", "Yu-Gi-Oh!"); cada cartão com "<categoria> • <álbum>", nome, selo de status ("Possuo", "Repetida (x2)", "Faltante"), "Preço médio" ou "Menor anúncio" e o valor (L6).
-  - Início — botões dos cartões "Ver carta", "Anunciar repetida" e "Comprar no marketplace" (L10).
+  - Início — botões dos cartões "Ver carta", "Anunciar repetida" e "Comprar no marketplace" (L10, L16).
+  - Início — botões "Compartilhar coleção" e "Editar perfil" no topo (L15).
   - Início — saudação "Olá, <nome>" e "Colecionador desde <mês> de <ano>" (L9).
 - **O que falta no Figma** (implementar mesmo assim, no estilo da tela):
-  - R5 percentual médio de completude (L4).
-  - R9 Início vazio, com os contadores zerados e o botão "Adicionar Primeiro Álbum" (L8).
+  - R5 percentual médio de completude, "<n>% de completude média" (L4, L18).
+  - R9 Início vazio, com os contadores zerados, "Sua coleção ainda está vazia", "Adicione o primeiro álbum para acompanhar suas cartas por aqui." e o botão "Adicionar Primeiro Álbum" (L8, L18).
+  - R8 grade sem resultado na busca ou no filtro, com "Nenhuma carta encontrada" (L20).
   - R10 estados de carregando e de erro.
 - O sobretítulo "Minha coleção", o menu lateral, o sino e o avatar do topo são o layout comum da Área do Cliente.
 
@@ -101,12 +106,12 @@ Primeiro o domínio `collection` e os contadores (R1–R6, R9–R13), que não d
 
 ## Fora do escopo
 
-- "Compartilhar coleção" — CCD012.
-- "Editar perfil" — CCD048.
+- "Compartilhar coleção" — CCD012 (o botão aparece, com `underConstructionRoute`, L15).
+- "Editar perfil" — CCD048 (o botão leva ao perfil que já existe, L15).
 - Abrir a carta ("Ver carta") — CCD030 e CCD031.
 - "Anunciar repetida" — CCD084.
 - "Comprar no marketplace" — marketplace (CCD078 e CCD072).
-- Progresso de cada álbum e a barra do álbum em destaque — o cálculo é da CCD019; esta story só lê `progress_percentage`.
+- Progresso de cada álbum e a barra do álbum em destaque — o cálculo é da CCD019; esta story calcula a porcentagem na hora pelas cartas marcadas (L15) e não lê mais `progress_percentage`.
 - Sino de notificações do topo — CCD053.
 
 ## Lacunas e decisões
@@ -127,3 +132,10 @@ Primeiro o domínio `collection` e os contadores (R1–R6, R9–R13), que não d
 | L12 | Os dados de exemplo do frame `1122-17812` não fecham: "4 álbuns ativos" com cartões de 8 álbuns na grade, e "44 de 54 cartas" (81%) mostrado como 82%. Qual número o seed e a tela seguem? (proposta: os cards, com 4 álbuns, e o percentual calculado pela regra) | O seed segue os cards (4 álbuns ativos) e o percentual sai da regra (81%); a tela difere do frame só nesses números de exemplo, sem mudar regra. Lucas Oliveira Lima, 27/11/2026 | Dados, CA1, CA8; Telas |
 | L13 | A aba "Repetidas (n)" da grade e o card "Repetidas" do resumo contam a mesma coisa? O card soma as cópias além da primeira (L3), e a aba lista cartas. | Não: a aba conta cartas (quantas a grade lista nela) e o card continua somando as cópias extras (L3). Na API, os dois ganham nomes próprios: `meta.counts.duplicateCards` e `summary.cards.extraCopies`. Lucas Oliveira Lima, na revisão do codaqui/cromocard-backend#48, 27/11/2026; validada pelo PO, Felipe Consulim, em 27/11/2026 | R8; plano (Contrato da API) |
 | L14 | As abas "Todas" e "Faltantes" da grade mostram os números dos cards do resumo (soma de `albums.total_cards`, L3) ou as cartas que a grade lista? Enquanto o catálogo não tiver todas as cartas de cada álbum, os dois diferem. | As abas contam as cartas que a grade lista; os cards do resumo seguem a L3. Felipe Consulim (PO), 27/11/2026, na revisão do codaqui/cromocard-backend#48 | R8; plano (Contrato da API) |
+| L15 | O frame tem "Compartilhar coleção" (CCD012) e "Editar perfil" (CCD048) no topo; a spec deixava as ações fora do escopo sem dizer se os botões aparecem. | Aparecem como no Figma: "Compartilhar coleção" com `underConstructionRoute` (CCD012) e "Editar perfil" levando a `/profile`. Lucca Rocha, 30/11/2026; validada pelo PO (Felipe Consulim, 30/11/2026) na revisão de codaqui/cromocard-workspace#101 | R15 |
+| L16 | Com o perfil da carta (CCD030) e o marketplace já no `develop` do frontend, os botões dos cartões continuam em construção (L10)? | Não: "Ver carta" leva a `/cartas/:id`; "Comprar no marketplace" e "Anunciar repetida" levam a `/cartas/:id#anuncios`, onde ficam os anúncios e o "Anunciar esta carta". Lucca Rocha, 30/11/2026; validada pelo PO (Felipe Consulim, 30/11/2026) na revisão de codaqui/cromocard-workspace#101 | R14 |
+| L17 | A L8 diz que "Adicionar Primeiro Álbum" leva à CCD022, que ainda não tem tela. Qual rota? | `/pesquisar` (o catálogo), onde a CCD022 começa. Lucca Rocha, 30/11/2026; validada pelo PO (Felipe Consulim, 30/11/2026) na revisão de codaqui/cromocard-workspace#101 | R9 |
+| L18 | Textos que nem o Figma nem a spec definem: o sufixo do percentual médio e o título e a mensagem do Início vazio. | "<n>% de completude média" no subtítulo (R5); Início vazio com "Sua coleção ainda está vazia" e "Adicione o primeiro álbum para acompanhar suas cartas por aqui." (R9). Lucca Rocha, 30/11/2026; validada pelo PO (Felipe Consulim, 30/11/2026) na revisão de codaqui/cromocard-workspace#101 | R5, R9 |
+| L19 | Para onde leva "Abrir álbum" do Álbum em destaque? A L7 cita o botão sem o destino. | Ao detalhe do álbum, `/albuns/:id`, com `underConstructionRoute` até a CCD013 entrar. Lucca Rocha, na revisão do frontend, 30/11/2026; validada pelo PO (Felipe Consulim, 30/11/2026) na revisão de codaqui/cromocard-workspace#101 | R12 |
+| L20 | Que texto a grade mostra quando a busca ou o filtro não acham carta? O Figma não desenha esse estado. | "Nenhuma carta encontrada", no estilo do `EmptyState` da tela. Lucca Rocha, na revisão do frontend, 30/11/2026; validada pelo PO (Felipe Consulim, 30/11/2026) na revisão de codaqui/cromocard-workspace#101 | R8 |
+| L21 | (Revisão de 29/11/2026, vinda da CCD055 L13.) O `averageProgress` e a porcentagem do "Álbum em destaque" vinham de `user_albums.progress_percentage`, que só o seed grava e não acompanha as cartas marcadas | Passam a ser calculados na hora: possuídas ÷ total × 100 por álbum (CCD014 R9), e a média é a das porcentagens calculadas. Corrigido no `fix(collection)` da branch `feature/1315-favoritar-album`. Daniel, 29/11/2026; validada pelo PO (Felipe Consulim, 01/12/2026) na revisão de codaqui/cromocard-workspace#90 | CCD055, L13 |

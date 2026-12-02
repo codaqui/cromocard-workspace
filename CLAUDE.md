@@ -116,8 +116,6 @@ A tabela de rastreabilidade entidade → caso de uso está em `docs/Diagramas/DE
   Pessoal · 6 Perfil e Configurações · 7 Notificações e Favoritos · 8 BackOffice · 9 Painel Vendedor.
 
 ### Inconsistências conhecidas na documentação (não "corrigir" sem confirmar com o usuário)
-- `10-buscar-album.md` tem título "Buscar Álbum", mas o conteúdo é **Solicitar Álbum** (CCD010).
-- `80-visualizar-quantidade-disponivel.md` tem título duplicado; o conteúdo é **Visualizar Dados do Vendedor**.
 - CCD032 diverge entre o board do Azure e a planilha `CromoCard 1.xlsx` (a CCD033, que também divergia, foi removida).
 - Os arquivos `.md` vão até 93 (marketplace e painel do vendedor) de 94 a 107, o escopo adicional vindo do Figma
   e, de 108 a 111, o marketplace mínimo (Stripe e Melhor Envio); a planilha `CromoCard 1.xlsx` tem uma aba por caso de uso
