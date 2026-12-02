@@ -1,12 +1,12 @@
 # CCD044 — Interagir no Chat do Grupo
 
-- **Status:** Rascunho
+- **Status:** Aprovada
 - **Fase:** MVP
 - **User story:** #147 `CCD044 - Interagir no Chat do Grupo`
 - **Caso de uso:** [44-interagir-no-chat-do-grupo.md](../../docs/Casos-De-Uso/44-interagir-no-chat-do-grupo.md)
 - **Atores:** Cliente · **Pré-condições:** usuário autenticado e membro do grupo
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** —
+- **Aprovação:** Felipe Consulim (PO), 01/12/2026, com as decisões das lacunas; aprovação repassada por Gabriel Nascimento
 
 ## Objetivo
 
@@ -126,16 +126,16 @@ Tipos: Tela · Campo · Ação · Regra · Permissão · Mensagem · Estado · F
 
 | ID | Pergunta | Decisão | Onde foi registrada |
 |---|---|---|---|
-| L1 | O que entra no MVP do `44` FP 5–6? "Compartilhar Cartas" e "Compartilhar Imagens" são `**` (Futuro) nas user stories e o `escopo-adicional.md`, seção 3, tira enviar carta e anexo no grupo; o anúncio no grupo não está na fatia mínima do marketplace (ADR-027), mas o EA-062-03 soma os anúncios compartilhados no grupo; a enquete tem tabelas e nenhum frame. O Figma não desenha nenhum ícone de ação. (proposta: só texto no MVP; anúncio e enquete viram story própria se o PO quiser) | pendente | — |
-| L2 | Quais são as "regras do grupo" que bloqueiam o envio (`44` FA 2) e como detectá-las? As regras do Figma são texto livre (L6 da CCD043), e a mensagem "chama no zap… paga no Pix direto" aparece enviada no frame. (proposta: lista fixa da plataforma, como telefone e pagamento fora da plataforma; texto do aviso a desenhar) | pendente | — |
-| L3 | Reações com emoji (Figma): faz sentido implementar? O DBML não tem tabela de reação | pendente | — |
-| L4 | Responder citando uma mensagem (Figma): `group_messages.reply_to_id` existe, mas o `45` (Responder Mensagem Específica) é do chat pessoal. Entra nesta story ou numa story de resposta no grupo? | pendente | — |
-| L5 | Avisos de sistema ("@lucas_trader entrou no grupo"): faz sentido implementar? O `message_content_type` não tem um tipo de sistema | pendente | — |
-| L6 | "✓✓" na própria mensagem: é status de leitura (Futuro) ou só confirmação de envio (ack, ADR-012)? (proposta: tirar do frame no MVP) | pendente | — |
-| L7 | Presença ("28 online", "Online agora (28)", "Ver todos"): faz sentido implementar? Nenhum caso de uso a descreve; pelo Socket.IO daria para contar as conexões da room, sem tabela | pendente | — |
-| L8 | Painel "Sobre o grupo": a descrição vem de `groups.description`; as hashtags não têm coluna; "Regras" depende da L6 da CCD043. Faz sentido implementar as hashtags? | pendente | — |
-| L9 | Tamanho máximo da mensagem de texto (o `content` é `text`)? (proposta: 2.000 caracteres, validado no Zod) | pendente | — |
-| L10 | Cada mensagem nova gera aviso em `notifications` para os outros membros (CCD053 cita novas mensagens; o silêncio da CCD041 pausa esses avisos)? (proposta: sim, agrupado por grupo, respeitando o silêncio e as preferências da CCD053) | pendente | — |
-| L11 | O que tem o menu "⋯" do topo? Sair do grupo não está em nenhum caso de uso. (proposta: as opções do grupo da CCD041, como silenciar e reativar, e sair do grupo, se o PO aprovar) | pendente | — |
-| L12 | Como o cliente recebe as mensagens de quem entra depois da página aberta e depois de reconectar (mensagens perdidas na queda)? (proposta técnica: ao reconectar, buscar pelo histórico a partir da última mensagem recebida; decidir no plano) | pendente | — |
-| L13 | Estados sem mensagens, carregando, erro de envio e reconexão não estão desenhados (proposta: os componentes padrão do app, no estilo do chat) | pendente | — |
+| L1 | O que entra no MVP do `44` FP 5–6? "Compartilhar Cartas" e "Compartilhar Imagens" são `**` (Futuro) nas user stories e o `escopo-adicional.md`, seção 3, tira enviar carta e anexo no grupo; o anúncio no grupo não está na fatia mínima do marketplace (ADR-027), mas o EA-062-03 soma os anúncios compartilhados no grupo; a enquete tem tabelas e nenhum frame. O Figma não desenha nenhum ícone de ação. (proposta: só texto no MVP; anúncio e enquete viram story própria se o PO quiser) | Só texto no MVP; anúncio e enquete viram story própria se o PO quiser; só texto | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L2 | Quais são as "regras do grupo" que bloqueiam o envio (`44` FA 2) e como detectá-las? As regras do Figma são texto livre (L6 da CCD043), e a mensagem "chama no zap… paga no Pix direto" aparece enviada no frame. (proposta: lista fixa da plataforma, como telefone e pagamento fora da plataforma; texto do aviso a desenhar) | Lista fixa da plataforma, como telefone e pagamento fora da plataforma; texto do aviso a desenhar | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L3 | Reações com emoji (Figma): faz sentido implementar? O DBML não tem tabela de reação | Não, fora do MVP | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L4 | Responder citando uma mensagem (Figma): `group_messages.reply_to_id` existe, mas o `45` (Responder Mensagem Específica) é do chat pessoal. Entra nesta story ou numa story de resposta no grupo? | Não, fora do MVP | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L5 | Avisos de sistema ("@lucas_trader entrou no grupo"): faz sentido implementar? O `message_content_type` não tem um tipo de sistema | Não, fora do MVP | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L6 | "✓✓" na própria mensagem: é status de leitura (Futuro) ou só confirmação de envio (ack, ADR-012)? (proposta: tirar do frame no MVP) | Tirar do frame no MVP | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L7 | Presença ("28 online", "Online agora (28)", "Ver todos"): faz sentido implementar? Nenhum caso de uso a descreve; pelo Socket.IO daria para contar as conexões da room, sem tabela | Não, fora do MVP | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L8 | Painel "Sobre o grupo": a descrição vem de `groups.description`; as hashtags não têm coluna; "Regras" depende da L6 da CCD043. Faz sentido implementar as hashtags? | Não, fora do MVP | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L9 | Tamanho máximo da mensagem de texto (o `content` é `text`)? (proposta: 2.000 caracteres, validado no Zod) | 2.000 caracteres, validado no Zod | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L10 | Cada mensagem nova gera aviso em `notifications` para os outros membros (CCD053 cita novas mensagens; o silêncio da CCD041 pausa esses avisos)? (proposta: sim, agrupado por grupo, respeitando o silêncio e as preferências da CCD053) | Sim, agrupado por grupo, respeitando o silêncio e as preferências da CCD053 | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L11 | O que tem o menu "⋯" do topo? Sair do grupo não está em nenhum caso de uso. (proposta: as opções do grupo da CCD041, como silenciar e reativar, e sair do grupo, se o PO aprovar) | As opções do grupo da CCD041, como silenciar e reativar, e sair do grupo, se o PO aprovar; aprovado o "Sair do grupo" | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L12 | Como o cliente recebe as mensagens de quem entra depois da página aberta e depois de reconectar (mensagens perdidas na queda)? (proposta técnica: ao reconectar, buscar pelo histórico a partir da última mensagem recebida; decidir no plano) | Ao reconectar, buscar pelo histórico a partir da última mensagem recebida; decidir no plano | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L13 | Estados sem mensagens, carregando, erro de envio e reconexão não estão desenhados (proposta: os componentes padrão do app, no estilo do chat) | Os componentes padrão do app, no estilo do chat | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
