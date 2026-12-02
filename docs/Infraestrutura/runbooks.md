@@ -91,7 +91,8 @@ release do backend antes do release do frontend.
 2. Espere o CI verde e 1 aprovação (exigidos pelo ruleset da `main`). No release, o passo de cobertura dos arquivos
    alterados aparece como pulado (ADR-060). Antes do merge, confira se cada variável e segredo que o `deploy.yml` e o
    `src/config/env.ts` exigem com os drivers de produção estão no Environment `prod`: a API que não passa na validação
-   do ambiente não sobe, e o deploy volta sozinho.
+   do ambiente não sobe e o deploy falha, e no primeiro deploy do ambiente não há versão anterior para voltar (ver
+   Rollback, Limites).
 3. Faça o merge com **Create a merge commit**; o ruleset da `main` não oferece outro método. O deploy usa o
    segundo pai do merge commit.
 4. Em *Actions → deploy*, a execução fica em *Waiting*. Um revisor do Environment `prod` clica em **Review
