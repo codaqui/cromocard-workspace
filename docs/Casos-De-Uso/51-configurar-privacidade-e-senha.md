@@ -27,3 +27,17 @@
 |  | 4. O sistema informa os requisitos necessários para a nova senha. |
 | 5. O usuário cancela a alteração. |  |
 |  | 6. O sistema mantém as configurações anteriores. |
+
+### Regras
+
+- A privacidade é a chave "Coleção pública" e grava na hora em que muda, sem botão de salvar; ela vale para a coleção
+  inteira (`collections.is_public`, ADR-097). A coleção nasce privada.
+- Com a coleção privada, outras pessoas não veem os álbuns, as cartas nem o link de compartilhar no perfil público; o
+  perfil continua aparecendo na busca.
+- A nova senha segue a regra do cadastro (no mínimo 8 caracteres, com letra, número e símbolo), precisa ser igual à
+  confirmação e não pode ser igual à senha atual. O modal mostra o medidor de força do cadastro.
+- Trocar a senha encerra as outras sessões abertas da conta; a sessão em uso continua. Não há e-mail de aviso no MVP.
+- Conta criada pelo Google, sem senha, mostra "Conta vinculada ao Google" no lugar de "Alterar senha" e não altera a
+  senha por aqui (a senha pode ser criada pelo "Esqueci minha senha", CCD006).
+- Usam a página o Cliente e o Vendedor.
+- Ficam fora: mostrar a cidade no perfil público, alterar o e-mail (futuro) e a data da última troca de senha.
