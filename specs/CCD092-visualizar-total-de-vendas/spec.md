@@ -1,12 +1,12 @@
 # CCD092 — Visualizar Total de Vendas
 
-- **Status:** Rascunho
+- **Status:** Implementada
 - **Fase:** MVP (sem marca nas user stories do Painel Vendedor)
 - **User story:** #351 `CCD092-Visualizar Total de Vendas`
 - **Caso de uso:** [92-visualizar-total-de-vendas.md](../../docs/Casos-De-Uso/92-visualizar-total-de-vendas.md)
 - **Atores:** Vendedor · **Pré-condições:** autenticado como `SELLER`, no painel de métricas da conta (Visão geral do Painel do vendedor)
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** —
+- **Aprovação:** Felipe Consulim (PO), em 01/12/2026
 
 ## Objetivo
 
@@ -38,7 +38,11 @@
 | R3 | O sistema soma as vendas concluídas com sucesso do vendedor (L1) | Regra | `92`, FP 2; DBML `orders.seller_id`, `orders.status`, `orders.items_amount` |
 | R4 | Cartão "Total de Vendas" com o total financeiro e a quantidade de vendas concluídas | Tela | `92`, FP 3 |
 | R5 | Gráfico "Vendas e faturamento por dia" com o faturamento e o volume de vendas | Tela | `92`, FP 3 |
-| R6 | Vendedor sem vendas vê as métricas zeradas, com um incentivo para fazer a primeira venda | Estado | `92`, FA 1 |
+| R6 | Vendedor sem vendas vê as métricas zeradas com o incentivo: sem a conta pronta, os avisos dos frames `1112-9866` e `1112-10347`; com a conta pronta, "Nenhuma venda no período. Crie seu primeiro anúncio para começar a vender." com "Criar Novo Anúncio" | Estado | `92`, FA 1 (L5) |
+| R8 | Filtro de período "Hoje", "Últimos 7 dias", "Este Mês" (padrão), "1 Ano" e "Personalizado", com o intervalo escrito ao lado; ele vale para os cartões, o gráfico, os destaques e o ranking da CCD093 | Ação | `92`, FP 1 (L2) |
+| R9 | Cartão "Liberado no mês": pedidos `COMPLETED` liberados no período, e "A liberar" com os pedidos pagos ainda não liberados | Tela | `92`, FP 3 (L3); EA-092-01 |
+| R10 | Cartão "Anúncios Ativos" com o total e "pausados • esgotados", reaproveitando o indicador da CCD076 | Tela | `92`, FP 3 (L3) |
+| R11 | Variação do total contra o período anterior, "Melhor Dia do Mês" (com o balão no gráfico) e "Vendas Realizadas Hoje" | Tela | `92`, FP 3–4 (L4); EA-092-02 |
 | R7 | Cada tela desta user story fica igual ao seu frame do Figma (seção **Telas (Figma)**): layout, medidas, espaçamentos, cores, tipografia, ícones, imagens, textos e estados | Fidelidade | Figma (frames `492-2007`, `1112-9866`, `1112-10347`); ADR-060, itens 1 e 5; `CLAUDE.md`, Figma |
 
 ## Critérios de aceite
@@ -49,17 +53,22 @@
 - **CA4** (R5) — **Dado** o gráfico, **quando** o vendedor alterna entre "Faturamento (R$)" e "Unidades Vendidas", **então** o gráfico troca de valor sem recarregar a página.
 - **CA5** (R1) — **Dado** um visitante sem login, **quando** chama as métricas, **então** recebe `401`; **dado** um `CUSTOMER` ou `ADMIN`, recebe `403`.
 - **CA6** (R4, R5) — **Dado** as métricas carregando, **quando** a Visão geral abre, **então** cartões e gráfico mostram o carregamento; se a API falhar, mostram o erro com a opção de tentar de novo.
+- **CA11** (R8) — **Dado** vendas pagas hoje e no mês passado, **quando** o vendedor troca de "Este Mês" para "Hoje" e depois para "1 Ano", **então** cartões, gráfico e ranking passam a mostrar só o período escolhido, e "Este Mês" fica destacado ao abrir a página.
+- **CA12** (R9) — **Dado** um pedido `COMPLETED` liberado no mês (R$ 300) e um `PAID` ainda não liberado (R$ 200), **quando** o vendedor abre a Visão geral, **então** vê "Liberado no mês" R$ 300,00 e "A liberar: R$ 200,00".
+- **CA13** (R11) — **Dado** um total de R$ 600 no mês e de R$ 500 no mês anterior, **quando** o vendedor abre a Visão geral, **então** vê a variação "+20%", o "Melhor Dia do Mês" com o dia da semana e o valor, e "Vendas Realizadas Hoje" com as unidades e o valor.
+- **CA14** (R6) — **Dado** um vendedor com a conta pronta e sem vendas, **quando** abre a Visão geral, **então** vê "Nenhuma venda no período. Crie seu primeiro anúncio para começar a vender." e o botão "Criar Novo Anúncio".
 - **CA7** (R7) — **Dado** a tela implementada aberta em 1280 px com os mesmos dados do frame, **quando** o print dela é comparado lado a lado com o print do frame `492-2007` (Painel Vendedor), **então** não há diferença de layout, medida, espaçamento, cor, fonte, texto, ícone ou imagem; e em 375, 768 e 1024 px o mesmo design se adapta sem quebra, corte nem rolagem horizontal.
 - **CA8** (R7) — **Dado** a tela implementada aberta em 1280 px com os mesmos dados do frame, **quando** o print dela é comparado lado a lado com o print do frame `1112-9866` (métricas zeradas, sem conta de recebimento), **então** não há diferença de layout, medida, espaçamento, cor, fonte, texto, ícone ou imagem; e em 375, 768 e 1024 px o mesmo design se adapta sem quebra, corte nem rolagem horizontal.
 - **CA9** (R7) — **Dado** a tela implementada aberta em 1280 px com os mesmos dados do frame, **quando** o print dela é comparado lado a lado com o print do frame `1112-10347` (métricas zeradas, conta em verificação), **então** não há diferença de layout, medida, espaçamento, cor, fonte, texto, ícone ou imagem; e em 375, 768 e 1024 px o mesmo design se adapta sem quebra, corte nem rolagem horizontal.
 
-- **CA10** (R7) — **Dado** cada tela implementada aberta em 1280 px com os mesmos dados do frame, **quando** o print dela é comparado lado a lado com o print do frame correspondente (`675-8493`), **então** não há diferença de layout, medida, espaçamento, cor, fonte, texto, ícone ou imagem; e em 375, 768 e 1024 px o mesmo design se adapta sem quebra, corte nem rolagem horizontal.
+- ~~**CA10**~~ removido: a tela "Financeiro e extrato" (`675-8493`) ficou fora desta user story e vira caso de uso novo (L6).
+
 ## Dados
 
 | Tabela | Colunas e enums usados | Observação |
 |---|---|---|
 | `orders` | `seller_id`, `status` (`order_status`), `items_amount`, `quantity`, `platform_fee`, `paid_at`, `delivered_at`, `released_at`, `created_at` | só leitura; status concluído conforme a L1; a data de referência do período conforme a L2 |
-| `listings` | `seller_id`, `status`, `available_quantity` | só para o cartão "Anúncios Ativos", se a L3 decidir implementar |
+| `listings` | `seller_id`, `status`, `available_quantity` | só para o cartão "Anúncios Ativos" (R10, L3), pelos totais da CCD076 |
 
 ## Telas (Figma)
 
@@ -94,15 +103,18 @@
 - Avisos de conta de recebimento ("Conecte sua conta…", "Estamos verificando…") — CCD108.
 - "Criar Novo Anúncio" — CCD084; menu do vendedor (Meus anúncios, Pedidos e envios) — CCD085 e CCD109.
 - Indicadores financeiros da plataforma no BackOffice — CCD097 e CCD111.
+- Cartão "Visualizações" e "Taxa de Liquidez" — sem dado no DER (L3, L4).
+- "Sincronizado há 2 min" e "Exportar Fiscal/CSV" (L7).
+- Tela "Financeiro e extrato" (`675-8493`) — caso de uso novo a especificar (L6).
 
 ## Lacunas e decisões
 
 | ID | Pergunta | Decisão | Onde foi registrada |
 |---|---|---|---|
-| L1 | O que é "transação concluída com sucesso" e qual valor somar? Só `COMPLETED` (pagamento liberado) ou também `PAID`, `SHIPPED` e `DELIVERED`? Valor da carta (`items_amount`) ou líquido? (proposta: pedidos pagos e não cancelados — `PAID`, `SHIPPED`, `DELIVERED`, `COMPLETED` —, somando `items_amount`; "vendas concluídas" conta esses pedidos) | pendente | — |
-| L2 | O filtro de período (Hoje, Últimos 7 dias, Este Mês, 1 Ano, Personalizado) só existe no Figma. Faz sentido implementar? E por qual data filtrar? (proposta: sim, com "Este Mês" como padrão e a data `paid_at`); o rótulo "Este Mês (Ativo)" leva mesmo "(Ativo)"? (proposta: não, é anotação do estado selecionado) | pendente | — |
-| L3 | Cartões "Liberado no mês"/"A liberar", "Anúncios Ativos" ("pausados • esgotados") e "Visualizações"/"cliques" só existem no Figma; visualizações e cliques não têm dado no DBML. Faz sentido implementar? (proposta: sim para "Liberado no mês" e "Anúncios Ativos"; "Visualizações" sai do frame) | pendente | — |
-| L4 | Variação "+18.4%", "Melhor Dia do Mês", "Vendas Realizadas Hoje", "Taxa de Liquidez" ("91.4% em < 5 dias") e o balão "Melhor dia" só existem no Figma. Faz sentido implementar? O que é a taxa de liquidez? (proposta: sim para a variação contra o período anterior, melhor dia e vendas de hoje; a taxa de liquidez sai) | pendente | — |
-| L5 | Texto do incentivo à primeira venda para o vendedor com conta pronta e sem vendas (proposta: "Nenhuma venda no período. Crie seu primeiro anúncio para começar a vender." com "Criar Novo Anúncio"; o Gabriel desenha o estado) | pendente | — |
-| L6 | A tela "Financeiro e extrato" (`675-8493`: "Liberado no mês", "Em custódia", "Vendas no mês", "Taxas da plataforma" e o "Extrato de movimentações" com Tudo, Vendas, Repasses e Taxas) não tem caso de uso. Entra nesta user story, vira caso de uso novo ou fica fora? (proposta: caso de uso novo, fora desta spec) | pendente | — |
-| L7 | "Sincronizado há 2 min", "Exportar Fiscal/CSV" e "Ver Loja Pública" só existem no Figma. Faz sentido implementar? (proposta: "Ver Loja Pública" leva ao perfil público `1160-1396`; os outros dois saem do frame) | pendente | — |
+| L1 | O que é "transação concluída com sucesso" e qual valor somar? Só `COMPLETED` (pagamento liberado) ou também `PAID`, `SHIPPED` e `DELIVERED`? Valor da carta (`items_amount`) ou líquido? (proposta: pedidos pagos e não cancelados — `PAID`, `SHIPPED`, `DELIVERED`, `COMPLETED` —, somando `items_amount`; "vendas concluídas" conta esses pedidos) | Pedidos pagos e não cancelados (`PAID`, `SHIPPED`, `DELIVERED`, `COMPLETED`), somando `items_amount`; "vendas concluídas" conta esses pedidos (decidido na CCD093, L6). Decisão do PO (Felipe, 30/11/2026) | `93`, FP 2; spec da CCD093 |
+| L2 | O filtro de período (Hoje, Últimos 7 dias, Este Mês, 1 Ano, Personalizado) só existe no Figma. Faz sentido implementar? E por qual data filtrar? (proposta: sim, com "Este Mês" como padrão e a data `paid_at`); o rótulo "Este Mês (Ativo)" leva mesmo "(Ativo)"? (proposta: não, é anotação do estado selecionado) | Sim, com "Este Mês" como padrão e a data `paid_at` (CCD093, L7); o botão selecionado só fica destacado, sem o texto "(Ativo)". Decisão do PO (Felipe, 01/12/2026) | `92`, FP 1; R8 |
+| L3 | Cartões "Liberado no mês"/"A liberar", "Anúncios Ativos" ("pausados • esgotados") e "Visualizações"/"cliques" só existem no Figma; visualizações e cliques não têm dado no DBML. Faz sentido implementar? (proposta: sim para "Liberado no mês" e "Anúncios Ativos"; "Visualizações" sai do frame) | "Liberado no mês" com "A liberar" entra; "Anúncios Ativos" reaproveita o indicador da CCD076 no formato de cartão do frame; "Visualizações" sai (sem dado no DER) e o Gabriel tira do frame. Decisão do PO (Felipe, 01/12/2026) | `92`, FP 3; R9, R10; EA-092-01 |
+| L4 | Variação "+18.4%", "Melhor Dia do Mês", "Vendas Realizadas Hoje", "Taxa de Liquidez" ("91.4% em < 5 dias") e o balão "Melhor dia" só existem no Figma. Faz sentido implementar? O que é a taxa de liquidez? (proposta: sim para a variação contra o período anterior, melhor dia e vendas de hoje; a taxa de liquidez sai) | Entram a variação contra o período anterior, "Melhor Dia do Mês" com o balão e "Vendas Realizadas Hoje"; a "Taxa de Liquidez" sai. Decisão do PO (Felipe, 01/12/2026) | `92`, FP 3–4; R11; EA-092-02 |
+| L5 | Texto do incentivo à primeira venda para o vendedor com conta pronta e sem vendas (proposta: "Nenhuma venda no período. Crie seu primeiro anúncio para começar a vender." com "Criar Novo Anúncio"; o Gabriel desenha o estado) | "Nenhuma venda no período. Crie seu primeiro anúncio para começar a vender." com "Criar Novo Anúncio"; o Gabriel desenha o estado. Decisão do PO (Felipe, 01/12/2026) | `92`, FA 1; R6 |
+| L6 | A tela "Financeiro e extrato" (`675-8493`: "Liberado no mês", "Em custódia", "Vendas no mês", "Taxas da plataforma" e o "Extrato de movimentações" com Tudo, Vendas, Repasses e Taxas) não tem caso de uso. Entra nesta user story, vira caso de uso novo ou fica fora? (proposta: caso de uso novo, fora desta spec) | Caso de uso novo, fora desta spec; até lá, "Financeiro" fica "Em construção". Decisão do PO (Felipe, 01/12/2026) | `escopo-adicional.md`, "A especificar" |
+| L7 | "Sincronizado há 2 min", "Exportar Fiscal/CSV" e "Ver Loja Pública" só existem no Figma. Faz sentido implementar? (proposta: "Ver Loja Pública" leva ao perfil público `1160-1396`; os outros dois saem do frame) | "Sincronizado há 2 min" e "Exportar Fiscal/CSV" saem; "Ver Loja Pública" já existe (CCD108). Decisão do PO (Felipe, 01/12/2026) | esta spec (Fora do escopo) |

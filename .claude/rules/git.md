@@ -41,7 +41,7 @@ AB#<id>
 | `ci` / `build` | Pipeline e build |
 | `perf` / `style` | Performance / formatação, sem mudança de lógica |
 
-- **Escopo** — nos apps, o domínio em inglês, igual à pasta do código: `auth`, `users`, `catalog`, `collection`,
+- **Escopo** — nos apps, o domínio em inglês, igual à pasta do código: `auth`, `users`, `catalog`, `search`, `collection`,
   `community`, `chat`, `marketplace`, `notifications`, `admin`. No workspace, a área: `adr`, `der`, `c4`,
   `diagrama-classes`, `casos-de-uso`, `specs`, `banca`, `claude`. Ajuda a filtrar o histórico (`git log --grep="docs(adr)"`).
 - **Descrição**: verbo no imperativo, minúscula, sem ponto final. ✅ `adiciona`, `corrige`, `remove` —

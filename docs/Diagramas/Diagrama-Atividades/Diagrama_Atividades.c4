@@ -765,7 +765,7 @@ views {
   dynamic view ccd034_buscar_categoria_album {
     title 'CCD034 - Buscar Categoria do Album'
     description '''
-      **Ator:** Cliente
+      **Ator:** Cliente (papeis CUSTOMER e SELLER; o administrador nao usa a colecao)
       **Pre-condicao:** estar autenticado e no detalhe de um album da sua colecao.
       **Fluxo alternativo:** caso nao possua figurinhas na categoria selecionada, exibir
       "Nenhuma figurinha encontrada para esta categoria".
@@ -773,7 +773,7 @@ views {
 
     cliente -> appWeb '1. abre o filtro Selecao no detalhe do album e escolhe uma selecao ou time'
     appWeb -> modColecao '2. envia a selecao de filtro'
-    modColecao -> bancoDados '2. processa a selecao e aplica o filtro na colecao do cliente'
+    modColecao -> bancoDados '2. aplica o filtro na lista de figurinhas do detalhe do album (possuidas, faltantes e repetidas), pela categoria da figurinha, incluindo as subcategorias (ADR-095)'
     modColecao -> appWeb '3. retorna as figurinhas correspondentes'
     appWeb -> cliente '3. exibe apenas as figurinhas da categoria/time selecionado'
   }
@@ -859,23 +859,29 @@ views {
   dynamic view ccd039_explorar_entrar_grupos {
     title 'CCD039 - Explorar e Entrar em Grupos'
     description '''
-      **Ator:** Cliente
+      **Ator:** Cliente (papeis CUSTOMER e SELLER; o administrador da plataforma modera grupos pela CCD062)
       **Pre-condicao:** estar autenticado no sistema.
-      **Fluxo alternativo:** se o grupo for fechado, o sistema envia solicitacao de entrada ao
-      administrador e informa que esta pendente de aprovacao; se a busca nao retornar
-      resultados, informa que nenhum grupo foi encontrado e sugere criar um novo grupo.
+      **Fluxo alternativo:** se o grupo for fechado, o sistema envia a solicitacao de entrada, avisa
+      cada administrador do grupo e informa "Aguardando aprovacao"; com uma solicitacao aguardando,
+      nao aceita outra, e a recusada pode ser pedida de novo; se a busca nao retornar resultados,
+      informa que nenhum grupo foi encontrado e sugere criar um novo grupo; quem ja e membro e
+      avisado e nenhuma entrada nova e criada; o membro seleciona Compartilhar e o sistema exibe o
+      link fixo do grupo com Copiar link.
     '''
 
-    cliente -> appWeb '1. acessa a tela Listagem de Grupos'
-    cliente -> appWeb '2. pesquisa grupos por nome ou tema no campo de busca'
-    appWeb -> modComunidade '2. envia o termo pesquisado'
-    modComunidade -> bancoDados '3. consulta os grupos correspondentes'
-    modComunidade -> appWeb '3. retorna nome, descricao, quantidade de membros e tipo (aberto ou fechado)'
-    cliente -> appWeb '4. seleciona um grupo de interesse'
-    appWeb -> modComunidade '4. envia a solicitacao de entrada'
-    modComunidade -> bancoDados '5. adiciona o usuario ao grupo imediatamente, quando o grupo e aberto'
-    appWeb -> cliente '5. exibe a tela do grupo'
-    cliente -> appWeb '6. passa a participar do grupo'
+    cliente -> appWeb '1. acessa a tela Comunidades'
+    appWeb -> modComunidade '2. solicita os grupos'
+    modComunidade -> bancoDados '2. consulta os grupos das abas, sem os excluidos e os suspensos'
+    appWeb -> cliente '2. exibe as abas Todos os Grupos, Meus Grupos e Grupos que Administro, por Mais ativos ou por nome, e as Diretrizes de Seguranca'
+    cliente -> appWeb '3. pesquisa grupos por nome ou descricao no campo de busca'
+    appWeb -> modComunidade '3. envia o termo pesquisado'
+    modComunidade -> bancoDados '4. consulta os grupos correspondentes'
+    modComunidade -> appWeb '4. retorna nome, descricao, quantidade de membros e tipo (aberto ou fechado)'
+    cliente -> appWeb '5. seleciona Entrar no grupo ou abre a pagina do grupo para ver a descricao e os administradores'
+    appWeb -> modComunidade '5. envia a solicitacao de entrada'
+    modComunidade -> bancoDados '6. adiciona o usuario ao grupo como Membro, quando o grupo e aberto (quem ja saiu volta a ser membro)'
+    appWeb -> cliente '6. exibe a tela do grupo'
+    cliente -> appWeb '7. passa a participar do grupo'
   }
 
   dynamic view ccd040_denunciar_mensagem_grupo {
@@ -904,18 +910,22 @@ views {
     description '''
       **Ator:** Cliente
       **Pre-condicao:** estar autenticado e ser membro do grupo que deseja silenciar.
-      **Fluxo alternativo:** ao selecionar "Reativar Notificacoes", o sistema reativa as
-      notificacoes imediatamente e remove o indicador de silenciamento.
+      **Fluxo alternativo:** ao selecionar o sino cortado e "Reativar Notificacoes", o sistema
+      reativa as notificacoes imediatamente e remove o indicador de silenciamento; "Cancelar" e
+      "X" fecham o modal sem mudar nada.
+      **Regras:** o aviso do grupo so e gerado se a preferencia geral de avisos de grupos (CCD053)
+      estiver ligada e o grupo nao estiver silenciado; passado o periodo, os avisos voltam sozinhos;
+      quem sai do grupo e volta comeca sem silencio.
     '''
 
-    cliente -> appWeb '1. acessa a tela do Grupo e seleciona as configuracoes do grupo'
+    cliente -> appWeb '1. acessa a tela do Grupo e seleciona o sino no topo do chat do grupo'
     cliente -> appWeb '2. seleciona a opcao Silenciar Notificacoes'
-    appWeb -> cliente '3. exibe as opcoes de periodo (8 horas, 1 semana, ate eu reativar)'
+    appWeb -> cliente '3. exibe as opcoes de periodo (1 hora, 8 horas, 1 semana, ate eu reativar) num modal com Cancelar e X'
     cliente -> appWeb '4. escolhe o periodo desejado'
     appWeb -> modNotificacoes '4. envia a preferencia de silenciamento'
-    modNotificacoes -> bancoDados '5. desativa as notificacoes do grupo pelo periodo selecionado'
+    modNotificacoes -> bancoDados '5. desativa os avisos do sino e o e-mail do grupo pelo periodo selecionado (ate eu reativar, sem prazo, ADR-096); as mensagens continuam no chat'
     modNotificacoes -> appWeb '5. confirma a alteracao'
-    appWeb -> cliente '5. exibe indicador visual de que o grupo esta silenciado'
+    appWeb -> cliente '5. exibe o sino cortado, indicando que o grupo esta silenciado'
   }
 
   dynamic view ccd042_pesquisar_historico_grupo {
@@ -1064,18 +1074,23 @@ views {
   dynamic view ccd048_editar_dados_perfil {
     title 'CCD048 - Editar Dados do Perfil'
     description '''
-      **Ator:** Cliente
+      **Ator:** Cliente e Vendedor
       **Pre-condicao:** estar autenticado e possuir um perfil cadastrado.
       **Fluxo alternativo:** com dados invalidos ou incompletos, o sistema impede o salvamento
       e informa quais campos precisam ser corrigidos; ao cancelar a edicao, descarta as
-      alteracoes e mantem os dados anteriores; ao tentar remover o endereco principal, pede que
-      outro endereco seja escolhido como principal antes.
+      alteracoes e mantem os dados anteriores; o endereco principal nao e removido (com um
+      endereco so, ele nunca e removido); endereco ja usado em pedido, ao ser editado, vira um
+      endereco novo e o original fica no pedido; o nome de usuario repetido (inclusive de conta
+      excluida) ou em branco e recusado, e o link publico antigo deixa de funcionar; a foto
+      (PNG, JPG ou WEBP ate 4 MB) e trocada ou removida, voltando as iniciais; o CEP informado
+      preenche logradouro, bairro, cidade e UF, e o primeiro endereco vira o principal; trocar
+      o principal nao muda pedidos e envios ja gerados.
     '''
 
-    cliente -> appWeb '1. acessa seu perfil e seleciona a opcao Editar perfil'
+    cliente -> appWeb '1. acessa seu perfil'
     appWeb -> modPerfil '2. solicita os dados atuais do perfil'
-    modPerfil -> bancoDados '2. consulta os dados do perfil'
-    appWeb -> cliente '2. apresenta os dados atuais em modo de edicao'
+    modPerfil -> bancoDados '2. consulta os dados, a foto e os enderecos'
+    appWeb -> cliente '2. apresenta os dados atuais ja em modo de edicao, com o e-mail so para leitura'
     cliente -> appWeb '3. altera as informacoes desejadas'
     appWeb -> modPerfil '4. envia os dados para validacao'
     modPerfil -> modPerfil '4. valida os dados informados'
@@ -1088,19 +1103,26 @@ views {
   dynamic view ccd049_vitrine_conquistas {
     title 'CCD049 - Exibir Vitrine de Conquistas'
     description '''
-      **Ator:** Cliente
+      **Ator:** Cliente; Visitante (so a vitrine do perfil publico)
       **Pre-condicao:** estar autenticado e possuir um perfil cadastrado.
-      **Fluxo alternativo:** sem conquistas, exibir "Nenhuma conquista obtida"; se a conquista
-      nao estiver mais disponivel, informar que os detalhes nao podem ser exibidos.
+      **Fluxo alternativo:** sem conquistas, exibir "Nenhuma conquista obtida" no lugar do contador,
+      com todas apagadas; se a conquista nao estiver mais disponivel, informar "Os detalhes desta
+      conquista nao podem ser exibidos."; uma vez por dia (job agendado, ADR-091), conceder a cada
+      usuario com a conta ativa (nao suspensa, bloqueada nem excluida) as conquistas cujo criterio ele
+      atingiu, contando so a colecao, os albuns, as cartas e os grupos que ainda existem ("100 cartas"
+      sao 100 cartas diferentes), sem retirar as ja concedidas; no perfil publico, mostrar so as obtidas, sem o contador, e esconder
+      a secao quando nao houver nenhuma.
     '''
 
     cliente -> appWeb '1. acessa seu perfil'
     appWeb -> modPerfil '2. solicita as conquistas do usuario'
-    modPerfil -> bancoDados '2. identifica as conquistas obtidas'
+    modPerfil -> bancoDados '2. identifica as conquistas obtidas entre as conquistas ainda disponiveis da plataforma'
     modPerfil -> appWeb '3. retorna a vitrine de conquistas'
-    appWeb -> cliente '3. apresenta a vitrine de conquistas no perfil'
+    appWeb -> cliente '3. apresenta as obtidas em destaque, as nao obtidas apagadas e o contador'
     cliente -> appWeb '4. seleciona uma conquista'
-    appWeb -> cliente '5. exibe os detalhes da conquista selecionada'
+    appWeb -> modPerfil '5. solicita os detalhes da conquista'
+    modPerfil -> bancoDados '5. busca nome, descricao, criterio e data de obtencao'
+    appWeb -> cliente '5. exibe os detalhes da conquista numa janela'
   }
 
   dynamic view ccd050_denunciar_perfil {
@@ -1152,11 +1174,16 @@ views {
   dynamic view ccd052_exclusao_conta {
     title 'CCD052 - Exclusao da Conta'
     description '''
-      **Ator:** Cliente
+      **Ator:** Cliente (inclusive o Vendedor, com as mesmas regras); o Administrador nao exclui a propria conta
       **Pre-condicao:** estar autenticado e possuir uma conta ativa.
       **Fluxo alternativo:** ao cancelar, o sistema cancela a operacao e mantem a conta ativa;
       sem a confirmacao de seguranca, o sistema impede a exclusao e informa que a confirmacao
-      e necessaria.
+      e necessaria; com pedido em andamento (pago, enviado ou entregue sem confirmacao), como
+      comprador ou vendedor, ou sendo o unico administrador de um grupo com outros membros, o
+      sistema impede a exclusao e informa o que resolver antes; a conta excluida volta ao entrar
+      de novo (login normal ou Google) e escolher Reativar conta, ja logada.
+      **Regras:** soft delete (ADR-015): nada e apagado de vez; as mensagens ficam com o autor
+      "Usuario excluido"; a conta de recebimento no Stripe fica intocada.
     '''
 
     cliente -> appWeb '1. acessa as configuracoes da conta'
@@ -1164,12 +1191,12 @@ views {
     cliente -> appWeb '3. seleciona Excluir conta'
     appWeb -> cliente '4. apresenta mensagem de confirmacao informando as consequencias da exclusao'
     cliente -> appWeb '5. confirma a exclusao da conta'
-    appWeb -> modAutenticacao '6. solicita a autenticacao ou confirmacao de seguranca necessaria'
+    appWeb -> cliente '6. solicita a confirmacao de seguranca: a senha atual ou, na conta criada pelo Google, digitar EXCLUIR'
     cliente -> appWeb '7. realiza a confirmacao'
     appWeb -> modPerfil '7. envia a confirmacao de exclusao'
-    modPerfil -> bancoDados '8. exclui ou desativa a conta conforme as regras definidas'
-    modPerfil -> appWeb '8. encerra a sessao'
-    appWeb -> cliente '8. confirma o encerramento da sessao'
+    modPerfil -> bancoDados '8. desativa a conta (soft delete), encerra os anuncios ativos e registra a exclusao no log de auditoria'
+    modPerfil -> appWeb '8. revoga todas as sessoes'
+    appWeb -> cliente '8. leva o usuario a tela de login com um aviso'
   }
 
   // ---------------------------------------------------------------
@@ -1340,7 +1367,7 @@ views {
     backofficeApp -> administrador '4. apresenta o formulario ou as opcoes correspondentes'
     administrador -> backofficeApp '5. informa ou altera os dados do item; na carta, envia a imagem da frente e, opcionalmente, a do verso'
     backofficeApp -> modAdministracao '5. envia os dados e as imagens'
-    modAdministracao -> modAdministracao '6. valida os dados informados; o slug da categoria, gerado do nome, nao repete o de outra categoria nao excluida'
+    modAdministracao -> modAdministracao '6. valida os dados informados; o slug da categoria, gerado do nome, nao repete o de outra categoria nao excluida; a carta com album so aceita a franquia do album ou uma subcategoria dela (ADR-095)'
     administrador -> backofficeApp '7. confirma a operacao'
     modAdministracao -> bancoDados '8. registra a operacao; o total de cartas do album e calculado pelas cartas dele'
     backofficeApp -> administrador '9. atualiza o catalogo e confirma a operacao'
@@ -1632,7 +1659,7 @@ views {
     appWeb -> cliente '2. exibe a lista de pedidos'
     cliente -> appWeb '3. seleciona Ver pedido'
     appWeb -> cliente '4. exibe o status, a linha do tempo com data e hora, o rastreio, o endereco, a carta, o vendedor e os valores'
-    appWeb -> cliente '5. com o pedido Entregue, mostra a data da liberacao, o botao Confirmar recebimento (CCD110) e o link Falar com o suporte'
+    appWeb -> cliente '5. com o pedido Entregue, mostra a data da liberacao e o botao Confirmar recebimento (CCD110); com o pedido Enviado ou Entregue, o aviso com o link Relatar problema (CCD110)'
   }
 
   dynamic view ccd078_mostrar_todas_cartas {
@@ -1833,19 +1860,21 @@ views {
     title 'CCD091 - Editar Perfil (Vendedor)'
     description '''
       **Ator:** Vendedor
-      **Pre-condicao:** estar autenticado e na tela Meu Perfil.
-      **Fluxo alternativo:** e-mail ou documento pertencente a outra conta gera o erro
-      "Esta informacao ja esta em uso por outro usuario".
+      **Pre-condicao:** estar autenticado como vendedor e na Visao geral do Painel do vendedor.
+      **Fluxo alternativo:** com o nome da loja vazio, um campo acima do limite (nome ate 160,
+      bio ate 300) ou o logo fora do formato (PNG, JPG ou WEBP ate 4 MB), o sistema mostra o erro
+      no campo e nao salva; ao cancelar, fecha o modal sem alterar o perfil. Dados pessoais,
+      e-mail, CPF e nome de usuario ficam na CCD048, e a conta de recebimento na CCD108.
     '''
 
-    vendedor -> appWeb '1. clica na opcao de Editar Perfil'
-    appWeb -> modPerfil '2. solicita os dados do vendedor'
-    modPerfil -> bancoDados '2. consulta dados pessoais, foto e meios de recebimento'
-    appWeb -> vendedor '2. habilita os campos de dados pessoais, foto e meios de recebimento'
-    vendedor -> appWeb '3. altera as informacoes necessarias e clica em Salvar'
+    vendedor -> appWeb '1. clica em Editar perfil da loja'
+    appWeb -> modPerfil '2. solicita o perfil da loja'
+    modPerfil -> bancoDados '2. consulta o nome da loja, o logo e a bio'
+    appWeb -> vendedor '2. abre o modal Editar Perfil do Vendedor com nome da loja, logo, bio e o endereco da loja so para leitura'
+    vendedor -> appWeb '3. altera as informacoes e clica em Salvar Perfil'
     appWeb -> modPerfil '3. envia as alteracoes'
-    modPerfil -> bancoDados '4. valida os dados e atualiza o cadastro'
-    appWeb -> vendedor '4. confirma a atualizacao'
+    modPerfil -> bancoDados '4. valida os dados e atualiza o perfil da loja'
+    appWeb -> vendedor '4. fecha o modal e exibe Perfil da loja atualizado'
   }
 
   dynamic view ccd092_total_vendas {
@@ -2248,21 +2277,27 @@ views {
     description '''
       **Ator:** Vendedor
       **Pre-condicao:** estar autenticado e ter um pedido Pago, ainda nao enviado.
-      **Fluxo alternativo:** se o Melhor Envio recusar a etiqueta, informa o motivo e o pedido continua Pago; passado o prazo de 2 dias, o pedido ganha o selo atrasado para o administrador.
+      **Fluxo alternativo:** se o Melhor Envio recusar a etiqueta, informa o motivo e o pedido continua Pago; passado o prazo de 48 h sem etiqueta, o pedido ganha o selo atrasado para o administrador; frete da Jadlog pede a agencia de postagem da cidade do vendedor; sem CPF, telefone ou endereco principal, informa o que falta e nao deixa confirmar; comprador sem CPF ou telefone, informa o que falta e nao compra a etiqueta; se um passo depois do pagamento da etiqueta falha, guarda a etiqueta paga, o pedido continua Pago e a nova tentativa retoma a mesma etiqueta sem pagar outra (recusada na geracao, a proxima tentativa compra uma nova); sem o codigo de rastreio na geracao, o pedido fica Enviado sem codigo e o e-mail sai sem o link, ate o aviso da postagem; Acompanhar abre o rastreio; Ver detalhes mostra o pedido entregue so para leitura; troca de aba ou de periodo atualiza a lista; sem vendas, mostra o estado vazio com Criar anuncio.
     '''
 
-    vendedor -> appWeb '1. acessa Pedidos e envios no Painel do vendedor'
-    appWeb -> modPagamentos '2. solicita as vendas do vendedor'
-    modPagamentos -> bancoDados '2. busca as vendas por status, com o prazo de 2 dias para enviar'
-    appWeb -> vendedor '2. lista Aguardando envio, Em transito, Entregues e Cancelados'
+    vendedor -> appWeb '1. seleciona Pedidos e envios no grupo Vendedor do menu lateral'
+    appWeb -> modPagamentos '2. solicita os cartoes e as vendas dos ultimos 30 dias'
+    modPagamentos -> bancoDados '2. conta aguardando envio, em transito, entregues no mes e soma o valor retido; busca as vendas por aba, com as horas do prazo de 48 h'
+    appWeb -> vendedor '2. mostra os cartoes e as abas Aguardando envio, Em transito, Entregues e Cancelados'
     vendedor -> appWeb '3. seleciona Gerar etiqueta num pedido aguardando envio'
-    appWeb -> vendedor '4. mostra a carta, o comprador, o endereco, o frete escolhido, o pacote padrao e o remetente'
+    appWeb -> vendedor '4. mostra a carta, o comprador, o endereco, o frete escolhido, o pacote padrao, o remetente e o valor liquido'
     vendedor -> appWeb '5. confirma Gerar etiqueta'
     appWeb -> modPagamentos '6. solicita a etiqueta'
     modPagamentos -> transportadora '6. compra a etiqueta como envio nao comercial com declaracao de conteudo'
     modPagamentos -> bancoDados '6. marca o pedido como Enviado com o codigo e o link de rastreio'
     modPagamentos -> modNotificacoes '6. avisa o comprador por e-mail com o codigo de rastreio'
-    appWeb -> vendedor '7. mostra Etiqueta gerada, com o codigo de rastreio e Imprimir etiqueta'
+    appWeb -> vendedor '7. mostra Etiqueta gerada, com o codigo, o prazo para postar e Imprimir etiqueta'
+    vendedor -> appWeb '8. seleciona Imprimir etiqueta'
+    appWeb -> modPagamentos '9. solicita o link de impressao'
+    modPagamentos -> transportadora '9. pede o link da etiqueta para impressao'
+    appWeb -> vendedor '9. abre a etiqueta numa nova aba'
+    transportadora -> modPagamentos '10. avisa a postagem (webhook order.posted)'
+    modPagamentos -> bancoDados '10. grava a data da postagem e o codigo de rastreio da transportadora'
   }
 
   dynamic view ccd110_confirmar_entrega_liberar_pagamento {
@@ -2270,19 +2305,21 @@ views {
     description '''
       **Ator:** Cliente (comprador), Sistema
       **Pre-condicao:** o pedido deve estar Enviado, com etiqueta gerada pelo Melhor Envio.
-      **Fluxo alternativo:** sem confirmacao nem problema relatado, o pagamento e liberado automaticamente 7 dias depois da entrega; Relatar problema (pedido Enviado ou Entregue, antes da liberacao) pede a descricao, suspende a liberacao automatica e marca o pedido para o administrador; pedido cancelado e reembolsado pelo administrador antes da liberacao nao transfere nada; falha na transferencia mantem o pedido Entregue, tenta de novo e aparece como pendente para o administrador.
+      **Fluxo alternativo:** sem confirmacao nem problema relatado, o job de hora em hora libera o pagamento 7 dias depois da entrega; pedido cancelado e reembolsado pelo administrador antes da liberacao nao transfere nada; falha na transferencia, conta do vendedor nao pronta ou cobranca ausente mantem o pedido Entregue, registra a falha, tenta de novo na hora seguinte e aparece como repasse pendente para o administrador; Relatar problema (pedido Enviado ou Entregue, antes da liberacao, uma vez so) pede a descricao, suspende so a liberacao automatica e marca o pedido para o administrador, sem e-mail; com o problema relatado, o comprador ainda pode confirmar o recebimento; os avisos de nao entrega e de etiqueta cancelada sao ignorados.
     '''
 
-    transportadora -> modPagamentos '1. avisa que a encomenda foi entregue (webhook order.delivered ou consulta do rastreio)'
-    modPagamentos -> bancoDados '1. marca o pedido como Entregue e calcula a data da liberacao'
-    modPagamentos -> modNotificacoes '2. avisa o comprador por e-mail, com a data da liberacao'
+    transportadora -> modPagamentos '1. avisa que a encomenda foi entregue (webhook order.delivered)'
+    modPagamentos -> bancoDados '1. marca o pedido Enviado como Entregue, com a data da entrega'
+    modPagamentos -> modNotificacoes '2. avisa o comprador por e-mail, com o numero do pedido e a data da liberacao'
     cliente -> appWeb '3. confere a carta e seleciona Confirmar recebimento no detalhe do pedido'
-    appWeb -> cliente '4. pede a confirmacao e avisa que o valor vai para o vendedor'
+    appWeb -> cliente '4. pede a confirmacao e avisa que o valor vai para o vendedor e que depois nao ha reembolso pela CromoCard'
     cliente -> appWeb '5. confirma'
     appWeb -> modPagamentos '6. solicita a liberacao'
+    modPagamentos -> bancoDados '6. trava o pedido e confere que esta Entregue e sem transferencia'
     modPagamentos -> gatewayPagamento '6. transfere ao vendedor o valor da carta menos a taxa de 5% (source_transaction do pagamento)'
-    modPagamentos -> bancoDados '6. marca o pedido como Concluido, com a taxa e o id da transferencia'
-    modPagamentos -> modNotificacoes '6. avisa o vendedor por e-mail'
+    modPagamentos -> bancoDados '6. marca o pedido como Concluido, com a taxa, o id da transferencia e a data da liberacao'
+    appWeb -> cliente '6. fecha a confirmacao, informa Recebimento confirmado e atualiza o detalhe'
+    modPagamentos -> modNotificacoes '7. avisa o vendedor por e-mail, com a carta, o valor, a taxa e o liquido'
   }
 
   dynamic view ccd111_gerenciar_pedidos_pagamentos {

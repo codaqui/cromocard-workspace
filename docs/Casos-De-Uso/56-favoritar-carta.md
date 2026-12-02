@@ -2,7 +2,7 @@
 |---|---|
 | Finalidade/Objetivo | Permitir que o usuário favorite uma carta para facilitar seu acesso e acompanhamento dentro da plataforma. |
 | Atores | Cliente |
-| Pré Condições | O usuário deve estar autenticado e a carta deve estar disponível para visualização. |
+| Pré Condições | O usuário deve estar autenticado como cliente ou vendedor e a carta deve estar disponível para visualização. O administrador não vê a opção "Favoritar". |
 
 ### Fluxo Principal
 
@@ -26,4 +26,4 @@
 |  | 4. O sistema impede a operação e informa "Esta carta não está disponível para ser favoritada." |
 | 5. O usuário digita parte do nome em "Buscar nos favoritos...". |  |
 |  | 6. O sistema mostra só as cartas favoritadas cujo nome contém o texto digitado, sem diferenciar maiúsculas e acentos. Se nenhuma corresponde, mostra "Nenhuma carta favoritada encontrada." |
-|  | 7. Se o usuário não tem cartas favoritadas, o sistema mostra "Você ainda não favoritou nenhuma carta." e o link "Explorar o Marketplace". |
+|  | 7. Se o usuário não tem cartas favoritadas, o sistema mostra "Você ainda não favoritou nenhuma carta." e o link "Explorar o Marketplace", que abre a pesquisa do Marketplace. |

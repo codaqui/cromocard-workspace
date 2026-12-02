@@ -8,8 +8,8 @@ paths:
 - Uma pasta por user story: `specs/CCDnnn-<nome>/` com `spec.md`, `plano.md` e `tarefas.md`, a partir dos
   modelos em `specs/template/`. Fluxo e índice em `specs/README.md`.
 - As specs nunca vão para `docs/`: lá fica só a documentação, que é a fonte da verdade de onde a spec deriva.
-- Nome da pasta: `CCDnnn-` + o nome do arquivo do caso de uso sem o número. Nas inconsistências conhecidas do
-  `CLAUDE.md` (ex.: `10-buscar-album.md` é Solicitar Álbum), use o nome do conteúdo e confirme com o usuário.
+- Nome da pasta: `CCDnnn-` + o nome do arquivo do caso de uso sem o número. Se o nome do arquivo não bater
+  com o conteúdo (veja as inconsistências conhecidas do `CLAUDE.md`), use o nome do conteúdo e confirme com o usuário.
 - User stories quase iguais (mesmo endpoint, como CCD014/015/016) só dividem uma spec se o usuário decidir: a pasta
   leva o primeiro código e o cabeçalho lista os outros.
 

@@ -3,7 +3,7 @@
 Modelo de dados derivado dos **Casos de Uso / User Stories** em `../../Casos-De-Uso/`
 e alinhado aos diagramas C4 em `../Diagramas-C4/` (API Node.js + Prisma + PostgreSQL).
 
-**50 entidades organizadas em 8 modulos, 87 chaves estrangeiras e 27 enums.** Em 28/11/2026 entrou `notification_preferences`, com o enum `notification_event` (ADR-074). Em 22/11/2026 sairam `offers`, `reviews` e o enum `offer_status`, junto com as CCD070, CCD081 e CCD089 (ADR-069). Nomes de tabelas, colunas e
+**50 entidades organizadas em 8 modulos, 87 chaves estrangeiras e 27 enums.** Em 30/11/2026 entrou a coluna `user_albums.show_missing_on_share` (CCD020, L8; ADR-088). Em 29/11/2026 entrou a coluna `orders.release_failed_at`, a falha do repasse ao vendedor (ADR-081). Em 28/11/2026 entrou `notification_preferences`, com o enum `notification_event` (ADR-074). Em 22/11/2026 sairam `offers`, `reviews` e o enum `offer_status`, junto com as CCD070, CCD081 e CCD089 (ADR-069). Nomes de tabelas, colunas e
 enums em **ingles** (glossario PT → EN no fim deste arquivo). O DER e escrito em DBML para o
 [dbdiagram.io](https://dbdiagram.io/d); cada diagrama tem o `.dbml` e o print tirado do site.
 
@@ -50,13 +50,13 @@ O `03-der-completo.dbml` e a fonte da verdade; o 01 e o 02 sao recortes dele e m
 | `profiles`, `addresses`, `achievements`/`user_achievements` | 48 Editar Perfil, 49 Vitrine de Conquistas, 51 Privacidade e Senha |
 | `subscriptions` | Gerenciar Plano PRO (futuro) |
 | `albums`, `cards`, `categories`, `rarities`, `languages`, `card_conditions`, `card_photos` | 08-10 Albuns, 13 Visualizar Cartas, 24-32 Buscas/Filtros, 30-31 Detalhes, 61 Gestao de Catalogo, 104 Ordenar Categorias Padrao, 105 Duplicar Carta, 106 Rascunho de Carta |
-| `collections`, `user_albums`, `collection_cards` | 07 Resumo, 12 Compartilhar Colecao, 14-18 Marcar/Quantidade/Remover, 19 Progresso, 22 Adicionar Carta, 35 Resetar Progresso, 36 Portfolio |
+| `collections`, `user_albums`, `collection_cards` | 07 Resumo, 12 Compartilhar Colecao, 14-18 Marcar/Quantidade/Remover, 19 Progresso, 20 Compartilhar Progresso (`user_albums.show_missing_on_share`, ADR-088), 22 Adicionar Carta, 35 Resetar Progresso, 36 Portfolio |
 | `price_history` | 75 Historico de Precos |
 | `groups`, `group_members`, `group_join_requests` | 39 Explorar/Entrar em Grupos, 43 Criar e Administrar Grupo, 57 Favoritar Grupo, 62 Gestao de Comunidade |
 | `group_messages`, `polls`, `poll_options`, `poll_votes` | 42 Historico do Grupo, 44 Chat do Grupo, 41 Silenciar, 62 Gestao de Comunidade |
 | `conversations`, `conversation_participants`, `messages`, `user_blocks` | 45 Responder Mensagem, 46 Visualizar Mensagens, 47 Moderar Contatos, 73 Entrar em Contato |
 | `listings`, `listing_photos` | 84 Criar / 85 Editar / 86 Excluir / 87 Pausar / 88 Reativar Anuncio, 76 Anuncios Ativos |
-| `orders`, `payments` | 72 Comprar, 77 Visualizar Pedidos, 92 Total de Vendas, 93 Cartas Mais Vendidas, 97 Indicadores Financeiros, 109 Gerar Etiqueta de Envio, 110 Confirmar Entrega e Liberar Pagamento, 111 Gerenciar Pedidos e Pagamentos (ADR-066, ADR-067, ADR-076, ADR-077) |
+| `orders`, `payments` | 72 Comprar, 77 Visualizar Pedidos, 92 Total de Vendas, 93 Cartas Mais Vendidas, 97 Indicadores Financeiros, 109 Gerar Etiqueta de Envio, 110 Confirmar Entrega e Liberar Pagamento, 111 Gerenciar Pedidos e Pagamentos (ADR-066, ADR-067, ADR-076, ADR-077, ADR-081) |
 | `users.stripe_account_id`, `users.stripe_account_status` | 108 Conectar Conta de Recebimento, 84 Criar Anúncio (ADR-066) |
 | `favorites` | 55 Favoritar Album, 56 Favoritar Carta, 57 Favoritar Grupo |
 | `price_alerts` | Configurar Alertas de Preco (futuro) |

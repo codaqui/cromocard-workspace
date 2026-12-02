@@ -22,7 +22,7 @@ Responda em português.
    responder (ex.: `401`), siga só com os docs e diga isso no relatório.
 2. **Caso de uso**: `docs/Casos-De-Uso/NN-*.md`, em que `NN` é o número do CCD (`CCD014` → `14-*.md`). Leia
    atores, pré-condições, fluxo principal e fluxo alternativo. Confira as inconsistências conhecidas do `CLAUDE.md`
-   (ex.: `10-buscar-album.md` é, na verdade, Solicitar Álbum).
+   (ex.: a CCD032, que diverge entre o board do Azure e a planilha).
 3. **User story**: a linha da tarefa em `docs/Casos-De-Uso/user-stories.md`. `**` = Futuro, `***` = Futuro
    Marketplace, `++` = Escopo Adicional (`escopo-adicional.md`), sem marcador = MVP.
 4. **Dados**: entidades envolvidas pela rastreabilidade em `docs/Diagramas/DER/README.md` e detalhes (colunas,
