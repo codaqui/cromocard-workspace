@@ -1,27 +1,28 @@
 # Tarefas — CCD034 Buscar Categoria do Álbum
 
 - **Plano:** [plano.md](plano.md) · **User story:** AB#137
-- **Fase MVP** desde 22/11/2026 (ADR-069).
 - Ordem de execução de cima para baixo. `[P]` = pode ser feita em paralelo com a anterior.
-- Depende de `GET /collections/me/cards` (CCD007 ou CCD013).
+- T5 e T7 esperam a tela do detalhe do álbum da coleção (CCD013) e a grade do Início (CCD007) no frontend.
 
 ## Backend — `apps/cromocard-backend`, branch `feature/137-buscar-categoria-do-album`
 
-- [ ] **T1** · Criar repository da hierarquia de categorias da coleção — R2–R4 · AB#1126
-  - Pronto quando: traz os descendentes de uma categoria e as categorias com cartas na coleção, coberto em integração.
-- [ ] **T2** · Acrescentar o filtro por categoria à lista de cartas da coleção — R3, R4 · CA1, CA2 · AB#1127
-  - Pronto quando: `collection-cards.service.spec.ts` cobre seleção, categoria com subcategorias, categoria do álbum (depende da L3) e `422 CATEGORY_NOT_FOUND`.
-- [ ] **T3** · Criar endpoint GET /collections/me/categories — R1, R2 · CA4 · AB#1128
-  - Pronto quando: a rota aparece no `/docs` e `tests/integration/collection-cards-filter.spec.ts` cobre `200`, `401` e o filtro.
+- [x] **T0** · Aceitar subcategoria da franquia do álbum na carta do catálogo — ADR-095
+  - Pronto quando: `catalog.service.spec.ts` e `catalog-import.service.spec.ts` cobrem a subcategoria aceita, a categoria fora da árvore com `422` e a troca de franquia do álbum levando a árvore antiga.
+- [x] **T1** · Criar repository da hierarquia de categorias da coleção — R2–R4, R7 · AB#1126
+  - Pronto quando: traz os descendentes de uma categoria e as opções de um álbum com `ownedCount`, coberto em integração.
+- [x] **T2** · Filtrar a lista de cartas da coleção pela categoria da carta e subcategorias — R3, R4 · CA1, CA2 · AB#1127
+  - Pronto quando: o service e a integração cobrem seleção, franquia com subcategorias e carta sem categoria (usa a do álbum).
+- [x] **T3** · Criar endpoint GET /collections/me/categories — R1, R2, R7 · CA4 · AB#1128
+  - Pronto quando: a rota aparece no `/docs` e `tests/integration/collection-categories.spec.ts` cobre `200`, `400`, `401`, `403` e `404`; o seed tem seleções com cartas.
 
 ## Frontend — `apps/cromocard-frontend`, branch `feature/137-buscar-categoria-do-album`
 
-- [ ] **T4** [P] · Criar api, queries e textos do filtro por categoria — R2, R5 · AB#1129
-  - Pronto quando: o typecheck passa.
+- [ ] **T4** [P] · Criar api, queries e textos do filtro por seleção — R2, R5, R7 · AB#1129
+  - Pronto quando: o typecheck passa e `album-filter.api.spec.ts` cobre a chamada.
 - [ ] **T5** · Criar filtro de categoria raiz na grade do Início — R2, R4, R6 · CA2, CA6 · AB#1130
-  - Pronto quando: `CategoryFilter.spec.tsx` cobre a categoria com subcategorias; print em 1280 px igual ao frame `1122-17812` e sem quebra em 375/768/1024 px.
-- [ ] **T7** · Criar filtro Seleção no detalhe do álbum — R2–R6 · CA1, CA3, CA5, CA7 · AB#1131
-  - Pronto quando: `SelectionFilter.spec.tsx` cobre a lista com as quantidades, o filtro aplicado e o vazio; print em 1280 px igual aos frames `1160-23696`, `1226-2361`, `1226-3003` e `1226-3625` e sem quebra em 375/768/1024 px.
+  - Pronto quando: a grade do Início (CCD007) existe; `CategoryFilter.spec.tsx` cobre a categoria com subcategorias; print em 1280 px igual ao frame `1122-17812` e sem quebra de 320 a 1920 px.
+- [ ] **T7** · Criar filtro Seleção no detalhe do álbum — R2–R7 · CA1, CA3, CA5, CA7 · AB#1131
+  - Pronto quando: o detalhe do álbum (CCD013) existe; `SelectionFilter.spec.tsx` cobre a lista com as quantidades, o filtro aplicado e o vazio; print em 1280 px igual aos frames `1160-23696`, `1226-2361`, `1226-3003` e `1226-3625` e sem quebra de 320 a 1920 px.
 
 ## Fechamento — workspace
 
@@ -34,7 +35,8 @@
 |---|---|
 | R1 | T3 |
 | R2 | T1, T3, T4, T5, T7 |
-| R3 | T1, T2, T7 |
+| R3 | T0, T1, T2, T7 |
 | R4 | T1, T2, T5, T7 |
 | R5 | T4, T7 |
 | R6 | T5, T7 |
+| R7 | T1, T3, T4, T7 |
