@@ -23,7 +23,7 @@
 | 3. O cliente nunca escolheu a Redução de Animações e o sistema operacional pede menos movimento |  |
 |  | 4. O sistema começa com a Redução de Animações ligada; a partir da escolha do cliente no bloco, vale a escolha dele |
 
-### Observações
+### Regras
 
 - O narrador de tela próprio saiu: basta a plataforma funcionar com os leitores de tela do sistema (NVDA, VoiceOver), critério de qualidade de todas as telas (decisão do PO, 01/12/2026).
 - O filtro para daltonismo vale para a interface toda, embora o texto da tela cite os selos de raridade (decisões do PO e de Lucca Rocha, 01/12/2026).
