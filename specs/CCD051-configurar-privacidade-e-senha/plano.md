@@ -137,3 +137,10 @@ helper `isCollectionVisibleTo(ownerId, viewerId)` fica pronto para as consultas 
 - A troca de senha fica no domínio `auth`, ao lado de `/password/forgot` e `/password/reset`.
 - Os blocos entram na página da CCD053, que já é a `/configuracoes`; cada bloco mora na feature do seu domínio
   (`auth` e `collection`) e é exportado pelo `index.ts`.
+
+## Desvios na implementação
+
+- O backend #113 manteve `profiles.portfolio_privacy` e o enum `privacy`: a migration `drop_profiles_portfolio_privacy` saiu
+  no commit `6f57596`, que se apoiou na CCD012 (L5) e na CCD020 (L7), de 30/11. A L1 do PO (01/12) pede uma coluna só, e o
+  ADR-097 e os `.dbml` tiram a coluna. Até a migration voltar (ou o PO decidir manter a coluna, com outro ADR), o banco tem
+  uma coluna que o DER não tem, e a T1 fica aberta.
