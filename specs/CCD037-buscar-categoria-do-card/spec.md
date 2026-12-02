@@ -72,8 +72,8 @@ das Observações de `user-stories.md` ("Categoria card, elementos").
 |---|---|---|
 | `collection_cards` | `collection_id`, `card_id`, `status`, `deleted_at` | cartas da coleção do cliente |
 | `cards` | `name`, `number`, `rarity_id`, `language_id`, `deleted_at` | "atributos" saíram do caso de uso (L2) |
-| `rarities` | `id`, `name`, `sort_order` | opções de "Todas as Raridades" |
-| `languages` | `id`, `name` | opções de "Todos os idiomas", das rotas públicas `/rarities` e `/languages` (CCD024) |
+| `rarities` | `id`, `name`, `sort_order` | opções de "Raridades", da rota pública `/rarities` (CCD024) |
+| `languages` | `id`, `name` | opções de "Todos os idiomas", da rota pública `/languages` (CCD024) |
 
 ## Telas (Figma)
 
