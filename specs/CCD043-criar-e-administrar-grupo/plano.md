@@ -60,11 +60,15 @@ Acesso: `authenticate` + `authorize('CUSTOMER', 'SELLER')`; as rotas `/:id/...` 
 | `GET /api/v1/groups/:id/join-requests` | `page`, `pageSize` | `200` `{ data: JoinRequest[], meta }`, da mais antiga à mais nova | — | R9, R15 |
 | `POST /api/v1/groups/:id/join-requests/:requestId/approve` | — | `200` `{ data: JoinRequest }` | `404 JOIN_REQUEST_NOT_FOUND`, `409 JOIN_REQUEST_ALREADY_REVIEWED` | R9 |
 | `POST /api/v1/groups/:id/join-requests/:requestId/reject` | — | `200` `{ data: JoinRequest }` | os mesmos | R9 |
-| `GET /api/v1/groups/:id/members` | `page`, `pageSize` | `200` `{ data: Member[], meta }` | — | R15 |
-| `PATCH /api/v1/groups/:id/members/:userId` | `{ role: 'ADMIN' }` | `200` `{ data: Member }` | `404 MEMBER_NOT_FOUND` | R11 |
-| `DELETE /api/v1/groups/:id/members/:userId` | — | `204` | `404 MEMBER_NOT_FOUND`, `422 CANNOT_REMOVE_CREATOR`, `422 LAST_GROUP_ADMIN` (depende da L12) | R10 |
-| `PUT /api/v1/groups/:id/messages/:messageId/pin` | `{ pinned: boolean }` | `200` `{ data: { id, pinned } }` | `404 GROUP_MESSAGE_NOT_FOUND` | R14 |
+| `GET /api/v1/groups/:id/members` | `page`, `pageSize`, `search?` (nome ou @, L18) | `200` `{ data: Member[], meta }` | — | R15 |
+| `PATCH /api/v1/groups/:id/members/:userId` | `{ role: 'ADMIN' | 'MEMBER' }` | `200` `{ data: Member }` | `404 MEMBER_NOT_FOUND`, `422 LAST_GROUP_ADMIN` | R11 |
+| `DELETE /api/v1/groups/:id/members/:userId` | — | `204` | `404 MEMBER_NOT_FOUND`, `422 CANNOT_REMOVE_CREATOR`, `422 LAST_GROUP_ADMIN` (L12); avisa o removido (L19) | R10, R17 |
+| `PUT /api/v1/groups/:id/messages/:messageId/pin` | `{ pinned: boolean }` | `200` `{ data: { id, pinned, pinnedAt, pinnedBy: { id, name } | null } }`; fixar desafixa a anterior do grupo (L15) | `404 GROUP_MESSAGE_NOT_FOUND` | R14 |
 | `POST /api/v1/uploads` (existente) | pasta nova `groups` | `201` | `403` para `CUSTOMER`/`SELLER` em outra pasta | R5 |
+
+Aprovar e recusar avisam o solicitante (`GROUP_JOIN_APPROVED`, `GROUP_JOIN_REJECTED`); remover avisa o membro (`GROUP_MEMBER_REMOVED`), na mesma transação (L19).
+
+Migration: `group_messages.pinned_by_id` (FK `users`) e `pinned_at` (L22).
 
 ```ts
 Group = { id, name, description, coverImageUrl, accessType, status, createdAt }

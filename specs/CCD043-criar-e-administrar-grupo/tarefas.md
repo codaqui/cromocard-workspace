@@ -19,7 +19,7 @@
 - [ ] **T6** [P] · Ampliar o seed com membros e solicitações — R9, R15 · AB#1195
   - Pronto quando: o grupo do frame `675-16465` tem solicitações pendentes e membros com as duas funções.
 
-## Frontend — `apps/cromocard-frontend`, branch `feature/146-criar-e-administrar-grupo`
+## Frontend — `apps/cromocard-frontend`, branch `feature/146-criar-e-administrar-grupo` (empilhada no frontend da CCD039, L23)
 
 - [ ] **T7** [P] · Criar api, queries e schemas da administração do grupo — R3–R15 · AB#1196
   - Pronto quando: o typecheck passa e `group-admin.api.spec.ts` cobre os endpoints.

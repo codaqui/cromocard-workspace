@@ -1,11 +1,11 @@
-# CCD043 — Criar e Administrar Grupo
+| R15 | A página de administração mostra o total de membros e de administradores e a data de criação (`groups.created_at`), as solicitações de entrada com "Aprovar" e "Recusar" e a lista paginada de membros, com busca por nome ou @, função, data de entrada e "Remover" | Tela | `43`, FP 5 (L16, L18) || R14 | O administrador fixa e desafixa a mensagem importante do grupo: uma fixada por grupo (fixar outra desafixa a anterior), guardando quem fixou e quando (`group_messages.pinned`, `pinned_by_id`, `pinned_at`) | Ação | `user-stories.md`, seção 4; `43`, FA 5–6; DBML `group_messages` (L15) || R11 | O administrador muda a função de um membro: promove a administrador (`ADMIN`) ou rebaixa a membro (`MEMBER`), desde que o grupo continue com pelo menos um `ADMIN` | Ação | `43`, FP 5 e FA 3–4 (L8, L13) || R10 | O administrador remove um membro: a linha de `group_members` recebe `deleted_at`; o criador não é removido, e o grupo sempre mantém pelo menos um `ADMIN` | Ação | `43`, FP 5 e FA 3–4; ADR-015, item 1 (L9, L12) |# CCD043 — Criar e Administrar Grupo
 
-- **Status:** Aprovada
+- **Status:** Em implementação (backend; o frontend espera o da CCD039)
 - **Fase:** MVP
 - **User story:** #146 `CCD043 - Criar e Administrar Grupo`
 - **Caso de uso:** [43-criar-e-administrar-grupo.md](../../docs/Casos-De-Uso/43-criar-e-administrar-grupo.md)
 - **Atores:** Cliente (Administrador do Grupo) · **Pré-condições:** usuário autenticado; para administrar, ser administrador do grupo
-- **Data:** 2026-11-21 · **Autor:** Daniel Andrade
+- **Data:** 2026-12-02 · **Autor:** Lucca Rocha (revisão da spec de 21/11/2026 de Daniel Andrade, assumida do Gabriel Nascimento)
 - **Aprovação:** Felipe Consulim (PO), 01/12/2026, com as decisões das lacunas; aprovação repassada por Gabriel Nascimento
 
 ## Objetivo
@@ -49,6 +49,8 @@
 | R14 | O administrador fixa e desafixa mensagens importantes do grupo (`group_messages.pinned`) | Ação | `user-stories.md`, seção 4, "Criar e Administrar Grupo"; DBML `group_messages.pinned` (L15) |
 | R15 | As opções de administração ficam na página de administração do grupo: solicitações de entrada com "Aprovar" e "Recusar" e a lista de membros com função, data de entrada e "Remover" | Tela | `43`, FP 5 |
 | R16 | Cada tela desta user story fica igual ao seu frame do Figma (seção **Telas (Figma)**): layout, medidas, espaçamentos, cores, tipografia, ícones, imagens, textos e estados | Fidelidade | Figma (`417-2581`, `675-16465`, `417-2915`); ADR-060, itens 1 e 5; `CLAUDE.md`, Figma |
+| R17 | O solicitante recebe uma notificação quando a solicitação é aprovada ou recusada, e o membro, quando é removido | Regra | `43`, FP 6 (L19) |
+| R18 | Criar, editar e excluir o grupo mostram o aviso de sucesso no padrão do app | Mensagem | `43`, FP 4 (L20) |
 
 Tipos: Tela · Campo · Ação · Regra · Permissão · Mensagem · Estado · Fidelidade.
 
@@ -89,6 +91,10 @@ Tipos: Tela · Campo · Ação · Regra · Permissão · Mensagem · Estado · F
 - **CA13** (R16) — **Dado** a página "Comunidades" em 1280 px, **quando** o print do cartão "Crie seu grupo de graça"
   com o botão "Criar grupo" é comparado lado a lado com o do frame `417-2915`, **então** não há diferença; e em 375, 768
   e 1024 px o mesmo design se adapta sem quebra, corte nem rolagem horizontal.
+- **CA14** (R10, R11) — **Dado** um grupo com um só administrador, **quando** ele tenta se rebaixar ou se remover, **então** a API responde `422 LAST_GROUP_ADMIN` e nada muda; **dado** o criador, **quando** outro administrador tenta removê-lo, **então** a API responde `422 CANNOT_REMOVE_CREATOR`.
+- **CA15** (R14) — **Dado** uma mensagem fixada, **quando** o administrador fixa outra, **então** a anterior fica com `pinned = false` e a nova fica `pinned = true` com `pinned_by_id` dele e `pinned_at`.
+- **CA16** (R15) — **Dado** um grupo com membros "Ana" e "Bruno", **quando** o administrador busca "bru", **então** a lista paginada mostra só o Bruno.
+- **CA17** (R17) — **Dado** uma solicitação pendente, **quando** o administrador aprova ou recusa, **então** o solicitante recebe a notificação do resultado; **quando** remove um membro, **então** o membro recebe a notificação da remoção.
 
 ## Dados
 
@@ -97,7 +103,8 @@ Tipos: Tela · Campo · Ação · Regra · Permissão · Mensagem · Estado · F
 | `groups` | `id`, `creator_id`, `name`, `description`, `cover_image_url`, `access_type` (`group_access_type`: `OPEN`, `CLOSED`), `status` (`group_status`: `ACTIVE`), `created_at`, `deleted_at` | `creator_id`, `name` (120) e `access_type` obrigatórios; `status` default `ACTIVE`; soft delete (ADR-015) |
 | `group_members` | `group_id`, `user_id`, `role` (`member_role`: `MEMBER`, `ADMIN`), `created_at`, `deleted_at` | `(group_id, user_id)` único; `role` default `MEMBER`; re-adicionar restaura (ADR-015, item 7) |
 | `group_join_requests` | `group_id`, `user_id`, `status` (`request_status`: `PENDING`, `APPROVED`, `REJECTED`), `reviewed_by_id`, `reviewed_at`, `created_at` | `status` default `PENDING` |
-| `group_messages` | `id`, `group_id`, `pinned` | `pinned` obrigatório, default `false` |
+| `group_messages` | `id`, `group_id`, `pinned`, `pinned_by_id`, `pinned_at` | uma fixada por grupo; `pinned_by_id` e `pinned_at` entraram no DER em 02/12/2026 (L15) |
+| `notifications` | `user_id`, `type`, `title`, `message`, `reference_link` | avisos da L19 |
 | `profiles` | `city`, `avatar_url` | cidade e avatar do solicitante na lista de solicitações |
 | `users` | `name`, `username` | nome dos membros e solicitantes |
 
@@ -161,4 +168,6 @@ Tipos: Tela · Campo · Ação · Regra · Permissão · Mensagem · Estado · F
 | L18 | "Buscar membro..." (Figma): faz sentido implementar? A lista de membros é paginada? | Sim, com paginação | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
 | L19 | O solicitante é avisado da aprovação ou da recusa (`notifications`, CCD053 cita "convites para grupos")? O membro removido é avisado? | Sim: aviso na aprovação, na recusa e na remoção | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
 | L20 | Mensagem de sucesso ao criar, editar e excluir não está documentada nem desenhada (proposta: aviso no padrão do app) | Aviso no padrão do app | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L22 | Como guardar quem fixou (L15), se `group_messages` só tinha `pinned`? | Colunas novas `pinned_by_id` (FK para `users`) e `pinned_at` no DER e migration. Lucca Rocha, 02/12/2026 | DER (três `.dbml`, diagrama de classes, README); R14 |
+| L23 | O frontend (formulário, administração, menu da mensagem) vive na página Comunidades e na página do grupo, que são o frontend da CCD039, ainda não feito. | O backend sai agora, sobre o `develop`; o frontend sai depois, empilhado no frontend da CCD039. Lucca Rocha, 02/12/2026 | plano.md; tarefas.md |
 | L21 | O `43` FA 2 diz "exclusão definitiva"; o ADR-015 manda soft delete. (proposta: definitiva para o usuário, que não vê mais o grupo; no banco, `deleted_at`, sem restaurar pela tela) | Definitiva para o usuário, que não vê mais o grupo; no banco, `deleted_at`, sem restaurar pela tela | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
