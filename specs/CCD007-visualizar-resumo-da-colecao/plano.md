@@ -58,7 +58,7 @@ e os anúncios ativos do "Menor anúncio".
 - **Álbuns ativos** (R3): `user_albums` sem `deleted_at`, de `albums` sem `deleted_at`.
 - **Cartas** (R4, L3): total = soma de `albums.total_cards` dos álbuns ativos; possuo = cartas desses álbuns
   com status `OWNED` ou `DUPLICATE`; faltantes = total − possuo; repetidas = soma de `quantity − 1` das `DUPLICATE` (`extraCopies`).
-- **Percentual médio** (R5, L4): média de `progress_percentage` dos álbuns ativos, com 2 casas; sem álbum, 0.
+- **Percentual médio** (R5, L4): média do progresso dos álbuns ativos, com 2 casas; sem álbum, 0. Desde 29/11/2026 (L21 da spec), o progresso de cada álbum é calculado na hora (possuídas ÷ total × 100), e não mais lido de `progress_percentage`.
 - **Valor estimado** (R7, L5): uma vez por carta possuída (`OWNED` ou `DUPLICATE`); preço médio = média de
   `price_history.price` com `reference_date` nos últimos 30 dias; sem preço, zero. Variação = valor de hoje contra o
   valor com os preços de 30 a 60 dias atrás; sem valor anterior, `null`. Sem preço nenhum, `"0.00"` e `null`.

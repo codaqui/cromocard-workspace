@@ -22,8 +22,11 @@ grupo", "Solicitar entrada", "Adicionar à minha coleção" e "Favoritar" abrem 
 - **CCD024:** a aba "Cartas" com os filtros, planejada junto.
 - **CCD030 / CCD080 / CCD039:** destinos de "Ver carta", "Ver perfil" (`/usuarios/:id`, em construção) e "Entrar no grupo"
   para o cliente logado (`/comunidades`, em construção).
-- **CCD008 / CCD055:** "Adicionar à minha coleção" e "Favoritar" do álbum para o cliente logado: até essas stories ligarem as
-  ações, o botão do cliente logado usa `underConstructionRoute` da story.
+- **CCD008:** "Adicionar à minha coleção" do álbum para o cliente logado: até essa story ligar a ação, o botão do cliente
+  logado usa `underConstructionRoute` da story.
+- **CCD055:** o `FavoriteButton` genérico de `@/features/notifications` (L22 da spec). O `CatalogAlbumPage` monta o
+  botão, com o alvo álbum e o id do álbum, no lugar do "Favoritar" e não grava nada por conta própria; o botão já abre o
+  "Entre para continuar" para o visitante.
 
 ## Dados
 
@@ -159,3 +162,10 @@ Feature nova `src/features/search/` (ADR-040); a página do álbum fica em `src/
 - Um pedido só devolve as contagens e a aba "Tudo", para as abas mostrarem os números sem quatro chamadas.
 - A página do álbum fica em `/catalogo/albuns/:id`, porque `/albuns` é a Minha Coleção, atrás do login.
 - O anúncio da aba "Tudo" abre o detalhe do anúncio, pelo próprio `ListingCard` (L21).
+
+## Desvios na implementação
+
+- O cabeçalho e as abas usam direto o `PageIntro` e o `Tabs` (`pills`) dentro da `SearchPage`, sem os componentes
+  `SearchHeader/` e `SearchTabs/`, que só os embrulhariam.
+- A aba "Cartas" da CCD024 ficou na própria feature `search` (`components/CatalogCard*`, com `search.api.ts` e
+  `search.queries.ts`), e não numa pasta `catalog-cards/` (ver o desvio no plano da CCD024).
