@@ -1,6 +1,6 @@
 # ADR-047 — Desenvolvimento orientado a especificação (SDD): spec, plano e tarefas por user story
 
-- **Status:** Proposto (aguardando validação do PO)
+- **Status:** Proposto (aguardando validação do PO; regra de divergência com o Figma e skills do fluxo substituídas parcialmente pelo ADR-060)
 - **Data:** 2026-10-19
 - **Decisores:** Equipe CromoCard; validação: Felipe Consulim (PO)
 

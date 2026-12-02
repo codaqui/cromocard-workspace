@@ -10,7 +10,7 @@
 
 Os marcadores "Possuo", "Falta" e "Repetida" que a CCD013 deixou sem ação (L12 da CCD013) passam a chamar
 `PATCH /api/v1/collections/me/cards/:cardId` com o `status`. A carta e as contagens das abas mudam na hora (otimista,
-L9, L12); a API trava o álbum da coleção, aplica a regra de estado (`collection-card-state.ts`), grava a linha de
+L9, L13); a API trava o álbum da coleção, aplica a regra de estado (`collection-card-state.ts`), grava a linha de
 `collection_cards` (restaurando a excluída), recalcula `user_albums.progress_percentage` na mesma transação e devolve a
 carta, o progresso e as contagens. Se a chamada falha, a tela volta ao que era e mostra o aviso da L9.
 
@@ -27,7 +27,7 @@ e CCD036) fica no mesmo recurso.
   "carta usada em coleções" do catálogo (`catalog.module.ts` recebe o `collectionService` como `CardUsage`; backend #48).
 - **CCD106** (no `develop`): `cards.status` e o `visibleCardSql` (só marca carta `ACTIVE` e não excluída).
 - **CCD061** (no `develop`): o `DELETE /admin/catalog/cards/:id` com o `422 CARD_IN_USE` (R12).
-- **CCD019**: a barra de progresso do detalhe (L12; L13 da CCD013).
+- **CCD019**: a barra de progresso do detalhe (L13; L13 da CCD013).
 
 ## Dados
 
@@ -64,9 +64,9 @@ estado vem do status, e não da quantidade).
   "Progresso indisponível").
 - **Carta usada em coleções** (R12): a regra da CCD007 (qualquer linha ativa de `collection_cards` com o `card_id`).
 - **Só no detalhe** (R16, L10): o Início (CCD007) só mostra o status.
-- **Na tela** (R10, R11, L9, L12, L14): o marcador do status atual fica selecionado e desabilitado (R5, R14, R15); o clique
+- **Na tela** (R10, R11, L9, L13, L15): o marcador do status atual fica selecionado e desabilitado (R5, R14, R15); o clique
   muda a carta e as contagens das abas na hora; com a resposta, as listas das abas do álbum são recarregadas (a carta
-  sai da aba filtrada que não a contém mais, L14); no erro, a carta e as contagens voltam ao que eram e o aviso mostra
+  sai da aba filtrada que não a contém mais, L15); no erro, a carta e as contagens voltam ao que eram e o aviso mostra
   "Não foi possível salvar. Verifique a conexão e tente novamente.". As marcações do mesmo álbum vão para a API uma de
   cada vez, na ordem dos cliques.
 
@@ -139,7 +139,7 @@ Na subpasta `src/features/collection/album-detail/` da CCD013.
 | `album-detail.marking.ts` + `.spec.ts` | a mesma tabela do backend para prever a carta (`markedCard`) e as contagens das abas (`countsAfterMarking`), só para a atualização otimista: a resposta da API sempre prevalece | R5, R7, R10 |
 | `album-detail.keys.ts` | a fábrica de query keys (`albumDetailKeys`) sai das queries para o cache usá-la sem import circular, com `cardLists` (as listas de todas as abas) e `marking` (a fila); as queries a reexportam | R10 |
 | `album-detail.cache.ts` + `.spec.ts` | troca a carta em todas as listas de abas do álbum em cache e as contagens do cabeçalho, guarda e devolve o que estava (desfazer) | R10, R11 |
-| `album-detail.queries.ts` + `.spec.tsx` | `useMarkCard(albumId)`: `onMutate` otimista, `onError` desfaz, `onSuccess` grava a resposta e recarrega as listas das abas (L14), com `scope` por álbum (uma marcação de cada vez, na ordem dos cliques); o `.spec.tsx` cobre a fila (só a última marcação grava a resposta e recarrega as listas), e a página cobre o resto | R10, R11 |
+| `album-detail.queries.ts` + `.spec.tsx` | `useMarkCard(albumId)`: `onMutate` otimista, `onError` desfaz, `onSuccess` grava a resposta e recarrega as listas das abas (L15), com `scope` por álbum (uma marcação de cada vez, na ordem dos cliques); o `.spec.tsx` cobre a fila (só a última marcação grava a resposta e recarrega as listas), e a página cobre o resto | R10, R11 |
 | `album-detail.labels.ts` | o aviso "Não foi possível salvar. Verifique a conexão e tente novamente." | R11 |
 | `hooks/useCardMarking.ts` | junta a mutation ao aviso da tela; testado pela página (`AlbumDetailPage.spec.tsx`) | R10, R11 |
 | `components/CardStatusMarkers/` | os botões ganham ação; o do status atual fica selecionado e desabilitado; frame `1160-23696` | R2, R5, R13–R15 |
@@ -155,7 +155,7 @@ Na subpasta `src/features/collection/album-detail/` da CCD013.
 | CA2 | a linha excluída é restaurada com `OWNED`, sem linha nova | `collection-card-marking.service.spec.ts` · integração |
 | CA3 | "Falta": `MISSING` com 0 e o progresso cai | `collection-card-state.spec.ts` · integração · `AlbumDetailPage.spec.tsx` |
 | CA4 | "Falta" desabilitado na carta faltante | `CardStatusMarkers.spec.tsx` |
-| CA5 | "Repetida" na possuída: `DUPLICATE` com 2 e o selo de repetida (L13) | `collection-card-state.spec.ts` · integração · `AlbumDetailPage.spec.tsx` |
+| CA5 | "Repetida" na possuída: `DUPLICATE` com 2 e o selo de repetida (L14) | `collection-card-state.spec.ts` · integração · `AlbumDetailPage.spec.tsx` |
 | CA6 | "Repetida" na faltante: `DUPLICATE` com 2 e o progresso sobe | `collection-card-state.spec.ts` · integração |
 | CA7 | erro de rede: o aviso e a carta de volta ao status anterior | `AlbumDetailPage.spec.tsx` · `album-detail.cache.spec.ts` |
 | CA8 | `401` sem token; marcar não muda a coleção de outro cliente | integração · `collection-card-marking.routes.spec.ts` |
