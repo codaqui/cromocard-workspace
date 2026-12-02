@@ -21,7 +21,7 @@
 | 1. Caso o usuário deseje reativar as notificações antes do período escolhido, ele seleciona o mesmo sino (cortado) e escolhe 'Reativar Notificações'. |  |
 |  | 2. O sistema reativa as notificações imediatamente e remove o indicador de silenciamento. |
 
-### Regras de Negócio
+### Regras
 
 - RN1. Um aviso do grupo só é gerado para o membro se a preferência geral de avisos de grupos (CCD053) estiver ligada e o grupo não estiver silenciado para ele.
 - RN2. Passado o período, os avisos voltam sozinhos, sem ação do membro.
