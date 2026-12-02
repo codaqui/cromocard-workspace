@@ -35,7 +35,7 @@
 |---|---|---|---|
 | R1 | Favoritar exige login: a API responde `401` sem token; o visitante que seleciona "Favoritar" no perfil da carta ou no detalhe do anúncio vê "Entre para continuar", com "Continuar com Google", "Entrar com e-mail e senha" e "Criar conta grátis" | Permissão | `56`, Pré-condições; `30`, FA 1–2; ADR-005 |
 | R2 | Depois do login pelo "Entre para continuar", o usuário volta para a página de onde veio (a carta ou o anúncio) | Ação | `30`, FA 2 |
-| R3 | O perfil da carta mostra a opção "Favoritar" ao visitante, ao cliente e ao vendedor; o administrador não vê a opção, porque não favorita (decisão do PO (Felipe, 30/11/2026, na revisão de codaqui/cromocard-frontend#44)) | Tela | `56`, FP 1–2; `30`, Pré-condições |
+| R3 | O perfil da carta mostra a opção "Favoritar" ao visitante, ao cliente e ao vendedor; o administrador não vê a opção, porque não favorita (decisão do PO (Felipe, 30/11/2026, na revisão de codaqui/cromocard-frontend#44)) | Tela | `56`, FP 1–2; `30`, Pré-condições (L10) |
 | R4 | Selecionar "Favoritar" grava o favorito: `favorites` com `user_id`, `type = CARD` e `card_id`, e só o `card_id` preenchido entre os alvos (`CHECK` no banco) | Regra | `56`, FP 3–4; DBML `favorites`; ADR-032; ADR-078, item 4 |
 | R5 | Depois de favoritar, a opção passa a "♥ Favoritada" e o sistema confirma com "Carta adicionada aos favoritos." | Estado | `56`, FP 5 (L2) |
 | R6 | Selecionar de novo numa carta favoritada, ou o ♥ dela em "Meus Favoritos", remove o favorito (`deleted_at = now()`), a opção volta a "Favoritar" e o sistema confirma com "Carta removida dos favoritos." | Ação | `56`, FA 1–2 (L2); ADR-015, item 1 |
@@ -49,6 +49,7 @@
 | R14 | "Buscar nos favoritos..." filtra as cartas favoritadas pelo nome, sem diferenciar maiúsculas e acentos | Ação | `56`, FA 5–6; EA-056-01 (L6) |
 | R15 | Sem cartas favoritadas, a aba mostra "Você ainda não favoritou nenhuma carta." e o link "Explorar o Marketplace", que leva à busca (`/pesquisar`), o Marketplace enquanto ele não tem página própria (decisão do PO (Felipe, 30/11/2026, na revisão de codaqui/cromocard-frontend#44)) | Estado | `56`, FA 7 (L5) |
 | R16 | A aba "Cartas" traz 20 cartas por vez; "Carregar mais", no fim da lista, traz as próximas 20, também na busca, e some quando não há mais | Ação | `56`, FP 7; EA-056-01; ADR-011, Paginação (L8) |
+| R17 | Favoritar é só do cliente e do vendedor: o administrador não vê "Favoritar" no perfil da carta nem no detalhe do anúncio, não abre "Meus Favoritos" e recebe `403 FORBIDDEN` em todas as rotas de `/api/v1/me/favorites` (decisão do PO (Felipe Consulim, 30/11/2026, na revisão de codaqui/cromocard-frontend#44)) | Permissão | `56`, Pré-condições; ADR-005 (L10) |
 
 ## Critérios de aceite
 
@@ -68,6 +69,7 @@
 - **CA14** (R15) — **Dado** o cliente sem cartas favoritadas, **quando** abre "Meus Favoritos" > "Cartas", **então** vê "Você ainda não favoritou nenhuma carta." e o link "Explorar o Marketplace", que abre o Marketplace.
 - **CA15** (R10, R11) — **Dado** o detalhe do anúncio aberto em 1280 px com os mesmos dados do frame, **quando** o print dele é comparado lado a lado com o frame `1112-5772`, **então** o botão "Favoritar" fica igual ao do frame; e em 375, 768 e 1024 px o botão se adapta sem quebra.
 - **CA16** (R16) — **Dado** o cliente com 25 cartas favoritadas, **quando** abre "Meus Favoritos" > "Cartas", **então** vê as 20 mais recentes e "Carregar mais"; **quando** seleciona "Carregar mais", **então** vê as 25, na mesma ordem, e o botão some.
+- **CA17** (R3, R17) — **Dado** o administrador logado no perfil da carta "Lionel Messi" ou no detalhe de um anúncio dela, **quando** a página abre, **então** não aparece "Favoritar"; **quando** ele chama `PUT /api/v1/me/favorites/cards/:id` ou `GET /api/v1/me/favorites/cards`, **então** recebe `403 FORBIDDEN` e nada é gravado.
 
 ## Dados
 
@@ -113,3 +115,4 @@
 | L7 | A base de favoritos (tabela, módulo `/favorites` e `FavoriteButton`) estava no plano da CCD055, que ainda não tem código | A CCD056 cria a base: a tabela inteira, o módulo genérico por `:type` com o alvo `CARD`, o botão e a página Meus Favoritos; a CCD055 e a CCD057 acrescentam os seus alvos (28/11/2026) | ADR-078, item 5; plano.md |
 | L8 | A aba "Cartas" só trazia a primeira página (20 cartas): como ver as outras? | 20 por vez, com "Carregar mais", nas abas Cartas e Álbuns (Daniel, 29/11/2026, decisão tomada na CCD055, L12) | `56`, FP 7; EA-056-01; R16, CA16; plano.md |
 | L9 | As rotas `/api/v1/favorites/...` ficam fora do `/me` e usam `PUT`, que o ADR-011 não usa | Os favoritos vão para `/api/v1/me/favorites/...`, e o `PUT` idempotente de favoritar fica como exceção registrada ao ADR-011 (Daniel, 29/11/2026, decisão tomada na CCD055, L8; vale para as CCD055, CCD056 e CCD057) | ADR-078, item 6; plano.md |
+| L10 | O administrador vê "Favoritar"? O backend #58 recusa o administrador nas rotas `/me/favorites` com `403 FORBIDDEN`, e a rota `/favoritos` do frontend já é só de cliente e vendedor | Não vê: o administrador não favorita, não vê o botão no perfil da carta nem no detalhe do anúncio e recebe `403 FORBIDDEN` da API. Decisão do PO (Felipe Consulim, 30/11/2026, na revisão de codaqui/cromocard-frontend#44); vale também para a CCD055 (L14) e a CCD057 | `56`, Pré-condições; R3, R17, CA17; plano.md; spec da CCD055, L14 |
