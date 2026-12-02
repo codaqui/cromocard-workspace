@@ -1,12 +1,12 @@
 # CCD042 — Pesquisar no Histórico do Grupo
 
-- **Status:** Rascunho
+- **Status:** Aprovada
 - **Fase:** MVP
 - **User story:** #145 `CCD042 - Pesquisar no Histórico do Grupo`
 - **Caso de uso:** [42-pesquisar-no-historico-do-grupo.md](../../docs/Casos-De-Uso/42-pesquisar-no-historico-do-grupo.md)
 - **Atores:** Cliente · **Pré-condições:** usuário autenticado e membro do grupo onde deseja pesquisar
 - **Data:** 2026-11-21 · **Autor:** Daniel Andrade
-- **Aprovação:** —
+- **Aprovação:** Felipe Consulim (PO), 01/12/2026, com as decisões das lacunas; aprovação repassada por Gabriel Nascimento
 
 ## Objetivo
 
@@ -103,13 +103,13 @@ Tipos: Tela · Campo · Ação · Regra · Permissão · Mensagem · Estado · F
 
 | ID | Pergunta | Decisão | Onde foi registrada |
 |---|---|---|---|
-| L1 | O que a busca cobre e como os resultados se dividem? O `42` diz mensagens, cartas, anúncios e mídias; a narrativa, mensagens, links ou cartas; o Figma, abas Mensagens, Links e Fotos. Fotos dependem de mensagens `IMAGE`, de "Compartilhar Imagens" (`**`, Futuro); cartas e anúncios no grupo dependem da L1 da CCD044. Qual conjunto vale no MVP? (proposta: texto, mais o nome da carta e do anúncio se a CCD044 os aceitar; abas Mensagens e Links) | pendente | — |
-| L2 | O que é um "link" na aba Links: uma URL dentro do `content`? As regras do grupo no Figma proíbem links externos | pendente | — |
-| L3 | Filtros por autor ("De: todos") e por período ("Últimos 30 dias") (Figma): faz sentido implementar? Quais períodos? | pendente | — |
-| L4 | Navegação "Resultado 1 de 12" com "↑" e "↓" no topo do chat (Figma): faz sentido implementar? | pendente | — |
-| L5 | Selos "Carta compartilhada" e "Mensagem fixada" no resultado (Figma): faz sentido implementar? Os dados existem (`card_id`, `pinned`) | pendente | — |
-| L6 | Tamanho mínimo do termo e comparação sem diferenciar maiúsculas e acentos ("charizard" acha "Charizard")? (proposta: a partir de 2 caracteres, sem diferenciar maiúsculas nem acentos; se precisar da extensão `unaccent` no PostgreSQL, ADR novo) | pendente | — |
-| L7 | Como rolar até uma mensagem antiga que não está carregada, com o histórico por cursor (ADR-011)? (proposta técnica: endpoint que devolve a página ao redor da mensagem; decidir no plano ou em ADR) | pendente | — |
-| L8 | Os resultados são paginados? O total ("12 resultados") é mostrado? (proposta: cursor, como o histórico, com o total) | pendente | — |
-| L9 | Estados sem resultado, carregando e erro não estão desenhados (proposta: os componentes padrão do app dentro do painel) | pendente | — |
-| L10 | "✕" fecha o painel e tira o destaque da mensagem? (proposta: sim) | pendente | — |
+| L1 | O que a busca cobre e como os resultados se dividem? O `42` diz mensagens, cartas, anúncios e mídias; a narrativa, mensagens, links ou cartas; o Figma, abas Mensagens, Links e Fotos. Fotos dependem de mensagens `IMAGE`, de "Compartilhar Imagens" (`**`, Futuro); cartas e anúncios no grupo dependem da L1 da CCD044. Qual conjunto vale no MVP? (proposta: texto, mais o nome da carta e do anúncio se a CCD044 os aceitar; abas Mensagens e Links) | Só texto, aba Mensagens; a aba Links sai | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L2 | O que é um "link" na aba Links: uma URL dentro do `content`? As regras do grupo no Figma proíbem links externos | Cai com a L1 | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L3 | Filtros por autor ("De: todos") e por período ("Últimos 30 dias") (Figma): faz sentido implementar? Quais períodos? | Filtro por autor sim; por período não | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L4 | Navegação "Resultado 1 de 12" com "↑" e "↓" no topo do chat (Figma): faz sentido implementar? | Sim | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L5 | Selos "Carta compartilhada" e "Mensagem fixada" no resultado (Figma): faz sentido implementar? Os dados existem (`card_id`, `pinned`) | Só o selo "Mensagem fixada" | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L6 | Tamanho mínimo do termo e comparação sem diferenciar maiúsculas e acentos ("charizard" acha "Charizard")? (proposta: a partir de 2 caracteres, sem diferenciar maiúsculas nem acentos; se precisar da extensão `unaccent` no PostgreSQL, ADR novo) | A partir de 2 caracteres, sem diferenciar maiúsculas nem acentos; se precisar da extensão `unaccent` no PostgreSQL, ADR novo | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L7 | Como rolar até uma mensagem antiga que não está carregada, com o histórico por cursor (ADR-011)? (proposta técnica: endpoint que devolve a página ao redor da mensagem; decidir no plano ou em ADR) | Endpoint que devolve a página ao redor da mensagem; decidir no plano ou em ADR | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L8 | Os resultados são paginados? O total ("12 resultados") é mostrado? (proposta: cursor, como o histórico, com o total) | Cursor, como o histórico, com o total | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L9 | Estados sem resultado, carregando e erro não estão desenhados (proposta: os componentes padrão do app dentro do painel) | Os componentes padrão do app dentro do painel | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |
+| L10 | "✕" fecha o painel e tira o destaque da mensagem? (proposta: sim) | Sim | Decisão do PO (Felipe Consulim, 01/12/2026); levar ao caso de uso |

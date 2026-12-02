@@ -1,6 +1,6 @@
 # ADR-060 — Fluxo de desenvolvimento e revisão: decisão sobre o Figma, cobertura de 90% e skills únicas
 
-- **Status:** Proposto (aguardando validação do PO)
+- **Status:** Aceito (validado pelo PO, Felipe Consulim, em 2026-12-01)
 - **Data:** 2026-11-09
 - **Decisores:** Daniel Andrade (proposta); validação: Felipe Consulim (PO)
 - **Substitui parcialmente:** ADR-008 (limite de cobertura), ADR-046 (ausência de limite de cobertura) e ADR-047 (regra de
@@ -27,7 +27,9 @@ responsividade.
    não, registre como fora do escopo.
 2. **Sem pendência para codar.** Não escreva código enquanto houver diferença sem decisão registrada.
 3. **Cobertura.** Exija de 90% a 100% em linhas, branches, funções e statements em cada arquivo criado ou alterado, com
-   testes reais. Meça no CI dos dois apps, em todo Pull Request.
+   testes reais. Meça no CI dos dois apps, em todo Pull Request de feature, correção ou hotfix. Nas promoções
+   (`develop` → `homolog` → `main`) o passo não roda: o diff delas é o projeto inteiro, e cada arquivo já foi medido no PR
+   que o levou para a `develop`. O hotfix entra direto na `main` e continua medido.
 4. **Tudo verde.** Só conclua o desenvolvimento com formatação, lint, tipos, todos os testes e build passando no backend e
    no frontend.
 5. **Telas.** Valide cada tela no navegador: fidelidade ao frame e responsividade em celular, tablet, laptop e desktop.
@@ -51,6 +53,8 @@ responsividade.
 - Cada entrega leva mais tempo e pede decisões do usuário antes do código, em troca de menos retrabalho.
 - A documentação passa a ser ajustada junto com cada decisão sobre o Figma.
 - Alterar um arquivo já existente com cobertura baixa obriga a escrever os testes que faltam nele.
+- Os arquivos que entraram antes deste ADR e estão abaixo de 90% só são medidos quando alguém os altera. O primeiro
+  release (backend #98 e frontend #74, 01/12/2026) listou esses arquivos no log do CI.
 - O CI só mede o número. Quem confere se os testes são reais é a `/cromocard-revisor` e a pessoa que revisa o PR.
 - Os arquivos de referência existem nas duas skills e precisam ser alterados juntos.
 - O limite global do `vitest.config.ts` do backend continua em 80%, restrito às services. Aumentá-lo fica para quando a
