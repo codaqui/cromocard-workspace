@@ -76,7 +76,7 @@
 | Resetar Progresso do Álbum | Como Cliente preciso poder limpar todos os dados de um álbum caso decida recomeçar a coleção do zero. |
 | Adicionar Carta ao Portfólio | Como Cliente preciso pesquisar e adicionar cartas soltas ao meu portfólio para controle pessoal. |
 | Buscar Categoria do Card | Como Cliente preciso pesquisar e visualizar os cards através dos seus elementos específicos para encontrar Card exatos dentro da minha coleção. |
-| Acessibilidade | Como Cliente preciso ativar recursos como narrador de tela, modo daltonismo e alto contraste para conseguir navegar, ouvir e visualizar as informações da plataforma com clareza. |
+| Acessibilidade | Como Cliente preciso ajustar o tamanho do texto, o modo daltonismo, o alto contraste e as animações para conseguir navegar e visualizar as informações da plataforma com clareza. |
 | Escanear Carta ou Código | Como Cliente preciso usar a câmera para escanear a imagem da carta ou código de barras para acelerar a adição no catálogo.** |
 | Votar em Solicitação de Catálogo | Como Cliente preciso votar a favor, neutro ou contra uma sugestão de nova categoria para ajudar o administrador a decidir o que entra no catálogo.++ |
 
